@@ -137,6 +137,13 @@ const components = html => [...html.matchAll(/<div class="ai-(?:solve|dock)" dat
     assert.ok(ka[2].prompt.includes('lang=ka&cats=CODES') && ka[2].prompt.includes('movers (Movers / მუშები)'));
     assert.ok(ka.every(item => item.href.length <= chatgptPrompt.MAX_URL), 'грузинский запрос помещается в адрес');
 
+    // Навык: другие услуги компаний и конкуренция; на странице одной компании — только её услуги.
+    const skillOf = companies => chatgptPrompt.build({ base: BASE, lang: 'ru', catalog: [], city: null, scenario: chatgptPrompt.scenarioFor('ru', {}), source: BASE, companies }).short;
+    const all = skillOf([{ name: 'Gadaitane', codes: ['van'], services: 'x', href: '/g', unconfirmed: true }, { name: 'Ecorent', codes: ['junk'], services: 'x', href: '/e', unconfirmed: true }]);
+    assert.ok(all.includes('cleaning') && all.includes('Demontaji.ge') && all.includes('several suitable connected providers') && all.includes('Gadaitane*'));
+    const one = skillOf([{ name: 'Ecorent', codes: ['junk'], services: 'x', href: '/e', unconfirmed: true }]);
+    assert.ok(one.includes('rental: Ecorent') && !one.includes('Demontaji.ge'));
+
     // 5. Длинный запрос (много услуг) уходит коротким вариантом; скопировать можно полный.
     const many = [{ name: 'Tbilisi', services: Array.from({ length: 80 }, (_, i) => ({ code: 'svc_' + i, label: 'Service ' + i, names: { ka: 'მომსახურება ' + i }, count: 1 })) }];
     const long = chatgptPrompt.build({ base: BASE, lang: 'ka', catalog: many, city: null, scenario: chatgptPrompt.scenarioFor('ka', { id: 'movers' }), source: BASE });

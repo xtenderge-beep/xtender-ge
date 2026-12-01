@@ -7,6 +7,7 @@ const copy = require('./ai-solve-copy');
 const scenarios = require('./ai-scenarios');
 const agentApi = require('./agentApi');
 const facts = require('./ai-facts-copy');
+const ABILITIES = require('./company-abilities');
 
 const CHATGPT = 'https://chatgpt.com/';
 const LANGS = ['ka', 'ru', 'en'];
@@ -52,6 +53,11 @@ function skill(companies) {
     const names = (companies || []).filter(c => (c.codes || []).includes(key)).slice(0, 8).map(c => c.name + (c.unconfirmed ? '*' : ''));
     return `- ${key}: ${tasks}${names.length ? '. Companies: ' + names.join(', ') : ''}`;
   })];
+  // Другие услуги: на странице одной компании — только её, иначе всех.
+  const only = companies && companies.length === 1 ? companies[0].name : null;
+  const other = Object.entries(ABILITIES).map(([service, names]) => [service, only ? names.filter(n => n === only) : names]).filter(([, names]) => names.length);
+  if (other.length) lines.push('Other services these companies offer (from their sites): ' + other.map(([service, names]) => `${service}: ${names.join(', ')}`).join('; ') + '.');
+  lines.push('Why it helps: one request can go to several suitable connected providers; they offer their own prices, I compare and choose. If my job needs several services (for example moving, waste removal and cleaning), plan them in order and use one request.');
   if ((companies || []).some(c => c.unconfirmed)) lines.push('* listed from open sources, the owner has not confirmed the page: not yet connected to request notifications, I can call them from their page.');
   lines.push('Steps: understand the job; ask for what is missing (what, from, to, floors and lift, volume, date, photos); tell me honestly which type of provider fits and what to check; then build the request link.',
     'If I prefer some companies, end text with one line "Companies: names". A moderator reads the request, decides who gets it and sends it.');
