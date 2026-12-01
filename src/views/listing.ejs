@@ -25,7 +25,7 @@
 </head>
 <%# Карточка каталога (docs/company-catalog.md): компания ещё не подтвердила страницу. Факты с её сайта — на языке
     страницы из словаря, пометка «владелец не подтвердил», кнопки связи со счётчиком, «это моя компания» и «удалить». %>
-<body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
+<body class="<%= typeof ai !== 'undefined' && ai ? 'has-contact-bar ' : '' %>font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
     <% const k = l.copy; const initials = String(l.name || '?').split(/[\s.\-_]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; %>
     <header class="bg-white/95 border-b border-stone-200 shadow-sm">
         <div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
@@ -79,7 +79,6 @@
                 </div>
                 <p class="text-xs text-stone-500 mt-2"><%= k.contactNote %></p>
                 <% } %>
-                <% if (typeof ai !== 'undefined' && ai) { %><%- include('partials/ai-solve', { ai }) %><script src="/js/ai-solve.js" defer></script><% } %>
                 <% if (l.contacts) { %><p class="text-xs text-emerald-800 mt-3"><i class="fa-solid fa-phone w-4" aria-hidden="true"></i> <%= l.contacts %></p><% } %>
             </aside>
 
@@ -292,5 +291,6 @@
         });
     })();
     </script>
+    <% if (typeof ai !== 'undefined' && ai) { %><%- include('partials/ai-dock', { ai }) %><script src="/js/ai-solve.js" defer></script><% } %>
 </body>
 </html>

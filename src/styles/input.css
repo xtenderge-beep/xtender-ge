@@ -1065,3 +1065,13 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .ai-solve .ai-solve-round { display:flex; flex-direction:column; align-items:center; gap:5px; width:60px; min-height:0; padding:0; border-radius:0; background:none; font-size:12px; font-weight:650; color:#44403c; }
 .ai-solve .ai-solve-round:hover { background:none; color:#087e61; }
 .ai-solve-disc { display:flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:50%; color:#fff; font-size:15px; font-weight:800; }
+/* Плавающие значки ассистентов (partials/ai-dock). Пока человек заполняет форму или вводит код, их нет. */
+.ai-dock { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:40; display:flex; gap:12px; transform:translateX(-50%); }
+.ai-dock-icon { display:flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:50%; color:#fff; font-size:15px; font-weight:800; box-shadow:0 6px 18px rgba(0,0,0,.28); transition:transform .15s; }
+.ai-dock-icon:hover, .ai-dock-icon:focus-visible { transform:translateY(-3px); }
+.ai-dock-icon:focus-visible { outline:3px solid #087e61; outline-offset:2px; }
+.ai-dock .ai-solve-status { position:absolute; left:50%; bottom:64px; width:min(300px,86vw); padding:10px 14px; border-radius:12px; background:#152e29; color:#fff; text-align:center; transform:translateX(-50%); }
+.compose-active .ai-dock, .otp-active .ai-dock { display:none; }
+@media (max-width:767px) { .has-contact-bar .ai-dock { bottom:calc(86px + env(safe-area-inset-bottom)); } }
+@media (min-width:768px) { .ai-dock { left:auto; right:24px; flex-direction:column; transform:none; } .ai-dock .ai-solve-status { left:auto; right:64px; bottom:0; transform:none; } }
+@media (prefers-reduced-motion:reduce) { .ai-dock-icon { transition:none; } }

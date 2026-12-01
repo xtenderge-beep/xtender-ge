@@ -381,7 +381,6 @@
                         </div>
 
                         <%# «Решить с ChatGPT» под формой — второй путь к той же заявке (config/chatgptPrompt.js). %>
-                        <% if (typeof aiSolve !== 'undefined' && aiSolve) { %><%- include('partials/ai-solve', { ai: aiSolve }) %><% } %>
                     </section>
           <% if (!simple) { %>
           <div id="seo-hero" class="home-intro">
@@ -955,7 +954,7 @@
     </div>
 
     <% if (simple) { %><script src="/js/service-search.js"></script><% } %>
-    <% if (typeof aiSolve !== 'undefined' && aiSolve) { %><script src="/js/ai-solve.js" defer></script><% } %>
+    <% if (typeof aiSolve !== 'undefined' && aiSolve) { %><%- include('partials/ai-dock', { ai: aiSolve }) %><script src="/js/ai-solve.js" defer></script><% } %>
     <script>
         const T = <%- JSON.stringify(clientStrings) %>;
         const HOME_EXAMPLES = <%- JSON.stringify(t('home_examples_data')) %>;

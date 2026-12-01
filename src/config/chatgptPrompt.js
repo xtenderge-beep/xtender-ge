@@ -45,6 +45,19 @@ function companyLines(words, companies, base) {
   return ['', words.companies, ...list.map(c => `- ${c.name}: ${c.services}${c.unconfirmed ? ` (${words.unconfirmed})` : ''}, ${base}${c.href}`), ...(companies.length > list.length ? [words.more] : [])];
 }
 
+// Навык для ассистента — по-английски (коротко в адресе): какие задачи решаем, какие компании чем помогут, как собрать заявку.
+const SECTORS = [['van', 'moving furniture, appliances and cargo with a van and driver'], ['movers', 'loading, unloading, carrying upstairs, packing help'], ['junk', 'construction waste and old furniture removal']];
+function skill(companies) {
+  const lines = ['xtender.ge skill:', ...SECTORS.map(([key, tasks]) => {
+    const names = (companies || []).filter(c => (c.codes || []).includes(key)).slice(0, 8).map(c => c.name + (c.unconfirmed ? '*' : ''));
+    return `- ${key}: ${tasks}${names.length ? '. Companies: ' + names.join(', ') : ''}`;
+  })];
+  if ((companies || []).some(c => c.unconfirmed)) lines.push('* listed from open sources, the owner has not confirmed the page: not yet connected to request notifications, I can call them from their page.');
+  lines.push('Steps: understand the job; ask for what is missing (what, from, to, floors and lift, volume, date, photos); tell me honestly which type of provider fits and what to check; then build the request link.',
+    'If I prefer some companies, end text with one line "Companies: names". A moderator reads the request, decides who gets it and sends it.');
+  return lines.join('\n');
+}
+
 const langOf = (lang) => (LANGS.includes(lang) ? lang : 'ka');
 
 // Сценарий страницы: свой — по адресу страницы (ai-scenarios.js); у главной — home; у остальных — тема из заголовка
@@ -79,6 +92,8 @@ function fullText(lang, scenario, { base, catalog, place, source, companies }) {
     `- ${facts[lang].advice}`,
     ...companyLines(facts[lang], companies, base),
     '',
+    skill(companies),
+    '',
     words.how,
     ...rules.map((rule, index) => `${index + 1}. ${rule}`),
     '',
@@ -87,9 +102,10 @@ function fullText(lang, scenario, { base, catalog, place, source, companies }) {
   ].join('\n');
 }
 
-function shortText(lang, scenario, { base, catalog, place }) {
+function shortText(lang, scenario, { base, catalog, place, companies }) {
   return copy[lang].prompt.short.replace('{goal}', scenario.goal).replace('{place}', place)
     + '\n\n' + facts[lang].heading + '\n' + facts[lang].facts.map(line => `- ${line}`).join('\n')
+    + '\n\n' + skill(companies)
     + '\n\n' + agentApi.promptGuideShort(base, catalog, lang);
 }
 

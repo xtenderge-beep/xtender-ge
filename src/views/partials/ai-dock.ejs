@@ -1,0 +1,10 @@
+<%#
+  Плавающие значки ассистентов внизу экрана (владелец 2026-12-02): без подписей и пояснений, название — для экранного
+  диктора. Данные и скрипт те же, что у partials/ai-solve. После нажатия — короткая подсказка, что текст скопирован.
+%>
+<div class="ai-dock" data-ai-solve data-scenario="<%= ai.scenario %>" data-variant="<%= ai.variant %>" data-prompt="<%= ai.full %>" data-opened="<%= ai.opened %>" data-copied="<%= ai.copied %>" data-copy-failed="<%= ai.copyFailed %>" data-task-label="<%= ai.taskLabel %>" data-short="<%= ai.short %>">
+  <% ai.assistants.forEach(function (a, n) { %>
+  <a class="<%= n === 0 ? 'ai-solve-open ' : '' %>ai-dock-icon" href="<%= a.href %>" target="_blank" rel="noopener" aria-label="<%= a.label %>" title="<%= a.label %>" data-assistant="<%= a.id %>" data-prefill="<%= a.prefill ? 1 : 0 %>" data-base="<%= a.url %>" style="background:<%= a.color %>"><%= a.short %></a>
+  <% }); %>
+  <p class="ai-solve-status" role="status" aria-live="polite"></p>
+</div>

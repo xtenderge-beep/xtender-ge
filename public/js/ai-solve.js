@@ -82,12 +82,13 @@
           if (!ok) return;
           track(root, 'ai_prompt_copied', { ai_via: 'open', ai_assistant: name });
           say(root, root.getAttribute('data-opened'));
+          if (root.classList.contains('ai-dock')) setTimeout(function () { say(root, ''); }, 8000);
         });
         track(root, 'ai_chatgpt_open_attempt', { ai_variant: variant, ai_assistant: name });
       });
     });
 
-    copy.addEventListener('click', function () {
+    if (copy) copy.addEventListener('click', function () {
       copyText(current()).then(function (ok) {
         say(root, root.getAttribute(ok ? 'data-copied' : 'data-copy-failed'));
         if (ok) track(root, 'ai_prompt_copied', { ai_via: 'button' });

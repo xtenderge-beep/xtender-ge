@@ -65,7 +65,7 @@ function startSite() {
 }
 
 const unescape = s => s.replace(/&#34;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const components = html => [...html.matchAll(/<div class="ai-solve" data-ai-solve data-scenario="([^"]*)" data-variant="([^"]*)" data-prompt="([^"]*)"[^>]*>[\s\S]*?<a class="ai-solve-open ai-solve-round" href="([^"]*)"/g)]
+const components = html => [...html.matchAll(/<div class="ai-(?:solve|dock)" data-ai-solve data-scenario="([^"]*)" data-variant="([^"]*)" data-prompt="([^"]*)"[^>]*>[\s\S]*?<a class="ai-solve-open ai-(?:solve-round|dock-icon)" href="([^"]*)"/g)]
   .map(([, scenario, variant, prompt, href]) => ({ scenario, variant, prompt: unescape(prompt), href: unescape(href) }));
 
 (async () => {
