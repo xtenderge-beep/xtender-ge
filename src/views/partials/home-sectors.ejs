@@ -1,0 +1,22 @@
+<%# Разделы главной и подтверждённые компании (config/home-sectors-copy.js). Число 0 не показываем, компаний нет — блока нет. %>
+<section class="home-sectors" aria-labelledby="home-sectors-title">
+  <h2 id="home-sectors-title"><%= sectors.copy.title %></h2>
+  <p class="home-sectors-text"><%= sectors.copy.text %></p>
+  <div class="home-sectors-grid">
+    <% sectors.items.forEach(function (s) { %>
+    <a class="home-sector" href="<%= s.href %>"><i class="fa-solid <%= s.icon %>" aria-hidden="true"></i><span class="home-sector-body"><b><%= s.title %></b><span><%= s.text %></span><% if (s.count) { %><em><%= sectors.copy.count(s.count) %></em><% } %></span></a>
+    <% }); %>
+  </div>
+  <% if (sectors.companies.length) { %>
+  <h3><%= sectors.copy.companies %></h3>
+  <div class="home-companies">
+    <% sectors.companies.forEach(function (c) { %>
+    <a class="home-company" href="<%= c.href %>">
+      <span class="home-company-logo<%= c.logo && c.logo.dark ? ' is-dark' : '' %>"><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= c.name.slice(0, 1).toUpperCase() %><% } %></span>
+      <b><%= c.name %></b><span><%= c.services %></span><% if (c.avg) { %><span>★ <%= c.avg %> · <%= c.n %></span><% } %><em><%= sectors.copy.open %> →</em>
+    </a>
+    <% }); %>
+  </div>
+  <% } %>
+  <a class="home-sectors-join" href="<%= sectors.joinHref %>"><%= sectors.copy.join %> →</a>
+</section>

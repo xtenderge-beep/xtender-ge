@@ -240,6 +240,21 @@ async function published() {
   return out;
 }
 
+// Подтверждённые компании для главной: только прошедшие порог качества, с отзывами и логотипом — первыми.
+async function homeCards(lang, limit = 12) {
+  const copy = COPY[LANGS.includes(lang) ? lang : 'ka'], out = [];
+  for (const slug of await published()) {
+    const m = await activeMaster(slug);
+    if (!m) continue;
+    const services = (await pool.query('SELECT service_type FROM master_services WHERE master_id = $1 ORDER BY id', [m.id])).rows.map(r => r.service_type);
+    const ratings = (await approvedReviews(m.id, slug)).map(r => Number(r.rating)).filter(Boolean);
+    out.push({ name: require('../config/providerName').resolve(m) || m.name, href: localizedPath(lang, '/company/' + slug), logo: LOGOS[slug] || null,
+      services: services.filter(c => copy.services[c]).map(c => copy.services[c][0]).join(' · '), n: ratings.length,
+      avg: ratings.length ? Math.round(ratings.reduce((a, b) => a + b, 0) / ratings.length * 10) / 10 : null });
+  }
+  return out.sort((a, b) => b.n - a.n || Number(!!b.logo) - Number(!!a.logo) || a.name.localeCompare(b.name)).slice(0, limit);
+}
+
 // После подтверждения анкеты: адрес страницы переходит исполнителю, если он ещё свободен.
 async function claimSlug(masterId, slug) {
   if (!slug || !SLUG_RE.test(slug)) return null;
@@ -250,4 +265,4 @@ async function claimSlug(masterId, slug) {
 }
 
 module.exports = { MIN_OWN_TEXT, isIndexable, LANGS, SLUG_RE, scriptLang, baseSlug, uniqueSlug, ensureProspectPages, model, byPreviewToken, bySlug, similar,
-  masterIdBySlug, published, claimSlug, submitReview };
+  masterIdBySlug, published, homeCards, claimSlug, submitReview };

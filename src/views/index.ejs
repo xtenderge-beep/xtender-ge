@@ -489,6 +489,7 @@
         <% } %>
 
                     <section id="masters-section" class="home-catalog space-y-5 scroll-mt-24">
+                        <% if (typeof sectors !== 'undefined' && sectors) { %><%- include('partials/home-sectors', { sectors }) %><% } %>
                         <% if (simple) { %>
                         <%# Выбор исполнителя сам — второстепенный путь. Поле задачи — оно же поиск: пока человек пишет,
                             здесь остаются подходящие исполнители (словарь service-search-words.js), подходящие хэштеги
