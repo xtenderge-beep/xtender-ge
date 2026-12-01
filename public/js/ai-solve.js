@@ -47,7 +47,6 @@
   document.querySelectorAll('[data-ai-solve]').forEach(function (root) {
     var prompt = root.getAttribute('data-prompt') || '';
     var variant = root.getAttribute('data-variant');
-    var open = root.querySelector('.ai-solve-open');
     var copy = root.querySelector('.ai-solve-copy');
 
     // Показ — один раз, когда кнопка видна хотя бы наполовину.
@@ -60,20 +59,36 @@
       watcher.observe(root);
     }
 
+    // Что человек уже написал в поле задачи — в запрос, без номеров телефонов.
+    function task() {
+      var field = document.getElementById('freeformInput');
+      var text = field ? field.value.replace(/\+?\d[\d\s().-]{7,}\d/g, '').trim().slice(0, 1500) : '';
+      return text ? '\n\n' + root.getAttribute('data-task-label') + ':\n' + text : '';
+    }
+    function current() { return prompt + task(); }
+
     // Переход не останавливаем: его делает сама ссылка по нажатию человека, так телефон может открыть приложение.
-    open.addEventListener('click', function () {
-      track(root, 'ai_button_click');
-      track(root, 'ai_prompt_generated', { ai_variant: variant, ai_length: prompt.length });
-      copyText(prompt).then(function (ok) {
-        if (!ok) return;
-        track(root, 'ai_prompt_copied', { ai_via: 'open' });
-        say(root, root.getAttribute('data-opened'));
+    root.querySelectorAll('[data-assistant]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        var text = current(), name = link.getAttribute('data-assistant');
+        if (task() && link.getAttribute('data-prefill') === '1') {
+          var make = function (body) { var u = new URL(link.getAttribute('data-base')); u.searchParams.set('q', body); return u.toString(); };
+          var href = make(text);
+          link.href = href.length <= 12000 ? href : make((root.getAttribute('data-short') || prompt) + task());
+        }
+        track(root, 'ai_button_click', { ai_assistant: name });
+        track(root, 'ai_prompt_generated', { ai_variant: variant, ai_length: text.length, ai_assistant: name });
+        copyText(text).then(function (ok) {
+          if (!ok) return;
+          track(root, 'ai_prompt_copied', { ai_via: 'open', ai_assistant: name });
+          say(root, root.getAttribute('data-opened'));
+        });
+        track(root, 'ai_chatgpt_open_attempt', { ai_variant: variant, ai_assistant: name });
       });
-      track(root, 'ai_chatgpt_open_attempt', { ai_variant: variant });
     });
 
     copy.addEventListener('click', function () {
-      copyText(prompt).then(function (ok) {
+      copyText(current()).then(function (ok) {
         say(root, root.getAttribute(ok ? 'data-copied' : 'data-copy-failed'));
         if (ok) track(root, 'ai_prompt_copied', { ai_via: 'button' });
       });

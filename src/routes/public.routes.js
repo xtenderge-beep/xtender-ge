@@ -161,11 +161,17 @@ async function renderHome(req, res, locale, page, options = {}) {
   if (req.query.gpt === '1' && !options.draft) {
     const slug = servicePage ? servicePage.slug : page ? page.slug : '';
     const content = page && page.content && page.content[locale];
+    let aiCompanies = [];
+    try {
+      aiCompanies = [...await require('../services/companyPage.service').homeCards(locale), ...await require('../services/listing.service').homeCards(locale)]
+        .filter(c => !focusServices || (c.codes || []).some(code => focusServices.includes(code)));
+    } catch (err) { console.error('aiCompanies:', err.message); }
     const title = servicePage ? servicePage.h1 : content ? [content.title, content.accent].filter(Boolean).join(' ') : '';
     aiSolve = chatgptPrompt.build({
       base: getBaseUrl(), lang: locale, catalog: await assistantCatalog.getOrEmpty(), city: catalogCity,
       scenario: chatgptPrompt.scenarioFor(locale, { slug, title }),
       source: getBaseUrl() + localizedPath(locale, slug ? '/s/' + slug : '/'),
+      companies: aiCompanies,
     });
   }
 
@@ -380,7 +386,15 @@ router.get('/company/:slug', asyncHandler(async (req, res, next) => {
   if (!l) return next();
   res.set('Cache-Control', 'private, no-cache');
   const seo = buildSeo(lang, '/company/' + l.slug);
-  res.render('listing', { l, seo, langHref: code => seo.alternates[code] });
+  // Значки ассистентов на карточке — пока только по ?gpt=1, как на главной.
+  let ai = null;
+  if (req.query.gpt === '1') {
+    const services = l.items.map(i => i.title).join(', ');
+    ai = chatgptPrompt.build({ base: getBaseUrl(), lang, catalog: await assistantCatalog.getOrEmpty(), source: seo.canonical,
+      scenario: { ...chatgptPrompt.scenarioFor(lang, { slug: 'company-' + l.slug, title: `${l.name} — ${services}` }), id: 'company' },
+      companies: [{ name: l.name, services, href: new URL(seo.canonical).pathname, unconfirmed: true }] });
+  }
+  res.render('listing', { l, seo, ai, langHref: code => seo.alternates[code] });
 }));
 
 // Кнопки связи на карточке каталога: считаем нажатие и уводим в телефон / WhatsApp / Viber. Поиску не нужно.

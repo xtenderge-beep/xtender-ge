@@ -79,6 +79,7 @@
                 </div>
                 <p class="text-xs text-stone-500 mt-2"><%= k.contactNote %></p>
                 <% } %>
+                <% if (typeof ai !== 'undefined' && ai) { %><%- include('partials/ai-solve', { ai }) %><script src="/js/ai-solve.js" defer></script><% } %>
                 <% if (l.contacts) { %><p class="text-xs text-emerald-800 mt-3"><i class="fa-solid fa-phone w-4" aria-hidden="true"></i> <%= l.contacts %></p><% } %>
             </aside>
 

@@ -65,7 +65,7 @@ function startSite() {
 }
 
 const unescape = s => s.replace(/&#34;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const components = html => [...html.matchAll(/<div class="ai-solve" data-ai-solve data-scenario="([^"]*)" data-variant="([^"]*)" data-prompt="([^"]*)"[^>]*>\s*<a class="ai-solve-open" href="([^"]*)"/g)]
+const components = html => [...html.matchAll(/<div class="ai-solve" data-ai-solve data-scenario="([^"]*)" data-variant="([^"]*)" data-prompt="([^"]*)"[^>]*>[\s\S]*?<a class="ai-solve-open ai-solve-round" href="([^"]*)"/g)]
   .map(([, scenario, variant, prompt, href]) => ({ scenario, variant, prompt: unescape(prompt), href: unescape(href) }));
 
 (async () => {
@@ -101,7 +101,7 @@ const components = html => [...html.matchAll(/<div class="ai-solve" data-ai-solv
       assert.equal(url.origin + url.pathname, 'https://chatgpt.com/');
       assert.equal(url.searchParams.get('q'), item.prompt, 'в ChatGPT уходит тот же текст, что копируется');
     }
-    assert.ok(html.includes('Решить с ChatGPT') && html.includes('ChatGPT поможет разобраться в задаче, подобрать необходимые услуги и подготовить заявку исполнителям'));
+    assert.ok(html.includes('Спросить у своего ИИ') && ['chatgpt', 'gemini', 'grok', 'claude'].every(id => html.includes(`data-assistant="${id}"`)));
     assert.ok(html.includes('href="/ru/s/mushebi-tbilisi?gpt=1"') && html.includes('href="/ru/s/samsheneblo-nagvis-gatana?gpt=1"'), 'ссылки на настоящие страницы');
 
     // 3. Запрос: контекст страницы, правила, инструкция из того же источника, что /llms.txt.
@@ -132,7 +132,7 @@ const components = html => [...html.matchAll(/<div class="ai-solve" data-ai-solv
     // 4. Грузинская страница: тексты по-грузински, инструкция по-английски с грузинскими названиями услуг.
     html = await (await get('/chatgpt?lang=ka')).text();
     const ka = components(html);
-    assert.ok(html.includes('გადაწყვიტეთ ChatGPT-ით'));
+    assert.ok(html.includes('ჰკითხეთ თქვენს AI-ს'));
     assert.ok(ka[2].prompt.includes('- თემა: მუშების პოვნა.') && ka[2].prompt.includes('- ადგილი: თბილისი, საქართველო.'));
     assert.ok(ka[2].prompt.includes('lang=ka&cats=CODES') && ka[2].prompt.includes('movers (Movers / მუშები)'));
     assert.ok(ka.every(item => item.href.length <= chatgptPrompt.MAX_URL), 'грузинский запрос помещается в адрес');
