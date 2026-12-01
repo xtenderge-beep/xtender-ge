@@ -1047,3 +1047,16 @@ body.signup-compose-active .provider-focus-promo{display:none}
 @media (min-width:768px) { .home-sectors-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .home-companies { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 .home-company-note { font-size:12px; color:#a8a29e; }
 @media (max-width:767px) { .home-companies { grid-template-columns:none; grid-template-rows:repeat(2,auto); grid-auto-flow:column; grid-auto-columns:minmax(150px,46%); overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:6px; } .home-company { scroll-snap-align:start; } }
+.home-why { display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 22px; padding:0; list-style:none; font-size:14px; font-weight:650; color:#1c1917; }
+.home-why i { margin-right:6px; color:var(--home-green); }
+.home-sectors h2 { margin:0 0 12px; }
+.home-choose { margin:22px 0 10px; font-size:15px; font-weight:650; color:#57534e; }
+.home-jump { display:flex; flex-wrap:wrap; gap:8px; }
+.home-jump a { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border:1px solid var(--home-green); border-radius:12px; background:#fff; font-size:14px; font-weight:700; color:var(--home-green); }
+.home-sectors .home-kind { margin:28px 0 2px; scroll-margin-top:76px; }
+.home-filter { display:flex; gap:8px; margin:0 0 12px; overflow-x:auto; }
+.home-filter button { flex:none; min-height:40px; padding:6px 14px; border:1px solid var(--home-line); border-radius:999px; background:#fff; font:inherit; font-size:14px; font-weight:650; }
+.home-filter button[aria-pressed="true"] { background:var(--home-green); border-color:var(--home-green); color:#fff; }
+.home-company[hidden] { display:none; }
+.catalog-card-kind { margin-top:2px; font-size:12px; color:#78716c; }
+.catalog-card-kind.is-company { color:var(--home-green); font-weight:700; }

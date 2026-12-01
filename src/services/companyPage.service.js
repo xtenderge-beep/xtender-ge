@@ -249,7 +249,7 @@ async function homeCards(lang, limit = 12) {
     const services = (await pool.query('SELECT service_type FROM master_services WHERE master_id = $1 ORDER BY id', [m.id])).rows.map(r => r.service_type);
     const ratings = (await approvedReviews(m.id, slug)).map(r => Number(r.rating)).filter(Boolean);
     out.push({ name: require('../config/providerName').resolve(m) || m.name, href: localizedPath(lang, '/company/' + slug), logo: LOGOS[slug] || null,
-      services: services.filter(c => copy.services[c]).map(c => copy.services[c][0]).join(' · '), n: ratings.length,
+      codes: services, services: services.filter(c => copy.services[c]).map(c => copy.services[c][0]).join(' · '), n: ratings.length,
       avg: ratings.length ? Math.round(ratings.reduce((a, b) => a + b, 0) / ratings.length * 10) / 10 : null });
   }
   return out.sort((a, b) => b.n - a.n || Number(!!b.logo) - Number(!!a.logo) || a.name.localeCompare(b.name)).slice(0, limit);

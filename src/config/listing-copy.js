@@ -19,7 +19,7 @@ module.exports = {
     formContact: 'თქვენი ტელეფონი', formNote: 'კომენტარი (არასავალდებულო)', formSend: 'გაგზავნა',
     removeDone: 'მივიღეთ. დაგიკავშირდებით და წავშლით გვერდს.', claimDone: 'მივიღეთ. დაგირეკავთ კომპანიის ნომერზე.', formError: 'ჩაწერეთ ტელეფონის ნომერი.',
     similarTitle: 'სხვა კომპანიები', compareLink: 'ყველა კომპანია და ფასი',
-    seoTitle: (name, label) => `${name}${label ? ': ' + label : ''} თბილისში — ფასები, ტელეფონი | xtender.ge`,
+    seoTitle: (name, label) => `${name}${label ? ': ' + label : ''} თბილისში — ფასები, კონტაქტი | xtender.ge`,
     seoDescription: (name, label, price) => `${name} — ${label} თბილისში.${price ? ' ფასი ' + price + '.' : ''} სამუშაო საათები, ტრანსპორტი, რაიონები.`,
     summary: ({ name, label, price, hours, areas }) => `${name} — ${label} თბილისში.${price ? ` ფასი ${price}.` : ''}${hours ? ` ${hours}.` : ''}${areas ? ` მუშაობს: ${areas}.` : ''}`,
     faq: ({ name, label, prices, hours, areas, extras }) => [
@@ -64,7 +64,7 @@ module.exports = {
     formContact: 'Ваш телефон', formNote: 'Комментарий (необязательно)', formSend: 'Отправить',
     removeDone: 'Получили. Свяжемся с вами и удалим страницу.', claimDone: 'Получили. Позвоним на номер компании.', formError: 'Укажите номер телефона.',
     similarTitle: 'Другие компании', compareLink: 'Все компании и цены',
-    seoTitle: (name, label) => `${name}${label ? ': ' + label : ''} в Тбилиси — цены, телефон | xtender.ge`,
+    seoTitle: (name, label) => `${name}${label ? ': ' + label : ''} в Тбилиси — цены, контакты | xtender.ge`,
     seoDescription: (name, label, price) => `${name} — ${label} в Тбилиси.${price ? ' Цена ' + price + '.' : ''} Часы работы, транспорт, районы.`,
     summary: ({ name, label, price, hours, areas }) => `${name} — ${label} в Тбилиси.${price ? ` Цена ${price}.` : ''}${hours ? ` ${hours}.` : ''}${areas ? ` Работает: ${areas}.` : ''}`,
     faq: ({ name, label, prices, hours, areas, extras }) => [
@@ -109,7 +109,7 @@ module.exports = {
     formContact: 'Your phone', formNote: 'Comment (optional)', formSend: 'Send',
     removeDone: 'Received. We will contact you and remove the page.', claimDone: 'Received. We will call the company number.', formError: 'Enter a phone number.',
     similarTitle: 'Other companies', compareLink: 'All companies and prices',
-    seoTitle: (name, label) => `${name}${label ? ': ' + label : ''} in Tbilisi — prices, phone | xtender.ge`,
+    seoTitle: (name, label) => `${name}${label ? ': ' + label : ''} in Tbilisi — prices, contacts | xtender.ge`,
     seoDescription: (name, label, price) => `${name} — ${label} in Tbilisi.${price ? ' Price ' + price + '.' : ''} Opening hours, vehicles, areas.`,
     summary: ({ name, label, price, hours, areas }) => `${name} — ${label} in Tbilisi.${price ? ` Price ${price}.` : ''}${hours ? ` ${hours}.` : ''}${areas ? ` Works in: ${areas}.` : ''}`,
     faq: ({ name, label, prices, hours, areas, extras }) => [

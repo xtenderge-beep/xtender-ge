@@ -1,22 +1,45 @@
-<%# Разделы главной и подтверждённые компании (config/home-sectors-copy.js). Число 0 не показываем, компаний нет — блока нет. %>
+<%# Разделы главной (config/home-sectors-copy.js): чем полезна заявка, услуги, затем выбор — компании или частные исполнители.
+    Число 0 не показываем, компаний нет — блока нет. Фильтр компаний — без перезагрузки. %>
 <section class="home-sectors" aria-labelledby="home-sectors-title">
+  <ul class="home-why"><% sectors.copy.why.forEach(function (w) { %><li><i class="fa-solid fa-check" aria-hidden="true"></i><%= w %></li><% }); %></ul>
   <h2 id="home-sectors-title"><%= sectors.copy.title %></h2>
-  <p class="home-sectors-text"><%= sectors.copy.text %></p>
   <div class="home-sectors-grid">
     <% sectors.items.forEach(function (s) { %>
     <a class="home-sector" href="<%= s.href %>"><i class="fa-solid <%= s.icon %>" aria-hidden="true"></i><span class="home-sector-body"><b><%= s.title %></b><span><%= s.text %></span><% if (s.count) { %><em><%= sectors.copy.count(s.count) %></em><% } %></span></a>
     <% }); %>
   </div>
+  <p class="home-choose"><%= sectors.copy.choose %></p>
+  <div class="home-jump">
+    <% if (sectors.companies.length) { %><a href="#home-companies"><i class="fa-solid fa-address-book" aria-hidden="true"></i><%= sectors.copy.companies %> <b><%= sectors.companies.length %></b></a><% } %>
+    <a href="#home-people"><i class="fa-solid fa-people-carry-box" aria-hidden="true"></i><%= sectors.copy.people %><% if (sectors.people) { %> <b><%= sectors.people %></b><% } %></a>
+  </div>
   <% if (sectors.companies.length) { %>
-  <h3><%= sectors.copy.companies %></h3>
+  <h2 id="home-companies" class="home-kind"><%= sectors.copy.companies %></h2>
+  <p class="home-sectors-text"><%= sectors.copy.companiesText %></p>
+  <div class="home-filter" role="group" aria-label="<%= sectors.copy.companies %>">
+    <button type="button" data-company-filter="" aria-pressed="true"><%= sectors.copy.all %> <%= sectors.companies.length %></button>
+    <% ['van', 'movers', 'junk'].forEach(function (key) { const n = sectors.companies.filter(c => (c.codes || []).includes(key)).length; if (n) { %><button type="button" data-company-filter="<%= key %>" aria-pressed="false"><%= sectors.copy.short[key] %> <%= n %></button><% } }); %>
+  </div>
   <div class="home-companies">
     <% sectors.companies.forEach(function (c) { %>
-    <a class="home-company" href="<%= c.href %>">
+    <a class="home-company" href="<%= c.href %>" data-codes="<%= (c.codes || []).join(' ') %>">
       <span class="home-company-logo<%= c.logo && c.logo.dark ? ' is-dark' : '' %>"><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= c.name.slice(0, 1).toUpperCase() %><% } %></span>
       <b><%= c.name %></b><span><%= c.services %></span><% if (c.unconfirmed) { %><span class="home-company-note"><%= sectors.copy.unconfirmed %></span><% } %><% if (c.avg) { %><span>★ <%= c.avg %> · <%= c.n %></span><% } %><em><%= sectors.copy.open %> →</em>
     </a>
     <% }); %>
   </div>
+  <script>
+  document.querySelectorAll('[data-company-filter]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var key = b.getAttribute('data-company-filter');
+      document.querySelectorAll('[data-company-filter]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.querySelectorAll('.home-company').forEach(function (c) { c.hidden = Boolean(key) && c.getAttribute('data-codes').split(' ').indexOf(key) < 0; });
+      var row = document.querySelector('.home-companies'); if (row) row.scrollLeft = 0;
+    });
+  });
+  </script>
   <% } %>
   <a class="home-sectors-join" href="<%= sectors.joinHref %>"><%= sectors.copy.join %> →</a>
+  <h2 id="home-people" class="home-kind"><%= sectors.copy.people %></h2>
+  <p class="home-sectors-text"><%= sectors.copy.peopleText %></p>
 </section>

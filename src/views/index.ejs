@@ -614,6 +614,7 @@
                                                   <% } %>
                                               </div>
                                               <p class="catalog-card-category"><%= group.label %></p>
+                                              <% { const kinds = typeof kindCopy !== 'undefined' ? kindCopy : null; if (kinds) { %><p class="catalog-card-kind<%= master.isCompany ? ' is-company' : '' %>"><%= master.isCompany ? kinds.companyBadge : kinds.personBadge %></p><% } } %>
 
                                               <% if (master.reviews.length) { %>
                                                 <button type="button" class="review-toggle mt-1 flex items-center gap-1.5 text-xs">

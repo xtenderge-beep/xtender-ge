@@ -203,6 +203,11 @@ async function renderHome(req, res, locale, page, options = {}) {
     });
   }
 
+  // Компания или частный исполнитель: у компании своя страница /company/<slug>.
+  try {
+    const own = new Set((await require('../config/db').query('SELECT id FROM masters WHERE public_slug IS NOT NULL')).rows.map(r => r.id));
+    masters.forEach(m => { m.isCompany = own.has(m.id); });
+  } catch (err) { console.error('isCompany:', err.message); }
   // Разделы главной: только на самой главной (не на страницах задач, услуг и черновиков).
   let sectors = null;
   if (options.simple && !page && !servicePage && !options.draft) {
@@ -212,7 +217,7 @@ async function renderHome(req, res, locale, page, options = {}) {
       const confirmed = await require('../services/companyPage.service').homeCards(locale);
       companies = [...confirmed, ...await require('../services/listing.service').homeCards(locale)];
     } catch (err) { console.error('homeCards:', err.message); }
-    sectors = { copy, companies, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
+    sectors = { copy, companies, people: masters.filter(m => !m.isCompany).length, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
       const slug = cityPages.find(item => item.indexable && item.category.slug === key)?.slug;
       return { icon: icons[key], title: copy.items[key][0], text: copy.items[key][1], count: masters.filter(m => servesKey(m, key)).length,
         href: slug ? localizedPath(locale, '/s/' + slug) : '#masters-section' };
@@ -221,6 +226,7 @@ async function renderHome(req, res, locale, page, options = {}) {
 
   res.render('index', {
     sectors,
+    kindCopy: options.simple ? require('../config/home-sectors-copy')[locale] : null,
     consent: await consentService.bundle('client', locale),
     landing: page ? await landingPages.view(page, locale, catalogCity?.id) : null,
     landingLinks,
@@ -380,14 +386,26 @@ router.get('/company/:slug', asyncHandler(async (req, res, next) => {
 // Кнопки связи на карточке каталога: считаем нажатие и уводим в телефон / WhatsApp / Viber. Поиску не нужно.
 const listings = require('../services/listing.service');
 // Кука xv — метка браузера: кто связался с компанией с её карточки, тот может оставить отзыв (не номер и не имя).
-router.get('/go/:slug/:channel', asyncHandler(async (req, res, next) => {
+router.get('/go/:slug/:channel', (req, res, next) => {
+  // Прежние прямые ссылки: номер теперь открывается на странице компании после кода из SMS.
+  if (!/^[a-z0-9-]{1,80}$/.test(req.params.slug)) return next();
+  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+  res.redirect(302, localizedPath(normalizeLang(req.params.locale), '/company/' + req.params.slug) + '#contact');
+});
+const LISTING_CONTACTS_PER_HOUR = 20;
+router.post('/company/:slug/contact', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const phone = await require('../services/catalogSession.service').getPhone(req);
+  if (!phone) return res.json({ success: false, needsVerification: true });
+  const redis = require('../config/redis'), key = `listing_contact_limit:${phone}`, count = await redis.incr(key);
+  if (count === 1) await redis.expire(key, 3600);
+  if (count > LISTING_CONTACTS_PER_HOUR) return res.status(429).json({ success: false });
   let visitor = /^[a-f0-9]{32}$/.test(req.cookies?.xv || '') ? req.cookies.xv : null;
   if (!visitor) visitor = require('crypto').randomBytes(16).toString('hex');
-  const href = await listings.click(req.params.slug, req.params.channel, normalizeLang(req.params.locale), visitor);
-  if (!href) return next();
+  const result = await listings.contact(req.params.slug, req.body?.channel, normalizeLang(req.params.locale), visitor);
+  if (!result) return res.status(404).json({ success: false });
   res.cookie('xv', visitor, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 365 * 24 * 3600 * 1000 });
-  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
-  res.redirect(302, href);
+  res.json({ success: true, href: result.href, phone: result.phone });
 }));
 // Отзыв с карточки каталога: нужен номер, подтверждённый кодом (сессия каталога, /api/catalog/otp/*), и нажатие
 // кнопки связи с этой карточки в этом браузере. Публикует модератор кнопкой в Telegram.

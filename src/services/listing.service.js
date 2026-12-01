@@ -175,7 +175,8 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
   const review = reviewsModel(reviews, copy, lang);
   return {
     lang, copy, name, slug, items, label, prices, hours, areas, extras, vehicles, experience: experience(facts, lang), from, checked,
-    phone: formattedPhone(row.phone), channels, crumbs, similar,
+    // Номер целиком на страницу не попадает: открывается после кода из SMS (contact).
+    phone: require('../config/catalogContacts').maskedPhone(row.phone), channels, crumbs, similar,
     indexable: isIndexable(facts, review.n),
     open: openStatus(facts.hours, copy, lang, now),
     priceContext: context ? copy.priceContext(context) : '',
@@ -232,6 +233,7 @@ async function bySlug(slug, lang, { visitor = null, now = new Date() } = {}) {
   const reviews = (await pool.query("SELECT * FROM listing_reviews WHERE prospect_id = $1 AND status = 'approved' ORDER BY created_at DESC LIMIT 50", [row.id])).rows;
   const card = model(row, lang, { similar, now, context, contacts, reviews, canReview: await contacted(row.id, visitor) });
   card.logo = LOGOS[row.slug] || null;
+  card.contactCopy = require('../config/company-contact-copy')[lang];
   return card;
 }
 
@@ -247,7 +249,7 @@ async function forServices(services, lang) {
   return sortRows((await visibleRows()).filter(r => sharesService(r, services))).map(r => {
     const m = model(r, lang);
     return { name: m.name, href: localizedPath(lang, '/company/' + r.slug), from: m.from, hours: m.hours, more: [...m.extras, ...m.vehicles].slice(0, 3).join(', '),
-      phone: m.phone, call: m.channels[0].href, indexable: m.indexable };
+      indexable: m.indexable };
   });
 }
 
@@ -266,6 +268,13 @@ async function click(slug, channel, lang, visitor = null) {
   if (!href) return null;
   await pool.query('INSERT INTO listing_clicks (prospect_id, channel, page, visitor) VALUES ($1, $2, $3, $4)', [row.id, channel, 'company', visitor && VISITOR_RE.test(visitor) ? visitor : null]);
   return href;
+}
+
+// Номер компании после кода из SMS (сессия каталога): записывает обращение и отдаёт номер и ссылку для звонка.
+async function contact(slug, channel, lang, visitor) {
+  const row = await rowBySlug(slug);
+  const href = row && await click(slug, channel, lang, visitor);
+  return href ? { href, phone: formattedPhone(row.phone) } : null;
 }
 
 // Отзыв с карточки: только от того, кто связался с компанией кнопкой на ней (visitor) и подтвердил номер кодом (phone —
@@ -377,4 +386,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

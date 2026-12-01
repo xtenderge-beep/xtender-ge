@@ -53,7 +53,7 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.equal(ka.prices[0].value, '80 ₾-დან'); assert.equal(en.hours, '24/7, every day');
   assert.deepEqual(ru.areas, ['все районы Тбилиси', 'Рустави']); assert.deepEqual(ru.vehicles, ['грузовик, до 5 т']);
   assert.deepEqual(ru.experience, ['8 лет опыта']);
-  assert.equal(ru.phone, '+995 599 11 12 22');
+  assert.equal(ru.phone, '+995 599 11 •• ••', 'номер скрыт до кода из SMS');
   assert.deepEqual(ru.channels.map(c => c.href), ['/ru/go/gadazide-brm/call', '/ru/go/gadazide-brm/whatsapp']);
   assert.ok(ru.unconfirmed.includes('21 ноября 2026'), ru.unconfirmed);
   assert.equal(ru.summary, 'Gadazide-BRM — грузчики, перевозка на машине в Тбилиси. Цена от 80 ₾. Круглосуточно, без выходных. Работает: все районы Тбилиси, Рустави.');
@@ -70,8 +70,8 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   const seo = buildSeo('ru', '/company/gadazide-brm');
   const html = await render('listing.ejs', { l: ru, seo, langHref: code => seo.alternates[code] });
   assert.ok(html.includes('<link rel="canonical" href="https://xtender.ge/ru/company/gadazide-brm">'));
-  assert.ok(html.includes('"@type":"MovingCompany"') && html.includes('"telephone":"+995599111222"') && html.includes('"@type":"FAQPage"'));
-  assert.ok(html.includes(ru.unconfirmed) && html.includes('Это ваша компания?') && html.includes('data-channel="whatsapp"'));
+  assert.ok(html.includes('"@type":"MovingCompany"') && !html.includes('599111222') && !html.includes('11 12 22') && html.includes('"@type":"FAQPage"'));
+  assert.ok(html.includes(ru.unconfirmed) && html.includes('Это ваша компания?') && html.includes('data-contact="whatsapp"'));
   assert.ok(!html.includes('gadazide-brm.ge/'), 'ссылки на сайт компании нет');
   const thinHtml = await render('listing.ejs', { l: thin, seo: buildSeo('ru', '/company/gatana'), langHref: () => '#' });
   assert.ok(thinHtml.includes('noindex') && !thinHtml.includes('rel="canonical"') && !thinHtml.includes('application/ld+json'));
@@ -107,7 +107,7 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   const express = require('express');
   const app = express();
   app.set('view engine', 'ejs'); app.set('views', path.join(__dirname, '../src/views'));
-  app.use(express.json());
+  app.use(express.json()); app.use(require('cookie-parser')());
   app.use((req, res, next) => { const i18n = require('../src/config/i18n'); req.lang = 'ru'; res.locals.lang = 'ru'; res.locals.t = i18n.translate('ru'); res.locals.currentPath = req.path; next(); });
   app.use('/', require('../src/routes/public.routes')); app.use('/:locale(ru|en)', require('../src/routes/public.routes'));
   const server = app.listen(0); const base = `http://127.0.0.1:${server.address().port}`;
@@ -115,7 +115,11 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
     const page = await fetch(base + '/ru/company/gadazide-brm');
     assert.equal(page.status, 200); assert.ok((await page.text()).includes('<h1 class="text-xl font-black tracking-tight text-stone-900 break-words">Gadazide-BRM</h1>'));
     const go = await fetch(base + '/ru/go/gadazide-brm/call', { redirect: 'manual' });
-    assert.equal(go.status, 302); assert.equal(go.headers.get('location'), 'tel:+995599111222'); assert.match(go.headers.get('x-robots-tag'), /noindex/);
+    assert.equal(go.status, 302); assert.equal(go.headers.get('location'), '/ru/company/gadazide-brm#contact'); assert.match(go.headers.get('x-robots-tag'), /noindex/);
+    const ask = cookie => fetch(base + '/ru/company/gadazide-brm/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify({ channel: 'call' }) });
+    assert.deepEqual(await (await ask()).json(), { success: false, needsVerification: true }, 'без кода номер не отдаём');
+    const token = await require('../src/services/catalogSession.service').create('+995555000222');
+    assert.deepEqual(await (await ask('catalog_verified=' + token)).json(), { success: true, href: 'tel:+995599111222', phone: '+995 599 11 12 22' });
     const claim = await fetch(base + '/ru/company/gadazide-brm/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'claim', contact: '599000777' }) });
     assert.deepEqual(await claim.json(), { success: true });
     assert.equal((await pool.query("SELECT kind FROM listing_requests ORDER BY id DESC LIMIT 1")).rows[0].kind, 'claim');

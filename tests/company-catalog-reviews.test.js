@@ -102,7 +102,8 @@ const { buildSeo } = require('../src/config/seo');
   app.use('/', require('../src/routes/public.routes')); app.use('/:locale(ru|en)', require('../src/routes/public.routes'));
   const server = app.listen(0); const base = `http://127.0.0.1:${server.address().port}`;
   try {
-    const go = await fetch(base + '/ru/go/b/call', { redirect: 'manual' });
+    const opened = await require('../src/services/catalogSession.service').create('+995555000333');
+    const go = await fetch(base + '/ru/company/b/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: `catalog_verified=${opened}` }, body: JSON.stringify({ channel: 'call' }) });
     const cookie = go.headers.get('set-cookie').match(/xv=([a-f0-9]{32})/)[1];
     const send = (headers) => fetch(base + '/ru/company/b/review', { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify({ rating: 5, price_match: 'yes' }) });
     assert.equal((await send({ Cookie: `xv=${cookie}` })).status, 401, 'нужен код из SMS');

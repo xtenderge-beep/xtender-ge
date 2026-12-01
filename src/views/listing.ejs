@@ -14,7 +14,6 @@
       { '@type': 'BreadcrumbList', itemListElement: l.crumbs.map((b, n) => ({ '@type': 'ListItem', position: n + 1, name: b.name, item: origin + b.href })) },
       { '@type': l.items.some(i => ['movers', 'van'].includes(i.code)) ? 'MovingCompany' : 'LocalBusiness',
         name: l.name, description: l.summary, url: seo.canonical,
-        ...(l.phone ? { telephone: l.phone.replace(/\s/g, '') } : {}),
         areaServed: [l.copy.area, ...l.areas],
         ...(l.from ? { priceRange: l.from } : {}),
         makesOffer: l.prices.map(p => ({ '@type': 'Offer', name: p.label, description: p.value, priceCurrency: 'GEL' })),
@@ -58,13 +57,25 @@
                 <% if (l.open) { %><p class="mt-3 text-sm font-bold <%= l.open.open ? 'text-emerald-700' : 'text-stone-500' %>" data-open><span class="inline-block w-2 h-2 rounded-full mr-1 <%= l.open.open ? 'bg-emerald-500' : 'bg-stone-400' %>" aria-hidden="true"></span><%= l.open.text %></p><% } %>
                 <p class="text-sm text-stone-700 mt-3" data-summary><%= l.summary %></p>
                 <% if (l.phone) { %>
-                <p class="mt-4 text-lg font-black text-stone-900 tracking-wide"><%= l.phone %></p>
+                <div id="contact" class="scroll-mt-20">
+                <p class="mt-4 text-lg font-black text-stone-900 tracking-wide" data-phone><%= l.phone %></p>
+                <p class="text-xs text-stone-500"><%= l.contactCopy.kind %></p>
                 <div class="mt-2 grid gap-2">
                     <% l.channels.forEach(ch => { %>
-                    <a href="<%= ch.href %>" rel="nofollow" data-channel="<%= ch.channel %>" class="flex justify-center items-center gap-2 px-4 py-3 rounded-xl font-bold text-sm <%= ch.channel === 'call' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'border border-stone-300 hover:border-emerald-500 text-stone-800' %>">
+                    <button type="button" data-contact="<%= ch.channel %>" class="flex justify-center items-center gap-2 px-4 py-3 rounded-xl font-bold text-sm <%= ch.channel === 'call' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'border border-stone-300 hover:border-emerald-500 text-stone-800' %>">
                         <i class="<%= ch.channel === 'call' ? 'fa-solid fa-phone' : ch.channel === 'whatsapp' ? 'fa-brands fa-whatsapp' : 'fa-brands fa-viber' %>" aria-hidden="true"></i><%= ch.label %>
-                    </a>
+                    </button>
                     <% }); %>
+                </div>
+                <div id="unlock" hidden class="mt-3 p-3 rounded-xl bg-stone-50 space-y-2 text-sm">
+                    <p class="text-xs text-stone-600"><%= l.contactCopy.whyCode %></p>
+                    <label class="block"><span class="font-bold text-stone-800"><%= l.contactCopy.phone %></span><input name="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
+                    <button type="button" data-ccode class="px-4 py-2 rounded-xl border border-stone-300 font-bold"><%= l.contactCopy.getCode %></button>
+                    <div data-crow hidden class="space-y-2"><label class="block"><span class="font-bold text-stone-800"><%= l.contactCopy.code %></span><input name="ccode" inputmode="numeric" autocomplete="one-time-code" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
+                    <button type="button" data-cverify class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold"><%= l.contactCopy.open %></button></div>
+                    <p data-cresult role="status"></p>
+                </div>
+                <ul style="margin-top:12px;font-size:13px;color:#44403c;line-height:1.7"><% l.contactCopy.why.forEach(w => { %><li>✓ <%= w %></li><% }); %></ul>
                 </div>
                 <p class="text-xs text-stone-500 mt-2"><%= k.contactNote %></p>
                 <% } %>
@@ -184,9 +195,30 @@
     </main>
     <% if (l.phone) { %>
     <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3">
-        <a href="<%= l.channels[0].href %>" rel="nofollow" class="flex justify-center items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %> · <%= l.phone %></a>
+        <button type="button" data-contact="call" class="w-full flex justify-center items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
     </div>
     <% } %>
+    <% if (l.phone) { %><script>
+    (function () {
+        var ERR = <%- JSON.stringify(l.contactCopy.error).replace(/</g, '\\u003c') %>, box = document.getElementById('unlock'), out = box.querySelector('[data-cresult]'), then = null;
+        function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) { return res.json(); }); }
+        function phone() { var v = box.querySelector('[name=cphone]').value, d = v.replace(/\D/g, ''); return d.length === 9 ? '+995' + d : d.length === 12 && d.indexOf('995') === 0 ? '+' + d : v; }
+        function reveal(channel) {
+            post(location.pathname.replace(/\/$/, '') + '/contact', { channel: channel }).then(function (d) {
+                if (d.needsVerification) { then = function () { reveal(channel); }; box.hidden = false; box.scrollIntoView({ block: 'center' }); box.querySelector('[name=cphone]').focus(); return; }
+                if (!d.success) { box.hidden = false; out.textContent = ERR; return; }
+                box.hidden = true; document.querySelector('[data-phone]').textContent = d.phone; location.href = d.href;
+            }).catch(function () { box.hidden = false; out.textContent = ERR; });
+        }
+        document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', function () { reveal(b.getAttribute('data-contact')); }); });
+        box.querySelector('[data-ccode]').addEventListener('click', function () {
+            post('/api/catalog/otp/send', { phone: phone() }).then(function (d) { if (d.success) { box.querySelector('[data-crow]').hidden = false; box.querySelector('[name=ccode]').focus(); out.textContent = ''; } else out.textContent = d.message || ERR; }).catch(function () { out.textContent = ERR; });
+        });
+        box.querySelector('[data-cverify]').addEventListener('click', function () {
+            post('/api/catalog/otp/verify', { phone: phone(), code: box.querySelector('[name=ccode]').value }).then(function (d) { if (!d.success) { out.textContent = d.message || ERR; return; } out.textContent = ''; if (then) then(); }).catch(function () { out.textContent = ERR; });
+        });
+    })();
+    </script><% } %>
     <script>
     (function () {
         var form = document.getElementById('ownerForm'), kind = null;
