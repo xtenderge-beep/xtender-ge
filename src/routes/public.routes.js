@@ -258,7 +258,7 @@ async function renderHome(req, res, locale, page, options = {}) {
     clientStrings: clientStrings(locale),
     catalogGroups: await categoryService.catalogGroups(locale),
     // Таблица «Компании и цены» (каталог компаний, docs/company-catalog.md) — на страницах услуг и задач Тбилиси.
-    listingTable: (servicePage || page) && focusServices && catalogCity?.slug === 'tbilisi' ? await listings.forServices(focusServices, locale) : [],
+    listingTable: (servicePage || page) && focusServices && catalogCity?.slug === 'tbilisi' ? await listings.forPage(servicePage ? servicePage.slug : page.slug, focusServices, locale) : [],
     listingCopy: require('../config/listing-copy')[locale] || require('../config/listing-copy').ka,
     catalogServiceConfig: await categoryService.configForView(locale),
     simpleHome: Boolean(options.simple),

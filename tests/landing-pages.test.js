@@ -76,6 +76,8 @@ function startSite() {
 
 (async () => {
   // 1. Начальные страницы пишутся один раз; удаление и правки администратора остаются в силе.
+  // Вторая волна (2026-12-02) проверяется в company-listings-seed.test.js; здесь — только первые три.
+  await require('../src/services/settings.service').setSetting('landing_pages_seeded_2', '1');
   let pages = await landingPages.list();
   assert.deepEqual(pages.map(page => page.slug), ['avejis-gadazidva', 'tvirtis-gadazidva', 'samsheneblo-nagvis-gatana']);
   assert.deepEqual(pages.map(page => page.categories), [['movers', 'transport'], ['transport'], ['junk']]);

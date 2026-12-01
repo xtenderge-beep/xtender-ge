@@ -16,6 +16,7 @@ const LANG_NAMES = { ka: 'грузинском', ru: 'русском', en: 'ан
 const MIN_GROUP = 5;
 const SEEDED_KEY = 'landing_pages_seeded';
 const QUERY_KEY = 'landing_query_words_added';
+const SECOND_KEY = 'landing_pages_seeded_2';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Поля текста на одном языке и их предельная длина.
@@ -54,6 +55,15 @@ function ensureSeeded() {
           [page.slug, page.admin_name, JSON.stringify(page.categories), JSON.stringify(page.content), page.sort_order]);
       }
       await settingsService.setSetting(SEEDED_KEY, '1');
+    }
+    if (!(await settingsService.getSetting(SECOND_KEY))) {
+      for (const page of seed.second) {
+        await pool.query(
+          `INSERT INTO landing_pages (slug, admin_name, categories, content, sort_order) VALUES ($1, $2, $3::jsonb, $4::jsonb, $5)
+           ON CONFLICT (slug) DO NOTHING`,
+          [page.slug, page.admin_name, JSON.stringify(page.categories), JSON.stringify(page.content), page.sort_order]);
+      }
+      await settingsService.setSetting(SECOND_KEY, '1');
     }
     // Слова запроса под заголовком появились позже самих страниц (2026-10-09). В начальную страницу,
     // созданную до них, они дописываются один раз и только в пустое поле: правка администратора остаётся.

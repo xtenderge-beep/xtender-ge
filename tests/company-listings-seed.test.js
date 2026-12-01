@@ -53,6 +53,16 @@ function site(port) {
     assert.ok(!page.html.includes('ნომერი დადასტურებულია SMS') || p, 'нет отметки «номер подтверждён»');
   }
   assert.equal((await get('/company/litex')).status, 404);
+  // Страницы услуг второй волны: три языка, своя таблица компаний.
+  for (const [slug, min, name] of [['gadazidva-tbilisi-batumi', 3, 'Gadaitane'], ['remontis-shemdgomi-dasuptaveba', 3, 'SmartCleaner'], ['avejis-qimtsmenda', 3, 'Cleanservice']]) for (const p of ['', '/ru', '/en']) {
+    const r = await get(p + '/s/' + slug);
+    assert.equal(r.status, 200, p + '/s/' + slug);
+    const table = r.html.slice(r.html.indexOf('listing-table'), r.html.indexOf('</table>', r.html.indexOf('listing-table')));
+    assert.ok((table.match(/\/company\//g) || []).length >= min && table.includes(name), slug + ' таблица');
+    assert.equal((r.html.match(/<h1/g) || []).length, 1);
+    assert.ok(!/name="robots"[^>]*noindex/.test(r.html), 'открыта поиску');
+  }
+  assert.ok((await get('/sitemap.xml')).html.includes('/s/gadazidva-tbilisi-batumi'));
   console.log('company-listings-seed: ok');
   if (!process.env.KEEP) { server.close(); process.exit(0); }
 })().catch(e => { console.error(e); process.exit(1); });

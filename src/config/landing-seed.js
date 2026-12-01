@@ -42,7 +42,7 @@ const page = (slug, admin_name, categories, sort_order, content) => ({
   }])),
 });
 
-module.exports = [
+const base = [
   page('avejis-gadazidva', 'Мебель и переезд', ['movers', 'transport'], 10, {
     ka: {
       title: 'ავეჯის გადაზიდვა', accent: 'თბილისში',
@@ -306,3 +306,110 @@ You agree on the cost with the provider, and it differs from one provider to ano
     },
   }),
 ];
+
+// Вторая волна (владелец 2026-12-02): услуги, под которые в каталоге есть не меньше трёх компаний (landing-companies.js).
+// Записывается один раз под своей отметкой. Грузинские статьи выключены, пока носитель не вычитал, как и у первых.
+const second = [
+  page("gadazidva-tbilisi-batumi", "Переезд Тбилиси — Батуми", ["movers", "transport"], 40, {
+  "ka": {
+    "title": "ავეჯის გადაზიდვა თბილისი–ბათუმი",
+    "accent": "",
+    "post": "დადეთ პოსტი [{count} მუშისა და მძღოლის] ჯგუფში",
+    "post_plain": "დადეთ პოსტი [მუშებისა და მძღოლების] ჯგუფში",
+    "placeholder": "მაგალითად: დივანი, მაცივარი და 15 ყუთი, ვაკე → ბათუმი, შაბათს.",
+    "seo_title": "ავეჯის გადაზიდვა თბილისი–ბათუმი — კომპანიები | xtender.ge",
+    "seo_description": "კომპანიები, რომლებიც საკუთარ საიტზე ბათუმს მიუთითებენ. აღწერეთ გადაზიდვა ერთხელ ან აირჩიეთ კომპანია. განაცხადი უფასოა.",
+    "article": "\n## რა დააზუსტოთ ქალაქთაშორის გადაზიდვამდე\n- ცალკე მანქანაა თუ თქვენი ნივთები სხვის ტვირთთან ერთად მიდის.\n- ვინ ტვირთავს თბილისში და ვინ ცლის ბათუმში.\n- შედის თუ არა ფასში სართულზე ატანა, დაშლა და შეფუთვა.\n- როდის ჩამოდის მანქანა და ვინ ხვდება.\n- რა ხდება, თუ ნივთი დაზიანდა.\n"
+  },
+  "ru": {
+    "title": "Переезд и перевозка мебели Тбилиси — Батуми",
+    "accent": "",
+    "post": "Разместите пост в группе из [{count} грузчиков и водителей]",
+    "post_plain": "Разместите пост в группе [грузчиков и водителей]",
+    "placeholder": "Например: диван, холодильник и 15 коробок, Ваке → Батуми, в субботу.",
+    "seo_title": "Перевозка мебели Тбилиси — Батуми: компании | xtender.ge",
+    "seo_description": "Компании, которые называют Батуми на своём сайте. Опишите переезд один раз или выберите компанию сами. Заявка бесплатна.",
+    "article": "\n## Что уточнить до междугороднего переезда\n- Машина только для вас или ваши вещи едут вместе с чужим грузом. От этого зависит и цена, и день.\n- Кто грузит в Тбилиси и кто выгружает в Батуми: это могут быть разные люди.\n- Входят ли в цену подъём на этаж, разборка мебели и упаковка.\n- Когда машина приедет и кто её встретит. Если вас не будет, договоритесь заранее.\n- Что будет, если вещь повредят в дороге. Снимите мебель на телефон до погрузки.\n\n## От чего зависит цена\nЦену называет исполнитель. Обычно на неё влияют объём вещей, класс машины, этажи и лифт на обоих адресах, число грузчиков и то, едет ли машина обратно с грузом. Если срок не важен, спросите про попутный рейс.\n\n## Что написать в заявке\n- Откуда и куда: район Тбилиси и район Батуми.\n- Список вещей, лучше с фотографиями, и число коробок.\n- Этаж и лифт в начале и в конце.\n- День или несколько удобных дней.\n- Нужны ли грузчики на двух концах и упаковка.\n"
+  },
+  "en": {
+    "title": "Moving Tbilisi to Batumi",
+    "accent": "",
+    "post": "Post to a group of [{count} movers and drivers]",
+    "post_plain": "Post to a group of [movers and drivers]",
+    "placeholder": "Example: a sofa, a fridge and 15 boxes, Vake → Batumi, on Saturday.",
+    "seo_title": "Moving furniture Tbilisi to Batumi: companies | xtender.ge",
+    "seo_description": "Companies that name Batumi on their own site. Describe the move once or choose a company yourself. Posting is free.",
+    "article": "\n## What to check before an intercity move\n- Whether the van is only yours or your things travel with someone else's cargo. This affects the price and the day.\n- Who loads in Tbilisi and who unloads in Batumi: these may be different people.\n- Whether the price includes carrying upstairs, taking furniture apart and packing.\n- When the van arrives and who meets it.\n- What happens if something is damaged. Photograph the furniture before loading.\n\n## What the price depends on\nThe provider names the price. It usually depends on the amount, the class of van, floors and lifts at both addresses, the number of movers and whether the van returns with cargo. If time is flexible, ask about a shared trip.\n\n## What to write in the request\n- From and to: the district in Tbilisi and in Batumi.\n- A list of things, better with photos, and the number of boxes.\n- Floor and lift at both ends.\n- A day or several days that suit you.\n- Whether you need movers at both ends and packing.\n",
+    "query": "Gadazidva Tbilisi Batumi"
+  }
+}),
+  page("remontis-shemdgomi-dasuptaveba", "Уборка после ремонта", ["svc_3de90fdb369e"], 50, {
+  "ka": {
+    "title": "რემონტის შემდგომი დასუფთავება",
+    "accent": "თბილისში",
+    "post": "დადეთ პოსტი [{count} დამლაგებლის] ჯგუფში",
+    "post_plain": "დადეთ პოსტი [დასუფთავების] შემსრულებლების ჯგუფში",
+    "placeholder": "მაგალითად: 60 კვ.მ ბინა რემონტის შემდეგ, საბურთალო, ფანჯრებიც.",
+    "seo_title": "რემონტის შემდგომი დასუფთავება თბილისში — კომპანიები | xtender.ge",
+    "seo_description": "კომპანიები, რომლებიც რემონტის შემდეგ ასუფთავებენ. აღწერეთ ბინა ერთხელ ან აირჩიეთ კომპანია. განაცხადი უფასოა.",
+    "article": "\n## რა დააზუსტოთ\n- შედის თუ არა ფასში ფანჯრები, კარადების შიგნითა ნაწილი და სამშენებლო მტვერი.\n- ვის მოაქვს მტვერსასრუტი და საშუალებები.\n- გაიტანენ თუ არა დარჩენილ სამშენებლო ნარჩენებს ან ცალკე შეკვეთაა საჭირო.\n"
+  },
+  "ru": {
+    "title": "Уборка после ремонта",
+    "accent": "в Тбилиси",
+    "post": "Разместите пост в группе из [{count} исполнителей уборки]",
+    "post_plain": "Разместите пост в группе [исполнителей уборки]",
+    "placeholder": "Например: квартира 60 м² после ремонта, Сабуртало, окна тоже.",
+    "seo_title": "Уборка после ремонта в Тбилиси: компании | xtender.ge",
+    "seo_description": "Компании, которые убирают после ремонта. Опишите квартиру один раз или выберите компанию сами. Заявка бесплатна.",
+    "article": "\n## Что уточнить до уборки\n- Входят ли окна, шкафы внутри, плинтусы и строительная пыль с потолка и стен.\n- Кто привозит пылесос и средства. Для строительной пыли обычный домашний пылесос часто не подходит.\n- Убирают ли следы краски, клея и затирки и за какие поверхности исполнитель отвечает.\n- Вывезут ли оставшийся строительный мусор или это отдельный заказ.\n\n## Порядок, который экономит деньги\nСначала вывозят мусор, потом убирают пыль, в конце моют окна и пол. Если ремонт ещё не закончен, основную уборку лучше отложить: пыль вернётся. Вывоз мусора и уборку можно указать в одной заявке.\n\n## Что написать в заявке\n- Площадь и число комнат, есть ли мебель.\n- Сколько окон и есть ли балкон.\n- Что осталось после ремонта: пыль, краска, клей, мешки с мусором.\n- Этаж, лифт и удобный день.\n- Фотографии: по ним исполнителю проще назвать цену.\n"
+  },
+  "en": {
+    "title": "Cleaning after renovation",
+    "accent": "in Tbilisi",
+    "post": "Post to a group of [{count} cleaning providers]",
+    "post_plain": "Post to a group of [cleaning providers]",
+    "placeholder": "Example: a 60 m² flat after renovation, Saburtalo, windows too.",
+    "seo_title": "Cleaning after renovation in Tbilisi: companies | xtender.ge",
+    "seo_description": "Companies that clean after renovation. Describe the flat once or choose a company yourself. Posting is free.",
+    "article": "\n## What to check before cleaning\n- Whether windows, inside of cupboards, skirting boards and dust on walls and ceiling are included.\n- Who brings the vacuum cleaner and products. A home vacuum often does not suit construction dust.\n- Whether they remove paint, glue and grout marks and which surfaces they answer for.\n- Whether they take away remaining construction waste or that is a separate order.\n\n## An order that saves money\nWaste goes first, then dust, windows and floors last. If the renovation is not finished, postpone the main cleaning: the dust will return. Waste removal and cleaning can go in one request.\n\n## What to write in the request\n- Area, number of rooms, whether there is furniture.\n- How many windows, and if there is a balcony.\n- What is left: dust, paint, glue, bags of waste.\n- Floor, lift and a suitable day.\n- Photos: they help a provider name a price.\n",
+    "query": "Remontis shemdgomi dasuptaveba"
+  }
+}),
+  page("avejis-qimtsmenda", "Химчистка мебели", ["svc_3de90fdb369e"], 60, {
+  "ka": {
+    "title": "ავეჯის ქიმწმენდა",
+    "accent": "თბილისში",
+    "post": "დადეთ პოსტი [{count} დამლაგებლის] ჯგუფში",
+    "post_plain": "დადეთ პოსტი [დასუფთავების] შემსრულებლების ჯგუფში",
+    "placeholder": "მაგალითად: კუთხის დივანი და ორი სავარძელი, ვაკე.",
+    "seo_title": "ავეჯის ქიმწმენდა თბილისში — კომპანიები | xtender.ge",
+    "seo_description": "კომპანიები, რომლებიც ავეჯს წმენდენ. აღწერეთ ავეჯი ერთხელ ან აირჩიეთ კომპანია. განაცხადი უფასოა.",
+    "article": "\n## რა დააზუსტოთ\n- ადგილზე წმენდენ თუ ავეჯი მიაქვთ.\n- რომელი ქსოვილი და ლაქაა და რა შედეგს ელოდებით.\n- რამდენ ხანში გაშრება.\n"
+  },
+  "ru": {
+    "title": "Химчистка мебели",
+    "accent": "в Тбилиси",
+    "post": "Разместите пост в группе из [{count} исполнителей уборки]",
+    "post_plain": "Разместите пост в группе [исполнителей уборки]",
+    "placeholder": "Например: угловой диван и два кресла, Ваке.",
+    "seo_title": "Химчистка мебели в Тбилиси: компании | xtender.ge",
+    "seo_description": "Компании, которые чистят диваны, кресла и матрасы. Опишите мебель один раз или выберите компанию сами. Заявка бесплатна.",
+    "article": "\n## Что уточнить до химчистки\n- Чистят на месте или увозят мебель.\n- Подходит ли способ вашей ткани: для шерсти, бархата и кожи нужен разный уход.\n- Какие пятна и насколько они старые. Не все выводятся, попросите сказать об этом заранее.\n- Сколько мебель будет сохнуть и можно ли проветрить комнату.\n- Считают цену за место, за предмет или за выезд.\n\n## Как подготовиться\nУберите мелкие вещи, пропылесосьте мебель и снимите чехлы. Сфотографируйте пятна при дневном свете. Если готовите квартиру после ремонта или переезда, химчистку ставьте после уборки.\n\n## Что написать в заявке\n- Что чистить: диван, кресла, матрас, стулья, сколько мест.\n- Ткань, если знаете, и какие пятна.\n- Район, этаж и удобное время.\n- Фотографии.\n"
+  },
+  "en": {
+    "title": "Furniture dry cleaning",
+    "accent": "in Tbilisi",
+    "post": "Post to a group of [{count} cleaning providers]",
+    "post_plain": "Post to a group of [cleaning providers]",
+    "placeholder": "Example: a corner sofa and two armchairs, Vake.",
+    "seo_title": "Furniture dry cleaning in Tbilisi: companies | xtender.ge",
+    "seo_description": "Companies that clean sofas, armchairs and mattresses. Describe the furniture once or choose a company yourself. Posting is free.",
+    "article": "\n## What to check before cleaning\n- Whether they clean on site or take the furniture away.\n- Whether the method suits your fabric: wool, velvet and leather need different care.\n- What the stains are and how old. Not all come out: ask to be told in advance.\n- How long drying takes and whether the room can be aired.\n- Whether the price is per seat, per item or per visit.\n\n## How to prepare\nRemove small things, vacuum the furniture and take off covers. Photograph stains in daylight. After a renovation or a move, do the dry cleaning after the general cleaning.\n\n## What to write in the request\n- What to clean: sofa, armchairs, mattress, chairs, how many seats.\n- Fabric, if you know it, and the stains.\n- District, floor and a suitable time.\n- Photos.\n",
+    "query": "Avejis qimtsmenda"
+  }
+}),
+];
+
+module.exports = base;
+module.exports.second = second;

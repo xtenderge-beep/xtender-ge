@@ -244,9 +244,23 @@ async function contacted(prospectId, visitor) {
 }
 
 // Таблица «Компании и цены» для страницы услуги: компании с этой услугой, сначала с большим числом фактов.
+// Компании страницы задачи по её адресу (config/landing-companies.js); нет записи — по услугам страницы.
+async function forPage(slug, services, lang) {
+  const rule = require('../config/landing-companies')[slug];
+  if (!rule) return forServices(services, lang);
+  const ABILITIES = require('../config/company-abilities');
+  const names = new Set((rule.abilities || []).flatMap(key => ABILITIES[key] || []));
+  return tableRows((await visibleRows()).filter(r => names.has(nameOf(r))
+    || (rule.areas && (!rule.services || sharesService(r, rule.services)) && (json(r.facts, {}).areas || []).some(code => rule.areas.includes(code)))), lang);
+}
+
 async function forServices(services, lang) {
   if (!services || !services.length) return [];
-  return sortRows((await visibleRows()).filter(r => sharesService(r, services))).map(r => {
+  return tableRows((await visibleRows()).filter(r => sharesService(r, services)), lang);
+}
+
+function tableRows(rows, lang) {
+  return sortRows(rows).map(r => {
     const m = model(r, lang);
     return { name: m.name, href: localizedPath(lang, '/company/' + r.slug), from: m.from, hours: m.hours, more: [...m.extras, ...m.vehicles].slice(0, 3).join(', '),
       indexable: m.indexable };
@@ -386,4 +400,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
