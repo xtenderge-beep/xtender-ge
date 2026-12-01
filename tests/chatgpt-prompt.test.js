@@ -157,9 +157,8 @@ const components = html => [...html.matchAll(/<div class="ai-(?:solve|dock)" dat
     assert.ok(long.short.includes('svc_79') && long.full.includes('svc_79'));
 
     // 6. Настоящие страницы: кнопка только по ?gpt=1, сценарий — по адресу или заголовку; на /draft её нет.
-    html = await (await get('/ru/s/mushebi-tbilisi')).text();
-    assert.equal(components(html).length, 0);
-    assert.doesNotMatch(html, /ai-solve\.js/);
+    // С 2026-12-02 значки видят все; ?gpt=1 ничего не меняет.
+    assert.equal(components(await (await get('/ru/s/mushebi-tbilisi')).text()).length, 1);
     html = await (await get('/ru/s/mushebi-tbilisi?gpt=1')).text();
     assert.deepEqual(components(html).map(item => item.scenario), ['movers']);
     assert.match(html, /<script src="\/js\/ai-solve\.js" defer><\/script>/);

@@ -172,7 +172,7 @@ async function renderHome(req, res, locale, page, options = {}) {
   // Кнопка «Решить с ChatGPT» (config/chatgptPrompt.js): сценарий — по адресу страницы, иначе по её заголовку. Пока
   // только по адресу с ?gpt=1: проверка на настоящих страницах до показа всем (на них ведёт тестовая страница /chatgpt).
   let aiSolve = null;
-  if (req.query.gpt === '1' && !options.draft) {
+  if (!options.draft) {
     const slug = servicePage ? servicePage.slug : page ? page.slug : '';
     const content = page && page.content && page.content[locale];
     let aiCompanies = [];
@@ -237,7 +237,11 @@ async function renderHome(req, res, locale, page, options = {}) {
       const confirmed = await require('../services/companyPage.service').homeCards(locale);
       companies = [...confirmed, ...await require('../services/listing.service').homeCards(locale)];
     } catch (err) { console.error('homeCards:', err.message); }
-    sectors = { copy, companies, people: masters.filter(m => !m.isCompany).length, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
+    // Задачи — только те, чья страница открыта: автоматическая с исполнителями или страница задачи.
+    const open = new Set(cityPages.filter(item => item.indexable).map(item => item.slug));
+    landingLinks.forEach(item => open.add(item.href.split('/').pop()));
+    const tasks = require('../config/tasks-map').filter(x => open.has(x.page)).map(x => ({ title: x[locale], href: localizedPath(locale, '/s/' + x.page) }));
+    sectors = { copy, tasks, companies, people: masters.filter(m => !m.isCompany).length, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
       const slug = cityPages.find(item => item.indexable && item.category.slug === key)?.slug;
       return { icon: icons[key], title: copy.items[key][0], text: copy.items[key][1], count: masters.filter(m => servesKey(m, key)).length,
         href: slug ? localizedPath(locale, '/s/' + slug) : '#masters-section' };
@@ -400,9 +404,9 @@ router.get('/company/:slug', asyncHandler(async (req, res, next) => {
   if (!l) return next();
   res.set('Cache-Control', 'private, no-cache');
   const seo = buildSeo(lang, '/company/' + l.slug);
-  // Значки ассистентов на карточке — пока только по ?gpt=1, как на главной.
+  // Значки ассистентов на карточке (с 2026-12-02 — для всех).
   let ai = null;
-  if (req.query.gpt === '1') {
+  {
     const services = l.items.map(i => i.title).join(', ');
     ai = chatgptPrompt.build({ base: getBaseUrl(), lang, catalog: await assistantCatalog.getOrEmpty(), source: seo.canonical,
       scenario: { ...chatgptPrompt.scenarioFor(lang, { slug: 'company-' + l.slug, title: `${l.name} — ${services}` }), id: 'company' },

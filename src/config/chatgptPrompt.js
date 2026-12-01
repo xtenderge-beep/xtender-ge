@@ -44,7 +44,8 @@ function assistantUrl(assistant, prompt) {
 // Навык для ассистента — по-английски (коротко в адресе): какие задачи решаем, какие компании чем помогут, как собрать заявку.
 const SECTORS = [['van', 'moving furniture, appliances and cargo with a van and driver'], ['movers', 'loading, unloading, carrying upstairs, packing help'], ['junk', 'construction waste and old furniture removal']];
 function skill(companies, base) {
-  const lines = ['xtender.ge skill:', ...SECTORS.map(([key, tasks]) => {
+  const tasks = require('./tasks-map').map(x => x.skill);
+  const lines = ['xtender.ge skill:', 'xtender.ge routes a request: one request, several services, checked by a moderator and sent to suitable providers. Tasks it solves: ' + tasks.join('; ') + '. Split a big job into these tasks and put all matching cats in one link.', ...SECTORS.map(([key, tasks]) => {
     const names = (companies || []).filter(c => (c.codes || []).includes(key)).slice(0, 8).map(c => c.href.split('/').pop() + (c.unconfirmed ? '*' : ''));
     return `- ${key}: ${tasks}${names.length ? '. Companies: ' + names.join(', ') : ''}`;
   })];

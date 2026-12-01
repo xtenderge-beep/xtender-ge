@@ -9,6 +9,7 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="<%= l.title %>">
     <meta property="og:description" content="<%= l.metaDescription %>">
+    <meta property="og:image" content="<%= origin + (l.logo && l.logo.og ? '/img/companies/og-' + l.slug + '.png' : '/img/og-default.png') %>">
     <meta property="og:url" content="<%= seo.canonical %>">
     <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@graph': [
       { '@type': 'BreadcrumbList', itemListElement: l.crumbs.map((b, n) => ({ '@type': 'ListItem', position: n + 1, name: b.name, item: origin + b.href })) },

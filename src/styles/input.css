@@ -1091,3 +1091,7 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .draft-pending { margin-top:10px; font-size:13px; color:#57534e; }
 .draft-pending summary { cursor:pointer; line-height:1.5; }
 .draft-to-label { margin-top:10px; font-size:13px; font-weight:600; color:#315a43; }
+.home-tasks { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; padding:0; list-style:none; }
+.home-tasks a { display:flex; align-items:center; min-height:40px; padding:6px 14px; border:1px solid var(--home-line); border-radius:999px; background:#fff; font-size:14px; font-weight:600; color:#1c1917; }
+.home-tasks a:hover { border-color:var(--home-green); color:var(--home-green); }
+.home-page:has(.ai-dock), body:has(.ai-dock) { padding-bottom:92px; }
