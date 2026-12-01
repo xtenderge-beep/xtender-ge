@@ -597,10 +597,11 @@
                         </div>
 
                     <%# Few providers: one shared grid with the category on each card instead of a heading per category. %>
-                    <div class="catalog-groups<%= simple || masters.length < 10 ? ' is-flat' : '' %>">
+                    <% const cards = typeof cardMasters !== 'undefined' ? cardMasters : masters; %>
+                    <div class="catalog-groups<%= simple || cards.length < 10 ? ' is-flat' : '' %>">
                     <% groups.forEach(function (group) { %>
-                      <% const groupMasters = masters.filter((m) => m.service_type === group.key); %>
-                      <% if (masters.some(m=>m.service_type === group.key || (m.services || []).some(s=>s.service_type === group.key))) { %>
+                      <% const groupMasters = cards.filter((m) => m.service_type === group.key); %>
+                      <% if (cards.some(m=>m.service_type === group.key || (m.services || []).some(s=>s.service_type === group.key))) { %>
                         <div id="<%= group.anchor %>" data-group="<%= group.key %>" class="scroll-mt-24">
                             <h3 class="text-sm font-extrabold text-stone-800 flex items-center gap-2 mb-3">
                                 <span class="text-lg"><%= group.icon %></span>
@@ -709,6 +710,7 @@
                     <% }); %>
                     </div>
 
+                    <% if (typeof moreMasters !== 'undefined' && moreMasters) { %><a class="home-sectors-join" href="<%= moreMasters.href %>"><%= lang === 'ka' ? 'ყველა შემსრულებელი' : lang === 'en' ? 'All providers' : 'Все исполнители' %> (<%= moreMasters.count %>) →</a><% } %>
                     </section>
 
                     <% if (simple) { %>

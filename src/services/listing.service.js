@@ -128,7 +128,9 @@ const dateText = (date, lang) => {
   // «21 ноября 2026 г.» без «г.»: дальше в тексте своя точка.
   return lang === 'ka' ? d.toISOString().slice(0, 10).split('-').reverse().join('.') : d.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.$/, '');
 };
-const serviceHref = (code, lang) => localizedPath(lang, BUILT_IN[code] ? `/s/${BUILT_IN[code]}-tbilisi` : '/');
+// Страницы есть у перевозки, грузчиков и мусора; у остальных (эвакуатор, подъёмник) исполнителей нет — в каталог.
+const WITH_PAGE = ['movers', 'van', 'junk'];
+const serviceHref = (code, lang) => localizedPath(lang, WITH_PAGE.includes(code) ? `/s/${BUILT_IN[code]}-tbilisi` : '/catalog');
 const nameOf = row => row.display_name || row.name;
 const digits = phone => String(phone || '').replace(/\D/g, '');
 
@@ -278,6 +280,24 @@ async function ensureAbilities() {
     if (!add) continue;
     const facts = json(r.facts, {});
     facts.extras = [...new Set([...(facts.extras || []), ...add])];
+    await pool.query('UPDATE outreach_prospects SET facts = $2::jsonb WHERE id = $1', [r.id, JSON.stringify(cleanFacts(facts))]);
+    n++;
+  }
+  if (n) await settings.setSetting(KEY, '1');
+  return n;
+}
+
+// Один раз дописывает часы и цены из config/company-hours.js туда, где их нет.
+async function ensureHours() {
+  const settings = require('./settings.service'), KEY = 'listing_hours_added';
+  if (await settings.getSetting(KEY)) return 0;
+  const { hours, prices } = require('../config/company-hours');
+  let n = 0;
+  for (const r of await visibleRows()) {
+    const name = nameOf(r), facts = json(r.facts, {});
+    if ((!hours[name] || facts.hours) && (!prices[name] || facts.prices)) continue;
+    if (hours[name] && !facts.hours) facts.hours = hours[name];
+    if (prices[name] && !facts.prices) facts.prices = prices[name];
     await pool.query('UPDATE outreach_prospects SET facts = $2::jsonb WHERE id = $1', [r.id, JSON.stringify(cleanFacts(facts))]);
     n++;
   }
@@ -440,7 +460,8 @@ async function ensureSeed() {
     result.opened += done.updated;
   }
   result.abilities = await ensureAbilities();
+  result.hours = await ensureHours();
   return result;
 }
 
-module.exports = { catalogCards, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { ensureHours, catalogCards, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

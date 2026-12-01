@@ -55,6 +55,8 @@ function site(port) {
   assert.equal((await get('/company/litex')).status, 404);
   assert.ok(['repair', 'shop', 'clean'].every(g => home.includes(`data-company-filter="${g}"`)) && home.includes('data-company-more'), 'группы и «показать все»');
   assert.ok((await get('/ru/company/gorgia')).html.includes('стройматериалы') && (await get('/ru/company/elwork')).html.includes('электрика'));
+  assert.ok((await get('/ru/company/smartplumber')).html.includes('Вызов сантехника') && (await get('/ru/company/gorgia')).html.includes('09:00'), 'цены и часы');
+  assert.ok(!(await get('/ru/company/gadaitane')).html.includes('evakuatori-tbilisi'), 'нет ссылки на пустую страницу');
   // Каталог: 12 категорий на трёх языках, поиск закрыт от Google, слой для ИИ без номеров.
   const { PAGES } = require('../src/config/catalog-pages');
   const map = (await get('/sitemap.xml')).html;

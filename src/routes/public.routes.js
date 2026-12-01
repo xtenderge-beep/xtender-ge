@@ -205,8 +205,14 @@ async function renderHome(req, res, locale, page, options = {}) {
     .filter(item => item.id !== page?.id && item.languages.includes(locale))
     .map(item => ({ href: localizedPath(locale, '/s/' + item.slug), title: [item.content[locale].title, item.content[locale].accent].filter(Boolean).join(' ') }));
 
+  // На странице услуги или задачи — только её исполнители, не больше 30 (весь список — на главной): иначе все страницы
+  // для поиска почти одинаковы и весят 750 КБ. Числа в тексте считаются по всем.
+  const FOCUS_CARDS = 30;
+  const cardMasters = (servicePage || page) && focusServices ? masters.filter(m => focusServices.some(key => servesKey(m, key))).slice(0, FOCUS_CARDS) : masters;
+  const moreMasters = cardMasters.length < masters.length ? { href: localizedPath(locale, '/') + '#masters-section', count: masters.length } : null;
+
   // Хэштеги главной: у каждого исполнителя каталога этого города свои, в ряду — самые частые, с числом.
-  const simpleSearch = options.simple ? require('../config/service-search-words').forPage(categories, locale, masters) : null;
+  const simpleSearch = options.simple ? require('../config/service-search-words').forPage(categories, locale, cardMasters) : null;
   // Хэштег страницы первый в ряду и нажат сразу: каталог открывается её исполнителями. У страницы задачи из
   // двух услуг — хэштег группы с теми же услугами (грузчики и перевозка — #переезд), иначе — первой услуги.
   let pageFocus = null;
@@ -260,6 +266,8 @@ async function renderHome(req, res, locale, page, options = {}) {
     landing: page ? await landingPages.view(page, locale, catalogCity?.id) : null,
     landingLinks,
     masters,
+    cardMasters,
+    moreMasters,
     catalogCities,
     catalogCity,
     catalogCallPriceTetri,

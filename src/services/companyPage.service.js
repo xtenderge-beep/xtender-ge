@@ -71,7 +71,10 @@ function clip(text) {
   return end >= 60 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
 }
 
+// Страницы есть у перевозки, грузчиков и мусора; у остальных (эвакуатор, подъёмник) исполнителей нет — в каталог.
+const WITH_PAGE = ['movers', 'van', 'junk'];
 function serviceHref(code, lang) {
+  if (!WITH_PAGE.includes(code)) return localizedPath(lang, '/catalog');
   const head = BUILT_IN[code];
   return localizedPath(lang, head ? `/s/${head}-tbilisi` : '/');
 }

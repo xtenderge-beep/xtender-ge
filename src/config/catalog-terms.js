@@ -2,6 +2,10 @@
 // а на страницу выходят на её языке из этого словаря — три языка без машинного перевода и без копии чужого текста.
 // Грузинский — вычитать владельцу.
 const PRICE = {
+  cleaning_daily: { ka: 'ყოველდღიური დალაგება', ru: 'Обычная уборка', en: 'Regular cleaning' },
+  cleaning_general: { ka: 'გენერალური დალაგება', ru: 'Генеральная уборка', en: 'General cleaning' },
+  plumber_call: { ka: 'სანტექნიკოსის გამოძახება', ru: 'Вызов сантехника', en: 'Plumber visit' },
+  leak_check: { ka: 'წყლის ჟონვის დიაგნოსტიკა', ru: 'Поиск протечки', en: 'Leak detection' },
   small_move: { ka: 'მცირე გადაზიდვა', ru: 'Небольшой переезд', en: 'Small move' },
   furniture: { ka: 'ავეჯის გადაზიდვა', ru: 'Перевозка мебели', en: 'Furniture moving' },
   cargo: { ka: 'ტვირთის გადაზიდვა', ru: 'Перевозка груза', en: 'Cargo transport' },
