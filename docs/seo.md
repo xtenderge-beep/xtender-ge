@@ -224,3 +224,7 @@ AI Overviews), что для этого уже работает и что дел
 `src/services/servicePages.service.js` и `src/config/service-pages-copy.js` (страницы «услуга + город»),
 `public/robots.txt`, `public/googlea8f7694c5b065f42.html`. Проверка — `tests/landing-pages.test.js`,
 `tests/service-pages.test.js`.
+
+## IndexNow (2026-12-02)
+
+Bing и другие поисковики узнают об изменениях через IndexNow: файл-ключ `public/<ключ>.txt` (не секрет: он и должен быть открыт).
