@@ -642,7 +642,16 @@ async function setWebhook() {
   });
 }
 
+// Фото или файл от владельца карточки — копией модераторам.
+async function copyToModerators(fromChatId, messageId) {
+  if (!isEnabled()) return;
+  for (const chatId of await getModeratorChatIds()) {
+    await axios.post(apiUrl('copyMessage'), { chat_id: chatId, from_chat_id: fromChatId, message_id: messageId }).catch(err => console.error('copyToModerators:', err.message));
+  }
+}
+
 module.exports = {
+  copyToModerators,
   isEnabled,
   notifyModeratorText,
   buildKeyboardWithCounts,

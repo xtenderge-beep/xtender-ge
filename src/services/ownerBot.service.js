@@ -1,0 +1,83 @@
+// Владелец карточки компании в Telegram (владелец сайта 2026-12-02): по ссылке из письма t.me/<бот>?start=own_<slug> человек
+// подписывается, проверяет данные, пишет, что исправить, и может попросить заявки. Правят модераторы; ответ идёт сюда же.
+// Хозяином считаем того, чей номер (кнопкой «поделиться») есть на карточке; иначе модератор звонит компании.
+const pool = require('../config/db');
+const COPY = require('../config/owner-bot-copy');
+const { localizedPath } = require('../config/seo');
+const { getBaseUrl } = require('../config/url');
+const telegram = require('./telegram.service');
+
+const langOf = from => { const l = String(from && from.language_code || '').slice(0, 2); return COPY[l] ? l : 'ka'; };
+const digits = v => String(v || '').replace(/\D/g, '').slice(-9);
+const STOP = /^\s*(стоп|stop|სტოპ)\s*$/i;
+
+async function prospectBySlug(slug) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? (await pool.query('SELECT * FROM outreach_prospects WHERE slug = $1 AND removed_at IS NULL', [slug])).rows[0] : null;
+}
+const ownerOf = async id => (await pool.query(`SELECT o.*, p.slug, p.phone AS company_phone, p.phones_extra, COALESCE(p.display_name, p.name) AS company FROM listing_owners o
+  JOIN outreach_prospects p ON p.id = o.prospect_id WHERE o.telegram_id = $1 ORDER BY o.updated_at DESC LIMIT 1`, [String(id)])).rows[0] || null;
+const ownerById = async id => (await pool.query('SELECT * FROM listing_owners WHERE id = $1', [Number(id)])).rows[0] || null;
+
+const isStart = text => /^\/start own_/.test(text || '');
+async function tell(owner, text) {
+  await telegram.notifyModeratorText(`🏢 ${owner.company} (/company/${owner.slug})${owner.verified ? ' · номер совпал' : ''}\n${text}`,
+    { inline_keyboard: [[{ text: '✍️ Ответить', callback_data: 'ow:reply:' + owner.id }]] });
+}
+
+async function start(message) {
+  const slug = message.text.trim().split(/\s+/)[1].replace(/^own_/, ''), from = message.from || {}, lang = langOf(from), k = COPY[lang];
+  const p = await prospectBySlug(slug);
+  if (!p) { await telegram.sendToChat(message.chat.id, k.unknown); return; }
+  const had = (await pool.query('SELECT id FROM listing_owners WHERE prospect_id = $1 AND telegram_id = $2', [p.id, String(from.id)])).rows[0];
+  if (had) await pool.query('UPDATE listing_owners SET updated_at = NOW(), lang = $2 WHERE id = $1', [had.id, lang]);
+  else await pool.query('INSERT INTO listing_owners (prospect_id, telegram_id, chat_id, person, lang) VALUES ($1, $2, $3, $4, $5)', [p.id, String(from.id), String(message.chat.id), String([from.first_name, from.username && '@' + from.username].filter(Boolean).join(' ')).slice(0, 80), lang]);
+  await telegram.sendToChat(message.chat.id, k.hello(p.display_name || p.name, getBaseUrl() + localizedPath(lang, '/company/' + p.slug)),
+    { inline_keyboard: [[{ text: k.ok, callback_data: 'ow:ok' }], [{ text: k.leads, callback_data: 'ow:leads' }], [{ text: k.remove, callback_data: 'ow:remove' }]] });
+  await telegram.sendToChat(message.chat.id, k.askPhone, telegram.contactKeyboard(k.contact));
+  if (!had) await tell(await ownerOf(from.id), 'Пришли в бот по своей ссылке.');
+}
+
+// Номер, которым поделились кнопкой (свой — проверяет order.controller). true — это владелец карточки.
+async function onContact(message, phone) {
+  const o = await ownerOf(message.from.id);
+  if (!o) return false;
+  const known = [o.company_phone, ...String(o.phones_extra || '').split(',')].map(digits).filter(Boolean), match = known.includes(digits(phone));
+  await pool.query('UPDATE listing_owners SET phone = $2, verified = $3, updated_at = NOW() WHERE id = $1', [o.id, phone, match]);
+  await telegram.sendToChat(message.chat.id, match ? COPY[o.lang].matched : COPY[o.lang].notMatched, { remove_keyboard: true });
+  await tell({ ...o, verified: match }, match ? 'Поделились номером, он есть на карточке.' : `Поделились номером ${phone}, на карточке его нет: позвоните компании.`);
+  return true;
+}
+
+// Сообщение, фото или файл от владельца — модераторам. true — обработано.
+async function onMessage(message) {
+  const o = await ownerOf((message.from || {}).id);
+  if (!o) return false;
+  const k = COPY[o.lang], text = String(message.text || message.caption || '').trim();
+  if (STOP.test(text)) {
+    await pool.query('UPDATE listing_owners SET wants_leads = false, updated_at = NOW() WHERE telegram_id = $1', [String(message.from.id)]);
+    await telegram.sendToChat(message.chat.id, k.stop);
+    await tell(o, 'Отключили заявки.');
+    return true;
+  }
+  if (message.photo || message.document) await telegram.copyToModerators(message.chat.id, message.message_id);
+  await tell(o, (text ? text.slice(0, 1500) : message.photo || message.document ? 'Прислали файл (выше).' : 'Прислали сообщение не текстом.'));
+  await telegram.sendToChat(message.chat.id, k.got);
+  return true;
+}
+
+async function onButton(callback) {
+  const o = await ownerOf(callback.from && callback.from.id), action = callback.data.split(':')[1];
+  await telegram.answerCallback(callback.id, '');
+  if (!o) return;
+  const k = COPY[o.lang], chat = callback.message.chat.id;
+  if (action === 'ok') { await pool.query('UPDATE listing_owners SET confirmed_at = NOW(), updated_at = NOW() WHERE id = $1', [o.id]); await telegram.sendToChat(chat, k.okDone); await tell(o, 'Данные верны.'); }
+  if (action === 'leads') { await pool.query('UPDATE listing_owners SET wants_leads = true, leads_at = NOW(), updated_at = NOW() WHERE id = $1', [o.id]); await telegram.sendToChat(chat, k.leadsDone); await tell(o, 'Хотят получать заявки.'); }
+  if (action === 'remove') { await pool.query('INSERT INTO listing_requests (prospect_id, kind, contact, note) VALUES ($1, $2, $3, $4)', [o.prospect_id, 'remove', String(o.phone || ''), 'из бота']); await telegram.sendToChat(chat, k.removeDone); await tell(o, '🗑 Просят удалить страницу.'); }
+}
+async function reply(ownerId, text) {
+  const o = await ownerById(ownerId);
+  if (!o) return false;
+  await telegram.sendToChat(o.chat_id, String(text).slice(0, 3000));
+  return true;
+}
+module.exports = { isStart, start, onContact, onMessage, onButton, reply };

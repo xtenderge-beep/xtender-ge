@@ -1120,6 +1120,23 @@ CREATE TABLE IF NOT EXISTS listing_reviews (
     moderated_at TIMESTAMPTZ
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_listing_reviews_once ON listing_reviews(prospect_id, phone);
+-- Владельцы карточек компаний в Telegram (services/ownerBot.service.js): подписчики, номер, хотят ли заявки.
+CREATE TABLE IF NOT EXISTS listing_owners (
+    id SERIAL PRIMARY KEY,
+    prospect_id INTEGER NOT NULL,
+    telegram_id VARCHAR(20) NOT NULL,
+    chat_id VARCHAR(20) NOT NULL,
+    person VARCHAR(80) NOT NULL DEFAULT '',
+    phone VARCHAR(20),
+    verified BOOLEAN NOT NULL DEFAULT FALSE,
+    wants_leads BOOLEAN NOT NULL DEFAULT FALSE,
+    leads_at TIMESTAMPTZ,
+    confirmed_at TIMESTAMPTZ,
+    lang VARCHAR(5) NOT NULL DEFAULT 'ka',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_listing_owners_once ON listing_owners(prospect_id, telegram_id);
 -- Что искали в каталоге и у ИИ и сколько нашли (владелец 2026-12-02): кого добирать. Без цифр и без данных о человеке.
 CREATE TABLE IF NOT EXISTS catalog_searches (
     id SERIAL PRIMARY KEY,

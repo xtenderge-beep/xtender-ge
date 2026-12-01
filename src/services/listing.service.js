@@ -237,6 +237,7 @@ async function bySlug(slug, lang, { visitor = null, now = new Date() } = {}) {
   const reviews = (await pool.query("SELECT * FROM listing_reviews WHERE prospect_id = $1 AND status = 'approved' ORDER BY created_at DESC LIMIT 50", [row.id])).rows;
   const card = model(row, lang, { similar, now, context, contacts, reviews, canReview: await contacted(row.id, visitor) });
   card.logo = LOGOS[row.slug] || null;
+  card.botUsername = process.env.TELEGRAM_BOT_USERNAME || 'xtendergebot';
   card.extraCodes = json(row.facts, {}).extras || [];
   card.contactCopy = require('../config/company-contact-copy')[lang];
   return card;

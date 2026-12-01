@@ -265,6 +265,12 @@ async function deliverSupportReply(chatId, masterId, body) {
 }
 
 async function handleAdminFlowStep(chatId, flow, rawText) {
+  if (flow.action === 'owner_reply') {
+    await clearAdminFlow(chatId);
+    const sent = await require('../services/ownerBot.service').reply(flow.ownerId, rawText);
+    await telegramService.sendToChat(chatId, sent ? 'Отправлено.' : 'Владелец не найден.');
+    return;
+  }
   if (flow.action === 'support_reply') {
     await clearAdminFlow(chatId);
     await deliverSupportReply(chatId, flow.masterId, rawText);
@@ -505,6 +511,9 @@ async function handleContactShared(message) {
     return;
   }
 
+  // Владелец карточки компании из каталога.
+  if (await require('../services/ownerBot.service').onContact(message, phone)) return;
+
   // Иначе — исполнитель.
   const master = await masterService.linkTelegram({ phone, telegramId: message.from.id });
   if (master) {
@@ -652,7 +661,11 @@ async function telegramWebhook(req, res) {
       const isManagerCmd = manager && manager.is_active &&
     (text === '/mystats' || text === '/ref' || text.startsWith('/ref ') || text === '/link' || text.startsWith('/link '));
 
-      if (message.contact) {
+      const ownerBot = require('../services/ownerBot.service');
+      if (ownerBot.isStart(text)) {
+        // Владелец карточки компании по ссылке из письма (docs/company-catalog.md).
+        await ownerBot.start(message);
+      } else if (message.contact) {
         await handleContactShared(message);
       } else if (isManagerCmd) {
         await handleManagerCommand(message, manager);
@@ -662,6 +675,8 @@ async function telegramWebhook(req, res) {
         await handleManagerCommand(message, manager);
       } else if (text.startsWith('/start')) {
         await handleMasterStart(message);
+      } else if (!isModerator && await ownerBot.onMessage(message)) {
+        // Сообщение владельца карточки ушло модераторам.
       } else if (text) {
         await handleMasterText(message);
       }
@@ -681,6 +696,22 @@ async function telegramWebhook(req, res) {
       const [, action, id] = callback.data.split(':');
       const done = await require('../services/companyReview.service').moderate(id, action);
       await telegramService.answerCallback(callback.id, done === 'approved' ? 'Опубликован' : done === 'hidden' ? 'Скрыт' : 'Отзыв не найден');
+      return res.sendStatus(200);
+    }
+
+    // Владелец карточки: его кнопки и «Ответить» у модератора.
+    if (callback.data.startsWith('ow:reply:')) {
+      const chat = String(callback.message.chat.id);
+      const allowed = chat === String(process.env.TELEGRAM_MODERATOR_CHAT_ID) || await managerService.isActiveModerator(callback.from?.id);
+      await telegramService.answerCallback(callback.id, allowed ? 'Введите ответ' : '');
+      if (allowed) {
+        await setAdminFlow(chat, { action: 'owner_reply', ownerId: callback.data.split(':')[2] });
+        await telegramService.askModerator(chat, 'Ответ владельцу компании:');
+      }
+      return res.sendStatus(200);
+    }
+    if (callback.data.startsWith('ow:')) {
+      await require('../services/ownerBot.service').onButton(callback);
       return res.sendStatus(200);
     }
 

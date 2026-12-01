@@ -179,6 +179,7 @@
                     <h2 class="text-base font-black text-stone-900"><%= k.ownerTitle %></h2>
                     <p class="text-sm text-stone-600 mt-1"><%= k.ownerText %></p>
                     <div class="mt-3 flex flex-wrap gap-2">
+                        <a href="https://t.me/<%= l.botUsername %>?start=own_<%= l.slug %>" rel="nofollow noopener" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">Telegram</a>
                         <button type="button" data-owner="claim" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-bold"><%= k.claim %></button>
                         <button type="button" data-owner="remove" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 text-sm font-bold"><%= k.remove %></button>
                     </div>
