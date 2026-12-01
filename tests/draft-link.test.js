@@ -78,7 +78,7 @@ const unescape = s => s.replace(/&#34;/g, '"').replace(/&#39;/g, "'").replace(/&
   assert.equal(draftLink.parse({ cats: 'movers', loc: 'vake' }), null, 'без названия, позиций и примечания показывать нечего');
   const ru = draftLink.parse({ title: '  Переезд   из Ваке ', items: 'Диван:1:шт;Холодильник:1:шт', loc: 'saburtalo', note: 'Завтра после 18:00\r\n\r\n 3 этаж, без лифта ', cats: 'Movers, van,../x,van' });
   assert.deepEqual(ru, { title: 'Переезд из Ваке', items: [{ name: 'Диван', amount: '1 шт' }, { name: 'Холодильник', amount: '1 шт' }],
-    body: '', note: 'Завтра после 18:00\n3 этаж, без лифта', loc: 'saburtalo', cats: ['movers', 'van'], lang: 'ru' });
+    body: '', note: 'Завтра после 18:00\n3 этаж, без лифта', loc: 'saburtalo', cats: ['movers', 'van'], firms: [], lang: 'ru' });
   assert.equal(draftLink.text(ru, 'ru'), 'Переезд из Ваке\n- Диван — 1 шт\n- Холодильник — 1 шт\nЗавтра после 18:00\n3 этаж, без лифта\nМесто: Saburtalo');
   // Главный формат с 2026-10-19: категории и заявка одним текстом (text), в несколько строк.
   const plain = draftLink.parse({ cats: 'movers,junk', text: ' Вывоз мусора, 2 куба в мешках.\r\n\r\nИсани, у метро.\nЗавтра к 12:00, 4 этаж, лифт есть ' });
@@ -124,7 +124,7 @@ const unescape = s => s.replace(/&#34;/g, '"').replace(/&#39;/g, "'").replace(/&
     assert.ok(html.includes('<p class="draft-review-note">3 этаж, без лифта</p>') && html.includes('Место: <b>Saburtalo</b>'));
     assert.ok(html.includes('onclick="submitFreeform()"') && html.includes(t('draft_confirm')) && html.includes('onclick="editDraft()"') && html.includes(t('draft_edit')));
     assert.match(html, /class="composer-inputbox mt-2.5 hidden flex-col/, 'поле спрятано');
-    assert.ok(html.includes('Исполнители в Тбилиси: Грузчики — 3, Перевозки — 1</p>'), 'числа — из каталога; эвакуаторов нет, неизвестный код отброшен');
+    assert.ok(html.includes('<li>Грузчики <b>3</b></li><li>Перевозки <b>1</b></li>'), 'числа — из каталога; эвакуаторов нет, неизвестный код отброшен');
     assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
     assert.ok(html.includes('<meta property="og:title" content="Заявка: Переезд из Ваке">'));
     assert.ok(html.includes('<meta property="og:description" content="Диван — 1 шт; Холодильник — 1 шт · Saburtalo">'));
@@ -142,7 +142,7 @@ const unescape = s => s.replace(/&#34;/g, '"').replace(/&#39;/g, "'").replace(/&
     html = await (await get('/draft?lang=ka&title=' + encodeURIComponent('ავეჯის გადატანა') + '&loc=batumi&cats=movers')).text();
     assert.match(html, /<html lang="ka"/);
     assert.equal(unescape(textarea(html)), 'ავეჯის გადატანა\nადგილი: Batumi');
-    assert.ok(html.includes('შემსრულებლები ბათუმში: მუშები — 1</p>'), 'каталог Батуми');
+    assert.ok(html.includes('შემსრულებლები ბათუმში') && html.includes('<li>მუშები <b>1</b></li>'), 'каталог Батуми');
     html = await (await get('/draft?title=' + encodeURIComponent('Вывезти мусор'))).text();
     assert.match(html, /<html lang="ru"/);
     assert.doesNotMatch(html, /draft-review-services/, 'без кодов услуг — без строки с числами');

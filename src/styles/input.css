@@ -1066,7 +1066,7 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .ai-solve .ai-solve-round:hover { background:none; color:#087e61; }
 .ai-solve-disc { display:flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:50%; color:#fff; font-size:15px; font-weight:800; }
 /* Плавающие значки ассистентов (partials/ai-dock). Пока человек заполняет форму или вводит код, их нет. */
-.ai-dock { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:40; display:flex; gap:12px; transform:translateX(-50%); }
+.ai-dock { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:40; display:flex; gap:10px; transform:translateX(-50%); }
 .ai-dock-icon { display:flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:50%; color:#fff; font-size:15px; font-weight:800; box-shadow:0 6px 18px rgba(0,0,0,.28); transition:transform .15s; }
 .ai-dock-icon:hover, .ai-dock-icon:focus-visible { transform:translateY(-3px); }
 .ai-dock-icon:focus-visible { outline:3px solid #087e61; outline-offset:2px; }
@@ -1075,3 +1075,19 @@ body.signup-compose-active .provider-focus-promo{display:none}
 @media (max-width:767px) { .has-contact-bar .ai-dock { bottom:calc(86px + env(safe-area-inset-bottom)); } }
 @media (min-width:768px) { .ai-dock { left:auto; right:24px; flex-direction:column; transform:none; } .ai-dock .ai-solve-status { left:auto; right:64px; bottom:0; transform:none; } }
 @media (prefers-reduced-motion:reduce) { .ai-dock-icon { transition:none; } }
+/* Готовая заявка: кубики и кому уйдёт. */
+.draft-blocks { margin-top:10px; border-top:1px solid #e7e5e4; }
+.draft-blocks div { display:grid; grid-template-columns:minmax(118px,32%) 1fr; gap:12px; padding:9px 0; border-bottom:1px solid #e7e5e4; font-size:15px; line-height:1.4; }
+.draft-blocks dt { color:#78716c; }
+.draft-blocks dd { margin:0; font-weight:650; color:#1c1917; overflow-wrap:anywhere; }
+.draft-to { margin-top:14px; padding:14px; border-radius:14px; background:#f1f7f3; }
+.draft-to h3 { font-size:15px; font-weight:800; color:#1c1917; }
+.draft-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.draft-chips li { padding:5px 12px; border-radius:999px; background:#087e61; color:#fff; font-size:13px; font-weight:650; }
+.draft-firms { margin-top:6px; font-size:14px; line-height:1.9; }
+.draft-firms i { margin-right:6px; color:#087e61; }
+.draft-firms a { margin-left:6px; font-weight:700; color:#087e61; }
+.draft-to-note { margin-top:8px; font-size:13px; line-height:1.5; color:#57534e; }
+.draft-pending { margin-top:10px; font-size:13px; color:#57534e; }
+.draft-pending summary { cursor:pointer; line-height:1.5; }
+.draft-to-label { margin-top:10px; font-size:13px; font-weight:600; color:#315a43; }

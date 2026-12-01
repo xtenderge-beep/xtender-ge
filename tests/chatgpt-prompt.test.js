@@ -96,12 +96,16 @@ const components = html => [...html.matchAll(/<div class="ai-(?:solve|dock)" dat
     const found = components(html);
     assert.deepEqual(found.map(item => item.scenario), ['apartment_renovation', 'construction_waste', 'movers']);
     for (const item of found) {
-      assert.equal(item.variant, 'full');
+      // С 2026-12-02 в запросе честный рассказ и навык: полный текст длиннее адреса, в адрес идёт короткий, копируется полный.
+      assert.ok(['full', 'short'].includes(item.variant));
+      assert.ok(item.href.length <= chatgptPrompt.MAX_URL);
       const url = new URL(item.href);
       assert.equal(url.origin + url.pathname, 'https://chatgpt.com/');
-      assert.equal(url.searchParams.get('q'), item.prompt, 'в ChatGPT уходит тот же текст, что копируется');
+      const q = url.searchParams.get('q');
+      assert.ok(['О сервисе, честно:', 'xtender.ge skill:', '/draft?lang=ru&cats=CODES&text=', '&firms=slug,slug'].every(s => q.includes(s)), q);
+      assert.ok(item.prompt.includes('xtender.ge skill:') && item.prompt.includes('О сервисе, честно:'));
     }
-    assert.ok(html.includes('Спросить у своего ИИ') && ['chatgpt', 'gemini', 'grok', 'claude'].every(id => html.includes(`data-assistant="${id}"`)));
+    assert.ok(html.includes('Спросить у своего ИИ') && ['chatgpt', 'gemini', 'google', 'grok', 'claude'].every(id => html.includes(`data-assistant="${id}"`)));
     assert.ok(html.includes('href="/ru/s/mushebi-tbilisi?gpt=1"') && html.includes('href="/ru/s/samsheneblo-nagvis-gatana?gpt=1"'), 'ссылки на настоящие страницы');
 
     // 3. Запрос: контекст страницы, правила, инструкция из того же источника, что /llms.txt.
@@ -140,7 +144,7 @@ const components = html => [...html.matchAll(/<div class="ai-(?:solve|dock)" dat
     // Навык: другие услуги компаний и конкуренция; на странице одной компании — только её услуги.
     const skillOf = companies => chatgptPrompt.build({ base: BASE, lang: 'ru', catalog: [], city: null, scenario: chatgptPrompt.scenarioFor('ru', {}), source: BASE, companies }).short;
     const all = skillOf([{ name: 'Gadaitane', codes: ['van'], services: 'x', href: '/g', unconfirmed: true }, { name: 'Ecorent', codes: ['junk'], services: 'x', href: '/e', unconfirmed: true }]);
-    assert.ok(all.includes('cleaning') && all.includes('Demontaji.ge') && all.includes('several suitable connected providers') && all.includes('Gadaitane*'));
+    assert.ok(all.includes('cleaning') && all.includes('Demontaji.ge') && all.includes('several suitable connected providers') && all.includes('g*') && all.includes('&firms=slug,slug'));
     const one = skillOf([{ name: 'Ecorent', codes: ['junk'], services: 'x', href: '/e', unconfirmed: true }]);
     assert.ok(one.includes('rental: Ecorent') && !one.includes('Demontaji.ge'));
 

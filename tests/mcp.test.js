@@ -116,7 +116,7 @@ function startSite() {
     // Ссылка открывает на сайте ту же заявку.
     const html = await (await fetch(url.replace('https://xtender.test', base))).text();
     assert.ok(html.includes('<h2 class="draft-review-title">Перевозка дивана</h2>') && html.includes('<li><span>Диван угловой</span><b>1 шт</b></li>'));
-    assert.ok(html.includes('Исполнители в Тбилиси: Грузчики — 2, Перевозки — 1</p>'));
+    assert.ok(html.includes('<li>Грузчики <b>2</b></li><li>Перевозки <b>1</b></li>'));
     const parsed = draftLink.parse(Object.fromEntries(new URL(url).searchParams));
     assert.equal(draftLink.text(parsed, 'ru'), preview);
 

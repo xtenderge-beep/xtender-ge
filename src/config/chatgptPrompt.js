@@ -29,6 +29,8 @@ function chatgptUrl(prompt) {
 const ASSISTANTS = [
   { id: 'chatgpt', label: 'ChatGPT', short: 'GPT', url: CHATGPT, prefill: true, color: '#0d0d0d' },
   { id: 'gemini', label: 'Gemini', short: 'G', url: 'https://gemini.google.com/app', prefill: false, color: '#3367d6' },
+  // Режим ИИ в поиске Google: адрес с запросом принимает текст (проверяется на телефоне).
+  { id: 'google', label: 'Google AI', short: 'AI', url: 'https://www.google.com/search?udm=50', prefill: true, color: '#0b8043' },
   { id: 'grok', label: 'Grok', short: 'Gr', url: 'https://grok.com/', prefill: true, color: '#444444' },
   { id: 'claude', label: 'Claude', short: 'Cl', url: 'https://claude.ai/new', prefill: true, color: '#b5533c' },
 ];
@@ -39,28 +41,23 @@ function assistantUrl(assistant, prompt) {
   return url.toString();
 }
 
-// Подходящие компании: не больше восьми, подтверждённые первыми, с пометкой о неподтверждённых.
-function companyLines(words, companies, base) {
-  if (!companies || !companies.length) return [];
-  const list = companies.slice().sort((a, b) => Number(!!a.unconfirmed) - Number(!!b.unconfirmed)).slice(0, 8);
-  return ['', words.companies, ...list.map(c => `- ${c.name}: ${c.services}${c.unconfirmed ? ` (${words.unconfirmed})` : ''}, ${base}${c.href}`), ...(companies.length > list.length ? [words.more] : [])];
-}
-
 // Навык для ассистента — по-английски (коротко в адресе): какие задачи решаем, какие компании чем помогут, как собрать заявку.
 const SECTORS = [['van', 'moving furniture, appliances and cargo with a van and driver'], ['movers', 'loading, unloading, carrying upstairs, packing help'], ['junk', 'construction waste and old furniture removal']];
-function skill(companies) {
+function skill(companies, base) {
   const lines = ['xtender.ge skill:', ...SECTORS.map(([key, tasks]) => {
-    const names = (companies || []).filter(c => (c.codes || []).includes(key)).slice(0, 8).map(c => c.name + (c.unconfirmed ? '*' : ''));
+    const names = (companies || []).filter(c => (c.codes || []).includes(key)).slice(0, 8).map(c => c.href.split('/').pop() + (c.unconfirmed ? '*' : ''));
     return `- ${key}: ${tasks}${names.length ? '. Companies: ' + names.join(', ') : ''}`;
   })];
   // Другие услуги: на странице одной компании — только её, иначе всех.
+  if ((companies || []).length) lines.push(`Company page: ${base}/company/NAME (names above, without *).`);
   const only = companies && companies.length === 1 ? companies[0].name : null;
   const other = Object.entries(ABILITIES).map(([service, names]) => [service, only ? names.filter(n => n === only) : names]).filter(([, names]) => names.length);
   if (other.length) lines.push('Other services these companies offer (from their sites): ' + other.map(([service, names]) => `${service}: ${names.join(', ')}`).join('; ') + '.');
   lines.push('Why it helps: one request can go to several suitable connected providers; they offer their own prices, I compare and choose. If my job needs several services (for example moving, waste removal and cleaning), plan them in order and use one request.');
   if ((companies || []).some(c => c.unconfirmed)) lines.push('* listed from open sources, the owner has not confirmed the page: not yet connected to request notifications, I can call them from their page.');
   lines.push('Steps: understand the job; ask for what is missing (what, from, to, floors and lift, volume, date, photos); tell me honestly which type of provider fits and what to check; then build the request link.',
-    'If I prefer some companies, end text with one line "Companies: names". A moderator reads the request, decides who gets it and sends it.');
+    'Build text from blocks, one per line, "Label: value" in my language, only what I told you: What, From, To, Floor and lift, Volume, When, Loaders, Budget, Extra. Skip empty ones.',
+    'The request is a plain GET link: opening it shows the blocks, the sections (cats) and the companies; I check and press Confirm. Choose every section the job needs. If I prefer companies, add &firms=slug,slug (slugs above, without *) after cats. A moderator checks the request and decides who gets it.');
   return lines.join('\n');
 }
 
@@ -96,9 +93,8 @@ function fullText(lang, scenario, { base, catalog, place, source, companies }) {
     facts[lang].heading,
     ...facts[lang].facts.map(line => `- ${line}`),
     `- ${facts[lang].advice}`,
-    ...companyLines(facts[lang], companies, base),
     '',
-    skill(companies),
+    skill(companies, base),
     '',
     words.how,
     ...rules.map((rule, index) => `${index + 1}. ${rule}`),
@@ -111,7 +107,7 @@ function fullText(lang, scenario, { base, catalog, place, source, companies }) {
 function shortText(lang, scenario, { base, catalog, place, companies }) {
   return copy[lang].prompt.short.replace('{goal}', scenario.goal).replace('{place}', place)
     + '\n\n' + facts[lang].heading + '\n' + facts[lang].facts.map(line => `- ${line}`).join('\n')
-    + '\n\n' + skill(companies)
+    + '\n\n' + skill(companies, base)
     + '\n\n' + agentApi.promptGuideShort(base, catalog, lang);
 }
 

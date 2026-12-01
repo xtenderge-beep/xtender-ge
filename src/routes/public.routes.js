@@ -146,8 +146,22 @@ async function renderHome(req, res, locale, page, options = {}) {
   }
   // Над полем — что текст подготовил ассистент и сколько исполнителей его услуг в каталоге города (живые
   // числа; кому отправить заявку, решает модератор, как всегда).
+  // Компании для готовой заявки: выбранные в ссылке, иначе подходящие по разделам. Подтверждённая (connected) получает
+  // заявку через модератора; неподтверждённая показана отдельно.
+  let draftFirms = [];
+  if (options.draft) {
+    try {
+      const all = [...await require('../services/companyPage.service').homeCards(locale, 60), ...await require('../services/listing.service').homeCards(locale, 60)];
+      const slugOf = c => c.href.split('/').pop();
+      draftFirms = options.draft.firms.length ? all.filter(c => options.draft.firms.includes(slugOf(c)))
+        : draftServices.length ? all.filter(c => (c.codes || []).some(code => draftServices.includes(code))).slice(0, 8) : [];
+    } catch (err) { console.error('draftFirms:', err.message); }
+  }
+  const draftRecipients = require('../config/draft-recipients-copy')[locale];
   const draft = options.draft ? {
-    text: draftLink.text(options.draft, locale),
+    recipients: { copy: draftRecipients, chosen: options.draft.firms.length > 0, connected: draftFirms.filter(c => !c.unconfirmed), pending: draftFirms.filter(c => c.unconfirmed) },
+    // Выбранные компании — строкой в тексте: её видит модератор.
+    text: draftLink.text(options.draft, locale) + (options.draft.firms.length && draftFirms.length ? `\n${draftRecipients.field}: ${draftFirms.map(c => c.name).join(', ')}` : ''),
     review: draftLink.review(options.draft),
     card: draftLink.card(options.draft, locale),
     city: catalogCity ? servicePages.inCity(catalogCity, locale) : '',

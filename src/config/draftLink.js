@@ -37,6 +37,21 @@ function parseCats(raw) {
   return [...new Set(str(raw).split(',').map((code) => code.trim().toLowerCase()).filter((code) => /^[a-z0-9_]{1,32}$/.test(code)))].slice(0, LIMITS.cats);
 }
 
+// Компании, которые выбрал человек: адреса страниц (/company/<slug>). Есть ли такие, проверяет страница.
+function parseFirms(raw) {
+  return [...new Set(str(raw).split(',').map((slug) => slug.trim().toLowerCase()).filter((slug) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 80))].slice(0, 12);
+}
+
+// Текст по кубикам: строки «Поле: значение» — таблицей, остальное — обычным текстом. Меньше двух полей — не кубики.
+function blocks(body) {
+  const fields = [], rest = [];
+  (body || '').split('\n').forEach((line) => {
+    const hit = line.match(/^[-•]?\s*([^:]{2,32}):\s+(.+)$/);
+    if (hit && !/https?$/i.test(hit[1])) fields.push({ label: hit[1].trim(), value: hit[2].trim() }); else if (line) rest.push(line);
+  });
+  return fields.length >= 2 ? { fields, rest: rest.join('\n') } : null;
+}
+
 // null — в ссылке нет ни названия, ни позиций, ни примечания: показывать нечего.
 function parse(query) {
   const title = oneLine(str(query.title)).slice(0, LIMITS.title), items = parseItems(query.items), note = parseNote(query.note);
@@ -45,7 +60,7 @@ function parse(query) {
   const loc = oneLine(str(query.loc)).slice(0, LIMITS.loc);
   const wanted = str(query.lang).trim().toLowerCase();
   const lang = LANGS.includes(wanted) ? wanted : detectLang([title, ...items.map((item) => item.name), body, note].join(' '));
-  return { title, items, body, note, loc, cats: parseCats(query.cats), lang };
+  return { title, items, body, note, loc, cats: parseCats(query.cats), firms: parseFirms(query.firms), lang };
 }
 
 // «saburtalo» или «old-tbilisi» → «Saburtalo», «Old Tbilisi»; написанное словами — как есть.
@@ -74,7 +89,7 @@ function text(draft, lang) {
 // Готовая заявка на странице (просьба владельца 2026-10-19): по ссылке человек видит не поле с текстом, а карточку
 // с кнопкой «Подтвердить заявку»; поле с тем же текстом — по кнопке «Изменить».
 function review(draft) {
-  return { title: draft.title, items: draft.items, body: draft.body, note: draft.note, place: draft.loc ? place(draft.loc) : '' };
+  return { title: draft.title, items: draft.items, body: draft.body, blocks: draft.title ? null : blocks(draft.body), note: draft.note, place: draft.loc ? place(draft.loc) : '' };
 }
 
 // Заголовок и описание карточки предпросмотра, когда ссылку пересылают в мессенджере. У заявки одним текстом
@@ -90,4 +105,4 @@ function card(draft, lang) {
   };
 }
 
-module.exports = { parse, parseItems, place, city, text, review, card, LIMITS };
+module.exports = { blocks, parseFirms, parse, parseItems, place, city, text, review, card, LIMITS };

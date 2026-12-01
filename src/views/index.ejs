@@ -289,11 +289,24 @@
                                     <% review.items.forEach(function (item) { %><li><span><%= item.name %></span><% if (item.amount) { %><b><%= item.amount %></b><% } %></li><% }); %>
                                   </ul>
                                   <% } %>
-                                  <% if (review.body) { %><p class="draft-review-body"><%= review.body %></p><% } %>
+                                  <% if (review.blocks) { %>
+                                  <dl class="draft-blocks"><% review.blocks.fields.forEach(function (f) { %><div><dt><%= f.label %></dt><dd><%= f.value %></dd></div><% }); %></dl>
+                                  <% if (review.blocks.rest) { %><p class="draft-review-body"><%= review.blocks.rest %></p><% } %>
+                                  <% } else if (review.body) { %><p class="draft-review-body"><%= review.body %></p><% } %>
                                   <% if (review.note) { %><p class="draft-review-note"><%= review.note %></p><% } %>
                                   <% if (review.place) { %><p class="draft-review-place"><%= t('draft_place') %>: <b><%= review.place %></b></p><% } %>
-                                  <% if (draftPage.services.length) { %>
-                                  <p class="draft-review-services"><%= t('draft_note_services').replace('{city}', draftPage.city) %> <%= draftPage.services.map(function (item) { return item.label + ' — ' + item.count; }).join(', ') %></p>
+                                  <%# Разделы и кому уйдёт заявка. %>
+                                  <% { const rc = draftPage.recipients; %>
+                                  <section class="draft-to" aria-labelledby="draftToTitle">
+                                    <h3 id="draftToTitle"><%= rc.copy.title %></h3>
+                                    <% if (draftPage.services.length) { %>
+                                    <p class="draft-review-services"><%= t('draft_note_services').replace('{city}', draftPage.city) %></p>
+                                    <ul class="draft-chips"><% draftPage.services.forEach(function (s) { %><li><%= s.label %> <b><%= s.count %></b></li><% }); %></ul>
+                                    <% } else { %><p class="draft-to-note"><%= rc.copy.none %></p><% } %>
+                                    <% if (rc.connected.length) { %><p class="draft-to-label"><%= rc.chosen ? rc.copy.chosen : rc.copy.connected %>:</p><ul class="draft-firms"><% rc.connected.forEach(function (c) { %><li><i class="fa-solid fa-check" aria-hidden="true"></i><%= c.name %></li><% }); %></ul><% } %>
+                                    <p class="draft-to-note"><%= rc.copy.moderator %></p>
+                                    <% if (rc.pending.length) { %><details class="draft-pending"<%= rc.chosen ? ' open' : '' %>><summary><%= rc.copy.pending %> (<%= rc.pending.length %>)</summary><ul class="draft-firms"><% rc.pending.forEach(function (c) { %><li><%= c.name %> <a href="<%= c.href %>" target="_blank" rel="noopener"><%= rc.copy.call %> →</a></li><% }); %></ul></details><% } %>
+                                  </section>
                                   <% } %>
                                   <p class="draft-review-hint"><%= t('draft_note_body') %></p>
                                   <button type="button" onclick="submitFreeform()" class="mt-3 w-full py-4 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.97] duration-150 text-white font-black text-sm shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">

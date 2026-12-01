@@ -1,0 +1,7 @@
+// «Кому уйдёт заявка» на странице готовой заявки (владелец 2026-12-02). Обещаем только правду: заявку видит модератор, он
+// отправляет её подключённым исполнителям; неподтверждённой компании заявка сама не уйдёт. Грузинский — вычитать.
+module.exports = {
+  ru: { title: 'Кому уйдёт заявка', moderator: 'Сначала её проверит модератор. Он решает, кому отправить.', connected: 'Подключены к уведомлениям', chosen: 'Вы выбрали', pending: 'Пока не подключены к уведомлениям: заявка им сама не уйдёт, но им можно позвонить', call: 'Открыть', none: 'Под этот раздел подключённых пока нет. Модератор увидит заявку и поищет исполнителя.', field: 'Компании' },
+  en: { title: 'Who will get the request', moderator: 'A moderator checks it first and decides who gets it.', connected: 'Connected to notifications', chosen: 'You chose', pending: 'Not connected to notifications yet: the request will not reach them by itself, but you can call them', call: 'Open', none: 'No connected providers for this yet. A moderator will see the request and look for one.', field: 'Companies' },
+  ka: { title: 'ვის გაეგზავნება განაცხადი', moderator: 'ჯერ მოდერატორი შეამოწმებს და გადაწყვეტს, ვის გაუგზავნოს.', connected: 'მიღებენ შეტყობინებებს', chosen: 'თქვენ აირჩიეთ', pending: 'ჯერ არ იღებენ შეტყობინებებს: განაცხადი თავისით არ მიუვათ, მაგრამ შეგიძლიათ დაურეკოთ', call: 'გახსნა', none: 'ამ მიმართულებით ჯერ არავინაა დაკავშირებული. მოდერატორი ნახავს განაცხადს და მოძებნის შემსრულებელს.', field: 'კომპანიები' },
+};
