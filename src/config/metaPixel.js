@@ -16,7 +16,7 @@ function resolveId(env) {
 // Параметры адреса открытых страниц. Пиксель сам записывает адрес страницы целиком, убрать из него
 // часть нельзя, поэтому с параметром из PRIVATE_PARAMS пиксель на просмотре не включается совсем.
 // Новый параметр в public.routes.js нужно отнести к одному из списков (tests/meta-pixel.test.js).
-const PRIVATE_PARAMS = ['ref', 'promo'];
+const PRIVATE_PARAMS = ['ref', 'promo', 'q'];
 // ai=1 — включение подбора по смыслу на главной для проверки, gpt=1 — кнопка «Решить с ChatGPT» на странице для
 // проверки (config/chatgptPrompt.js); ничего личного не содержат.
 const OPEN_PARAMS = ['lang', 'city', 'ai', 'gpt'];

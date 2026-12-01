@@ -55,6 +55,25 @@ function site(port) {
   assert.equal((await get('/company/litex')).status, 404);
   assert.ok(['repair', 'shop', 'clean'].every(g => home.includes(`data-company-filter="${g}"`)) && home.includes('data-company-more'), 'группы и «показать все»');
   assert.ok((await get('/ru/company/gorgia')).html.includes('стройматериалы') && (await get('/ru/company/elwork')).html.includes('электрика'));
+  // Каталог: 12 категорий на трёх языках, поиск закрыт от Google, слой для ИИ без номеров.
+  const { PAGES } = require('../src/config/catalog-pages');
+  const map = (await get('/sitemap.xml')).html;
+  for (const pg of PAGES) for (const p of ['', '/ru', '/en']) {
+    const r = await get(p + '/catalog/' + pg.slug);
+    assert.equal(r.status, 200, p + '/catalog/' + pg.slug);
+    assert.ok((r.html.match(/<h1/g) || []).length === 1 && !/name="robots"[^>]*noindex/.test(r.html) && r.html.includes('ItemList') && r.html.includes('ai-dock'), pg.slug);
+    assert.ok(new Set(r.html.match(/\/company\/[a-z0-9-]+/g)).size >= 3 && map.includes(p + '/catalog/' + pg.slug + '<'), pg.slug + ' компании и карта');
+  }
+  const found = await get('/ru/catalog?q=' + encodeURIComponent('купить плитку'));
+  assert.ok(found.html.includes('/ru/catalog/kafel-metlakhi') && /name="robots"[^>]*noindex/.test(found.html));
+  assert.ok((await get('/ru/catalog?q=' + encodeURIComponent('вертолёт'))).html.includes('Не нашли'));
+  await get('/ru/catalog?q=' + encodeURIComponent('газовщик 599123456'));
+  const asked = (await pool.query('SELECT query, found FROM catalog_searches')).rows;
+  assert.ok(asked.some(x => x.query === 'вертолёт' && x.found === 0) && !asked.some(x => /\d/.test(x.query)), 'цифры не храним');
+  const texts = [(await get('/ai')).html, (await get('/ai/eleqtrikosebi')).html, (await get('/ai/all')).html, (await get('/ai/search?q=plumber')).html];
+  assert.ok(texts[0].includes('/ai/eleqtrikosebi') && texts[1].includes('Elwork') && texts[3].includes('Smartplumber') && texts[2].split('\n').filter(x => x.startsWith('- ')).length >= 70);
+  for (const x of texts) assert.ok(!seed.some(s => s.phone && x.replace(/[ -]/g, '').includes(s.phone)) && !x.includes('<'), 'без номеров и вёрстки');
+  assert.equal((await get('/catalog/net')).status, 404);
   // Страницы услуг второй волны: три языка, своя таблица компаний.
   for (const [slug, min, name] of [['gadazidva-tbilisi-batumi', 3, 'Gadaitane'], ['remontis-shemdgomi-dasuptaveba', 3, 'SmartCleaner'], ['avejis-qimtsmenda', 3, 'Cleanservice']]) for (const p of ['', '/ru', '/en']) {
     const r = await get(p + '/s/' + slug);

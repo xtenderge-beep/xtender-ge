@@ -1,0 +1,37 @@
+<%# Каталог и поиск (/catalog). Результаты поиска закрыты от Google. %>
+<!DOCTYPE html>
+<html lang="<%= lang %>" class="h-full bg-stone-50">
+<head>
+    <%- include('partials/head', { title, metaDescription, noindex: !indexable }) %>
+    <link rel="canonical" href="<%= seo.canonical %>">
+    <% Object.entries(seo.alternates).forEach(([l, h]) => { %><link rel="alternate" hreflang="<%= l %>" href="<%= h %>">
+    <% }); %><link rel="alternate" hreflang="x-default" href="<%= seo.xDefault %>">
+    <% const origin = seo.canonical.split('/').slice(0, 3).join('/'); %>
+    <meta property="og:type" content="website"><meta property="og:title" content="<%= title %>"><meta property="og:description" content="<%= metaDescription %>"><meta property="og:url" content="<%= seo.canonical %>"><meta property="og:image" content="<%= origin %>/img/og-default.png">
+    <% if (indexable && cat) { %><script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'xtender.ge', item: origin + '/' }, { '@type': 'ListItem', position: 2, name: k.title, item: origin + base + '/catalog' }, { '@type': 'ListItem', position: 3, name: cat.name, item: seo.canonical }] },
+      { '@type': 'ItemList', name: cat.h1, numberOfItems: cat.rows.length, itemListElement: cat.rows.map((r, n) => ({ '@type': 'ListItem', position: n + 1, name: r.name, url: origin + r.href })) }
+    ] }).replace(/</g, '\\u003c') %></script><% } %>
+</head>
+<body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
+    <header class="bg-white/95 border-b border-stone-200 shadow-sm"><div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
+        <a href="<%= base || '/' %>" class="flex items-center gap-2"><%- include('partials/brand') %></a>
+        <nav class="flex gap-1 text-sm font-bold" aria-label="Language"><% [['ka','ქარ'],['ru','Рус'],['en','Eng']].forEach(([c, l]) => { %><a href="<%= seo.alternates[c] %>" class="px-2 py-1 rounded-lg <%= c === lang ? 'bg-emerald-50 text-emerald-700' : 'text-stone-500' %>"><%= l %></a><% }); %></nav>
+    </div></header>
+    <main class="max-w-5xl mx-auto px-4 py-5 pb-24">
+        <h1 class="text-2xl font-black text-stone-900"><%= k.title %></h1><p class="text-stone-600 mt-1"><%= k.lead %></p>
+        <form class="cat-search" action="<%= base %>/catalog" method="get" role="search"><input name="q" type="search" maxlength="80" value="<%= q || '' %>" placeholder="<%= k.search %>" aria-label="<%= k.search %>"><button><%= k.find %></button></form>
+        <% if (result) { const none = !result.categories.length && !result.tasks.length && !result.companies.length; %>
+        <h2 class="cat-h2"><%= k.results %></h2>
+        <% if (none) { %><p><%= k.nothing %> <a class="cat-link" href="<%= base || '/' %>#post-section"><%= k.request %> →</a></p><% } %>
+        <div class="cat-chips"><% [...result.categories.map(c => ({ href: c.href, title: c.name + ' · ' + c.n })), ...result.tasks].forEach(function (x) { %><a href="<%= x.href %>"><%= x.title %></a><% }); %></div>
+        <ul class="cat-list"><% result.companies.forEach(function (c) { %><li><a href="<%= c.href %>"><%= c.name %></a> <span><%= [c.services, c.from].filter(Boolean).join(' · ') %></span></li><% }); %></ul>
+        <% } %>
+        <h2 class="cat-h2"><%= k.title %></h2>
+        <div class="cat-grid"><% list.forEach(function (p) { %><a href="<%= p.href %>"><b><%= p.name %></b><span><%= k.n(p.n) %></span></a><% }); %></div>
+        <h2 class="cat-h2"><%= k.services %></h2>
+        <div class="cat-chips"><% tasks.forEach(function (x) { %><a href="<%= x.href %>"><%= x.title %></a><% }); %></div>
+    </main>
+    <% if (ai) { %><%- include('partials/ai-dock', { ai }) %><script src="/js/ai-solve.js" defer></script><% } %>
+</body>
+</html>

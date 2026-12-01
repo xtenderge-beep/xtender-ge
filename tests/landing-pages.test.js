@@ -363,7 +363,7 @@ function startSite() {
     const xml = await sitemap.text();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].replace('https://xtender.test', ''));
     const three = suffix => [suffix, '/ru' + (suffix === '/' ? '' : suffix), '/en' + (suffix === '/' ? '' : suffix)];
-    assert.deepEqual(locs, [...['/', '/join', '/terms', '/privacy', '/guides/request'].flatMap(three), ...[moving, cargo, junk].flatMap(page => three('/s/' + page.slug)), ...['gadazidva', 'mushebi', 'nagvis-gatana'].flatMap(service => three('/s/' + service + '-tbilisi'))]);
+    assert.deepEqual(locs, [...['/', '/join', '/terms', '/privacy', '/guides/request'].flatMap(three), ...[moving, cargo, junk].flatMap(page => three('/s/' + page.slug)), ...['gadazidva', 'mushebi', 'nagvis-gatana'].flatMap(service => three('/s/' + service + '-tbilisi')), ...three('/catalog')]);
     assert.doesNotMatch(xml, /test-page/, 'a switched-off page is not in the sitemap');
     assert.equal((xml.match(/hreflang="x-default"/g) || []).length, locs.length, 'every address names its default version');
     assert.equal((await get('/ru/sitemap.xml')).status, 404, 'the sitemap has one address');

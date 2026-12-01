@@ -1,0 +1,540 @@
+// Категории каталога /catalog/<slug> (владелец 2026-12-02): компании с такими услугами в карточке. Страница открыта поиску от
+// MIN компаний. cats — разделы для заявки (доставка, подъём, мастер). words — слова для поиска. Грузинский — вычитать.
+const MIN = 3;
+const PAGES = [
+ {
+  "slug": "eleqtrikosebi",
+  "extras": [
+   "electrical"
+  ],
+  "cats": [
+   "svc_cab27219d964"
+  ],
+  "related": [
+   "santeqnikosebi",
+   "eleqtrosaqoneli"
+  ],
+  "words": "ელექტრიკოსი ელექტრიკი электрик розетка проводка electrician wiring socket",
+  "ka": {
+   "name": "ელექტრიკოსები",
+   "h1": "ელექტრიკოსები თბილისში",
+   "intro": "კომპანიები, რომლებიც ელექტროსამუშაოებს ასრულებენ: გამოძახება, როზეტები, გაყვანილობა, ფარები.",
+   "tips": [
+    "ჰკითხეთ, რა ღირს გამოძახება და შედის თუ არა სამუშაოს ფასში.",
+    "გაარკვიეთ, ვინ ყიდულობს კაბელსა და ავტომატებს.",
+    "ჩაკეტვისას გამორთეთ მთავარი ავტომატი და ხელი არ მოკიდოთ სადენს."
+   ]
+  },
+  "ru": {
+   "name": "Электрики",
+   "h1": "Электрики в Тбилиси",
+   "intro": "Компании, которые делают электрику: выезд, розетки, проводка, щитки.",
+   "tips": [
+    "Спросите, сколько стоит выезд и входит ли он в цену работы.",
+    "Уточните, кто покупает кабель и автоматы.",
+    "При замыкании выключите главный автомат и не трогайте провода."
+   ]
+  },
+  "en": {
+   "name": "Electricians",
+   "h1": "Electricians in Tbilisi",
+   "intro": "Companies that do electrical work: call-outs, sockets, wiring, panels.",
+   "tips": [
+    "Ask what a visit costs and whether it is included in the job.",
+    "Check who buys cable and breakers.",
+    "In a short circuit switch off the main breaker and do not touch wires."
+   ]
+  }
+ },
+ {
+  "slug": "santeqnikosebi",
+  "extras": [
+   "plumbing"
+  ],
+  "cats": [
+   "svc_ddf01aac1746"
+  ],
+  "related": [
+   "gatboba",
+   "santeqnika-maghazia"
+  ],
+  "words": "სანტექნიკოსი სანტექნიკი сантехник кран труба засор канализация plumber pipe leak",
+  "ka": {
+   "name": "სანტექნიკოსები",
+   "h1": "სანტექნიკოსები თბილისში",
+   "intro": "კომპანიები სანტექნიკური სამუშაოებისთვის: ჟონვა, ონკანი, მილები, კანალიზაციის გაწმენდა.",
+   "tips": [
+    "ჟონვისას ჯერ წყალი ჩაკეტეთ.",
+    "ჰკითხეთ, ცალკე ღირს თუ არა გამოძახება ღამით და დასვენების დღეს.",
+    "გაარკვიეთ, რა გარანტიას იძლევიან სამუშაოზე."
+   ]
+  },
+  "ru": {
+   "name": "Сантехники",
+   "h1": "Сантехники в Тбилиси",
+   "intro": "Компании для сантехнических работ: протечка, краны, трубы, прочистка канализации.",
+   "tips": [
+    "При протечке сначала перекройте воду.",
+    "Спросите, стоит ли отдельно выезд ночью и в выходной.",
+    "Уточните, какую гарантию дают на работу."
+   ]
+  },
+  "en": {
+   "name": "Plumbers",
+   "h1": "Plumbers in Tbilisi",
+   "intro": "Companies for plumbing: leaks, taps, pipes, drain cleaning.",
+   "tips": [
+    "In a leak shut off the water first.",
+    "Ask whether a night or weekend visit costs extra.",
+    "Check what guarantee they give on the work."
+   ]
+  }
+ },
+ {
+  "slug": "gatboba",
+  "extras": [
+   "heating"
+  ],
+  "cats": [
+   "svc_ddf01aac1746"
+  ],
+  "related": [
+   "santeqnikosebi",
+   "santeqnika-maghazia"
+  ],
+  "words": "გათბობა ქვაბი радиатор отопление котел heating boiler radiator",
+  "ka": {
+   "name": "გათბობა",
+   "h1": "გათბობის მონტაჟი და შეკეთება თბილისში",
+   "intro": "კომპანიები გათბობის სისტემებისთვის: ქვაბი, რადიატორები, მილები.",
+   "tips": [
+    "დაასახელეთ ქვაბის მოდელი და შეცდომის კოდი.",
+    "გაზის სამუშაოზე ჰკითხეთ ნებართვა.",
+    "გათბობა სეზონამდე შეამოწმეთ, როცა რიგი ნაკლებია."
+   ]
+  },
+  "ru": {
+   "name": "Отопление",
+   "h1": "Монтаж и ремонт отопления в Тбилиси",
+   "intro": "Компании по отоплению: котлы, радиаторы, трубы.",
+   "tips": [
+    "Назовите модель котла и код ошибки.",
+    "Для работ с газом спросите про допуск.",
+    "Проверяйте отопление до сезона, когда очередь меньше."
+   ]
+  },
+  "en": {
+   "name": "Heating",
+   "h1": "Heating installation and repair in Tbilisi",
+   "intro": "Companies for heating: boilers, radiators, pipes.",
+   "tips": [
+    "Give the boiler model and error code.",
+    "For gas work ask about the permit.",
+    "Check heating before the season, when queues are shorter."
+   ]
+  }
+ },
+ {
+  "slug": "samsheneblo-masalebi",
+  "extras": [
+   "building_materials"
+  ],
+  "cats": [
+   "van",
+   "movers"
+  ],
+  "related": [
+   "saghebavebi",
+   "kafel-metlakhi",
+   "litoni"
+  ],
+  "words": "სამშენებლო მასალები ცემენტი თაბაშირმუყაო стройматериалы цемент гипсокартон building materials cement drywall",
+  "ka": {
+   "name": "სამშენებლო მასალები",
+   "h1": "სამშენებლო მასალების მაღაზიები თბილისში",
+   "intro": "მაღაზიები და კომპანიები, რომლებიც სამშენებლო მასალებს ყიდიან.",
+   "tips": [
+    "დათვალეთ მასალა 10 პროცენტი მარაგით.",
+    "ჰკითხეთ, შედის თუ არა მიტანაში სართულზე ატანა.",
+    "შეამოწმეთ, იღებენ თუ არა ზედმეტს უკან."
+   ]
+  },
+  "ru": {
+   "name": "Стройматериалы",
+   "h1": "Магазины стройматериалов в Тбилиси",
+   "intro": "Магазины и компании, которые продают строительные материалы.",
+   "tips": [
+    "Считайте материал с запасом около десяти процентов.",
+    "Спросите, входит ли подъём на этаж в доставку.",
+    "Уточните, принимают ли лишнее обратно."
+   ]
+  },
+  "en": {
+   "name": "Building materials",
+   "h1": "Building material shops in Tbilisi",
+   "intro": "Shops and companies that sell building materials.",
+   "tips": [
+    "Count materials with about ten percent spare.",
+    "Ask whether delivery includes carrying upstairs.",
+    "Check whether they take back what is left."
+   ]
+  }
+ },
+ {
+  "slug": "saghebavebi",
+  "extras": [
+   "paints"
+  ],
+  "cats": [
+   "van"
+  ],
+  "related": [
+   "samsheneblo-masalebi",
+   "khelsatskoebi"
+  ],
+  "words": "საღებავი краска лак грунт paint primer varnish",
+  "ka": {
+   "name": "საღებავები",
+   "h1": "საღებავების მაღაზიები თბილისში",
+   "intro": "სად ვიყიდოთ საღებავი, გრუნტი და ლაქი.",
+   "tips": [
+    "დაასახელეთ ზედაპირი და ოთახი: სველ წერტილს სხვა საღებავი სჭირდება.",
+    "ერთი ფერი ერთ ჯერზე შეაზავეთ.",
+    "ჰკითხეთ ხარჯი ერთ კვადრატულ მეტრზე."
+   ]
+  },
+  "ru": {
+   "name": "Краски",
+   "h1": "Магазины красок в Тбилиси",
+   "intro": "Где купить краску, грунт и лак.",
+   "tips": [
+    "Назовите поверхность и комнату: для влажной нужна другая краска.",
+    "Один цвет колеруйте за один раз.",
+    "Спросите расход на квадратный метр."
+   ]
+  },
+  "en": {
+   "name": "Paints",
+   "h1": "Paint shops in Tbilisi",
+   "intro": "Where to buy paint, primer and varnish.",
+   "tips": [
+    "Name the surface and room: wet rooms need another paint.",
+    "Mix one colour in one batch.",
+    "Ask the coverage per square metre."
+   ]
+  }
+ },
+ {
+  "slug": "iataki",
+  "extras": [
+   "flooring"
+  ],
+  "cats": [
+   "van",
+   "movers"
+  ],
+  "related": [
+   "kafel-metlakhi",
+   "samsheneblo-masalebi"
+  ],
+  "words": "ლამინატი პარკეტი იატაკი ламинат паркет пол flooring laminate parquet",
+  "ka": {
+   "name": "ლამინატი და პარკეტი",
+   "h1": "ლამინატი და პარკეტი თბილისში",
+   "intro": "მაღაზიები იატაკის საფარისთვის: ლამინატი, პარკეტი, აქსესუარები.",
+   "tips": [
+    "აიღეთ 5–10 პროცენტით მეტი.",
+    "ჰკითხეთ, ვინ აგებს და რა გარანტიაა.",
+    "იატაკი დაგებამდე ოთახში უნდა დაისვენოს."
+   ]
+  },
+  "ru": {
+   "name": "Полы: ламинат и паркет",
+   "h1": "Ламинат и паркет в Тбилиси",
+   "intro": "Магазины напольных покрытий: ламинат, паркет, комплектующие.",
+   "tips": [
+    "Берите на пять или десять процентов больше.",
+    "Спросите, кто укладывает и какая гарантия.",
+    "Покрытие должно отлежаться в комнате до укладки."
+   ]
+  },
+  "en": {
+   "name": "Flooring",
+   "h1": "Laminate and parquet in Tbilisi",
+   "intro": "Flooring shops: laminate, parquet, accessories.",
+   "tips": [
+    "Take five to ten percent more.",
+    "Ask who lays it and what the guarantee is.",
+    "Let the flooring rest in the room before laying."
+   ]
+  }
+ },
+ {
+  "slug": "kar-fanjara",
+  "extras": [
+   "doors_windows"
+  ],
+  "cats": [
+   "van",
+   "movers"
+  ],
+  "related": [
+   "samsheneblo-masalebi",
+   "litoni"
+  ],
+  "words": "კარი ფანჯარა дверь окно doors windows",
+  "ka": {
+   "name": "კარ-ფანჯარა",
+   "h1": "კარ-ფანჯარა თბილისში",
+   "intro": "კომპანიები კარებისა და ფანჯრებისთვის.",
+   "tips": [
+    "გაზომვა ოსტატს მიანდეთ.",
+    "ჰკითხეთ, შედის თუ არა ფასში ძველის მოხსნა და გატანა.",
+    "გაარკვიეთ დამზადების ვადა ხელშეკრულებაში."
+   ]
+  },
+  "ru": {
+   "name": "Двери и окна",
+   "h1": "Двери и окна в Тбилиси",
+   "intro": "Компании по дверям и окнам.",
+   "tips": [
+    "Замер доверьте мастеру.",
+    "Спросите, входят ли в цену снятие и вывоз старых.",
+    "Срок изготовления закрепите в договоре."
+   ]
+  },
+  "en": {
+   "name": "Doors and windows",
+   "h1": "Doors and windows in Tbilisi",
+   "intro": "Companies for doors and windows.",
+   "tips": [
+    "Let a specialist take measurements.",
+    "Ask whether removing the old ones is included.",
+    "Put the production time in the contract."
+   ]
+  }
+ },
+ {
+  "slug": "eleqtrosaqoneli",
+  "extras": [
+   "electrical_goods"
+  ],
+  "cats": [
+   "van"
+  ],
+  "related": [
+   "eleqtrikosebi",
+   "khelsatskoebi"
+  ],
+  "words": "ელექტრო განათება სანათი კაბელი кабель розетка светильник лампа lighting cable socket",
+  "ka": {
+   "name": "ელექტროსაქონელი",
+   "h1": "ელექტროსაქონელი და განათება თბილისში",
+   "intro": "მაღაზიები: კაბელი, როზეტები, ავტომატები, სანათები.",
+   "tips": [
+    "სია ელექტრიკოსთან ერთად შეადგინეთ.",
+    "შეამოწმეთ კაბელის კვეთა და მარკირება.",
+    "შეინახეთ ჩეკი გასაცვლელად."
+   ]
+  },
+  "ru": {
+   "name": "Электротовары и свет",
+   "h1": "Электротовары и освещение в Тбилиси",
+   "intro": "Магазины: кабель, розетки, автоматы, светильники.",
+   "tips": [
+    "Список составьте вместе с электриком.",
+    "Проверьте сечение и маркировку кабеля.",
+    "Сохраните чек для обмена."
+   ]
+  },
+  "en": {
+   "name": "Electrical goods and lighting",
+   "h1": "Electrical goods and lighting in Tbilisi",
+   "intro": "Shops: cable, sockets, breakers, lights.",
+   "tips": [
+    "Make the list with your electrician.",
+    "Check cable size and marking.",
+    "Keep the receipt for exchange."
+   ]
+  }
+ },
+ {
+  "slug": "khelsatskoebi",
+  "extras": [
+   "tools"
+  ],
+  "cats": [
+   "van"
+  ],
+  "related": [
+   "samsheneblo-masalebi",
+   "eleqtrosaqoneli"
+  ],
+  "words": "ხელსაწყო ინსტრუმენტი инструмент дрель болгарка tools drill",
+  "ka": {
+   "name": "ხელსაწყოები",
+   "h1": "ხელსაწყოების მაღაზიები თბილისში",
+   "intro": "სად ვიყიდოთ ხელისა და ელექტრო ხელსაწყოები.",
+   "tips": [
+    "ერთი სამუშაოსთვის ქირაობა შეიძლება იაფი იყოს.",
+    "ჰკითხეთ სერვისი და სათადარიგო ნაწილები.",
+    "შეამოწმეთ გარანტია ადგილზე."
+   ]
+  },
+  "ru": {
+   "name": "Инструмент",
+   "h1": "Магазины инструмента в Тбилиси",
+   "intro": "Где купить ручной и электроинструмент.",
+   "tips": [
+    "Для одной работы аренда может быть дешевле.",
+    "Спросите про сервис и запчасти.",
+    "Проверьте гарантию на месте."
+   ]
+  },
+  "en": {
+   "name": "Tools",
+   "h1": "Tool shops in Tbilisi",
+   "intro": "Where to buy hand and power tools.",
+   "tips": [
+    "For one job renting may be cheaper.",
+    "Ask about service and spare parts.",
+    "Check the guarantee on the spot."
+   ]
+  }
+ },
+ {
+  "slug": "litoni",
+  "extras": [
+   "metal"
+  ],
+  "cats": [
+   "van",
+   "movers"
+  ],
+  "related": [
+   "samsheneblo-masalebi",
+   "kar-fanjara"
+  ],
+  "words": "ლითონი არმატურა металл арматура труба профиль metal rebar steel",
+  "ka": {
+   "name": "ლითონი და არმატურა",
+   "h1": "ლითონი და არმატურა თბილისში",
+   "intro": "კომპანიები ლითონის მასალებისთვის.",
+   "tips": [
+    "დააზუსტეთ ფასი ტონაზე თუ მეტრზეა.",
+    "ჰკითხეთ ჭრა და მიტანა.",
+    "შეამოწმეთ დიამეტრი და მარკა."
+   ]
+  },
+  "ru": {
+   "name": "Металл и арматура",
+   "h1": "Металл и арматура в Тбилиси",
+   "intro": "Компании, которые продают металл.",
+   "tips": [
+    "Уточните, цена за тонну или за метр.",
+    "Спросите про резку и доставку.",
+    "Проверьте диаметр и марку."
+   ]
+  },
+  "en": {
+   "name": "Metal and rebar",
+   "h1": "Metal and rebar in Tbilisi",
+   "intro": "Companies that sell metal.",
+   "tips": [
+    "Check if the price is per tonne or per metre.",
+    "Ask about cutting and delivery.",
+    "Check diameter and grade."
+   ]
+  }
+ },
+ {
+  "slug": "santeqnika-maghazia",
+  "extras": [
+   "plumbing_goods"
+  ],
+  "cats": [
+   "van"
+  ],
+  "related": [
+   "santeqnikosebi",
+   "kafel-metlakhi"
+  ],
+  "words": "სანტექნიკა ონკანი აბაზანა унитаз смеситель ванна душ faucet bathroom",
+  "ka": {
+   "name": "სანტექნიკის მაღაზიები",
+   "h1": "სანტექნიკის მაღაზიები თბილისში",
+   "intro": "ონკანები, აბაზანები, მილები და აქსესუარები.",
+   "tips": [
+    "ზომები და გამოყვანები ყიდვამდე გაზომეთ.",
+    "ჰკითხეთ სათადარიგო ნაწილები.",
+    "მონტაჟამდე შეამოწმეთ დაზიანება."
+   ]
+  },
+  "ru": {
+   "name": "Магазины сантехники",
+   "h1": "Магазины сантехники в Тбилиси",
+   "intro": "Смесители, ванны, трубы и комплектующие.",
+   "tips": [
+    "Измерьте размеры и выводы до покупки.",
+    "Спросите про запчасти.",
+    "Проверьте на повреждения до монтажа."
+   ]
+  },
+  "en": {
+   "name": "Plumbing goods",
+   "h1": "Plumbing goods shops in Tbilisi",
+   "intro": "Taps, baths, pipes and accessories.",
+   "tips": [
+    "Measure sizes and outlets before buying.",
+    "Ask about spare parts.",
+    "Check for damage before fitting."
+   ]
+  }
+ },
+ {
+  "slug": "kafel-metlakhi",
+  "extras": [
+   "tiles_goods"
+  ],
+  "cats": [
+   "van",
+   "movers"
+  ],
+  "related": [
+   "iataki",
+   "santeqnika-maghazia"
+  ],
+  "words": "კაფელი მეტლახი плитка керамогранит tiles ceramic",
+  "ka": {
+   "name": "კაფელ-მეტლახი",
+   "h1": "კაფელ-მეტლახი თბილისში",
+   "intro": "მაღაზიები კაფელისა და კერამოგრანიტისთვის.",
+   "tips": [
+    "აიღეთ 10 პროცენტით მეტი და ერთი პარტიიდან.",
+    "დათვალეთ წებო და საფუგე.",
+    "მძიმე ყუთებისთვის ატანა წინასწარ დაგეგმეთ."
+   ]
+  },
+  "ru": {
+   "name": "Плитка",
+   "h1": "Плитка и керамогранит в Тбилиси",
+   "intro": "Магазины плитки и керамогранита.",
+   "tips": [
+    "Берите на десять процентов больше и из одной партии.",
+    "Посчитайте клей и затирку.",
+    "Подъём тяжёлых коробок спланируйте заранее."
+   ]
+  },
+  "en": {
+   "name": "Tiles",
+   "h1": "Tiles in Tbilisi",
+   "intro": "Tile and porcelain shops.",
+   "tips": [
+    "Take ten percent more and from one batch.",
+    "Count glue and grout.",
+    "Plan carrying heavy boxes in advance."
+   ]
+  }
+ }
+];
+module.exports = { MIN, PAGES };

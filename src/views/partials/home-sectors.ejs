@@ -13,6 +13,10 @@
   <p class="home-sectors-text"><%= sectors.copy.tasksText %></p>
   <ul class="home-tasks"><% sectors.tasks.forEach(function (x) { %><li><a href="<%= x.href %>"><%= x.title %></a></li><% }); %></ul>
   <% } %>
+  <% if (sectors.catalogList.length) { const ck = sectors.catalogCopy; %>
+  <form class="cat-search" action="<%= sectors.catalogHref %>" method="get" role="search"><input name="q" type="search" maxlength="80" placeholder="<%= ck.search %>" aria-label="<%= ck.search %>"><button><%= ck.find %></button></form>
+  <ul class="home-tasks"><% sectors.catalogList.forEach(function (p) { %><li><a href="<%= p.href %>"><%= p.name %> · <%= p.n %></a></li><% }); %></ul>
+  <% } %>
   <p class="home-choose"><%= sectors.copy.choose %></p>
   <div class="home-jump">
     <% if (sectors.companies.length) { %><a href="#home-companies"><i class="fa-solid fa-address-book" aria-hidden="true"></i><%= sectors.copy.companies %> <b><%= sectors.companies.length %></b></a><% } %>

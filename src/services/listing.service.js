@@ -407,6 +407,16 @@ async function homeCards(lang, limit = 200) {
     .sort((a, b) => Number(!!b.logo) - Number(!!a.logo) || b.rank - a.rank || a.name.localeCompare(b.name)).slice(0, limit);
 }
 
+// Карточки для каталога и ИИ: услуги, цена «от», часы, районы.
+async function catalogCards(lang) {
+  lang = LANGS.includes(lang) ? lang : 'ka';
+  return sortRows(await visibleRows()).map(r => {
+    const m = model(r, lang), extras = json(r.facts, {}).extras || [];
+    return { name: m.name, slug: r.slug, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, services: m.items.map(i => i.title).join(' · '), codes: json(r.services, []), extras,
+      extrasEn: extras.filter(c => EXTRA[c]).map(c => EXTRA[c].en), extrasText: m.extras.slice(0, 4).join(', '), from: m.from, hours: m.hours, areas: m.areas, open: m.open && m.open.open, unconfirmed: true };
+  });
+}
+
 // Первая загрузка карточек из кода (config/company-listings-seed.js, решение владельца 2026-12-01): создаёт недостающие
 // компании и открывает карточки, которые ещё не открывали. Удалённые владельцем и отказавшиеся от звонков не трогает.
 async function ensureSeed() {
@@ -433,4 +443,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { catalogCards, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

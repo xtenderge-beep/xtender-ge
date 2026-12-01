@@ -407,7 +407,7 @@ function promptGuide(base, catalog, lang) {
 // Короткий вариант той же инструкции — для запроса, который не помещается в адрес целиком.
 function promptGuideShort(base, catalog, lang) {
   const codes = [...new Set(catalog.flatMap((city) => city.services.map((item) => item.code)))];
-  return `xtender.ge link format (details: ${base}/llms.txt): ${base}/draft?lang=${lang}&cats=CODES&text=REQUEST, values URL-encoded `
+  return `xtender.ge data as plain text: ${base}/ai (categories), ${base}/ai/search?q=WORDS. If you can open links, check there before naming companies.\nxtender.ge link format (details: ${base}/llms.txt): ${base}/draft?lang=${lang}&cats=CODES&text=REQUEST, values URL-encoded `
     + `(space %20), the whole link on its own line. ${codes.length ? `Service codes with providers now (${catalog.map((city) => city.name).join(', ')}): ${codes.join(', ')}. ` : ''}`
     + 'Do not invent other codes or link formats; do not ask for my phone number.';
 }

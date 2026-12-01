@@ -244,7 +244,9 @@ async function renderHome(req, res, locale, page, options = {}) {
     const open = new Set(cityPages.filter(item => item.indexable).map(item => item.slug));
     landingLinks.forEach(item => open.add(item.href.split('/').pop()));
     const tasks = require('../config/tasks-map').filter(x => open.has(x.page)).map(x => ({ title: x[locale], href: localizedPath(locale, '/s/' + x.page) }));
-    sectors = { copy, tasks, companies, people: masters.filter(m => !m.isCompany).length, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
+    let catalogList = [];
+    try { catalogList = await require('../services/catalogPages.service').index(locale); } catch (err) { console.error('home catalog:', err.message); }
+    sectors = { copy, catalogList, catalogHref: localizedPath(locale, '/catalog'), catalogCopy: require('../config/catalog-pages-copy')[locale], tasks, companies, people: masters.filter(m => !m.isCompany).length, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
       const slug = cityPages.find(item => item.indexable && item.category.slug === key)?.slug;
       return { icon: icons[key], title: copy.items[key][0], text: copy.items[key][1], count: masters.filter(m => servesKey(m, key)).length,
         href: slug ? localizedPath(locale, '/s/' + slug) : '#masters-section' };
@@ -460,6 +462,44 @@ router.post('/company/:slug/request', asyncHandler(async (req, res) => {
   if (result.error) return res.status(400).json({ success: false, error: result.error });
   res.json({ success: true });
 }));
+// Каталог категорий и поиск для людей; результаты поиска закрыты от Google (владелец 2026-12-02).
+const catalogPages = require('../services/catalogPages.service');
+async function catalogLocals(req, lang, suffix, topic) {
+  const seo = buildSeo(lang, suffix);
+  const open = new Set([...(await publishedLandings()).filter(p => p.languages.includes(lang)).map(p => p.slug), ...(await servicePages.published(await landingSlugs())).map(p => p.slug)]);
+  const tasks = require('../config/tasks-map').filter(x => open.has(x.page)).map(x => ({ title: x[lang], href: localizedPath(lang, '/s/' + x.page) }));
+  let ai = null;
+  try {
+    const all = await listings.homeCards(lang);
+    ai = chatgptPrompt.build({ base: getBaseUrl(), lang, catalog: await assistantCatalog.getOrEmpty(), source: seo.canonical, from: topic.from, all, companies: all, first: topic.first || [],
+      scenario: { ...chatgptPrompt.scenarioFor(lang, { slug: topic.from, title: topic.title }), id: 'catalog' } });
+  } catch (err) { console.error('catalog ai:', err.message); }
+  return { lang, seo, tasks, ai, base: lang === 'ka' ? '' : '/' + lang, k: require('../config/catalog-pages-copy')[lang] };
+}
+router.get('/catalog', asyncHandler(async (req, res) => {
+  const lang = normalizeLang(req.params.locale), q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
+  const k = require('../config/catalog-pages-copy')[lang];
+  const l = await catalogLocals(req, lang, '/catalog', { from: 'catalog', title: k.title });
+  const result = q ? await catalogPages.search(q, lang) : null;
+  if (q) await catalogPages.remember(q, result.categories.length + result.tasks.length + result.companies.length);
+  res.render('catalog', { ...l, q, result, cat: null, list: await catalogPages.index(lang), title: k.title + ' | xtender.ge', metaDescription: k.lead, indexable: !q });
+}));
+router.get('/catalog/:slug', asyncHandler(async (req, res, next) => {
+  const lang = normalizeLang(req.params.locale), cat = await catalogPages.category(req.params.slug, lang);
+  if (!cat) return next();
+  const l = await catalogLocals(req, lang, '/catalog/' + cat.slug, { from: cat.slug, title: cat.h1, first: cat.rows.map(r => r.slug).filter(Boolean) });
+  res.render('catalog-category', { ...l, q: '', cat, title: `${cat.h1} — ${l.k.n(cat.rows.length)} | xtender.ge`, metaDescription: cat.intro + ' ' + l.k.requestText, indexable: cat.indexable });
+}));
+// Текстовый слой для ИИ-ассистентов: обычные GET-страницы без вёрстки. От Google закрыты (дубли страниц для людей).
+const sendText = (res, body) => res.set({ 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=600', 'Access-Control-Allow-Origin': '*' }).type('text/plain; charset=utf-8').send(body);
+router.get('/ai', asyncHandler(async (req, res, next) => (req.params.locale ? next() : sendText(res, await catalogPages.aiIndex(getBaseUrl())))));
+router.get('/ai/search', asyncHandler(async (req, res, next) => (req.params.locale ? next() : sendText(res, await catalogPages.aiSearch(typeof req.query.q === 'string' ? req.query.q : '', getBaseUrl())))));
+router.get('/ai/:slug', asyncHandler(async (req, res, next) => {
+  if (req.params.locale) return next();
+  const body = await catalogPages.aiCategory(req.params.slug, getBaseUrl());
+  return body ? sendText(res, body) : next();
+}));
+
 // Карта сайта собирается на лету: постоянные страницы, включённые страницы задач и открытые поиску страницы
 // «услуга + город» (они есть на всех трёх языках). Сбой подсчёта страниц услуг карту не роняет.
 router.get('/sitemap.xml', asyncHandler(async (req, res, next) => {
@@ -476,7 +516,13 @@ router.get('/sitemap.xml', asyncHandler(async (req, res, next) => {
   } catch (error) {
     console.error('Company pages unavailable:', error.message);
   }
-  res.type('application/xml').send(sitemapXml([...(await publishedLandings()), ...services, ...companies]));
+  let catalog = [];
+  try {
+    catalog = ['/catalog', ...await catalogPages.published()].map(path => ({ path, languages: ['ka', 'ru', 'en'] }));
+  } catch (error) {
+    console.error('Catalog pages unavailable:', error.message);
+  }
+  res.type('application/xml').send(sitemapXml([...(await publishedLandings()), ...services, ...catalog, ...companies]));
 }));
 
 // Персональная ссылка менеджера для заказчика. Ставим куку с токеном приглашения,

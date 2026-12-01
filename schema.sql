@@ -1120,6 +1120,13 @@ CREATE TABLE IF NOT EXISTS listing_reviews (
     moderated_at TIMESTAMPTZ
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_listing_reviews_once ON listing_reviews(prospect_id, phone);
+-- Что искали в каталоге и у ИИ и сколько нашли (владелец 2026-12-02): кого добирать. Без цифр и без данных о человеке.
+CREATE TABLE IF NOT EXISTS catalog_searches (
+    id SERIAL PRIMARY KEY,
+    query VARCHAR(60) NOT NULL,
+    found INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 -- Каталог компаний (docs/company-catalog.md): компания из «Компаний для обзвона» видна на сайте до подтверждения —
 -- карточка /company/<slug> с пометкой «данные из открытых источников, владелец не подтвердил». facts — факты с её
 -- сайта, разложенные по кодам (цены «от», часы, машины, районы, доп. услуги; тексты на ka/ru/en даёт словарь
