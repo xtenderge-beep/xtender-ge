@@ -741,5 +741,805 @@ module.exports = [
   },
   "source": "yell.ge",
   "checked": "2026-12-01"
+ },
+ {
+  "name": "Elwork",
+  "website": "https://elwork.ge",
+  "phone": "555453366",
+  "services": [],
+  "facts": {
+   "extras": [
+    "electrical"
+   ]
+  },
+  "source": "elwork.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Labex Electric",
+  "website": "https://labexelectric.ge",
+  "phone": "511107047",
+  "services": [],
+  "facts": {
+   "extras": [
+    "electrical"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "labexelectric.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Mister Master",
+  "website": "https://mrmaster.ge",
+  "phone": "322404404",
+  "services": [
+   "svc_ddf01aac1746",
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "electrical",
+    "heating",
+    "plumbing",
+    "renovation"
+   ]
+  },
+  "source": "mrmaster.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "NeoFix",
+  "website": "https://neofix.ge",
+  "phone": "555262662",
+  "services": [
+   "svc_ddf01aac1746"
+  ],
+  "facts": {
+   "extras": [
+    "heating",
+    "plumbing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "neofix.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Smartplumber",
+  "website": "https://smartplumber.ge",
+  "phone": "571112671",
+  "services": [
+   "svc_ddf01aac1746"
+  ],
+  "facts": {
+   "extras": [
+    "plumbing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "smartplumber.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Kanalizaciis Gawmenda",
+  "website": "https://kanalizaciisgawmenda.com.ge",
+  "phone": "555464250",
+  "services": [
+   "svc_ddf01aac1746"
+  ],
+  "facts": {
+   "extras": [
+    "plumbing"
+   ]
+  },
+  "source": "kanalizaciisgawmenda.com.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Chalicha",
+  "website": "https://chalichaservice.ge",
+  "phone": "568212510",
+  "services": [
+   "svc_ddf01aac1746"
+  ],
+  "facts": {
+   "extras": [
+    "plumbing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "chalichaservice.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Santexniki.ge",
+  "website": "https://santexniki.ge",
+  "phone": "593504252",
+  "services": [
+   "svc_ddf01aac1746"
+  ],
+  "facts": {
+   "extras": [
+    "plumbing"
+   ]
+  },
+  "source": "santexniki.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Handymen Georgia",
+  "website": "https://handymen.ge",
+  "phone": "500050100",
+  "services": [
+   "svc_ddf01aac1746"
+  ],
+  "facts": {
+   "extras": [
+    "heating",
+    "plumbing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "handymen.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Sky Group",
+  "website": "https://skygroup.ge",
+  "phone": "322205220",
+  "services": [],
+  "facts": {
+   "extras": [
+    "electrical",
+    "heating"
+   ]
+  },
+  "source": "skygroup.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Mshenoveli",
+  "website": "https://mshenoveli.ge",
+  "phone": "577190109",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "mshenoveli.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Construction Georgia",
+  "website": "https://constructiongeorgia.ge",
+  "phone": "511524378",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "constructiongeorgia.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Five Points Construction",
+  "website": "https://fivepoints.ge",
+  "phone": "599915050",
+  "services": [],
+  "facts": {
+   "extras": [
+    "finishing"
+   ]
+  },
+  "source": "fivepoints.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Gorgia",
+  "website": "https://gorgia.ge",
+  "phone": "595239404",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "doors_windows",
+    "electrical_goods",
+    "metal",
+    "paints",
+    "plumbing_goods",
+    "tools"
+   ]
+  },
+  "source": "gorgia.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Domino",
+  "website": "https://domino.com.ge",
+  "phone": "322505050",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "doors_windows",
+    "electrical_goods",
+    "flooring",
+    "metal",
+    "paints",
+    "plumbing_goods",
+    "tiles_goods",
+    "tools"
+   ]
+  },
+  "source": "domino.com.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Nova",
+  "website": "https://nova.ge",
+  "phone": "568893322",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "electrical_goods",
+    "paints",
+    "plumbing_goods",
+    "tiles_goods",
+    "tools"
+   ]
+  },
+  "source": "nova.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Ideal",
+  "website": "https://ideal.ge",
+  "phone": "597790000",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "flooring",
+    "plumbing_goods",
+    "tiles_goods"
+   ]
+  },
+  "source": "ideal.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Rako",
+  "website": "https://rako.ge",
+  "phone": "599948421",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials"
+   ]
+  },
+  "source": "rako.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Bautech",
+  "website": "https://bautech.ge",
+  "phone": "577989600",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "paints"
+   ]
+  },
+  "source": "bautech.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Kshop Knauf",
+  "website": "https://kshop.ge",
+  "phone": "577314160",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "paints"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "kshop.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Eurometal",
+  "website": "https://eurometal.ge",
+  "phone": "571901010",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "metal"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "eurometal.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Premier Market",
+  "website": "https://premiermarket.ge",
+  "phone": "322054141",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "paints"
+   ]
+  },
+  "source": "premiermarket.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Eurosteel",
+  "website": "https://eurosteel.ge",
+  "phone": "591325454",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "metal"
+   ]
+  },
+  "source": "eurosteel.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Poladis Sakhli",
+  "website": "https://poladissakhli.ge",
+  "phone": "514333322",
+  "services": [],
+  "facts": {
+   "extras": [
+    "metal"
+   ]
+  },
+  "source": "poladissakhli.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Caucas Metal",
+  "website": "https://caucasmetal.ge",
+  "phone": "551222356",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "metal"
+   ]
+  },
+  "source": "caucasmetal.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Kolkhi Group",
+  "website": "https://kolkhigroup.ge",
+  "phone": "322341414",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials"
+   ]
+  },
+  "source": "kolkhigroup.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Baraka 2010",
+  "website": "https://santeqnika.com.ge",
+  "phone": "577981110",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "plumbing_goods",
+    "tiles_goods"
+   ]
+  },
+  "source": "santeqnika.com.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Espano",
+  "website": "https://espano.ge",
+  "phone": "",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "flooring",
+    "plumbing_goods",
+    "tiles_goods",
+    "tools"
+   ]
+  },
+  "source": "espano.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "El Decor",
+  "website": "https://eldecor.ge",
+  "phone": "511555959",
+  "services": [],
+  "facts": {
+   "extras": [
+    "tiles_goods"
+   ]
+  },
+  "source": "eldecor.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "AMTile",
+  "website": "https://amtile.ge",
+  "phone": "592441926",
+  "services": [],
+  "facts": {
+   "extras": [
+    "tiles_goods"
+   ]
+  },
+  "source": "amtile.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Tikkurila",
+  "website": "https://danika-tikkurila.ge",
+  "phone": "577152527",
+  "services": [],
+  "facts": {
+   "extras": [
+    "paints"
+   ]
+  },
+  "source": "danika-tikkurila.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Bauflexy",
+  "website": "https://bauflexy.ge",
+  "phone": "599101166",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials"
+   ]
+  },
+  "source": "bauflexy.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Germanuli Sakhli",
+  "website": "https://flooring.ge",
+  "phone": "322945608",
+  "services": [],
+  "facts": {
+   "extras": [
+    "doors_windows",
+    "flooring"
+   ]
+  },
+  "source": "flooring.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Parketi 4",
+  "website": "https://parketi4.ge",
+  "phone": "599393244",
+  "services": [],
+  "facts": {
+   "extras": [
+    "flooring"
+   ]
+  },
+  "source": "parketi4.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Parketi N1",
+  "website": "https://parketin1.ge",
+  "phone": "596488848",
+  "services": [],
+  "facts": {
+   "extras": [
+    "flooring"
+   ]
+  },
+  "source": "parketin1.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Yaprak Parke",
+  "website": "https://yaprakparke.ge",
+  "phone": "514161616",
+  "services": [],
+  "facts": {
+   "extras": [
+    "flooring"
+   ]
+  },
+  "source": "yaprakparke.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Parquet Gallery",
+  "website": "https://parquetgallery.ge",
+  "phone": "551818586",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials",
+    "flooring"
+   ]
+  },
+  "source": "parquetgallery.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Dani",
+  "website": "https://dani.ge",
+  "phone": "322227575",
+  "services": [],
+  "facts": {
+   "extras": [
+    "flooring"
+   ]
+  },
+  "source": "dani.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Ecowood",
+  "website": "https://ecowood.ge",
+  "phone": "571204040",
+  "services": [],
+  "facts": {
+   "extras": [
+    "flooring",
+    "paints",
+    "timber"
+   ]
+  },
+  "source": "ecowood.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Evrovagonka",
+  "website": "https://evrovagonka.ge",
+  "phone": "574032020",
+  "services": [],
+  "facts": {
+   "extras": [
+    "paints",
+    "timber"
+   ]
+  },
+  "source": "evrovagonka.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Master Tools",
+  "website": "https://mastertools-ge.com",
+  "phone": "595565544",
+  "services": [],
+  "facts": {
+   "extras": [
+    "paints",
+    "tools"
+   ]
+  },
+  "source": "mastertools-ge.com",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Ronix Tools",
+  "website": "https://ronixtools.ge",
+  "phone": "579504504",
+  "services": [],
+  "facts": {
+   "extras": [
+    "electrical_goods",
+    "tools"
+   ]
+  },
+  "source": "ronixtools.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "ProPer",
+  "website": "https://yato.ge",
+  "phone": "322421881",
+  "services": [],
+  "facts": {
+   "extras": [
+    "electrical_goods",
+    "tools"
+   ]
+  },
+  "source": "yato.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "220.ge",
+  "website": "https://220.ge",
+  "phone": "552220220",
+  "services": [],
+  "facts": {
+   "extras": [
+    "electrical_goods"
+   ]
+  },
+  "source": "220.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Geoelectron",
+  "website": "https://geoelectron.ge",
+  "phone": "591019109",
+  "services": [],
+  "facts": {
+   "extras": [
+    "electrical_goods"
+   ]
+  },
+  "source": "geoelectron.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "UBG",
+  "website": "https://ubg.ge",
+  "phone": "579482323",
+  "services": [],
+  "facts": {
+   "extras": [
+    "electrical_goods",
+    "tools"
+   ]
+  },
+  "source": "ubg.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Georgina",
+  "website": "https://locks.ge",
+  "phone": "557410958",
+  "services": [],
+  "facts": {
+   "extras": [
+    "doors_windows"
+   ]
+  },
+  "source": "locks.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Fanjara",
+  "website": "https://fanjara.ge",
+  "phone": "599925879",
+  "services": [],
+  "facts": {
+   "extras": [
+    "doors_windows"
+   ]
+  },
+  "source": "fanjara.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Karfanjara",
+  "website": "https://karfanjara.ge",
+  "phone": "599181879",
+  "services": [],
+  "facts": {
+   "extras": [
+    "doors_windows"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "karfanjara.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Archline",
+  "website": "https://archline.ge",
+  "phone": "511107479",
+  "services": [],
+  "facts": {
+   "extras": [
+    "doors_windows"
+   ]
+  },
+  "source": "archline.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "LGG",
+  "website": "https://lgg.ge",
+  "phone": "591088202",
+  "services": [],
+  "facts": {
+   "extras": [
+    "doors_windows"
+   ]
+  },
+  "source": "lgg.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Dio",
+  "website": "https://dio.ge",
+  "phone": "",
+  "services": [],
+  "facts": {
+   "extras": [
+    "doors_windows"
+   ]
+  },
+  "source": "dio.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Sibel",
+  "website": "https://sibel.ge",
+  "phone": "599076071",
+  "services": [],
+  "facts": {
+   "extras": [
+    "plumbing_goods"
+   ]
+  },
+  "source": "sibel.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Armatura",
+  "website": "https://armatura.ge",
+  "phone": "557802802",
+  "services": [],
+  "facts": {
+   "extras": [
+    "metal"
+   ]
+  },
+  "source": "armatura.ge",
+  "checked": "2026-12-02"
  }
 ];

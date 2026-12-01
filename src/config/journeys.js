@@ -4,7 +4,7 @@
 module.exports = [
   { id: 'renovation', name: 'flat renovation from zero', stages: [
     ['take furniture and things out', 'movers,van'], ['demolition', 'svc_832f3c04e658'], ['remove demolition waste', 'junk,movers'],
-    ['electrical work', ''], ['plumbing', 'svc_ddf01aac1746'], ['renovation and finishing', 'svc_cab27219d964'], ['tiles', 'svc_faf66a8924d6'],
+    ['buy materials', '', 'building_materials'], ['electrical work', '', 'electrical'], ['plumbing', 'svc_ddf01aac1746', 'plumbing'], ['renovation and finishing', 'svc_cab27219d964', 'renovation'], ['tiles', 'svc_faf66a8924d6', 'tiles_goods'],
     ['bring and carry materials up during the works', 'van,movers'], ['remove remaining waste', 'junk'], ['cleaning after renovation', 'svc_3de90fdb369e'],
     ['bring furniture back and assemble it', 'van,movers,svc_ce5bac031194'] ] },
   { id: 'move', name: 'moving to another flat', stages: [

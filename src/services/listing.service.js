@@ -7,7 +7,7 @@ const pool = require('../config/db');
 const LOGOS = require('../config/company-logos');
 const COPY = require('../config/listing-copy');
 const PAGE = require('../config/company-page-copy');
-const { PRICE, AREA, EXTRA, VEHICLE, DAYS, UNIT } = require('../config/catalog-terms');
+const { groupsOf, PRICE, AREA, EXTRA, VEHICLE, DAYS, UNIT } = require('../config/catalog-terms');
 const { localizedPath } = require('../config/seo');
 const { formattedPhone } = require('../config/catalogContacts');
 const { BUILT_IN } = require('./servicePages.service');
@@ -159,7 +159,9 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
   const facts = json(row.facts, {});
   const services = json(row.services, []).filter(code => pageCopy.services[code]);
   const items = services.map(code => ({ code, title: pageCopy.services[code][0], text: pageCopy.services[code][1], href: serviceHref(code, lang) }));
-  const label = items.map(i => i.title).join(', ') || pageCopy.services.movers[0];
+  // Магазин или мастер без раздела каталога: услуги — из его карточки.
+  if (!items.length) (facts.extras || []).filter(code => EXTRA[code]).slice(0, 4).forEach(code => items.push({ code, title: EXTRA[code][lang], text: '', href: localizedPath(lang, '/') + '#home-companies' }));
+  const label = items.slice(0, 3).map(i => i.title).join(', ') || pageCopy.services.movers[0];
   const prices = (facts.prices || []).map(p => ({ label: PRICE[p.item][lang], value: priceText(p, lang) }));
   const hours = hoursText(facts.hours, lang);
   const areas = (facts.areas || []).map(code => AREA[code][lang]);
@@ -396,11 +398,12 @@ async function setListings(list) {
 }
 
 // Неподтверждённые компании для главной: по разделам, сначала с логотипом и большим числом фактов.
-async function homeCards(lang, limit = 40) {
+async function homeCards(lang, limit = 200) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   const rows = await visibleRows();
   return rows.map(r => ({ name: nameOf(r), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, unconfirmed: true,
-    codes: json(r.services, []), extras: json(r.facts, {}).extras || [], services: json(r.services, []).filter(c => PAGE[lang].services[c]).map(c => PAGE[lang].services[c][0]).join(' · '), n: 0, avg: null, rank: score(json(r.facts, {})) }))
+    codes: json(r.services, []), extras: json(r.facts, {}).extras || [], groups: groupsOf(json(r.facts, {}).extras),
+    services: (json(r.services, []).filter(c => PAGE[lang].services[c]).map(c => PAGE[lang].services[c][0]).join(' · ') || (json(r.facts, {}).extras || []).filter(c => EXTRA[c]).slice(0, 3).map(c => EXTRA[c][lang]).join(' · ')), n: 0, avg: null, rank: score(json(r.facts, {})) }))
     .sort((a, b) => Number(!!b.logo) - Number(!!a.logo) || b.rank - a.rank || a.name.localeCompare(b.name)).slice(0, limit);
 }
 

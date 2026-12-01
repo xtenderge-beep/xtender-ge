@@ -53,6 +53,8 @@ function site(port) {
     assert.ok(!page.html.includes('ნომერი დადასტურებულია SMS') || p, 'нет отметки «номер подтверждён»');
   }
   assert.equal((await get('/company/litex')).status, 404);
+  assert.ok(['repair', 'shop', 'clean'].every(g => home.includes(`data-company-filter="${g}"`)) && home.includes('data-company-more'), 'группы и «показать все»');
+  assert.ok((await get('/ru/company/gorgia')).html.includes('стройматериалы') && (await get('/ru/company/elwork')).html.includes('электрика'));
   // Страницы услуг второй волны: три языка, своя таблица компаний.
   for (const [slug, min, name] of [['gadazidva-tbilisi-batumi', 3, 'Gadaitane'], ['remontis-shemdgomi-dasuptaveba', 3, 'SmartCleaner'], ['avejis-qimtsmenda', 3, 'Cleanservice']]) for (const p of ['', '/ru', '/en']) {
     const r = await get(p + '/s/' + slug);

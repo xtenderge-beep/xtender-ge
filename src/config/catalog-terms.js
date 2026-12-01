@@ -43,6 +43,19 @@ const AREA = {
 };
 
 const EXTRA = {
+  heating: { ka: "გათბობა", ru: "отопление", en: "heating" },
+  renovation: { ka: "რემონტი და სამშენებლო სამუშაოები", ru: "ремонт и строительные работы", en: "renovation and construction" },
+  finishing: { ka: "მოპირკეთებითი სამუშაოები", ru: "отделочные работы", en: "finishing works" },
+  building_materials: { ka: "სამშენებლო მასალები", ru: "стройматериалы", en: "building materials" },
+  paints: { ka: "საღებავები", ru: "краски", en: "paints" },
+  plumbing_goods: { ka: "სანტექნიკის მაღაზია", ru: "магазин сантехники", en: "plumbing goods shop" },
+  electrical_goods: { ka: "ელექტროსაქონელი და განათება", ru: "электротовары и свет", en: "electrical goods and lighting" },
+  tools: { ka: "ხელსაწყოები", ru: "инструмент", en: "tools" },
+  doors_windows: { ka: "კარ-ფანჯარა", ru: "двери и окна", en: "doors and windows" },
+  tiles_goods: { ka: "კაფელ-მეტლახი", ru: "плитка", en: "tiles" },
+  flooring: { ka: "ლამინატი და პარკეტი", ru: "ламинат и паркет", en: "flooring" },
+  timber: { ka: "ხის მასალა", ru: "пиломатериалы", en: "timber" },
+  metal: { ka: "ლითონი და არმატურა", ru: "металл и арматура", en: "metal and rebar" },
   cleaning: { ka: 'დასუფთავება', ru: 'уборка', en: 'cleaning' },
   cleaning_repair: { ka: 'რემონტის შემდგომი დასუფთავება', ru: 'уборка после ремонта', en: 'cleaning after renovation' },
   dry_cleaning: { ka: 'ავეჯის ქიმწმენდა', ru: 'химчистка мебели', en: 'furniture dry cleaning' },
@@ -105,4 +118,11 @@ const UNIT = {
   jobs: { ka: n => `${n}-ზე მეტი შესრულებული შეკვეთა`, ru: n => `более ${n} выполненных заказов`, en: n => `${n}+ jobs done` },
 };
 
-module.exports = { PRICE, AREA, EXTRA, VEHICLE, DAYS, UNIT };
+// Группы карточек по услугам: мастера и ремонт, магазины (владелец 2026-12-02).
+const GROUPS = {
+  repair: ['electrical', 'plumbing', 'heating', 'renovation', 'finishing', 'aircon', 'demolition'],
+  shop: ['building_materials', 'paints', 'plumbing_goods', 'electrical_goods', 'tools', 'doors_windows', 'tiles_goods', 'flooring', 'timber', 'metal'],
+  clean: ['cleaning', 'cleaning_repair', 'dry_cleaning'],
+};
+const groupsOf = extras => Object.keys(GROUPS).filter(g => (extras || []).some(code => GROUPS[g].includes(code)));
+module.exports = { GROUPS, groupsOf, PRICE, AREA, EXTRA, VEHICLE, DAYS, UNIT };

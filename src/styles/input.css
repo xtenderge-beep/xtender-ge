@@ -1095,3 +1095,5 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .home-tasks a { display:flex; align-items:center; min-height:40px; padding:6px 14px; border:1px solid var(--home-line); border-radius:999px; background:#fff; font-size:14px; font-weight:600; color:#1c1917; }
 .home-tasks a:hover { border-color:var(--home-green); color:var(--home-green); }
 .home-page:has(.ai-dock), body:has(.ai-dock) { padding-bottom:92px; }
+.home-more { display:block; margin-top:12px; min-height:44px; padding:8px 18px; border:1px solid var(--home-green); border-radius:12px; background:#fff; font:inherit; font-size:14px; font-weight:700; color:var(--home-green); }
+.home-more[hidden] { display:none; }

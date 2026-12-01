@@ -23,22 +23,25 @@
   <p class="home-sectors-text"><%= sectors.copy.companiesText %></p>
   <div class="home-filter" role="group" aria-label="<%= sectors.copy.companies %>">
     <button type="button" data-company-filter="" aria-pressed="true"><%= sectors.copy.all %> <%= sectors.companies.length %></button>
-    <% ['van', 'movers', 'junk'].forEach(function (key) { const n = sectors.companies.filter(c => (c.codes || []).includes(key)).length; if (n) { %><button type="button" data-company-filter="<%= key %>" aria-pressed="false"><%= sectors.copy.short[key] %> <%= n %></button><% } }); %>
+    <% ['van', 'movers', 'junk', 'clean', 'repair', 'shop'].forEach(function (key) { const n = sectors.companies.filter(c => [...(c.codes || []), ...(c.groups || [])].includes(key)).length; if (n) { %><button type="button" data-company-filter="<%= key %>" aria-pressed="false"><%= sectors.copy.short[key] %> <%= n %></button><% } }); %>
   </div>
   <div class="home-companies">
-    <% sectors.companies.forEach(function (c) { %>
-    <a class="home-company" href="<%= c.href %>" data-codes="<%= (c.codes || []).join(' ') %>">
+    <% sectors.companies.forEach(function (c, n) { %>
+    <a class="home-company" href="<%= c.href %>" data-codes="<%= [...(c.codes || []), ...(c.groups || [])].join(' ') %>"<% if (n >= 12) { %> hidden<% } %>>
       <span class="home-company-logo<%= c.logo && c.logo.dark ? ' is-dark' : '' %>"><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= c.name.slice(0, 1).toUpperCase() %><% } %></span>
       <b><%= c.name %></b><span><%= c.services %></span><% if (c.unconfirmed) { %><span class="home-company-note"><%= sectors.copy.unconfirmed %></span><% } %><% if (c.avg) { %><span>★ <%= c.avg %> · <%= c.n %></span><% } %><em><%= sectors.copy.open %> →</em>
     </a>
     <% }); %>
   </div>
+  <% if (sectors.companies.length > 12) { %><button type="button" class="home-more" data-company-more><%= sectors.copy.more %> (<%= sectors.companies.length %>)</button><% } %>
   <script>
+  (function () { var m = document.querySelector('[data-company-more]'); if (m) m.addEventListener('click', function () { document.querySelectorAll('.home-company').forEach(function (c) { c.hidden = false; }); m.hidden = true; }); })();
   document.querySelectorAll('[data-company-filter]').forEach(function (b) {
     b.addEventListener('click', function () {
       var key = b.getAttribute('data-company-filter');
       document.querySelectorAll('[data-company-filter]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       document.querySelectorAll('.home-company').forEach(function (c) { c.hidden = Boolean(key) && c.getAttribute('data-codes').split(' ').indexOf(key) < 0; });
+      var more = document.querySelector('[data-company-more]'); if (more) more.hidden = true;
       var row = document.querySelector('.home-companies'); if (row) row.scrollLeft = 0;
     });
   });

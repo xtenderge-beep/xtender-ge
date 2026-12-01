@@ -44,15 +44,16 @@ function assistantUrl(assistant, prompt) {
 // Навык для ассистента — по-английски (коротко в адресе): какие задачи решаем, какие компании чем помогут, как собрать заявку.
 const SECTORS = [['van', 'moving furniture, appliances and cargo with a van and driver'], ['movers', 'loading, unloading, carrying upstairs, packing help'], ['junk', 'construction waste and old furniture removal']];
 // Этапы с числом подключённых исполнителей по каталогу: «demolition [svc_x: 7]», нет услуги или исполнителей — «[none yet]».
-function journeys(catalog) {
+function journeys(catalog, all) {
   const count = new Map();
   (catalog || []).forEach(city => city.services.forEach(s => count.set(s.code, (count.get(s.code) || 0) + Number(s.count || 0))));
-  return require('./journeys').map(j => `- ${j.name}: ` + j.stages.map(([title, cats]) => {
+  return require('./journeys').map(j => `- ${j.name}: ` + j.stages.map(([title, cats, extra]) => {
     const have = cats.split(',').filter(code => count.get(code));
-    return `${title} [${have.length ? have.map(code => `${code}: ${count.get(code)}`).join(', ') : 'none yet'}]`;
+    const call = extra ? (all || []).filter(c => (c.extras || []).includes(extra)).slice(0, 4).map(slugOf) : [];
+    return `${title} [${have.length ? have.map(code => `${code}: ${count.get(code)}`).join(', ') : 'none yet'}${call.length ? '; listed to call: ' + call.join(', ') : ''}]`;
   }).join(' > ')).join('\n');
 }
-const GUIDE = 'Lead me to the end like a project manager: make a short plan of stages, ask what is already done, and start with the next stage. In brackets: service code and providers connected now; "none yet" means say so and help me plan it outside xtender.ge. '
+const GUIDE = 'Lead me to the end like a project manager: make a short plan of stages, ask what is already done, and start with the next stage. In brackets: service code and providers connected now; "none yet" means nobody is connected: say so; "listed to call" are companies or shops with a page on xtender.ge that I can call myself. '
   + 'Works on the same day go in one link; works on different days get separate links, each starting with "Stage: N of M". After each stage I come back here, you check what is done and prepare the next link. Do not promise prices, dates or results, and remind me to check who is responsible for each work.';
 
 const slugOf = c => c.href.split('/').pop();
@@ -65,10 +66,10 @@ function skill(companies, base, { all, first, catalog, from } = {}) {
   // Другие услуги — из карточек: новая услуга в карточке сама попадает в навык. На странице компании — только её.
   const byExtra = new Map();
   (all || companies || []).forEach(c => (c.extras || []).filter(code => EXTRA[code] && code !== 'construction_waste').forEach(code => byExtra.set(code, [...(byExtra.get(code) || []), slugOf(c)])));
-  if (byExtra.size) lines.push('Other services (from company pages): ' + [...byExtra].sort((x, y) => y[1].length - x[1].length).slice(0, 16).map(([code, names]) => `${EXTRA[code].en}: ${names.slice(0, 5).join(', ')}`).join('; ') + '.');
+  if (byExtra.size) lines.push('Other services (from company pages): ' + [...byExtra].sort((x, y) => y[1].length - x[1].length).slice(0, 34).map(([code, names]) => `${EXTRA[code].en}: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ' +' + (names.length - 3) : ''}`).join('; ') + '.');
   if (first && first.length) lines.push('Best match for the page I came from: ' + first.slice(0, 8).join(', ') + '.');
   lines.push('Match what I have told you with these tasks and services, suggest what fits and what I may have missed (for example after a move: old furniture removal, cleaning), and say plainly what the service cannot do.');
-  if (catalog && catalog.length) lines.push('Complete projects, stage by stage:', journeys(catalog), GUIDE);
+  if (catalog && catalog.length) lines.push('Complete projects, stage by stage:', journeys(catalog, all || companies), GUIDE);
   lines.push('Why it helps: one request can go to several suitable connected providers; they offer their own prices, I compare and choose. If my job needs several services (for example moving, waste removal and cleaning), plan them in order and use one request.');
   if ((companies || []).some(c => c.unconfirmed)) lines.push('* listed from open sources, the owner has not confirmed the page: not yet connected to request notifications, I can call them from their page.');
   lines.push('Steps: understand the job; ask for what is missing (what, from, to, floors and lift, volume, date, photos); tell me honestly which type of provider fits and what to check; then build the request link.',
