@@ -1,12 +1,13 @@
-// Другие услуги компаний, кроме переезда, грузчиков и мусора (владелец 2026-12-02): для контекста ассистента
-// (chatgptPrompt.skill). Только то, что прямо названо на сайте компании, проверено 2026-12-02. Имена — как на карточке.
+// Другие услуги компаний с их сайтов (проверено 2026-12-02): коды EXTRA из catalog-terms. Один раз дописываются в карточки
+// (listing.service.ensureAbilities); дальше источник — сама карточка, этот файл не читается.
 module.exports = {
-  'cleaning, also after renovation': ['Cleanservice', 'SmartCleaner', 'Clean Company'],
-  'cleaning': ['Litex Group', 'Davitiani'],
-  'furniture dry cleaning': ['Cleanservice', 'SmartCleaner', 'Clean Company'],
-  'demolition, concrete cutting': ['Demontaji.ge'],
-  'construction equipment and scaffolding rental': ['Ecorent'],
-  'furniture assembly and packing': ['Gadaitane', 'Movers', 'Davitiani'],
-  'tow truck': ['Gadaitane'],
-  'plumbing, electrical, air conditioners, furniture lift': ['Davitiani'],
+  Cleanservice: ['cleaning', 'cleaning_repair', 'dry_cleaning'],
+  SmartCleaner: ['cleaning', 'cleaning_repair', 'dry_cleaning'],
+  'Clean Company': ['cleaning', 'cleaning_repair', 'dry_cleaning'],
+  'Litex Group': ['cleaning'],
+  Davitiani: ['cleaning', 'assembly', 'packing', 'plumbing', 'electrical', 'aircon', 'crane_lift'],
+  'Demontaji.ge': ['demolition', 'concrete_cutting'],
+  Ecorent: ['equipment_rental'],
+  Gadaitane: ['assembly', 'packing', 'evacuator'],
+  Movers: ['assembly', 'packing'],
 };

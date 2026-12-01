@@ -43,6 +43,13 @@ const AREA = {
 };
 
 const EXTRA = {
+  cleaning: { ka: 'დასუფთავება', ru: 'уборка', en: 'cleaning' },
+  cleaning_repair: { ka: 'რემონტის შემდგომი დასუფთავება', ru: 'уборка после ремонта', en: 'cleaning after renovation' },
+  dry_cleaning: { ka: 'ავეჯის ქიმწმენდა', ru: 'химчистка мебели', en: 'furniture dry cleaning' },
+  equipment_rental: { ka: 'სამშენებლო ტექნიკის გაქირავება', ru: 'аренда строительной техники', en: 'construction equipment rental' },
+  plumbing: { ka: 'სანტექნიკა', ru: 'сантехника', en: 'plumbing' },
+  electrical: { ka: 'ელექტრიკა', ru: 'электрика', en: 'electrical' },
+  aircon: { ka: 'კონდიციონერები', ru: 'кондиционеры', en: 'air conditioners' },
   packing: { ka: 'შეფუთვა', ru: 'упаковка', en: 'packing' },
   assembly: { ka: 'ავეჯის დაშლა-აწყობა', ru: 'разборка и сборка мебели', en: 'furniture disassembly and assembly' },
   storage: { ka: 'ნივთების შენახვა', ru: 'хранение вещей', en: 'storage' },

@@ -175,17 +175,19 @@ async function renderHome(req, res, locale, page, options = {}) {
   if (!options.draft) {
     const slug = servicePage ? servicePage.slug : page ? page.slug : '';
     const content = page && page.content && page.content[locale];
-    let aiCompanies = [];
+    let aiCompanies = [], aiFirst = [];
     try {
-      aiCompanies = [...await require('../services/companyPage.service').homeCards(locale), ...await require('../services/listing.service').homeCards(locale)]
-        .filter(c => !focusServices || (c.codes || []).some(code => focusServices.includes(code)));
+      aiCompanies = [...await require('../services/companyPage.service').homeCards(locale, 60), ...await require('../services/listing.service').homeCards(locale, 200)];
+      const pageSlug = servicePage ? servicePage.slug : page ? page.slug : '';
+      aiFirst = pageSlug ? await listings.slugsForPage(pageSlug) : [];
+      if (!aiFirst.length && focusServices) aiFirst = aiCompanies.filter(c => (c.codes || []).some(code => focusServices.includes(code))).map(c => c.href.split('/').pop());
     } catch (err) { console.error('aiCompanies:', err.message); }
     const title = servicePage ? servicePage.h1 : content ? [content.title, content.accent].filter(Boolean).join(' ') : '';
     aiSolve = chatgptPrompt.build({
       base: getBaseUrl(), lang: locale, catalog: await assistantCatalog.getOrEmpty(), city: catalogCity,
       scenario: chatgptPrompt.scenarioFor(locale, { slug, title }),
       source: getBaseUrl() + localizedPath(locale, slug ? '/s/' + slug : '/'),
-      companies: aiCompanies,
+      companies: aiCompanies, all: aiCompanies, first: aiFirst,
     });
   }
 
@@ -410,7 +412,7 @@ router.get('/company/:slug', asyncHandler(async (req, res, next) => {
     const services = l.items.map(i => i.title).join(', ');
     ai = chatgptPrompt.build({ base: getBaseUrl(), lang, catalog: await assistantCatalog.getOrEmpty(), source: seo.canonical,
       scenario: { ...chatgptPrompt.scenarioFor(lang, { slug: 'company-' + l.slug, title: `${l.name} — ${services}` }), id: 'company' },
-      companies: [{ name: l.name, services, codes: l.items.map(i => i.code), href: new URL(seo.canonical).pathname, unconfirmed: true }] });
+      first: [l.slug], companies: [{ name: l.name, services, codes: l.items.map(i => i.code), extras: l.extraCodes || [], href: new URL(seo.canonical).pathname, unconfirmed: true }] });
   }
   res.render('listing', { l, seo, ai, langHref: code => seo.alternates[code] });
 }));

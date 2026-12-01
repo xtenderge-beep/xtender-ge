@@ -233,6 +233,7 @@ async function bySlug(slug, lang, { visitor = null, now = new Date() } = {}) {
   const reviews = (await pool.query("SELECT * FROM listing_reviews WHERE prospect_id = $1 AND status = 'approved' ORDER BY created_at DESC LIMIT 50", [row.id])).rows;
   const card = model(row, lang, { similar, now, context, contacts, reviews, canReview: await contacted(row.id, visitor) });
   card.logo = LOGOS[row.slug] || null;
+  card.extraCodes = json(row.facts, {}).extras || [];
   card.contactCopy = require('../config/company-contact-copy')[lang];
   return card;
 }
@@ -248,10 +249,38 @@ async function contacted(prospectId, visitor) {
 async function forPage(slug, services, lang) {
   const rule = require('../config/landing-companies')[slug];
   if (!rule) return forServices(services, lang);
-  const ABILITIES = require('../config/company-abilities');
-  const names = new Set((rule.abilities || []).flatMap(key => ABILITIES[key] || []));
-  return tableRows((await visibleRows()).filter(r => names.has(nameOf(r))
-    || (rule.areas && (!rule.services || sharesService(r, rule.services)) && (json(r.facts, {}).areas || []).some(code => rule.areas.includes(code)))), lang);
+  return tableRows((await visibleRows()).filter(r => matches(r, rule)), lang);
+}
+
+// Подходит ли компания под правило страницы: услуга из карточки или район вместе с разделом.
+function matches(r, rule) {
+  const facts = json(r.facts, {});
+  return (rule.extras || []).some(code => (facts.extras || []).includes(code))
+    || Boolean(rule.areas && (!rule.services || sharesService(r, rule.services)) && (facts.areas || []).some(code => rule.areas.includes(code)));
+}
+
+// Адреса компаний страницы — для навыка ассистента: их он называет первыми.
+async function slugsForPage(slug) {
+  const rule = require('../config/landing-companies')[slug];
+  return rule ? (await visibleRows()).filter(r => matches(r, rule)).map(r => r.slug) : [];
+}
+
+// Один раз дописывает услуги из config/company-abilities.js в карточки; потом карточки правятся сами.
+async function ensureAbilities() {
+  const settings = require('./settings.service'), KEY = 'listing_abilities_added';
+  if (await settings.getSetting(KEY)) return 0;
+  const list = require('../config/company-abilities');
+  let n = 0;
+  for (const r of await visibleRows()) {
+    const add = list[nameOf(r)];
+    if (!add) continue;
+    const facts = json(r.facts, {});
+    facts.extras = [...new Set([...(facts.extras || []), ...add])];
+    await pool.query('UPDATE outreach_prospects SET facts = $2::jsonb WHERE id = $1', [r.id, JSON.stringify(cleanFacts(facts))]);
+    n++;
+  }
+  if (n) await settings.setSetting(KEY, '1');
+  return n;
 }
 
 async function forServices(services, lang) {
@@ -371,7 +400,7 @@ async function homeCards(lang, limit = 40) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   const rows = await visibleRows();
   return rows.map(r => ({ name: nameOf(r), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, unconfirmed: true,
-    codes: json(r.services, []), services: json(r.services, []).filter(c => PAGE[lang].services[c]).map(c => PAGE[lang].services[c][0]).join(' · '), n: 0, avg: null, rank: score(json(r.facts, {})) }))
+    codes: json(r.services, []), extras: json(r.facts, {}).extras || [], services: json(r.services, []).filter(c => PAGE[lang].services[c]).map(c => PAGE[lang].services[c][0]).join(' · '), n: 0, avg: null, rank: score(json(r.facts, {})) }))
     .sort((a, b) => Number(!!b.logo) - Number(!!a.logo) || b.rank - a.rank || a.name.localeCompare(b.name)).slice(0, limit);
 }
 
@@ -397,7 +426,8 @@ async function ensureSeed() {
     const done = await setListings([{ website: row.website || undefined, phone: row.phone || undefined, display_name: item.name, services: item.services, facts: item.facts, facts_source: item.source, facts_checked: item.checked, listed: true }]);
     result.opened += done.updated;
   }
+  result.abilities = await ensureAbilities();
   return result;
 }
 
-module.exports = { forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

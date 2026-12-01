@@ -143,10 +143,13 @@ const components = html => [...html.matchAll(/<div class="ai-(?:solve|dock)" dat
 
     // Навык: другие услуги компаний и конкуренция; на странице одной компании — только её услуги.
     const skillOf = companies => chatgptPrompt.build({ base: BASE, lang: 'ru', catalog: [], city: null, scenario: chatgptPrompt.scenarioFor('ru', {}), source: BASE, companies }).short;
-    const all = skillOf([{ name: 'Gadaitane', codes: ['van'], services: 'x', href: '/g', unconfirmed: true }, { name: 'Ecorent', codes: ['junk'], services: 'x', href: '/e', unconfirmed: true }]);
-    assert.ok(all.includes('cleaning') && all.includes('Demontaji.ge') && all.includes('several suitable connected providers') && all.includes('g*') && all.includes('&firms=slug,slug'));
-    const one = skillOf([{ name: 'Ecorent', codes: ['junk'], services: 'x', href: '/e', unconfirmed: true }]);
-    assert.ok(one.includes('rental: Ecorent') && !one.includes('Demontaji.ge'));
+    const all = skillOf([{ name: 'Gadaitane', codes: ['van'], extras: ['packing'], services: 'x', href: '/g', unconfirmed: true }, { name: 'Ecorent', codes: ['junk'], extras: ['equipment_rental'], services: 'x', href: '/e', unconfirmed: true }]);
+    assert.ok(all.includes('construction equipment rental: e') && all.includes('packing: g') && all.includes('several suitable connected providers') && all.includes('g*') && all.includes('&firms=slug,slug'));
+    assert.ok(all.includes('Match what I have told you') && !/памят|истори|memory|history/i.test(all));
+    // Новая услуга в карточке сама попадает в навык; тема страницы и подходящие компании — в коротком сообщении.
+    const added = chatgptPrompt.build({ base: BASE, lang: 'ru', catalog: [], city: null, source: BASE, first: ['new'], scenario: chatgptPrompt.scenarioFor('ru', { slug: 'avejis-qimtsmenda', title: 'Химчистка мебели в Тбилиси' }),
+      companies: [{ name: 'New', codes: ['junk'], extras: ['dry_cleaning'], services: 'x', href: '/company/new', unconfirmed: true }] }).short;
+    assert.ok(added.startsWith('Тема: Химчистка мебели в Тбилиси.') && added.includes('furniture dry cleaning: new') && added.includes('Best match for the page I came from: new'));
 
     // 5. Длинный запрос (много услуг) уходит коротким вариантом; скопировать можно полный.
     const many = [{ name: 'Tbilisi', services: Array.from({ length: 80 }, (_, i) => ({ code: 'svc_' + i, label: 'Service ' + i, names: { ka: 'მომსახურება ' + i }, count: 1 })) }];
