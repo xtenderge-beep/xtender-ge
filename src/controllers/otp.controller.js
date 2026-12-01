@@ -40,7 +40,7 @@ async function send(req, res) {
   // (public/js/visit.js). Пустая строка — прямой заход; null — форма источник не прислала.
   const entry = req.body.entry && typeof req.body.entry === 'object' ? req.body.entry : null;
   // Форма, открытая по ссылке-черновику от ИИ-ассистента (/draft), присылает draft: источник — ассистент.
-  const source = req.body.draft === true ? DRAFT_SOURCE : entry ? (parseSource(entry.r, entry.us, req.hostname) || '') : null;
+  const source = req.body.draft === true ? DRAFT_SOURCE + (/^[a-z0-9-]{1,40}$/.test(req.body.draftFrom || '') ? ' · ' + req.body.draftFrom : '') : entry ? (parseSource(entry.r, entry.us, req.hostname) || '') : null;
 
   // Заявка с кнопки на странице компании (?company=<slug>): запоминаем компанию, если её страница публична.
   const companySlug = typeof req.body.company === 'string' ? req.body.company : '';

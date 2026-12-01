@@ -11,4 +11,5 @@ assert.deepEqual(d.review(parsed).blocks, { fields: [{ label: 'Что', value: '
 assert.equal(d.blocks('Нужны два грузчика завтра'), null);
 assert.equal(d.blocks('Ссылка https://x.ge и всё'), null);
 assert.deepEqual(d.parse({ text: 'x' }).firms, []);
+assert.deepEqual([d.parse({ text: 'x', from: 'avejis-qimtsmenda' }).from, d.parse({ text: 'x', from: '<b>' }).from], ['avejis-qimtsmenda', '']);
 console.log('draft-recipients: ok');

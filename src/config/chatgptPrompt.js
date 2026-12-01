@@ -43,8 +43,20 @@ function assistantUrl(assistant, prompt) {
 
 // Навык для ассистента — по-английски (коротко в адресе): какие задачи решаем, какие компании чем помогут, как собрать заявку.
 const SECTORS = [['van', 'moving furniture, appliances and cargo with a van and driver'], ['movers', 'loading, unloading, carrying upstairs, packing help'], ['junk', 'construction waste and old furniture removal']];
+// Этапы с числом подключённых исполнителей по каталогу: «demolition [svc_x: 7]», нет услуги или исполнителей — «[none yet]».
+function journeys(catalog) {
+  const count = new Map();
+  (catalog || []).forEach(city => city.services.forEach(s => count.set(s.code, (count.get(s.code) || 0) + Number(s.count || 0))));
+  return require('./journeys').map(j => `- ${j.name}: ` + j.stages.map(([title, cats]) => {
+    const have = cats.split(',').filter(code => count.get(code));
+    return `${title} [${have.length ? have.map(code => `${code}: ${count.get(code)}`).join(', ') : 'none yet'}]`;
+  }).join(' > ')).join('\n');
+}
+const GUIDE = 'Lead me to the end like a project manager: make a short plan of stages, ask what is already done, and start with the next stage. In brackets: service code and providers connected now; "none yet" means say so and help me plan it outside xtender.ge. '
+  + 'Works on the same day go in one link; works on different days get separate links, each starting with "Stage: N of M". After each stage I come back here, you check what is done and prepare the next link. Do not promise prices, dates or results, and remind me to check who is responsible for each work.';
+
 const slugOf = c => c.href.split('/').pop();
-function skill(companies, base, { all, first } = {}) {
+function skill(companies, base, { all, first, catalog, from } = {}) {
   const tasks = require('./tasks-map').map(x => x.skill);
   const lines = ['xtender.ge skill:', 'xtender.ge routes a request: one request, several services, checked by a moderator and sent to suitable providers. Tasks it solves: ' + tasks.join('; ') + '. Split a big job into these tasks and put all matching cats in one link.', ...SECTORS.map(([key, tasks]) => {
     const names = (all || companies || []).filter(c => (c.codes || []).includes(key)).slice(0, 8).map(c => c.href.split('/').pop() + (c.unconfirmed ? '*' : ''));
@@ -56,11 +68,12 @@ function skill(companies, base, { all, first } = {}) {
   if (byExtra.size) lines.push('Other services (from company pages): ' + [...byExtra].sort((x, y) => y[1].length - x[1].length).slice(0, 16).map(([code, names]) => `${EXTRA[code].en}: ${names.slice(0, 5).join(', ')}`).join('; ') + '.');
   if (first && first.length) lines.push('Best match for the page I came from: ' + first.slice(0, 8).join(', ') + '.');
   lines.push('Match what I have told you with these tasks and services, suggest what fits and what I may have missed (for example after a move: old furniture removal, cleaning), and say plainly what the service cannot do.');
+  if (catalog && catalog.length) lines.push('Complete projects, stage by stage:', journeys(catalog), GUIDE);
   lines.push('Why it helps: one request can go to several suitable connected providers; they offer their own prices, I compare and choose. If my job needs several services (for example moving, waste removal and cleaning), plan them in order and use one request.');
   if ((companies || []).some(c => c.unconfirmed)) lines.push('* listed from open sources, the owner has not confirmed the page: not yet connected to request notifications, I can call them from their page.');
   lines.push('Steps: understand the job; ask for what is missing (what, from, to, floors and lift, volume, date, photos); tell me honestly which type of provider fits and what to check; then build the request link.',
     'Build text from blocks, one per line, "Label: value" in my language, only what I told you: What, From, To, Floor and lift, Volume, When, Loaders, Budget, Extra. Skip empty ones.',
-    'The request is a plain GET link: opening it shows the blocks, the sections (cats) and the companies; I check and press Confirm. Choose every section the job needs. If I prefer companies, add &firms=slug,slug (slugs above, without *) after cats. A moderator checks the request and decides who gets it.');
+    'The request is a plain GET link: opening it shows the blocks, the sections (cats) and the companies; I check and press Confirm. Choose every section the job needs. If I prefer companies, add &firms=slug,slug (slugs above, without *) after cats. A moderator checks the request and decides who gets it.' + (from ? ` Add &from=${from} to the link.` : ''));
   return lines.join('\n');
 }
 
@@ -81,7 +94,7 @@ function placeOf(lang, city) {
   return [name, copy[lang].country].filter(Boolean).join(', ');
 }
 
-function fullText(lang, scenario, { base, catalog, place, source, companies, all, first }) {
+function fullText(lang, scenario, { base, catalog, place, source, companies, all, first, from }) {
   const words = copy[lang].prompt;
   const rules = [...words.rules, ...(scenario.note ? [scenario.note] : [])];
   return [
@@ -97,7 +110,7 @@ function fullText(lang, scenario, { base, catalog, place, source, companies, all
     ...facts[lang].facts.map(line => `- ${line}`),
     `- ${facts[lang].advice}`,
     '',
-    skill(companies, base, { all, first }),
+    skill(companies, base, { all, first, catalog, from }),
     '',
     words.how,
     ...rules.map((rule, index) => `${index + 1}. ${rule}`),
@@ -107,19 +120,19 @@ function fullText(lang, scenario, { base, catalog, place, source, companies, all
   ].join('\n');
 }
 
-function shortText(lang, scenario, { base, catalog, place, companies, all, first }) {
+function shortText(lang, scenario, { base, catalog, place, companies, all, first, from }) {
   return `${copy[lang].prompt.topic}: ${scenario.topic}.\n` + copy[lang].prompt.short.replace('{goal}', scenario.goal).replace('{place}', place)
-    + '\n\n' + facts[lang].heading + '\n' + facts[lang].facts.map(line => `- ${line}`).join('\n')
-    + '\n\n' + skill(companies, base, { all, first })
+    + '\n\n' + facts.en.heading + '\n' + facts.en.facts.map(line => `- ${line}`).join('\n') + '\nAnswer me in the language of my first lines.'
+    + '\n\n' + skill(companies, base, { all, first, catalog, from })
     + '\n\n' + agentApi.promptGuideShort(base, catalog, lang);
 }
 
 // Всё для кнопки: тексты, полный и короткий запрос, адрес chatgpt.com. source — адрес страницы без параметров.
 // companies — для страницы; all — все карточки; first — адреса компаний, подходящих под тему страницы.
-function build({ base, lang, catalog, scenario, city, source, companies, all, first }) {
+function build({ base, lang, catalog, scenario, city, source, companies, all, first, from }) {
   lang = langOf(lang);
   const place = placeOf(lang, city);
-  const options = { base, catalog: catalog || [], place, source: source || base, companies, all, first };
+  const options = { base, catalog: catalog || [], place, source: source || base, companies, all, first, from };
   const full = fullText(lang, scenario, options);
   const short = shortText(lang, scenario, options);
   const fullUrl = chatgptUrl(full), shortUrl = chatgptUrl(short);

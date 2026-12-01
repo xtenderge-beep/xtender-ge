@@ -102,7 +102,7 @@ const components = html => [...html.matchAll(/<div class="ai-(?:solve|dock)" dat
       const url = new URL(item.href);
       assert.equal(url.origin + url.pathname, 'https://chatgpt.com/');
       const q = url.searchParams.get('q');
-      assert.ok(['О сервисе, честно:', 'xtender.ge skill:', '/draft?lang=ru&cats=CODES&text=', '&firms=slug,slug'].every(s => q.includes(s)), q);
+      assert.ok(/О сервисе, честно:|About the service, honestly:/.test(q) && ['xtender.ge skill:', '/draft?lang=ru&cats=CODES&text=', '&firms=slug,slug'].every(s => q.includes(s)), q);
       assert.ok(item.prompt.includes('xtender.ge skill:') && item.prompt.includes('О сервисе, честно:'));
     }
     assert.ok(html.includes('Спросить у своего ИИ') && ['chatgpt', 'gemini', 'google', 'grok', 'claude'].every(id => html.includes(`data-assistant="${id}"`)));
@@ -150,6 +150,11 @@ const components = html => [...html.matchAll(/<div class="ai-(?:solve|dock)" dat
     const added = chatgptPrompt.build({ base: BASE, lang: 'ru', catalog: [], city: null, source: BASE, first: ['new'], scenario: chatgptPrompt.scenarioFor('ru', { slug: 'avejis-qimtsmenda', title: 'Химчистка мебели в Тбилиси' }),
       companies: [{ name: 'New', codes: ['junk'], extras: ['dry_cleaning'], services: 'x', href: '/company/new', unconfirmed: true }] }).short;
     assert.ok(added.startsWith('Тема: Химчистка мебели в Тбилиси.') && added.includes('furniture dry cleaning: new') && added.includes('Best match for the page I came from: new'));
+
+    // Пути «под ключ»: этапы с числом исполнителей из каталога, без исполнителей — честно; адрес страницы в ссылке.
+    const led = chatgptPrompt.build({ base: BASE, lang: 'ru', city: null, source: BASE, companies: [], from: 'home', scenario: chatgptPrompt.scenarioFor('ru', {}),
+      catalog: [{ name: 'Tbilisi', services: [{ code: 'junk', label: 'Waste', count: 5 }, { code: 'svc_832f3c04e658', label: 'Demolition', count: 7 }] }] }).short;
+    assert.ok(led.includes('demolition [svc_832f3c04e658: 7]') && led.includes('electrical work [none yet]') && led.includes('Stage: N of M') && led.includes('&from=home'));
 
     // 5. Длинный запрос (много услуг) уходит коротким вариантом; скопировать можно полный.
     const many = [{ name: 'Tbilisi', services: Array.from({ length: 80 }, (_, i) => ({ code: 'svc_' + i, label: 'Service ' + i, names: { ka: 'მომსახურება ' + i }, count: 1 })) }];

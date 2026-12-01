@@ -159,6 +159,7 @@ async function renderHome(req, res, locale, page, options = {}) {
   }
   const draftRecipients = require('../config/draft-recipients-copy')[locale];
   const draft = options.draft ? {
+    from: options.draft.from,
     recipients: { copy: draftRecipients, chosen: options.draft.firms.length > 0, connected: draftFirms.filter(c => !c.unconfirmed), pending: draftFirms.filter(c => c.unconfirmed) },
     // Выбранные компании — строкой в тексте: её видит модератор.
     text: draftLink.text(options.draft, locale) + (options.draft.firms.length && draftFirms.length ? `\n${draftRecipients.field}: ${draftFirms.map(c => c.name).join(', ')}` : ''),
@@ -187,7 +188,7 @@ async function renderHome(req, res, locale, page, options = {}) {
       base: getBaseUrl(), lang: locale, catalog: await assistantCatalog.getOrEmpty(), city: catalogCity,
       scenario: chatgptPrompt.scenarioFor(locale, { slug, title }),
       source: getBaseUrl() + localizedPath(locale, slug ? '/s/' + slug : '/'),
-      companies: aiCompanies, all: aiCompanies, first: aiFirst,
+      companies: aiCompanies, all: aiCompanies, first: aiFirst, from: slug || 'home',
     });
   }
 
@@ -412,7 +413,7 @@ router.get('/company/:slug', asyncHandler(async (req, res, next) => {
     const services = l.items.map(i => i.title).join(', ');
     ai = chatgptPrompt.build({ base: getBaseUrl(), lang, catalog: await assistantCatalog.getOrEmpty(), source: seo.canonical,
       scenario: { ...chatgptPrompt.scenarioFor(lang, { slug: 'company-' + l.slug, title: `${l.name} — ${services}` }), id: 'company' },
-      first: [l.slug], companies: [{ name: l.name, services, codes: l.items.map(i => i.code), extras: l.extraCodes || [], href: new URL(seo.canonical).pathname, unconfirmed: true }] });
+      first: [l.slug], from: l.slug, companies: [{ name: l.name, services, codes: l.items.map(i => i.code), extras: l.extraCodes || [], href: new URL(seo.canonical).pathname, unconfirmed: true }] });
   }
   res.render('listing', { l, seo, ai, langHref: code => seo.alternates[code] });
 }));

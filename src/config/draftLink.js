@@ -42,6 +42,9 @@ function parseFirms(raw) {
   return [...new Set(str(raw).split(',').map((slug) => slug.trim().toLowerCase()).filter((slug) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 80))].slice(0, 12);
 }
 
+// Страница, с которой человек пошёл к ассистенту: для учёта «слово — значок — заявка».
+const parseFrom = (raw) => (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(str(raw)) ? str(raw).slice(0, 40) : '');
+
 // Текст по кубикам: строки «Поле: значение» — таблицей, остальное — обычным текстом. Меньше двух полей — не кубики.
 function blocks(body) {
   const fields = [], rest = [];
@@ -60,7 +63,7 @@ function parse(query) {
   const loc = oneLine(str(query.loc)).slice(0, LIMITS.loc);
   const wanted = str(query.lang).trim().toLowerCase();
   const lang = LANGS.includes(wanted) ? wanted : detectLang([title, ...items.map((item) => item.name), body, note].join(' '));
-  return { title, items, body, note, loc, cats: parseCats(query.cats), firms: parseFirms(query.firms), lang };
+  return { title, items, body, note, loc, cats: parseCats(query.cats), firms: parseFirms(query.firms), from: parseFrom(query.from), lang };
 }
 
 // «saburtalo» или «old-tbilisi» → «Saburtalo», «Old Tbilisi»; написанное словами — как есть.

@@ -78,7 +78,7 @@ const unescape = s => s.replace(/&#34;/g, '"').replace(/&#39;/g, "'").replace(/&
   assert.equal(draftLink.parse({ cats: 'movers', loc: 'vake' }), null, 'без названия, позиций и примечания показывать нечего');
   const ru = draftLink.parse({ title: '  Переезд   из Ваке ', items: 'Диван:1:шт;Холодильник:1:шт', loc: 'saburtalo', note: 'Завтра после 18:00\r\n\r\n 3 этаж, без лифта ', cats: 'Movers, van,../x,van' });
   assert.deepEqual(ru, { title: 'Переезд из Ваке', items: [{ name: 'Диван', amount: '1 шт' }, { name: 'Холодильник', amount: '1 шт' }],
-    body: '', note: 'Завтра после 18:00\n3 этаж, без лифта', loc: 'saburtalo', cats: ['movers', 'van'], firms: [], lang: 'ru' });
+    body: '', note: 'Завтра после 18:00\n3 этаж, без лифта', loc: 'saburtalo', cats: ['movers', 'van'], firms: [], from: '', lang: 'ru' });
   assert.equal(draftLink.text(ru, 'ru'), 'Переезд из Ваке\n- Диван — 1 шт\n- Холодильник — 1 шт\nЗавтра после 18:00\n3 этаж, без лифта\nМесто: Saburtalo');
   // Главный формат с 2026-10-19: категории и заявка одним текстом (text), в несколько строк.
   const plain = draftLink.parse({ cats: 'movers,junk', text: ' Вывоз мусора, 2 куба в мешках.\r\n\r\nИсани, у метро.\nЗавтра к 12:00, 4 этаж, лифт есть ' });

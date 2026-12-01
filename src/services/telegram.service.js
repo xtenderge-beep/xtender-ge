@@ -181,7 +181,7 @@ async function notifyModerator(order) {
     `📞 ${order.phone}`,
     `🔗 ${base}/order/${order.token}`,
     ...(order.source === require('../config/agentApi').SOURCE ? ['🤖 Через ИИ-ассистента (API): номер подтверждён кодом, согласие передал ассистент'] : []),
-    ...(order.source === require('../config/agentApi').DRAFT_SOURCE ? ['🤖 Текст подготовил ИИ-ассистент (ссылка), заказчик проверил его на сайте'] : []),
+    ...(String(order.source || '').startsWith(require('../config/agentApi').DRAFT_SOURCE) ? ['🤖 Текст подготовил ИИ-ассистент (ссылка), заказчик проверил его на сайте'] : []),
     ...(preferred ? [`🏢 Клиент выбрал компанию на её странице: ${require('../config/providerName').resolve(preferred) || preferred.name} (#${preferred.id}) — в списке рассылки она первая`] : []),
     '',
     'Откройте карточку кнопкой ниже, отметьте потребности и выберите получателей. Уже уведомлённые повторно не платят.',
