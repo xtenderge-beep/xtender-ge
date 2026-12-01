@@ -105,7 +105,7 @@ const components = html => [...html.matchAll(/<div class="ai-(?:solve|dock)" dat
       assert.ok(/О сервисе, честно:|About the service, honestly:/.test(q) && ['xtender.ge skill:', '/draft?lang=ru&cats=CODES&text=', '&firms=slug,slug'].every(s => q.includes(s)), q);
       assert.ok(item.prompt.includes('xtender.ge skill:') && item.prompt.includes('О сервисе, честно:'));
     }
-    assert.ok(html.includes('Спросить у своего ИИ') && ['chatgpt', 'gemini', 'google', 'grok', 'claude'].every(id => html.includes(`data-assistant="${id}"`)));
+    assert.ok(html.includes('Спросить у своего ИИ') && html.includes('data-assistant="chatgpt"') && !/data-assistant="(?:gemini|google|grok|claude)"/.test(html));
     assert.ok(html.includes('href="/ru/s/mushebi-tbilisi?gpt=1"') && html.includes('href="/ru/s/samsheneblo-nagvis-gatana?gpt=1"'), 'ссылки на настоящие страницы');
 
     // 3. Запрос: контекст страницы, правила, инструкция из того же источника, что /llms.txt.

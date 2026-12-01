@@ -34,6 +34,8 @@ const ASSISTANTS = [
   { id: 'grok', label: 'Grok', short: 'Gr', url: 'https://grok.com/', prefill: true, color: '#444444' },
   { id: 'claude', label: 'Claude', short: 'Cl', url: 'https://claude.ai/new', prefill: true, color: '#b5533c' },
 ];
+// На сайте пока один ChatGPT (владелец 2026-12-02); вернуть другие — дописать их id сюда.
+const ACTIVE = ['chatgpt'];
 function assistantUrl(assistant, prompt) {
   if (!assistant.prefill) return assistant.url;
   const url = new URL(assistant.url);
@@ -143,7 +145,7 @@ function build({ base, lang, catalog, scenario, city, source, companies, all, fi
     scenario: scenario.id, title: scenario.title, lang,
     full, short, fullUrl, shortUrl, variant, href: variant === 'full' ? fullUrl : shortUrl,
     title2: facts[lang].title, iconsHint: facts[lang].hint, taskLabel: facts[lang].task,
-    assistants: ASSISTANTS.map(a => ({ ...a, href: assistantUrl(a, variant === 'full' ? full : short) })),
+    assistants: ASSISTANTS.filter(a => ACTIVE.includes(a.id)).map(a => ({ ...a, href: assistantUrl(a, variant === 'full' ? full : short) })),
     button: words.button, hint: words.hint, copy: words.copy, opened: words.opened, copied: words.copied, copyFailed: words.copyFailed,
   };
 }

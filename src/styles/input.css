@@ -1114,3 +1114,8 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .cat-cta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding:16px; border-radius:14px; background:#f1f7f3; font-weight:600; }
 .cat-tips { padding-left:20px; list-style:disc; line-height:1.7; }
 @media (min-width:768px) { .cat-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+/* Один значок ChatGPT — крупный, справа внизу (2026-12-02). */
+.ai-dock:has(> .ai-dock-icon:only-of-type) { left:auto; right:18px; transform:none; }
+.ai-dock-icon:only-of-type { width:76px; height:76px; font-size:21px; }
+.ai-dock:has(> .ai-dock-icon:only-of-type) .ai-solve-status { left:auto; right:0; bottom:90px; transform:none; }
+@media (min-width:768px) { .ai-dock:has(> .ai-dock-icon:only-of-type) { right:28px; } }
