@@ -673,6 +673,17 @@ async function telegramWebhook(req, res) {
       return res.sendStatus(200);
     }
 
+    // Отзыв на странице компании (docs/company-pages.md): опубликовать или скрыть — только модератор.
+    if (callback.data.startsWith('lr:')) {
+      const chat = String(callback.message?.chat?.id || '');
+      const allowed = chat === String(process.env.TELEGRAM_MODERATOR_CHAT_ID) || await managerService.isActiveModerator(callback.from?.id);
+      if (!allowed) { await telegramService.answerCallback(callback.id, 'Нет доступа'); return res.sendStatus(200); }
+      const [, action, id] = callback.data.split(':');
+      const done = await require('../services/companyReview.service').moderate(id, action);
+      await telegramService.answerCallback(callback.id, done === 'approved' ? 'Опубликован' : done === 'hidden' ? 'Скрыт' : 'Отзыв не найден');
+      return res.sendStatus(200);
+    }
+
     if (callback.data.startsWith('support:')) {
       await handleSupportReplyCallback(callback);
       return res.sendStatus(200);

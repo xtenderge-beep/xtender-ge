@@ -9,11 +9,12 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="<%= c.title %>">
     <meta property="og:description" content="<%= c.metaDescription %>">
-    <meta property="og:url" content="<%= seo.canonical %>">
+    <% if (c.ogImage) { %><meta property="og:image" content="<%= origin + c.ogImage %>"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+    <% } %><meta property="og:url" content="<%= seo.canonical %>">
     <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@graph': [
       { '@type': 'BreadcrumbList', itemListElement: c.crumbs.map((b, n) => ({ '@type': 'ListItem', position: n + 1, name: b.name, item: b.href ? origin + b.href : seo.canonical })) },
       { '@type': c.items.some(i => ['movers', 'van'].includes(i.code)) ? 'MovingCompany' : 'LocalBusiness',
-        name: c.name, description: c.metaDescription, url: seo.canonical,
+        name: c.name, description: c.metaDescription, url: seo.canonical, ...(c.logo ? { logo: origin + c.logo.src } : {}), ...(c.ogImage ? { image: origin + c.ogImage } : {}),
         areaServed: { '@type': 'City', name: c.copy.area },
         ...(c.languages.length ? { knowsLanguage: c.languages } : {}),
         makesOffer: c.items.map(i => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: i.title, description: i.text } })),
@@ -42,7 +43,51 @@
         <%- include('partials/company-card', { c, headingTag: 'h1' }) %>
     </main>
     <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3">
+        <% if (c.contact) { %><div style="display:flex;gap:8px"><%- include('partials/company-contact-buttons', { c }) %>
+            <a href="<%= c.ctaHref %>" style="flex:1;display:flex;align-items:center;justify-content:center;padding:13px 6px;border-radius:12px;font-weight:700;font-size:14px;background:#fff;color:#065f46;border:1px solid #065f46"><%= c.contact.price %></a></div>
+        <% } else { %>
         <a href="<%= c.ctaHref %>" class="flex justify-center px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm"><%= c.copy.cta %></a>
+        <% } %>
     </div>
+    <% if (c.contact && !c.preview) { %><script>
+    (function () {
+        var ID = <%= c.contact.masterId %>, ERR = <%- JSON.stringify(c.contact.error).replace(/</g, '\\u003c') %>, R = <%- JSON.stringify({ sent: c.reviewCopy.reviewSent, errors: c.reviewCopy.reviewErrors }).replace(/</g, '\\u003c') %>;
+        var box = document.getElementById('unlock'), out = box.querySelector('[data-cresult]'), then = null;
+        function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) { return res.status === 204 ? {} : res.json(); }); }
+        // 599 12 34 56 → +995599123456: так номер принимает подтверждение кодом.
+        function phone() { var v = box.querySelector('[name=cphone]').value, d = v.replace(/\D/g, ''); return d.length === 9 ? '+995' + d : d.length === 12 && d.indexOf('995') === 0 ? '+' + d : v; }
+        function ask(next) { then = next; box.hidden = false; box.scrollIntoView({ block: 'center' }); box.querySelector('[name=cphone]').focus(); }
+        function reveal(channel) {
+            post('/api/masters/' + ID + '/reveal-phone', { action: channel }).then(function (d) {
+                if (d.needsVerification) return ask(function () { reveal(channel); });
+                box.hidden = false;
+                if (!d.success) { out.textContent = d.message || ERR; return; }
+                var href = d.contacts[channel] || d.contacts.call, a = document.createElement('a');
+                post('/api/masters/' + ID + '/contact-click', { channel: channel, place: 'company' }).catch(function () {});
+                out.textContent = ''; a.href = href; a.textContent = d.phoneDisplay; a.style.fontWeight = '700'; out.appendChild(a);
+                location.href = href;
+            }).catch(function () { box.hidden = false; out.textContent = ERR; });
+        }
+        document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', function () { reveal(b.getAttribute('data-contact')); }); });
+        box.querySelector('[data-ccode]').addEventListener('click', function () {
+            post('/api/catalog/otp/send', { phone: phone() }).then(function (d) { if (d.success) { box.querySelector('[data-crow]').hidden = false; box.querySelector('[name=ccode]').focus(); out.textContent = ''; } else out.textContent = d.message || ERR; }).catch(function () { out.textContent = ERR; });
+        });
+        box.querySelector('[data-cverify]').addEventListener('click', function () {
+            post('/api/catalog/otp/verify', { phone: phone(), code: box.querySelector('[name=ccode]').value }).then(function (d) { if (!d.success) { out.textContent = d.message || ERR; return; } out.textContent = ''; if (then) then(); }).catch(function () { out.textContent = ERR; });
+        });
+        var f = document.getElementById('companyReview');
+        function sendReview() {
+            var res = f.querySelector('[data-result]'), d = new FormData(f), o = {};
+            if (!d.get('rating')) { res.textContent = R.errors.invalid; return; }
+            ['rating', 'price_match', 'on_time', 'price_paid', 'comment'].forEach(function (k) { if (d.get(k)) o[k] = d.get(k); });
+            post(location.pathname.replace(/\/$/, '') + '/review', o).then(function (x) {
+                if (x.success) { res.textContent = R.sent; f.querySelectorAll('input,textarea,button').forEach(function (e) { e.disabled = true; }); return; }
+                if (x.error === 'phone') return ask(sendReview);
+                res.textContent = R.errors[x.error] || R.errors.send;
+            }).catch(function () { res.textContent = R.errors.send; });
+        }
+        f.addEventListener('submit', function (e) { e.preventDefault(); sendReview(); });
+    })();
+    </script><% } %>
 </body>
 </html>

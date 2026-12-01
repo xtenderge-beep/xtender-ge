@@ -349,6 +349,15 @@ router.get('/company/:slug', asyncHandler(async (req, res, next) => {
   const seo = buildSeo(lang, '/company/' + c.slug);
   res.render('company', { c, seo, langHref: code => seo.alternates[code] });
 }));
+// Отзыв со страницы компании: номер подтверждён кодом (сессия каталога) и открывал её контакт.
+router.post('/company/:slug/review', asyncHandler(async (req, res) => {
+  const phone = await require('../services/catalogSession.service').getPhone(req);
+  const result = await companyPages.submitReview(req.params.slug, { ...(req.body || {}), phone, lang: normalizeLang(req.params.locale) });
+  if (!result) return res.status(404).json({ success: false });
+  if (result.error === 'phone') return res.status(401).json({ success: false, error: 'phone' });
+  if (result.error) return res.status(400).json({ success: false, error: result.error });
+  res.json({ success: true });
+}));
 
 // Карта сайта собирается на лету: постоянные страницы, включённые страницы задач и открытые поиску страницы
 // «услуга + город» (они есть на всех трёх языках). Сбой подсчёта страниц услуг карту не роняет.

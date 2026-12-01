@@ -10,6 +10,8 @@ const COPY = require('../config/company-page-copy');
 const { displayName } = require('../config/providerName');
 const { localizedPath } = require('../config/seo');
 const { BUILT_IN } = require('./servicePages.service');
+const LOGOS = require('../config/company-logos');
+const CONTACT = require('../config/company-contact-copy');
 
 const LANGS = ['ka', 'ru', 'en'];
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -61,6 +63,14 @@ async function ensureProspectPages() {
   }
 }
 
+// Описание для поиска — своё описание компании целыми предложениями до 160 знаков; короче 60 — общий текст.
+function clip(text) {
+  if (text.length < 60) return '';
+  if (text.length <= 160) return text;
+  const cut = text.slice(0, 160), end = cut.search(/[.!?][^.!?]*$/);
+  return end >= 60 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
+}
+
 function serviceHref(code, lang) {
   const head = BUILT_IN[code];
   return localizedPath(lang, head ? `/s/${head}-tbilisi` : '/');
@@ -101,7 +111,7 @@ function localize(values, dict, lang) {
 // description — уже на языке страницы (или пусто): перевод выбирает bySlug, предпросмотр — по алфавиту.
 // indexText — описание в оригинале для порога качества. similar — похожие компании (ссылки).
 function model({ name, description = '', indexText = null, services = [], other_services = [], districts = [], lang = 'ka', reviews = [], slug = null,
-  preview = false, since = null, languages = [], priceText = '', similar = [] }) {
+  preview = false, since = null, languages = [], priceText = '', similar = [], masterId = null, whatsapp = false }) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   const copy = COPY[lang];
   const items = services.filter(code => copy.services[code]).map(code => ({ code, title: copy.services[code][0], text: copy.services[code][1], href: serviceHref(code, lang) }));
@@ -111,6 +121,9 @@ function model({ name, description = '', indexText = null, services = [], other_
   const main = items[0] ? items[0].code : 'movers';
   const ratings = reviews.map(r => Number(r.rating)).filter(Boolean);
   const avg = ratings.length ? Math.round(ratings.reduce((a, b) => a + b, 0) / ratings.length * 10) / 10 : null;
+  const logo = LOGOS[slug] || null;
+  // В заголовке — одна главная услуга (машина важнее грузчиков); «цены» и «отзывы» — только если они есть.
+  const head = (items.find(i => i.code === 'van') || items[0] || { title: '' }).title;
   const label = items.map(i => i.title).slice(0, 2).join(', ');
   const allLabel = items.map(i => i.title).join(', ');
   const dist = [5, 4, 3, 2, 1].map(star => ({ star, n: ratings.filter(r => r === star).length }));
@@ -123,13 +136,17 @@ function model({ name, description = '', indexText = null, services = [], other_
     summary: copy.summary({ name, label: allLabel, districts: areas.join(', '), price, avg, n: ratings.length }),
     faq: copy.faq({ name, label: allLabel || copy.area, extras: extras.join(', '), price, districts: areas.join(', '), cta: copy.cta }),
     similar,
-    title: copy.seoTitle(name, label),
-    metaDescription: copy.seoDescription(name, label.toLowerCase(), avg ? copy.ratingLine(avg, ratings.length) : '').slice(0, 160),
+    reviewCopy: require('../config/company-review-copy')[lang],
+    logo, ogImage: logo && logo.og ? `/img/companies/og-${slug}.png` : null,
+    // Кнопки связи: в предпросмотре — вид без действия; на публичной странице номер открывается после кода из SMS.
+    contact: preview || masterId ? { ...CONTACT[lang], masterId, whatsapp: preview || whatsapp } : null,
+    title: copy.seoTitle(name, head, { price: !!price, reviews: ratings.length > 0 }),
+    metaDescription: clip(String(description || '').replace(/\s+/g, ' ').trim()) || copy.seoDescription(name, label.toLowerCase(), avg ? copy.ratingLine(avg, ratings.length) : '').slice(0, 160),
     since: since ? monthYear(since, lang) : null, languages: languages.filter(code => LANGUAGE_NAMES[lang][code]).map(code => LANGUAGE_NAMES[lang][code]),
     priceText: price, dist, crumbs,
     // Заявка с кнопки помечается компанией: модератор видит, откуда клиент, и компания идёт первой в списке рассылки.
     ctaHref: serviceHref(main, lang) + (slug && !preview ? '?company=' + slug : ''),
-    reviews: reviews.map(r => ({ rating: Number(r.rating), comment: r.comment || '', date: r.created_at })), avg,
+    reviews: reviews.map(r => ({ rating: Number(r.rating), comment: r.comment || '', date: r.created_at, priceMatch: r.price_match || '', onTime: r.on_time || '', paid: r.price_paid || null })), avg,
   };
 }
 
@@ -149,6 +166,26 @@ async function activeMaster(slug) {
   return m;
 }
 
+// Отзывы по заявкам (master_reviews) и с самой страницы (listing_reviews компании с тем же адресом).
+async function approvedReviews(masterId, slug) {
+  const a = (await pool.query('SELECT rating, comment, created_at FROM master_reviews WHERE master_id = $1 AND is_approved = true ORDER BY created_at DESC LIMIT 50', [masterId])).rows;
+  const b = (await pool.query(`SELECT r.rating, r.comment, r.created_at, r.price_match, r.on_time, r.price_paid FROM listing_reviews r
+    JOIN outreach_prospects p ON p.id = r.prospect_id WHERE p.slug = $1 AND r.status = 'approved' ORDER BY r.created_at DESC LIMIT 50`, [slug])).rows;
+  return [...a, ...b].sort((x, y) => new Date(y.created_at) - new Date(x.created_at)).slice(0, 50);
+}
+
+// Отзыв со страницы подтверждённой компании: номер подтверждён кодом и этот номер открывал контакт компании.
+async function submitReview(slug, input = {}) {
+  const m = await activeMaster(slug);
+  if (!m) return null;
+  if (!input.phone) return { error: 'phone' };
+  const opened = (await require('./master.service').contactHistory(input.phone)).some(r => r.master_id === m.id);
+  if (!opened) return { error: 'no_contact' };
+  const row = (await pool.query('SELECT * FROM outreach_prospects WHERE slug = $1', [slug])).rows[0];
+  if (!row) return null;
+  return require('./companyReview.service').save(row, m, input);
+}
+
 async function bySlug(slug, lang) {
   const m = await activeMaster(slug);
   if (!m) return null;
@@ -156,14 +193,15 @@ async function bySlug(slug, lang) {
   if (!services.length && m.category) services.push(m.category);
   const hint = json(m.signup_hint, {});
   const translations = json(m.description_translations, {});
-  const reviews = (await pool.query('SELECT rating, comment, created_at FROM master_reviews WHERE master_id = $1 AND is_approved = true ORDER BY created_at DESC LIMIT 50', [m.id])).rows;
+  const reviews = await approvedReviews(m.id, slug);
   // Описание на языке страницы: перевод или оригинал того же языка. Перевода ещё нет (переводчик догоняет раз в час) —
   // вместо чужого языка текст из услуг.
   const source = LANGS.includes(m.description_source_lang) ? m.description_source_lang : scriptLang(m.description);
   const description = translations[lang] || (source === lang || source === null ? m.description : '');
   return model({ name: require('../config/providerName').resolve(m) || m.name, description, indexText: m.description, services,
     other_services: hint.other_services || [], districts: hint.districts || [], lang, reviews, slug,
-    since: m.created_at, languages: json(m.spoken_languages, []), priceText: m.price_text, similar: await similar(m.id, services, lang) });
+    since: m.created_at, languages: json(m.spoken_languages, []), priceText: m.price_text, similar: await similar(m.id, services, lang),
+    masterId: m.id, whatsapp: !!require('../config/catalogContacts').links({ ...m, contact_channels: json(m.contact_channels, {}) }).whatsapp });
 }
 
 // Похожие компании для перелинковки: опубликованные (прошли порог качества) с общей услугой, сначала с большим числом общих.
@@ -177,7 +215,7 @@ async function similar(masterId, services, lang, limit = 4) {
     const theirs = (await pool.query('SELECT service_type FROM master_services WHERE master_id = $1 ORDER BY id', [r.id])).rows.map(x => x.service_type);
     const shared = theirs.filter(code => services.includes(code));
     if (!shared.length) continue;
-    const reviews = (await pool.query('SELECT COUNT(*)::int AS n FROM master_reviews WHERE master_id = $1 AND is_approved = true', [r.id])).rows[0].n;
+    const reviews = (await approvedReviews(r.id, r.public_slug)).length;
     if (!isIndexable(r.description, reviews)) continue;
     out.push({ name: require('../config/providerName').resolve(r) || r.name, href: localizedPath(lang, '/company/' + r.public_slug), shared: shared.length,
       services: theirs.filter(code => copy.services[code]).map(code => copy.services[code][0]).join(' · ') });
@@ -196,7 +234,7 @@ async function published() {
   const rows = (await pool.query('SELECT id, public_slug, description, is_active, is_banned, is_technical FROM masters WHERE public_slug IS NOT NULL')).rows;
   const out = [];
   for (const r of rows.filter(r => r.is_active && !r.is_banned && !r.is_technical)) {
-    const reviews = (await pool.query('SELECT COUNT(*)::int AS n FROM master_reviews WHERE master_id = $1 AND is_approved = true', [r.id])).rows[0].n;
+    const reviews = (await approvedReviews(r.id, r.public_slug)).length;
     if (isIndexable(r.description, reviews)) out.push(r.public_slug);
   }
   return out;
@@ -212,4 +250,4 @@ async function claimSlug(masterId, slug) {
 }
 
 module.exports = { MIN_OWN_TEXT, isIndexable, LANGS, SLUG_RE, scriptLang, baseSlug, uniqueSlug, ensureProspectPages, model, byPreviewToken, bySlug, similar,
-  masterIdBySlug, published, claimSlug };
+  masterIdBySlug, published, claimSlug, submitReview };

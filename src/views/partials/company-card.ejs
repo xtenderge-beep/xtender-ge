@@ -9,8 +9,11 @@
    const icons = { movers: 'fa-people-carry-box', van: 'fa-truck', junk: 'fa-trash-can', bucket_lift: 'fa-truck-ramp-box', tow: 'fa-truck-pickup' }; %>
 <div class="<%= one ? 'space-y-4' : 'grid gap-4 md:grid-cols-[300px_1fr] items-start' %>">
     <aside class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 <%= one ? '' : 'md:sticky md:top-4' %>">
+        <% if (c.logo) { %><div style="height:104px;border-radius:16px;margin-bottom:14px;padding:16px;display:flex;align-items:center;justify-content:center;border:1px solid #e7e5e4;background:<%= c.logo.dark ? '#1c2a39' : '#ffffff' %>"><img src="<%= c.logo.src %>" alt="<%= c.name %>" width="<%= c.logo.w %>" height="<%= c.logo.h %>" style="max-width:100%;max-height:72px;object-fit:contain"></div><% } %>
         <div class="flex items-center gap-3">
+            <% if (!c.logo) { %>
             <div class="w-14 h-14 shrink-0 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl font-black" aria-hidden="true"><%= initials %></div>
+            <% } %>
             <div class="min-w-0">
                 <<%= _h %> class="text-xl font-black tracking-tight text-stone-900 break-words"><%= c.name %></<%= _h %>>
                 <% if (c.avg) { %><p class="text-sm"><span class="font-black text-stone-900"><%= c.avg %></span> <span class="text-amber-500" aria-hidden="true"><%= '★'.repeat(Math.round(c.avg)) %></span> <a href="#reviews" class="text-emerald-700 font-bold"><%= k.reviewsCount(c.reviews.length) %></a></p><% } %>
@@ -31,6 +34,18 @@
             <li class="text-emerald-800"><i class="fa-solid fa-shield-halved w-4" aria-hidden="true"></i> <%= k.badgeModerated %></li>
         </ul>
         <% } %>
+        <% if (c.contact) { %>
+        <%# В анкете и на компьютере — здесь; на телефоне кнопки закреплены внизу (company.ejs). %>
+        <div class="<%= one ? 'flex' : 'hidden md:flex' %>" style="gap:8px;margin-top:16px"><%- include('company-contact-buttons', { c }) %></div>
+        <ul style="margin-top:12px;font-size:13px;color:#44403c;line-height:1.7"><% c.contact.why.forEach(w => { %><li>✓ <%= w %></li><% }); %></ul>
+        <% if (!c.preview) { %><div id="unlock" hidden class="mt-3 p-3 rounded-xl bg-stone-50 space-y-2 text-sm">
+            <label class="block"><span class="font-bold text-stone-800"><%= c.contact.phone %></span><input name="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
+            <button type="button" data-ccode class="px-4 py-2 rounded-xl border border-stone-300 font-bold"><%= c.contact.getCode %></button>
+            <div data-crow hidden class="space-y-2"><label class="block"><span class="font-bold text-stone-800"><%= c.contact.code %></span><input name="ccode" inputmode="numeric" autocomplete="one-time-code" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
+            <button type="button" data-cverify class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold"><%= c.contact.open %></button></div>
+            <p data-cresult role="status"></p>
+        </div><% } %>
+        <% } %>
         <%# На телефоне на странице компании кнопка закреплена внизу экрана (company.ejs) — здесь вторая не нужна. %>
         <a href="<%= c.ctaHref %>" class="mt-4 <%= one ? 'flex' : 'hidden md:flex' %> justify-center px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm"><%= k.cta %></a>
         <p class="text-xs text-stone-500 mt-2"><%= k.ctaNote %></p>
@@ -39,7 +54,7 @@
     <div class="space-y-4">
         <% if (c.items.length) { %>
         <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
-            <h3 class="text-base font-black text-stone-900 mb-3"><%= k.servicesTitle %></h3>
+            <h2 class="text-base font-black text-stone-900 mb-3"><%= k.servicesTitle %></h2>
             <div class="grid gap-3 sm:grid-cols-2">
                 <% c.items.forEach(i => { %>
                 <a href="<%= i.href %>" class="block rounded-xl border border-stone-200 hover:border-emerald-400 p-3">
@@ -58,13 +73,14 @@
 
         <% if (c.intro) { %>
         <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
-            <h3 class="text-base font-black text-stone-900 mb-2"><%= k.aboutTitle %></h3>
+            <h2 class="text-base font-black text-stone-900 mb-2"><%= k.aboutTitle %></h2>
             <p class="text-sm text-stone-700 whitespace-pre-line"><%= c.intro %></p>
         </section>
         <% } %>
 
+        <% if (c.reviews.length || (c.contact && !c.preview)) { %>
         <section id="reviews" class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
-            <h3 class="text-base font-black text-stone-900 mb-3"><%= k.reviewsTitle %></h3>
+            <h2 class="text-base font-black text-stone-900 mb-3"><%= k.reviewsTitle %></h2>
             <% if (!c.reviews.length) { %>
                 <p class="text-sm text-stone-500"><%= k.noReviews %></p>
             <% } else { const max = Math.max(...c.dist.map(d => d.n), 1); %>
@@ -79,16 +95,31 @@
                     <li class="py-3 text-sm">
                         <p class="text-xs text-stone-500"><span class="font-bold text-stone-700"><%= k.reviewFrom %></span><% if (r.date) { %> · <%= new Date(r.date).toLocaleDateString(c.lang === 'ka' ? 'ka-GE' : c.lang, { day: 'numeric', month: 'long', year: 'numeric' }) %><% } %> · <%= k.reviewDeal %></p>
                         <p class="text-amber-500 mt-0.5" aria-label="<%= r.rating %>/5"><%= '★'.repeat(r.rating) %><span class="text-stone-300"><%= '★'.repeat(5 - r.rating) %></span></p>
+                        <% if (r.priceMatch || r.onTime || r.paid) { %><p class="text-xs text-stone-500 mt-1"><%= [r.priceMatch && c.reviewCopy.priceMatch[r.priceMatch], r.onTime && c.reviewCopy.onTime[r.onTime], r.paid && r.paid + ' ₾'].filter(Boolean).join(' · ') %></p><% } %>
                         <% if (r.comment) { %><p class="text-stone-700 mt-1"><%= r.comment %></p><% } %>
                     </li>
                     <% }); %>
                 </ul>
             <% } %>
+            <% if (c.contact && !c.preview) { const q = c.reviewCopy; %>
+            <details class="mt-3"><summary class="cursor-pointer text-sm font-bold text-emerald-700"><%= q.writeReview %></summary>
+            <p class="text-xs text-stone-500 mt-2"><%= q.reviewWho %></p>
+            <form id="companyReview" class="mt-3 space-y-3 text-sm">
+                <fieldset><div class="flex gap-3"><% [1,2,3,4,5].forEach(n => { %><label><input type="radio" name="rating" value="<%= n %>"> <%= n %>★</label><% }); %></div></fieldset>
+                <fieldset><legend class="font-bold text-stone-800 mb-1"><%= q.qPrice %></legend><div class="flex flex-wrap gap-3"><% [['yes', q.yes], ['higher', q.higher], ['lower', q.lower]].forEach(([v, x]) => { %><label><input type="radio" name="price_match" value="<%= v %>"> <%= x %></label><% }); %></div></fieldset>
+                <fieldset><legend class="font-bold text-stone-800 mb-1"><%= q.qTime %></legend><div class="flex flex-wrap gap-3"><% [['yes', q.yes], ['no', q.no]].forEach(([v, x]) => { %><label><input type="radio" name="on_time" value="<%= v %>"> <%= x %></label><% }); %></div></fieldset>
+                <label class="block"><span class="font-bold text-stone-800"><%= q.qPaid %></span><input name="price_paid" type="number" min="1" max="99999" inputmode="numeric" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
+                <label class="block"><span class="font-bold text-stone-800"><%= q.qComment %></span><textarea name="comment" rows="3" maxlength="1000" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></textarea></label>
+                <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold"><%= q.sendReview %></button>
+                <p data-result role="status"></p><p class="text-xs text-stone-500"><%= q.reviewNote %></p>
+            </form></details>
+            <% } %>
         </section>
+        <% } %>
 
         <% if (c.faq && c.faq.length) { %>
         <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
-            <h3 class="text-base font-black text-stone-900 mb-2"><%= k.faqTitle %></h3>
+            <h2 class="text-base font-black text-stone-900 mb-2"><%= k.faqTitle %></h2>
             <div class="divide-y divide-stone-100"><% c.faq.forEach(f => { %>
                 <details class="py-2 group"><summary class="cursor-pointer text-sm font-bold text-stone-800 list-none flex justify-between gap-2"><%= f.q %><i class="fa-solid fa-chevron-down text-stone-400 text-xs mt-1 group-open:rotate-180" aria-hidden="true"></i></summary><p class="text-sm text-stone-600 mt-1"><%= f.a %></p></details>
             <% }); %></div>
@@ -96,7 +127,7 @@
         <% } %>
 
         <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
-            <h3 class="text-base font-black text-stone-900 mb-3"><%= k.howTitle %></h3>
+            <h2 class="text-base font-black text-stone-900 mb-3"><%= k.howTitle %></h2>
             <ol class="grid gap-3 sm:grid-cols-3"><% k.how.forEach((step, n) => { %>
                 <li class="rounded-xl bg-stone-50 p-3 text-sm text-stone-700"><span class="block text-emerald-700 font-black text-lg"><%= n + 1 %></span><%= step %></li>
             <% }); %></ol>
@@ -104,7 +135,7 @@
 
         <% if (c.similar && c.similar.length) { %>
         <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
-            <h3 class="text-base font-black text-stone-900 mb-3"><%= k.similarTitle %></h3>
+            <h2 class="text-base font-black text-stone-900 mb-3"><%= k.similarTitle %></h2>
             <div class="grid gap-3 sm:grid-cols-2"><% c.similar.forEach(s => { %>
                 <a href="<%= s.href %>" class="block rounded-xl border border-stone-200 hover:border-emerald-400 p-3"><p class="font-bold text-stone-900"><%= s.name %></p><p class="text-xs text-stone-500 mt-1"><%= s.services %></p></a>
             <% }); %></div>

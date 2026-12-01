@@ -1102,6 +1102,25 @@ ALTER TABLE masters ADD COLUMN IF NOT EXISTS signup_hint JSONB NOT NULL DEFAULT 
 ALTER TABLE masters ADD COLUMN IF NOT EXISTS public_slug VARCHAR(80);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_masters_public_slug ON masters(public_slug);
 
+-- Отзывы со страниц компаний (docs/company-pages.md): номер подтверждён кодом и открывал контакт компании; один отзыв
+-- с номера; публикует модератор. prospect_id — компания из списка обзвона с тем же адресом.
+CREATE TABLE IF NOT EXISTS listing_reviews (
+    id SERIAL PRIMARY KEY,
+    prospect_id INTEGER NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    rating SMALLINT NOT NULL,
+    service VARCHAR(20) NOT NULL DEFAULT '',
+    price_paid INTEGER,
+    price_match VARCHAR(10) NOT NULL DEFAULT '',
+    on_time VARCHAR(10) NOT NULL DEFAULT '',
+    comment VARCHAR(1000) NOT NULL DEFAULT '',
+    lang VARCHAR(5) NOT NULL DEFAULT 'ka',
+    status VARCHAR(10) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    moderated_at TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_listing_reviews_once ON listing_reviews(prospect_id, phone);
+
 -- Multiple provider services and immutable dispatch context.
 ALTER TABLE master_services ADD COLUMN IF NOT EXISTS requires_own_transport BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS requirements JSONB NOT NULL DEFAULT '{}';

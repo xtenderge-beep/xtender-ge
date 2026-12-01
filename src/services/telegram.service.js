@@ -634,7 +634,16 @@ async function setWebhook() {
   });
 }
 
+// Короткое сообщение всем модераторам. Сбой не роняет запрос.
+async function notifyModeratorText(text, replyMarkup) {
+  if (!isEnabled()) { console.log('[TELEGRAM DEV MODE] moderator: ' + text); return; }
+  for (const chatId of await getModeratorChatIds()) {
+    try { await sendToChat(chatId, text, replyMarkup); } catch (err) { console.error('notifyModeratorText:', err.message); }
+  }
+}
+
 module.exports = {
+  notifyModeratorText,
   isEnabled,
   buildKeyboardWithCounts,
   buildLanguageKeyboard,
