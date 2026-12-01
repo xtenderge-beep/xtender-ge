@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="<%= l.lang %>" class="h-full bg-stone-50">
+<head>
+    <%- include('partials/head', { title: l.title, metaDescription: l.metaDescription, noindex: !l.indexable }) %>
+    <% if (l.indexable) { const origin = seo.canonical.split('/').slice(0, 3).join('/'); %>
+    <link rel="canonical" href="<%= seo.canonical %>">
+    <% Object.entries(seo.alternates).forEach(([code, href]) => { %><link rel="alternate" hreflang="<%= code %>" href="<%= href %>">
+    <% }); %><link rel="alternate" hreflang="x-default" href="<%= seo.xDefault %>">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<%= l.title %>">
+    <meta property="og:description" content="<%= l.metaDescription %>">
+    <meta property="og:url" content="<%= seo.canonical %>">
+    <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'BreadcrumbList', itemListElement: l.crumbs.map((b, n) => ({ '@type': 'ListItem', position: n + 1, name: b.name, item: origin + b.href })) },
+      { '@type': l.items.some(i => ['movers', 'van'].includes(i.code)) ? 'MovingCompany' : 'LocalBusiness',
+        name: l.name, description: l.summary, url: seo.canonical,
+        ...(l.phone ? { telephone: l.phone.replace(/\s/g, '') } : {}),
+        areaServed: [l.copy.area, ...l.areas],
+        ...(l.from ? { priceRange: l.from } : {}),
+        makesOffer: l.prices.map(p => ({ '@type': 'Offer', name: p.label, description: p.value, priceCurrency: 'GEL' })),
+        ...(l.reviews.n ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: l.reviews.avg, reviewCount: l.reviews.n, bestRating: 5 },
+          review: l.reviews.items.slice(0, 10).map(r => ({ '@type': 'Review', reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 }, author: { '@type': 'Person', name: l.copy.reviewFrom.split(' · ')[0] }, ...(r.comment ? { reviewBody: r.comment } : {}) })) } : {}) },
+      ...(l.faq.length ? [{ '@type': 'FAQPage', mainEntity: l.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
+    ] }).replace(/</g, '\\u003c') %></script>
+    <% } %>
+</head>
+<%# Карточка каталога (docs/company-catalog.md): компания ещё не подтвердила страницу. Факты с её сайта — на языке
+    страницы из словаря, пометка «владелец не подтвердил», кнопки связи со счётчиком, «это моя компания» и «удалить». %>
+<body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
+    <% const k = l.copy; const initials = String(l.name || '?').split(/[\s.\-_]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; %>
+    <header class="bg-white/95 border-b border-stone-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
+            <a href="<%= l.lang === 'ka' ? '/' : '/' + l.lang %>" class="flex items-center gap-2"><%- include('partials/brand') %></a>
+            <nav class="flex gap-1 text-sm font-bold" aria-label="Language">
+                <% [['ka','ქარ'],['ru','Рус'],['en','Eng']].forEach(([code, label]) => { %>
+                <a href="<%= langHref(code) %>" class="px-2 py-1 rounded-lg <%= code === l.lang ? 'bg-emerald-50 text-emerald-700' : 'text-stone-500' %>" <%- code === l.lang ? 'aria-current="true"' : '' %>><%= label %></a>
+                <% }); %>
+            </nav>
+        </div>
+    </header>
+    <main class="max-w-5xl mx-auto px-4 py-5 pb-24 md:pb-8">
+        <nav aria-label="breadcrumb" class="text-xs text-stone-500 mb-3 flex flex-wrap gap-1">
+            <% l.crumbs.forEach((b, n) => { %><% if (n) { %><span aria-hidden="true">›</span><% } %><% if (n < l.crumbs.length - 1) { %><a href="<%= b.href %>" class="hover:text-stone-900 underline decoration-stone-300"><%= b.name %></a><% } else { %><span class="text-stone-700"><%= b.name %></span><% } %><% }); %>
+        </nav>
+        <p class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900" data-unconfirmed><%= l.unconfirmed %></p>
+
+        <div class="grid gap-4 md:grid-cols-[300px_minmax(0,1fr)] items-start">
+            <aside class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 md:sticky md:top-4 min-w-0">
+                <% const logo = l.logo; if (logo) { %><div style="height:104px;border-radius:16px;margin-bottom:14px;padding:16px;display:flex;align-items:center;justify-content:center;border:1px solid #e7e5e4;background:<%= logo.dark ? '#1c2a39' : '#ffffff' %>"><img src="<%= logo.src %>" alt="<%= l.name %>" width="<%= logo.w %>" height="<%= logo.h %>" style="max-width:100%;max-height:72px;object-fit:contain"></div><% } %>
+                <div class="flex items-center gap-3">
+                    <div class="<%= logo ? 'hidden' : '' %> w-14 h-14 shrink-0 rounded-2xl bg-stone-700 text-white flex items-center justify-center text-xl font-black" aria-hidden="true"><%= initials %></div>
+                    <div class="min-w-0">
+                        <h1 class="text-xl font-black tracking-tight text-stone-900 break-words"><%= l.name %></h1>
+                        <p class="text-xs text-stone-500"><%= k.badgeUnconfirmed %></p>
+                    </div>
+                </div>
+                <% if (l.reviews.n) { %><p class="mt-3 text-sm"><span class="text-amber-500" aria-hidden="true"><%= '★'.repeat(Math.round(l.reviews.avg)) %></span> <a href="#reviews" class="font-bold text-stone-800"><%= l.reviews.line %></a></p><% } %>
+                <% if (l.open) { %><p class="mt-3 text-sm font-bold <%= l.open.open ? 'text-emerald-700' : 'text-stone-500' %>" data-open><span class="inline-block w-2 h-2 rounded-full mr-1 <%= l.open.open ? 'bg-emerald-500' : 'bg-stone-400' %>" aria-hidden="true"></span><%= l.open.text %></p><% } %>
+                <p class="text-sm text-stone-700 mt-3" data-summary><%= l.summary %></p>
+                <% if (l.phone) { %>
+                <p class="mt-4 text-lg font-black text-stone-900 tracking-wide"><%= l.phone %></p>
+                <div class="mt-2 grid gap-2">
+                    <% l.channels.forEach(ch => { %>
+                    <a href="<%= ch.href %>" rel="nofollow" data-channel="<%= ch.channel %>" class="flex justify-center items-center gap-2 px-4 py-3 rounded-xl font-bold text-sm <%= ch.channel === 'call' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'border border-stone-300 hover:border-emerald-500 text-stone-800' %>">
+                        <i class="<%= ch.channel === 'call' ? 'fa-solid fa-phone' : ch.channel === 'whatsapp' ? 'fa-brands fa-whatsapp' : 'fa-brands fa-viber' %>" aria-hidden="true"></i><%= ch.label %>
+                    </a>
+                    <% }); %>
+                </div>
+                <p class="text-xs text-stone-500 mt-2"><%= k.contactNote %></p>
+                <% } %>
+                <% if (l.contacts) { %><p class="text-xs text-emerald-800 mt-3"><i class="fa-solid fa-phone w-4" aria-hidden="true"></i> <%= l.contacts %></p><% } %>
+            </aside>
+
+            <div class="space-y-4 min-w-0">
+                <% if (l.items.length) { %>
+                <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
+                    <h2 class="text-base font-black text-stone-900 mb-3"><%= k.servicesTitle %></h2>
+                    <div class="flex flex-wrap gap-2"><% l.items.forEach(i => { %><a href="<%= i.href %>" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 text-sm font-bold hover:bg-emerald-100"><%= i.title %></a><% }); %></div>
+                </section>
+                <% } %>
+
+                <% if (l.prices.length) { %>
+                <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
+                    <h2 class="text-base font-black text-stone-900 mb-2"><%= k.pricesTitle %></h2>
+                    <table class="w-full text-sm"><tbody class="divide-y divide-stone-100">
+                        <% l.prices.forEach(p => { %><tr><td class="py-2 pr-3 text-stone-700"><%= p.label %></td><td class="py-2 text-right font-bold text-stone-900 whitespace-nowrap"><%= p.value %></td></tr><% }); %>
+                    </tbody></table>
+                    <p class="text-xs text-stone-500 mt-2"><%= l.priceNote %></p>
+                    <% if (l.priceContext) { %><p class="text-sm text-stone-700 mt-3 p-3 rounded-xl bg-stone-50" data-price-context><%= l.priceContext %> <a href="<%= l.compareHref %>" class="font-bold text-emerald-700"><%= k.compareTable %> →</a></p><% } %>
+                </section>
+                <% } %>
+
+                <% const facts = [[k.hoursTitle, l.hours ? [l.hours] : [], 'fa-clock'], [k.areasTitle, l.areas, 'fa-location-dot'], [k.vehiclesTitle, l.vehicles, 'fa-truck'], [k.extrasTitle, l.extras, 'fa-check'], [k.experienceTitle, l.experience, 'fa-circle-check']].filter(f => f[1].length); %>
+                <% if (facts.length) { %>
+                <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
+                    <dl class="grid gap-4 sm:grid-cols-2">
+                        <% facts.forEach(([title, values, icon]) => { %>
+                        <div><dt class="text-xs font-bold text-stone-500 mb-1"><i class="fa-solid <%= icon %> w-4 text-stone-400" aria-hidden="true"></i> <%= title %></dt><dd class="text-sm text-stone-800"><%= values.join(', ') %></dd></div>
+                        <% }); %>
+                    </dl>
+                </section>
+                <% } %>
+
+                <section id="reviews" class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
+                    <h2 class="text-base font-black text-stone-900 mb-2"><%= k.reviewsTitle %></h2>
+                    <% if (!l.reviews.n) { %>
+                    <p class="text-sm text-stone-500"><%= k.noReviews %></p>
+                    <% } else { %>
+                    <p class="text-sm font-bold text-stone-800 mb-2"><%= l.reviews.line %></p>
+                    <ul class="divide-y divide-stone-100">
+                        <% l.reviews.items.forEach(r => { %>
+                        <li class="py-3 text-sm">
+                            <p class="text-xs text-stone-500"><%= k.reviewFrom %><% if (r.date) { %> · <%= r.date %><% } %></p>
+                            <p class="text-amber-500 mt-0.5" aria-label="<%= r.rating %>/5"><%= '★'.repeat(r.rating) %><span class="text-stone-300"><%= '★'.repeat(5 - r.rating) %></span></p>
+                            <% if (r.facts.length) { %><p class="text-xs text-stone-600 mt-1"><%= r.facts.join(' · ') %></p><% } %>
+                            <% if (r.comment) { %><p class="text-stone-700 mt-1"><%= r.comment %></p><% } %>
+                        </li>
+                        <% }); %>
+                    </ul>
+                    <% } %>
+                    <details class="mt-3 group" <%= l.canReview ? 'open' : '' %>>
+                        <summary class="cursor-pointer inline-flex px-4 py-2 rounded-xl border border-stone-300 text-sm font-bold text-stone-800 list-none"><%= k.writeReview %></summary>
+                        <form id="reviewForm" class="mt-3 space-y-3 text-sm">
+                            <p class="text-xs text-stone-600"><%= k.reviewWho %></p>
+                            <fieldset><legend class="font-bold text-stone-800 mb-1"><%= k.qRating %></legend>
+                                <div class="flex gap-1 text-3xl" data-stars><% [1, 2, 3, 4, 5].forEach(n => { %><label class="relative cursor-pointer px-0.5"><input type="radio" name="rating" value="<%= n %>" class="sr-only"><span class="text-stone-300" data-star="<%= n %>" aria-label="<%= n %>/5">★</span></label><% }); %></div>
+                            </fieldset>
+                            <label class="block"><span class="font-bold text-stone-800"><%= k.qService %></span>
+                                <select name="service" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"><% (l.items.length ? l.items : l.reviewServices).forEach(s => { %><option value="<%= s.code %>"><%= s.title %></option><% }); %></select></label>
+                            <fieldset><legend class="font-bold text-stone-800 mb-1"><%= k.qPrice %></legend>
+                                <div class="flex flex-wrap gap-3"><% [['yes', k.yes], ['higher', k.higher], ['lower', k.lower]].forEach(([v, t]) => { %><label><input type="radio" name="price_match" value="<%= v %>"> <%= t %></label><% }); %></div></fieldset>
+                            <fieldset><legend class="font-bold text-stone-800 mb-1"><%= k.qTime %></legend>
+                                <div class="flex flex-wrap gap-3"><% [['yes', k.yes], ['no', k.no]].forEach(([v, t]) => { %><label><input type="radio" name="on_time" value="<%= v %>"> <%= t %></label><% }); %></div></fieldset>
+                            <label class="block"><span class="font-bold text-stone-800"><%= k.qPaid %></span><input name="price_paid" type="number" min="1" max="99999" inputmode="numeric" class="mt-1 w-40 rounded-xl border border-stone-300 px-3 py-2"></label>
+                            <label class="block"><span class="font-bold text-stone-800"><%= k.qComment %></span><textarea name="comment" rows="3" maxlength="1000" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></textarea></label>
+                            <div data-phone-step hidden class="space-y-2 p-3 rounded-xl bg-stone-50">
+                                <label class="block"><span class="font-bold text-stone-800"><%= k.reviewPhone %></span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
+                                <button type="button" data-get-code class="px-4 py-2 rounded-xl border border-stone-300 font-bold"><%= k.getCode %></button>
+                                <div data-code-row hidden><label class="block"><span class="font-bold text-stone-800"><%= k.reviewCode %></span><input name="code" inputmode="numeric" autocomplete="one-time-code" class="mt-1 w-40 rounded-xl border border-stone-300 px-3 py-2"></label></div>
+                            </div>
+                            <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold"><%= k.sendReview %></button>
+                            <p data-review-result role="status" class="text-sm"></p>
+                            <p class="text-xs text-stone-500"><%= k.reviewNote %></p>
+                        </form>
+                    </details>
+                </section>
+
+                <% if (l.faq.length) { %>
+                <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
+                    <div class="divide-y divide-stone-100"><% l.faq.forEach(f => { %>
+                        <details class="py-2 group"><summary class="cursor-pointer text-sm font-bold text-stone-800 list-none flex justify-between gap-2"><%= f.q %><i class="fa-solid fa-chevron-down text-stone-400 text-xs mt-1 group-open:rotate-180" aria-hidden="true"></i></summary><p class="text-sm text-stone-600 mt-1"><%= f.a %></p></details>
+                    <% }); %></div>
+                </section>
+                <% } %>
+
+                <% if (l.similar.length) { %>
+                <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
+                    <h2 class="text-base font-black text-stone-900 mb-3"><%= k.similarTitle %></h2>
+                    <div class="grid gap-3 sm:grid-cols-2"><% l.similar.forEach(s => { %>
+                        <a href="<%= s.href %>" class="block rounded-xl border border-stone-200 hover:border-emerald-400 p-3"><p class="font-bold text-stone-900"><%= s.name %></p><% if (s.from) { %><p class="text-xs text-stone-500 mt-1"><%= s.from %></p><% } %></a>
+                    <% }); %></div>
+                    <% if (l.compareHref) { %><a href="<%= l.compareHref %>" class="inline-block mt-3 text-sm font-bold text-emerald-700"><%= k.compareLink %> →</a><% } %>
+                </section>
+                <% } %>
+
+                <section class="rounded-2xl border border-dashed border-stone-300 p-5" id="owner">
+                    <h2 class="text-base font-black text-stone-900"><%= k.ownerTitle %></h2>
+                    <p class="text-sm text-stone-600 mt-1"><%= k.ownerText %></p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button type="button" data-owner="claim" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-bold"><%= k.claim %></button>
+                        <button type="button" data-owner="remove" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 text-sm font-bold"><%= k.remove %></button>
+                    </div>
+                    <form id="ownerForm" class="mt-4 space-y-2" hidden>
+                        <p class="text-sm font-bold text-stone-900" data-form-title></p>
+                        <p class="text-xs text-stone-600" data-form-text></p>
+                        <input name="contact" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" aria-label="<%= k.formContact %>">
+                        <input name="note" maxlength="500" placeholder="<%= k.formNote %>" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" aria-label="<%= k.formNote %>">
+                        <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold"><%= k.formSend %></button>
+                        <p class="text-sm" data-form-result role="status"></p>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+    <% if (l.phone) { %>
+    <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3">
+        <a href="<%= l.channels[0].href %>" rel="nofollow" class="flex justify-center items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %> · <%= l.phone %></a>
+    </div>
+    <% } %>
+    <script>
+    (function () {
+        var form = document.getElementById('ownerForm'), kind = null;
+        var TEXT = <%- JSON.stringify({ claim: [k.claimTitle, k.claimText, k.claimDone], remove: [k.removeTitle, l.removeText, k.removeDone], error: k.formError }).replace(/</g, '\\u003c') %>;
+        document.querySelectorAll('[data-owner]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                kind = button.getAttribute('data-owner');
+                form.hidden = false;
+                form.querySelector('[data-form-title]').textContent = TEXT[kind][0];
+                form.querySelector('[data-form-text]').textContent = TEXT[kind][1];
+                form.querySelector('[data-form-result]').textContent = '';
+                form.contact.focus();
+            });
+        });
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var result = form.querySelector('[data-form-result]');
+            fetch(location.pathname.replace(/\/$/, '') + '/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: kind, contact: form.contact.value, note: form.note.value }) })
+                .then(function (res) { return res.json(); })
+                .then(function (data) { result.textContent = data.success ? TEXT[kind][2] : TEXT.error; if (data.success) { form.contact.disabled = true; form.note.disabled = true; } })
+                .catch(function () { result.textContent = TEXT.error; });
+        });
+
+        // Отзыв: сначала отправляем; если номер ещё не подтверждён (401) — шаг «телефон → код из SMS», потом повтор.
+        var review = document.getElementById('reviewForm');
+        var R = <%- JSON.stringify({ sent: k.reviewSent, errors: k.reviewErrors }).replace(/</g, '\\u003c') %>;
+        var out = review.querySelector('[data-review-result]'), step = review.querySelector('[data-phone-step]');
+        // Звёзды до выбранной — жёлтые.
+        review.querySelectorAll('input[name="rating"]').forEach(function (input) {
+            input.addEventListener('change', function () {
+                review.querySelectorAll('[data-star]').forEach(function (star) {
+                    star.className = Number(star.getAttribute('data-star')) <= Number(input.value) ? 'text-amber-500' : 'text-stone-300';
+                });
+            });
+        });
+        function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) { return res.json().then(function (data) { data.status = res.status; return data; }); }); }
+        function answers() {
+            var f = new FormData(review), o = {};
+            ['rating', 'service', 'price_match', 'on_time', 'price_paid', 'comment'].forEach(function (k) { if (f.get(k)) o[k] = f.get(k); });
+            return o;
+        }
+        function sendReview() {
+            return post(location.pathname.replace(/\/$/, '') + '/review', answers()).then(function (data) {
+                if (data.success) { out.textContent = R.sent; review.querySelectorAll('input,select,textarea,button').forEach(function (el) { el.disabled = true; }); return; }
+                if (data.error === 'phone') { step.hidden = false; review.phone.focus(); return; }
+                out.textContent = R.errors[data.error] || R.errors.send;
+            }).catch(function () { out.textContent = R.errors.send; });
+        }
+        // 599 12 34 56 → +995599123456: так номер принимает подтверждение кодом.
+        function phone() {
+            var d = review.phone.value.replace(/\D/g, '');
+            return d.length === 9 ? '+995' + d : d.length === 12 && d.indexOf('995') === 0 ? '+' + d : review.phone.value;
+        }
+        review.querySelector('[data-get-code]').addEventListener('click', function () {
+            post('/api/catalog/otp/send', { phone: phone() }).then(function (data) {
+                if (data.success) { review.querySelector('[data-code-row]').hidden = false; review.code.focus(); out.textContent = ''; }
+                else out.textContent = data.message || R.errors.send;
+            });
+        });
+        review.addEventListener('submit', function (event) {
+            event.preventDefault();
+            if (!review.rating.value) { out.textContent = R.errors.invalid; return; }
+            if (!step.hidden && review.code.value) {
+                post('/api/catalog/otp/verify', { phone: phone(), code: review.code.value }).then(function (data) {
+                    if (data.success) sendReview(); else out.textContent = R.errors.code;
+                });
+                return;
+            }
+            sendReview();
+        });
+    })();
+    </script>
+</body>
+</html>

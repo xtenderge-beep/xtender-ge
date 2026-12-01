@@ -164,6 +164,7 @@ async function runMigrations() {
 
 runMigrations()
   .then(() => {
+    require('./services/listing.service').ensureSeed().then(r => console.log('company listings seed:', JSON.stringify(r))).catch(err => console.error('company listings seed:', err.message));
     app.listen(PORT, () => {
       console.log(`Xtender server running on port ${PORT}`);
     });

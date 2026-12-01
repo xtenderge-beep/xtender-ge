@@ -1120,6 +1120,42 @@ CREATE TABLE IF NOT EXISTS listing_reviews (
     moderated_at TIMESTAMPTZ
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_listing_reviews_once ON listing_reviews(prospect_id, phone);
+-- Каталог компаний (docs/company-catalog.md): компания из «Компаний для обзвона» видна на сайте до подтверждения —
+-- карточка /company/<slug> с пометкой «данные из открытых источников, владелец не подтвердил». facts — факты с её
+-- сайта, разложенные по кодам (цены «от», часы, машины, районы, доп. услуги; тексты на ka/ru/en даёт словарь
+-- config/catalog-terms.js, а не перевод); facts_source/facts_checked — откуда и когда взяты (ответ владельцу на
+-- «откуда мои данные»). listed_at — карточка открыта; removed_at — владелец попросил убрать: больше не показываем
+-- и повторная загрузка её не вернёт.
+ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS display_name VARCHAR(120);
+ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS facts JSONB NOT NULL DEFAULT '{}';
+ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS facts_source VARCHAR(300) NOT NULL DEFAULT '';
+ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS facts_checked DATE;
+ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS listed_at TIMESTAMPTZ;
+ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS removed_at TIMESTAMPTZ;
+-- Нажатия «позвонить / WhatsApp / Viber» на карточках каталога: результат, с которым идём к компании.
+CREATE TABLE IF NOT EXISTS listing_clicks (
+    id SERIAL PRIMARY KEY,
+    prospect_id INTEGER NOT NULL,
+    channel VARCHAR(10) NOT NULL,
+    page VARCHAR(20) NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_listing_clicks_prospect ON listing_clicks(prospect_id, created_at);
+-- Просьбы владельцев: убрать карточку или подтвердить её. Менеджер проверяет звонком на номер компании.
+CREATE TABLE IF NOT EXISTS listing_requests (
+    id SERIAL PRIMARY KEY,
+    prospect_id INTEGER NOT NULL,
+    kind VARCHAR(10) NOT NULL,
+    contact VARCHAR(40) NOT NULL DEFAULT '',
+    note VARCHAR(500) NOT NULL DEFAULT '',
+    status VARCHAR(10) NOT NULL DEFAULT 'new',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Открытые отзывы на карточке каталога (docs/company-catalog.md): оставляет только тот, кто связался с компанией
+-- кнопкой на её карточке (visitor — кука браузера в listing_clicks) и подтвердил свой номер кодом; вопросы вместо
+-- «пустой звезды»: что делали, совпала ли цена с названной, приехали ли вовремя. Публикуется после модератора.
+ALTER TABLE listing_clicks ADD COLUMN IF NOT EXISTS visitor VARCHAR(32);
 
 -- Multiple provider services and immutable dispatch context.
 ALTER TABLE master_services ADD COLUMN IF NOT EXISTS requires_own_transport BOOLEAN NOT NULL DEFAULT false;

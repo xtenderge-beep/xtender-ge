@@ -756,6 +756,7 @@
                       <% if (autoPage && autoPage.features.length) { %><p><strong><%= t('seo_auto_features') %>:</strong> <%= autoPage.features.map((item) => item.name + ' — ' + item.count).join(', ') %>.</p><% } %>
                       <% if (nowLanguages.length) { %><p><strong><%= t('catalog_languages') %>:</strong> <%= nowLanguages.map((item) => item.label + ' — ' + item.count).join(', ') %>.</p><% } %>
                       <% } %>
+                      <% if (typeof listingTable !== 'undefined' && listingTable.length) { %><%- include('partials/listing-table', { rows: listingTable, k: listingCopy }) %><% } %>
                       <h2><%= t('faq_title') %></h2>
                       <% faqItems.forEach(function (item) { %>
                       <h3><%= item.q %></h3>

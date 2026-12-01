@@ -208,7 +208,10 @@ async function renderHome(req, res, locale, page, options = {}) {
   if (options.simple && !page && !servicePage && !options.draft) {
     const copy = require('../config/home-sectors-copy')[locale], icons = { van: 'fa-truck', movers: 'fa-people-carry-box', junk: 'fa-trash-can' };
     let companies = [];
-    try { companies = await require('../services/companyPage.service').homeCards(locale); } catch (err) { console.error('homeCards:', err.message); }
+    try {
+      const confirmed = await require('../services/companyPage.service').homeCards(locale);
+      companies = [...confirmed, ...await require('../services/listing.service').homeCards(locale)];
+    } catch (err) { console.error('homeCards:', err.message); }
     sectors = { copy, companies, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
       const slug = cityPages.find(item => item.indexable && item.category.slug === key)?.slug;
       return { icon: icons[key], title: copy.items[key][0], text: copy.items[key][1], count: masters.filter(m => servesKey(m, key)).length,
@@ -228,6 +231,9 @@ async function renderHome(req, res, locale, page, options = {}) {
     prefillPhone,
     clientStrings: clientStrings(locale),
     catalogGroups: await categoryService.catalogGroups(locale),
+    // Таблица «Компании и цены» (каталог компаний, docs/company-catalog.md) — на страницах услуг и задач Тбилиси.
+    listingTable: (servicePage || page) && focusServices && catalogCity?.slug === 'tbilisi' ? await listings.forServices(focusServices, locale) : [],
+    listingCopy: require('../config/listing-copy')[locale] || require('../config/listing-copy').ka,
     catalogServiceConfig: await categoryService.configForView(locale),
     simpleHome: Boolean(options.simple),
     simpleSearch,
@@ -359,20 +365,48 @@ router.get('/company/preview/:token', asyncHandler(async (req, res, next) => {
 router.get('/company/:slug', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale);
   const c = await companyPages.bySlug(req.params.slug, lang);
-  if (!c) return next();
-  const seo = buildSeo(lang, '/company/' + c.slug);
-  res.render('company', { c, seo, langHref: code => seo.alternates[code] });
+  if (c) {
+    const seo = buildSeo(lang, '/company/' + c.slug);
+    return res.render('company', { c, seo, langHref: code => seo.alternates[code] });
+  }
+  // Компания ещё не на xtender: карточка каталога по фактам с её сайта (docs/company-catalog.md).
+  const l = await listings.bySlug(req.params.slug, lang, { visitor: req.cookies?.xv });
+  if (!l) return next();
+  res.set('Cache-Control', 'private, no-cache');
+  const seo = buildSeo(lang, '/company/' + l.slug);
+  res.render('listing', { l, seo, langHref: code => seo.alternates[code] });
 }));
-// Отзыв со страницы компании: номер подтверждён кодом (сессия каталога) и открывал её контакт.
+
+// Кнопки связи на карточке каталога: считаем нажатие и уводим в телефон / WhatsApp / Viber. Поиску не нужно.
+const listings = require('../services/listing.service');
+// Кука xv — метка браузера: кто связался с компанией с её карточки, тот может оставить отзыв (не номер и не имя).
+router.get('/go/:slug/:channel', asyncHandler(async (req, res, next) => {
+  let visitor = /^[a-f0-9]{32}$/.test(req.cookies?.xv || '') ? req.cookies.xv : null;
+  if (!visitor) visitor = require('crypto').randomBytes(16).toString('hex');
+  const href = await listings.click(req.params.slug, req.params.channel, normalizeLang(req.params.locale), visitor);
+  if (!href) return next();
+  res.cookie('xv', visitor, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 365 * 24 * 3600 * 1000 });
+  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+  res.redirect(302, href);
+}));
+// Отзыв с карточки каталога: нужен номер, подтверждённый кодом (сессия каталога, /api/catalog/otp/*), и нажатие
+// кнопки связи с этой карточки в этом браузере. Публикует модератор кнопкой в Telegram.
 router.post('/company/:slug/review', asyncHandler(async (req, res) => {
   const phone = await require('../services/catalogSession.service').getPhone(req);
-  const result = await companyPages.submitReview(req.params.slug, { ...(req.body || {}), phone, lang: normalizeLang(req.params.locale) });
+  const input = { ...(req.body || {}), visitor: req.cookies?.xv, phone, lang: normalizeLang(req.params.locale) };
+  const result = await companyPages.submitReview(req.params.slug, input) || await listings.submitReview(req.params.slug, input);
   if (!result) return res.status(404).json({ success: false });
   if (result.error === 'phone') return res.status(401).json({ success: false, error: 'phone' });
   if (result.error) return res.status(400).json({ success: false, error: result.error });
   res.json({ success: true });
 }));
-
+// «Это моя компания» / «удалить страницу» с карточки каталога.
+router.post('/company/:slug/request', asyncHandler(async (req, res) => {
+  const result = await listings.request(req.params.slug, req.body?.kind, { contact: req.body?.contact, note: req.body?.note });
+  if (!result) return res.status(404).json({ success: false });
+  if (result.error) return res.status(400).json({ success: false, error: result.error });
+  res.json({ success: true });
+}));
 // Карта сайта собирается на лету: постоянные страницы, включённые страницы задач и открытые поиску страницы
 // «услуга + город» (они есть на всех трёх языках). Сбой подсчёта страниц услуг карту не роняет.
 router.get('/sitemap.xml', asyncHandler(async (req, res, next) => {
@@ -385,7 +419,7 @@ router.get('/sitemap.xml', asyncHandler(async (req, res, next) => {
   }
   let companies = [];
   try {
-    companies = (await companyPages.published()).map(slug => ({ path: '/company/' + slug, languages: ['ka', 'ru', 'en'] }));
+    companies = [...await companyPages.published(), ...await listings.published()].map(slug => ({ path: '/company/' + slug, languages: ['ka', 'ru', 'en'] }));
   } catch (error) {
     console.error('Company pages unavailable:', error.message);
   }

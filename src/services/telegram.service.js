@@ -52,6 +52,14 @@ async function getModeratorChatIds() {
   return [...ids];
 }
 
+// Короткое сообщение всем модераторам (просьбы владельцев из каталога компаний и т.п.). Сбой не роняет запрос.
+async function notifyModeratorText(text, replyMarkup) {
+  if (!isEnabled()) { console.log('[TELEGRAM DEV MODE] moderator: ' + text); return; }
+  for (const chatId of await getModeratorChatIds()) {
+    try { await sendToChat(chatId, text, replyMarkup); } catch (err) { console.error('notifyModeratorText:', err.message); }
+  }
+}
+
 function apiUrl(method) {
   return `${API_BASE}${process.env.TELEGRAM_BOT_TOKEN}/${method}`;
 }
@@ -634,17 +642,9 @@ async function setWebhook() {
   });
 }
 
-// Короткое сообщение всем модераторам. Сбой не роняет запрос.
-async function notifyModeratorText(text, replyMarkup) {
-  if (!isEnabled()) { console.log('[TELEGRAM DEV MODE] moderator: ' + text); return; }
-  for (const chatId of await getModeratorChatIds()) {
-    try { await sendToChat(chatId, text, replyMarkup); } catch (err) { console.error('notifyModeratorText:', err.message); }
-  }
-}
-
 module.exports = {
-  notifyModeratorText,
   isEnabled,
+  notifyModeratorText,
   buildKeyboardWithCounts,
   buildLanguageKeyboard,
   showLanguagePicker,

@@ -67,6 +67,12 @@ api.post('/prospects', wrap(async (req, res) => {
   res.json(await require('../services/prospect.service').importMany(list, { source: req.body?.source || '' }));
 }));
 
+// Каталог компаний (docs/company-catalog.md): факты с сайтов компаний из списка и «открыть / закрыть карточку».
+api.post('/listings', wrap(async (req, res) => {
+  const list = Array.isArray(req.body) ? req.body : req.body?.listings;
+  res.json(await require('../services/listing.service').setListings(list));
+}));
+
 api.use((req, res) => res.status(404).json({ error: 'not_found', message: 'Unknown endpoint. See docs: GET /api/outreach/services, POST /api/outreach/drafts …' }));
 
 api.use((err, req, res, next) => {

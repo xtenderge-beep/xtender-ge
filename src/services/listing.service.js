@@ -1,0 +1,380 @@
+// Каталог компаний (docs/company-catalog.md). Компания из «Компаний для обзвона», которая ещё не подтвердила страницу,
+// видна на сайте карточкой /company/<slug>: факты с её сайта (цены «от», часы, машины, районы, доп. услуги) на трёх
+// языках из словаря config/catalog-terms.js, пометка «владелец не подтвердил», кнопки «позвонить / WhatsApp / Viber»
+// со счётчиком, «это моя компания» и «удалить страницу». Страницы услуг показывают таблицу «Компании и цены».
+// Поиску открыта только карточка с настоящими фактами (QUALITY), остальные — по ссылке, noindex.
+const pool = require('../config/db');
+const LOGOS = require('../config/company-logos');
+const COPY = require('../config/listing-copy');
+const PAGE = require('../config/company-page-copy');
+const { PRICE, AREA, EXTRA, VEHICLE, DAYS, UNIT } = require('../config/catalog-terms');
+const { localizedPath } = require('../config/seo');
+const { formattedPhone } = require('../config/catalogContacts');
+const { BUILT_IN } = require('./servicePages.service');
+
+const LANGS = ['ka', 'ru', 'en'];
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const CHANNELS = ['call', 'whatsapp', 'viber'];
+// Порог качества: цены и ещё хотя бы два вида фактов (часы, районы, транспорт, доп. услуги, опыт). Иначе карточка
+// почти пустая — такие десятками Google считает шаблонными, и это бьёт по всему сайту.
+const QUALITY = 3;
+// «С компанией связались N раз за 30 дней» — только с заметного числа, иначе это не довод.
+const CONTACTS_SHOWN = 5;
+
+const json = (value, fallback) => {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === 'string') { try { return JSON.parse(value); } catch (_) { return fallback; } }
+  return value;
+};
+const num = (v, max = 100000) => (Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) <= max ? Math.round(Number(v) * 100) / 100 : null);
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// Факты из загрузки → только известные коды и числа в разумных пределах; всё прочее отбрасываем.
+function cleanFacts(raw) {
+  const f = raw && typeof raw === 'object' ? raw : {};
+  const out = {};
+  const prices = (Array.isArray(f.prices) ? f.prices : []).filter(p => p && PRICE[p.item]).map(p => {
+    const from = num(p.from), to = num(p.to), exact = num(p.exact);
+    return exact ? { item: p.item, exact } : from ? { item: p.item, from, ...(to && to > from ? { to } : {}) } : null;
+  }).filter(Boolean).slice(0, 12);
+  if (prices.length) out.prices = prices;
+  if (f.hours === 'always') out.hours = 'always';
+  else if (Array.isArray(f.hours)) {
+    const hours = f.hours.filter(h => h && DAYS[h.d] && TIME.test(h.f) && TIME.test(h.t)).map(h => ({ d: h.d, f: h.f, t: h.t })).slice(0, 4);
+    if (hours.length) out.hours = hours;
+  }
+  for (const [key, dict] of [['areas', AREA], ['extras', EXTRA]]) {
+    const list = [...new Set((Array.isArray(f[key]) ? f[key] : []).filter(code => dict[code]))].slice(0, 16);
+    if (list.length) out[key] = list;
+  }
+  const vehicles = (Array.isArray(f.vehicles) ? f.vehicles : []).filter(v => v && VEHICLE[v.k]).map(v => {
+    const item = { k: v.k };
+    for (const [unit, max] of [['kg', 100000], ['t', 100], ['m3', 100]]) if (num(v[unit], max)) item[unit] = num(v[unit], max);
+    return item;
+  }).slice(0, 8);
+  if (vehicles.length) out.vehicles = vehicles;
+  const year = new Date().getFullYear();
+  if (Number.isInteger(f.since) && f.since >= 1950 && f.since <= year) out.since = f.since;
+  if (Number.isInteger(f.years) && f.years > 0 && f.years < 80) out.years = f.years;
+  if (Number.isInteger(f.jobs) && f.jobs > 0 && f.jobs < 10000000) out.jobs = f.jobs;
+  if (Array.isArray(f.workers) && f.workers.length === 2 && f.workers.every(n => Number.isInteger(n) && n > 0 && n < 100) && f.workers[0] <= f.workers[1]) out.workers = f.workers;
+  const channels = [...new Set((Array.isArray(f.channels) ? f.channels : []).filter(c => ['whatsapp', 'viber'].includes(c)))];
+  if (channels.length) out.channels = channels;
+  return out;
+}
+
+// Одобренный отзыв клиента — тоже вид фактов: живой опыт, которого нет на сайте компании.
+function score(facts, reviews = 0) {
+  if (!facts.prices && !reviews) return 0;
+  return (facts.prices ? 1 : 0) + ['hours', 'areas', 'vehicles', 'extras'].filter(k => facts[k]).length
+    + (facts.since || facts.years || facts.jobs || facts.workers ? 1 : 0) + (reviews ? 1 : 0);
+}
+const isIndexable = (facts, reviews = 0) => score(facts, reviews) >= QUALITY;
+const rowScore = row => score(json(row.facts, {}), row.reviews_n || 0);
+const rowIndexable = row => isIndexable(json(row.facts, {}), row.reviews_n || 0);
+
+// «Открыто сейчас» по часам работы, время Тбилиси (UTC+4, без перехода на летнее).
+const DAY_SETS = { 'mon-fri': [1, 2, 3, 4, 5], 'mon-sat': [1, 2, 3, 4, 5, 6], 'mon-sun': [0, 1, 2, 3, 4, 5, 6], sat: [6], sun: [0] };
+const minutes = hhmm => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+function openStatus(hours, copy, lang, now = new Date()) {
+  if (!hours) return null;
+  if (hours === 'always') return { open: true, text: copy.open247 };
+  const local = new Date(now.getTime() + 4 * 3600 * 1000), day = local.getUTCDay(), at = local.getUTCHours() * 60 + local.getUTCMinutes();
+  const slotOf = d => hours.find(h => DAY_SETS[h.d].includes(d));
+  const today = slotOf(day);
+  if (today && at >= minutes(today.f) && at < minutes(today.t)) return { open: true, text: copy.openUntil(today.t) };
+  if (today && at < minutes(today.f)) return { open: false, text: copy.closedOpens(copy.at(today.f)) };
+  for (let i = 1; i <= 7; i++) {
+    const slot = slotOf((day + i) % 7);
+    if (slot) return { open: false, text: copy.closedOpens(i === 1 ? copy.tomorrowAt(slot.f) : copy.dayAt(DAYS_SHORT[(day + i) % 7][lang], slot.f)) };
+  }
+  return null;
+}
+const DAYS_SHORT = [
+  { ka: 'კვირას', ru: 'в воскресенье', en: 'on Sunday' }, { ka: 'ორშაბათს', ru: 'в понедельник', en: 'on Monday' }, { ka: 'სამშაბათს', ru: 'во вторник', en: 'on Tuesday' },
+  { ka: 'ოთხშაბათს', ru: 'в среду', en: 'on Wednesday' }, { ka: 'ხუთშაბათს', ru: 'в четверг', en: 'on Thursday' }, { ka: 'პარასკევს', ru: 'в пятницу', en: 'on Friday' },
+  { ka: 'შაბათს', ru: 'в субботу', en: 'on Saturday' },
+];
+const median = values => { const s = [...values].sort((a, b) => a - b), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
+const lowestNumber = facts => { const v = (facts.prices || []).map(p => p.exact || p.from).filter(Boolean); return v.length ? Math.min(...v) : null; };
+
+const priceText = (p, lang) => p.exact ? UNIT.exact[lang](p.exact) : p.to ? UNIT.range[lang](p.from, p.to) : UNIT.from[lang](p.from);
+const lowest = (facts, lang) => {
+  const values = (facts.prices || []).map(p => p.exact || p.from).filter(Boolean);
+  return values.length ? UNIT.from[lang](Math.min(...values)) : '';
+};
+function hoursText(hours, lang) {
+  if (!hours) return '';
+  if (hours === 'always') return UNIT.always[lang];
+  return hours.map(h => `${DAYS[h.d][lang]} ${h.f}–${h.t}`).join(', ');
+}
+function vehicleText(v, lang) {
+  const parts = [VEHICLE[v.k][lang]];
+  if (v.kg) parts.push(UNIT.kg[lang](v.kg)); else if (v.t) parts.push(UNIT.t[lang](v.t));
+  if (v.m3) parts.push(UNIT.m3[lang](v.m3));
+  return parts.join(', ');
+}
+function experience(facts, lang) {
+  const out = [];
+  if (facts.since) out.push(UNIT.since[lang](facts.since));
+  if (facts.years) out.push(UNIT.years[lang](facts.years));
+  if (facts.jobs) out.push(UNIT.jobs[lang](facts.jobs));
+  if (facts.workers) out.push(UNIT.workers[lang](...facts.workers));
+  return out;
+}
+const dateText = (date, lang) => {
+  const d = date ? new Date(date) : null;
+  if (!d || Number.isNaN(d.getTime())) return '';
+  // «21 ноября 2026 г.» без «г.»: дальше в тексте своя точка.
+  return lang === 'ka' ? d.toISOString().slice(0, 10).split('-').reverse().join('.') : d.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.$/, '');
+};
+const serviceHref = (code, lang) => localizedPath(lang, BUILT_IN[code] ? `/s/${BUILT_IN[code]}-tbilisi` : '/');
+const nameOf = row => row.display_name || row.name;
+const digits = phone => String(phone || '').replace(/\D/g, '');
+
+// Ссылка канала связи. В WhatsApp — готовый текст «нашёл вас на xtender.ge», чтобы компания видела, откуда клиент.
+function channelHref(channel, phone, lang, name) {
+  const d = digits(phone);
+  if (!d) return null;
+  if (channel === 'call') return 'tel:+' + d;
+  if (channel === 'viber') return 'viber://chat?number=%2B' + d;
+  const hello = { ka: `გამარჯობა! თქვენი ნომერი xtender.ge-ზე ვნახე (${name}).`, ru: `Здравствуйте! Нашёл ваш номер на xtender.ge (${name}).`, en: `Hello! I found your number on xtender.ge (${name}).` }[lang];
+  return `https://wa.me/${d}?text=${encodeURIComponent(hello)}`;
+}
+
+const REVIEW_SERVICES = ['movers', 'van', 'junk', 'tow', 'bucket_lift'];
+function reviewsModel(list, copy, lang) {
+  const items = list.map(r => ({ rating: Number(r.rating), service: r.service, comment: r.comment || '', date: dateText(r.created_at, lang),
+    facts: [r.price_match && copy.priceMatch[r.price_match], r.on_time && copy.onTime[r.on_time], r.price_paid ? copy.paid(r.price_paid) : null].filter(Boolean) }));
+  const n = items.length;
+  const avg = n ? Math.round(items.reduce((a, r) => a + r.rating, 0) / n * 10) / 10 : null;
+  const match = list.filter(r => r.price_match === 'yes').length, asked = list.filter(r => r.price_match).length;
+  const onTime = list.filter(r => r.on_time === 'yes').length, askedTime = list.filter(r => r.on_time).length;
+  return { items, n, avg, line: n ? copy.reviewsLine({ avg, n, match, asked, onTime, askedTime }) : '' };
+}
+
+function model(row, lang, { similar = [], now = new Date(), context = null, contacts = 0, reviews = [], canReview = false } = {}) {
+  lang = LANGS.includes(lang) ? lang : 'ka';
+  const copy = COPY[lang], pageCopy = PAGE[lang];
+  const facts = json(row.facts, {});
+  const services = json(row.services, []).filter(code => pageCopy.services[code]);
+  const items = services.map(code => ({ code, title: pageCopy.services[code][0], text: pageCopy.services[code][1], href: serviceHref(code, lang) }));
+  const label = items.map(i => i.title).join(', ') || pageCopy.services.movers[0];
+  const prices = (facts.prices || []).map(p => ({ label: PRICE[p.item][lang], value: priceText(p, lang) }));
+  const hours = hoursText(facts.hours, lang);
+  const areas = (facts.areas || []).map(code => AREA[code][lang]);
+  const extras = (facts.extras || []).map(code => EXTRA[code][lang]);
+  const vehicles = (facts.vehicles || []).map(v => vehicleText(v, lang));
+  const name = nameOf(row), slug = row.slug, checked = dateText(row.facts_checked || row.updated_at, lang);
+  const from = lowest(facts, lang);
+  const channels = ['call', ...(facts.channels || [])].map(channel => ({ channel, label: copy[channel], href: localizedPath(lang, `/go/${slug}/${channel}`) }));
+  const crumbs = [{ name: copy.home, href: localizedPath(lang, '/') }];
+  if (items[0]) crumbs.push({ name: `${items[0].title} — ${copy.area}`, href: items[0].href });
+  crumbs.push({ name, href: localizedPath(lang, '/company/' + slug) });
+  const priceLine = prices.map(p => `${p.label} — ${p.value}`).join('; ');
+  const review = reviewsModel(reviews, copy, lang);
+  return {
+    lang, copy, name, slug, items, label, prices, hours, areas, extras, vehicles, experience: experience(facts, lang), from, checked,
+    phone: formattedPhone(row.phone), channels, crumbs, similar,
+    indexable: isIndexable(facts, review.n),
+    open: openStatus(facts.hours, copy, lang, now),
+    priceContext: context ? copy.priceContext(context) : '',
+    contacts: contacts >= CONTACTS_SHOWN ? copy.contacts(contacts) : '',
+    reviews: review, canReview,
+    reviewServices: REVIEW_SERVICES.filter(code => pageCopy.services[code]).map(code => ({ code, title: pageCopy.services[code][0] })),
+    unconfirmed: copy.unconfirmed.replace('{date}', checked),
+    priceNote: copy.priceNote.replace('{date}', checked),
+    removeText: copy.removeText.replace('{source}', `${row.facts_source || row.website || '—'}${checked ? ', ' + checked : ''}`),
+    summary: copy.summary({ name, label: label.toLowerCase(), price: from, hours, areas: areas.slice(0, 4).join(', ') }),
+    faq: copy.faq({ name, label, prices: priceLine, hours, areas: areas.join(', '), extras: extras.join(', ') }),
+    title: copy.seoTitle(name, items.slice(0, 2).map(i => i.title).join(', ')),
+    metaDescription: copy.seoDescription(name, label.toLowerCase(), from).slice(0, 160),
+    compareHref: items[0] ? items[0].href + '#companies' : null,
+  };
+}
+
+// Карточка видна, если открыта (listed_at), не убрана по просьбе владельца и компания ещё не на xtender:
+// у подтвердившей своя страница исполнителя по тому же адресу.
+async function visibleRows() {
+  const rows = (await pool.query('SELECT * FROM outreach_prospects WHERE listed_at IS NOT NULL AND removed_at IS NULL AND slug IS NOT NULL')).rows;
+  if (!rows.length) return [];
+  const registered = new Set((await pool.query('SELECT phone, public_slug FROM masters WHERE is_active = true')).rows.flatMap(m => [m.phone, m.public_slug]).filter(Boolean));
+  const approved = new Map((await pool.query("SELECT prospect_id, COUNT(*)::int AS n FROM listing_reviews WHERE status = 'approved' GROUP BY prospect_id")).rows.map(r => [r.prospect_id, r.n]));
+  return rows.filter(r => !registered.has(r.phone) && !registered.has(r.slug)).map(r => Object.assign(r, { reviews_n: approved.get(r.id) || 0 }));
+}
+
+async function rowBySlug(slug) {
+  if (typeof slug !== 'string' || !SLUG_RE.test(slug)) return null;
+  return (await visibleRows()).find(r => r.slug === slug) || null;
+}
+
+const sharesService = (row, services) => json(row.services, []).some(code => services.includes(code));
+function sortRows(rows) {
+  const min = r => Math.min(...(json(r.facts, {}).prices || []).map(p => p.exact || p.from), Infinity);
+  return rows.sort((a, b) => rowScore(b) - rowScore(a) || min(a) - min(b) || nameOf(a).localeCompare(nameOf(b)));
+}
+
+// visitor — кука браузера (ставится на кнопке связи): кто связался с компанией с этой карточки, может оставить отзыв.
+async function bySlug(slug, lang, { visitor = null, now = new Date() } = {}) {
+  const all = await visibleRows();
+  const row = typeof slug === 'string' && SLUG_RE.test(slug) ? all.find(r => r.slug === slug) : null;
+  if (!row) return null;
+  lang = LANGS.includes(lang) ? lang : 'ka';
+  const services = json(row.services, []);
+  const others = sortRows(all.filter(r => r.id !== row.id && sharesService(r, services) && rowIndexable(r))).slice(0, 4);
+  const similar = others.map(r => ({ name: nameOf(r), href: localizedPath(lang, '/company/' + r.slug), from: lowest(json(r.facts, {}), lang) }));
+  // Сравнение цен: самая низкая цена «от» у компаний той же главной услуги — только если их хотя бы три.
+  const main = services[0];
+  const lows = all.filter(r => main && json(r.services, []).includes(main)).map(r => lowestNumber(json(r.facts, {}))).filter(v => v !== null);
+  const context = lows.length >= 3 && PAGE[lang].services[main]
+    ? { n: lows.length, label: PAGE[lang].services[main][0], min: Math.min(...lows), max: Math.max(...lows), median: median(lows), href: serviceHref(main, lang) + '#companies' } : null;
+  const contacts = (await pool.query("SELECT COUNT(*)::int AS n FROM listing_clicks WHERE prospect_id = $1 AND created_at > NOW() - INTERVAL '30 days'", [row.id])).rows[0].n;
+  const reviews = (await pool.query("SELECT * FROM listing_reviews WHERE prospect_id = $1 AND status = 'approved' ORDER BY created_at DESC LIMIT 50", [row.id])).rows;
+  const card = model(row, lang, { similar, now, context, contacts, reviews, canReview: await contacted(row.id, visitor) });
+  card.logo = LOGOS[row.slug] || null;
+  return card;
+}
+
+const VISITOR_RE = /^[a-f0-9]{32}$/;
+async function contacted(prospectId, visitor) {
+  if (!visitor || !VISITOR_RE.test(visitor)) return false;
+  return (await pool.query('SELECT id FROM listing_clicks WHERE prospect_id = $1 AND visitor = $2 LIMIT 1', [prospectId, visitor])).rows.length > 0;
+}
+
+// Таблица «Компании и цены» для страницы услуги: компании с этой услугой, сначала с большим числом фактов.
+async function forServices(services, lang) {
+  if (!services || !services.length) return [];
+  return sortRows((await visibleRows()).filter(r => sharesService(r, services))).map(r => {
+    const m = model(r, lang);
+    return { name: m.name, href: localizedPath(lang, '/company/' + r.slug), from: m.from, hours: m.hours, more: [...m.extras, ...m.vehicles].slice(0, 3).join(', '),
+      phone: m.phone, call: m.channels[0].href, indexable: m.indexable };
+  });
+}
+
+async function published() {
+  return (await visibleRows()).filter(rowIndexable).map(r => r.slug);
+}
+
+// Нажатие кнопки связи: запоминаем (результат для разговора с компанией) и отдаём адрес канала.
+async function click(slug, channel, lang, visitor = null) {
+  if (!CHANNELS.includes(channel)) return null;
+  const row = await rowBySlug(slug);
+  if (!row) return null;
+  const facts = json(row.facts, {});
+  if (channel !== 'call' && !(facts.channels || []).includes(channel)) return null;
+  const href = channelHref(channel, row.phone, LANGS.includes(lang) ? lang : 'ka', nameOf(row));
+  if (!href) return null;
+  await pool.query('INSERT INTO listing_clicks (prospect_id, channel, page, visitor) VALUES ($1, $2, $3, $4)', [row.id, channel, 'company', visitor && VISITOR_RE.test(visitor) ? visitor : null]);
+  return href;
+}
+
+// Отзыв с карточки: только от того, кто связался с компанией кнопкой на ней (visitor) и подтвердил номер кодом (phone —
+// из сессии каталога после SMS). Вопросы вместо одной звезды; один отзыв с номера; публикует модератор.
+const ANSWERS = { price_match: ['yes', 'higher', 'lower'], on_time: ['yes', 'no'] };
+async function submitReview(slug, { visitor, phone, lang, rating, service, price_paid, price_match, on_time, comment } = {}) {
+  const row = await rowBySlug(slug);
+  if (!row) return null;
+  if (!await contacted(row.id, visitor)) return { error: 'no_contact' };
+  if (!phone) return { error: 'phone' };
+  const stars = Number(rating);
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) return { error: 'invalid' };
+  const text = String(comment || '').replace(/\s+/g, ' ').trim().slice(0, 1000);
+  if (require('../config/phoneInText').hasPhone(text)) return { error: 'phone_in_text' };
+  const paid = Number.isInteger(Number(price_paid)) && Number(price_paid) > 0 && Number(price_paid) < 100000 ? Number(price_paid) : null;
+  const values = [row.id, phone, stars, REVIEW_SERVICES.includes(service) ? service : '', paid,
+    ANSWERS.price_match.includes(price_match) ? price_match : '', ANSWERS.on_time.includes(on_time) ? on_time : '', text, LANGS.includes(lang) ? lang : 'ka'];
+  if ((await pool.query('SELECT id FROM listing_reviews WHERE prospect_id = $1 AND phone = $2', [row.id, phone])).rows.length) return { error: 'already' };
+  const saved = (await pool.query(`INSERT INTO listing_reviews (prospect_id, phone, rating, service, price_paid, price_match, on_time, comment, lang)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`, values)).rows[0];
+  await require('./telegram.service').notifyModeratorText(
+    `⭐ Отзыв на карточку ${nameOf(row)} (/company/${row.slug}): ${stars}/5${values[5] ? ', ' + COPY.ru.priceMatch[values[5]] : ''}${values[6] ? ', ' + COPY.ru.onTime[values[6]] : ''}${paid ? ', заплатил ' + paid + ' ₾' : ''}. ${text || '(без текста)'}\nНомер автора: ${phone}.`,
+    { inline_keyboard: [[{ text: '✅ Опубликовать', callback_data: 'lr:ok:' + saved.id }, { text: '🚫 Скрыть', callback_data: 'lr:hide:' + saved.id }]] });
+  return { ok: true };
+}
+
+// Кнопка модератора в Telegram: опубликовать или скрыть отзыв.
+async function moderateReview(id, action) {
+  if (!/^\d{1,10}$/.test(String(id)) || !['ok', 'hide'].includes(action)) return null;
+  const row = (await pool.query('SELECT id FROM listing_reviews WHERE id = $1', [Number(id)])).rows[0];
+  if (!row) return null;
+  await pool.query('UPDATE listing_reviews SET status = $2, moderated_at = NOW() WHERE id = $1', [row.id, action === 'ok' ? 'approved' : 'hidden']);
+  return action === 'ok' ? 'approved' : 'hidden';
+}
+
+// «Это моя компания» / «удалить страницу»: заявка модератору, менеджер проверяет звонком на номер компании.
+async function request(slug, kind, { contact = '', note = '' } = {}) {
+  if (!['claim', 'remove'].includes(kind)) return null;
+  const row = await rowBySlug(slug);
+  if (!row) return null;
+  const phone = String(contact).replace(/[^\d+]/g, '').slice(0, 20);
+  if (phone.replace(/\D/g, '').length < 9) return { error: 'contact' };
+  const text = String(note || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+  const recent = (await pool.query("SELECT COUNT(*)::int AS n FROM listing_requests WHERE prospect_id = $1 AND created_at > NOW() - INTERVAL '1 day'", [row.id])).rows[0].n;
+  if (recent >= 5) return { ok: true };
+  await pool.query('INSERT INTO listing_requests (prospect_id, kind, contact, note) VALUES ($1, $2, $3, $4)', [row.id, kind, phone, text]);
+  await require('./telegram.service').notifyModeratorText(`${kind === 'remove' ? '🗑 Просят удалить карточку' : '✋ Владелец хочет подтвердить карточку'}: ${nameOf(row)} (/company/${row.slug}). Телефон: ${phone}. Номер компании: ${row.phone || '—'}.${text ? ' Комментарий: ' + text : ''}`);
+  return { ok: true };
+}
+
+// Загрузка фактов (API с ключом бота, как «Компании для обзвона»): по сайту или номеру компании из списка.
+// listed: true — открыть карточку, false — закрыть. Карточку, которую владелец просил убрать, загрузка не вернёт.
+async function setListings(list) {
+  if (!Array.isArray(list) || !list.length || list.length > 500) throw require('./providerDraft.service').fail('invalid_request', 'Send "listings": a list of 1–500 companies.');
+  const prospects = require('./prospect.service');
+  const result = { updated: 0, skipped: [] };
+  const known = new Set((await require('./providerDraft.service').services()).map(s => s.code));
+  for (const [index, raw] of list.entries()) {
+    const site = raw && prospects.website(raw.website);
+    const [phone] = raw ? prospects.phones(raw.phone || '') : [];
+    const row = (site || phone) && (await pool.query('SELECT * FROM outreach_prospects WHERE ($1::text IS NOT NULL AND website = $1) OR ($2::text IS NOT NULL AND phone = $2) ORDER BY id LIMIT 1', [site || null, phone || null])).rows[0];
+    if (!row) { result.skipped.push({ index, reason: 'not_found' }); continue; }
+    if (row.removed_at) { result.skipped.push({ index, reason: 'removed_by_owner' }); continue; }
+    const facts = cleanFacts(raw.facts);
+    const checked = /^\d{4}-\d{2}-\d{2}$/.test(raw.facts_checked || '') ? raw.facts_checked : null;
+    const name = typeof raw.display_name === 'string' ? raw.display_name.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+    // Услуги — по сайту компании, если указаны (только коды справочника); иначе остаются из списка обзвона.
+    const services = Array.isArray(raw.services) ? [...new Set(raw.services.filter(code => known.has(code)))] : null;
+    await pool.query(`UPDATE outreach_prospects SET display_name = $2, facts = $3::jsonb, facts_source = $4, facts_checked = $5, listed_at = $6, services = $7::jsonb, updated_at = NOW() WHERE id = $1`,
+      [row.id, name || row.display_name || null, JSON.stringify(facts), String(raw.facts_source || row.website || '').slice(0, 300), checked || row.facts_checked || null,
+        raw.listed === true ? (row.listed_at || new Date()) : null, JSON.stringify(services && services.length ? services : json(row.services, []))]);
+    result.updated++;
+  }
+  await require('./companyPage.service').ensureProspectPages();
+  return result;
+}
+
+// Неподтверждённые компании для главной: по разделам, сначала с логотипом и большим числом фактов.
+async function homeCards(lang, limit = 40) {
+  lang = LANGS.includes(lang) ? lang : 'ka';
+  const rows = await visibleRows();
+  return rows.map(r => ({ name: nameOf(r), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, unconfirmed: true,
+    codes: json(r.services, []), services: json(r.services, []).filter(c => PAGE[lang].services[c]).map(c => PAGE[lang].services[c][0]).join(' · '), n: 0, avg: null, rank: score(json(r.facts, {})) }))
+    .sort((a, b) => Number(!!b.logo) - Number(!!a.logo) || b.rank - a.rank || a.name.localeCompare(b.name)).slice(0, limit);
+}
+
+// Первая загрузка карточек из кода (config/company-listings-seed.js, решение владельца 2026-12-01): создаёт недостающие
+// компании и открывает карточки, которые ещё не открывали. Удалённые владельцем и отказавшиеся от звонков не трогает.
+async function ensureSeed() {
+  const seed = require('../config/company-listings-seed'), prospects = require('./prospect.service');
+  const result = { created: 0, opened: 0, skipped: 0 };
+  for (const item of seed) {
+    const site = prospects.website(item.website), [phone] = prospects.phones(item.phone || '');
+    const find = async () => (await pool.query('SELECT * FROM outreach_prospects WHERE ($1::text IS NOT NULL AND website = $1) OR ($2::text IS NOT NULL AND phone = $2) ORDER BY id LIMIT 1', [site, phone || null])).rows[0];
+    let row = await find();
+    if (phone && (await pool.query('SELECT 1 AS x FROM outreach_optouts WHERE phone = $1', [phone])).rows.length) { result.skipped++; continue; }
+    if (!row) {
+      await prospects.importMany([{ name: item.name, phone: item.phone, website: item.website, services: item.services, found_where: item.source }], { source: 'seed_2026_12' });
+      row = await find();
+      if (!row) { result.skipped++; continue; }
+      result.created++;
+    } else if (!row.phone && phone && !(await pool.query('SELECT 1 AS x FROM outreach_prospects WHERE phone = $1', [phone])).rows.length) {
+      await pool.query('UPDATE outreach_prospects SET phone = $2 WHERE id = $1', [row.id, phone]);
+    }
+    if (row.removed_at || row.listed_at || row.facts_checked) { result.skipped++; continue; }
+    const done = await setListings([{ website: row.website || undefined, phone: row.phone || undefined, display_name: item.name, services: item.services, facts: item.facts, facts_source: item.source, facts_checked: item.checked, listed: true }]);
+    result.opened += done.updated;
+  }
+  return result;
+}
+
+module.exports = { homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

@@ -1,0 +1,58 @@
+// Загрузка карточек компаний из кода (config/company-listings-seed.js): все открываются один раз, повтор ничего не меняет,
+// удалённая владельцем и отказавшаяся от звонков не открываются; на главной — с пометкой «не подтвердил» и логотипом, без номера.
+// KEEP=порт — не выключать сервер (посмотреть глазами).
+const assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), http = require('http');
+process.env.DOMAIN = 'xtender.test';
+const db = require('pg-mem').newDb(), root = path.join(__dirname, '..');
+db.public.none(fs.readFileSync(path.join(root, 'schema.sql'), 'utf8'));
+const { Pool } = db.adapters.createPg(), pool = new Pool();
+pool.withTransaction = async fn => { const backup = db.backup(); try { return await fn(pool); } catch (e) { backup.restore(); throw e; } };
+const stub = (p, exports) => { require.cache[require.resolve(p)] = { exports }; };
+stub('../src/config/db', pool); stub('../src/config/redis', new (require('ioredis-mock'))());
+stub('../src/services/sms.service', { sendOtp: async () => ({}), sendOrderNotification: async () => ({ ok: true }) });
+stub('../src/services/telegram.service', new Proxy({}, { get: () => async () => null }));
+stub('../src/services/translation.service', { translateOrder: async () => null, detectLang: () => 'ru', translateText: async () => null, translateProviderDescription: async () => null });
+const { translate, normalizeLang } = require('../src/config/i18n');
+const listings = require('../src/services/listing.service'), seed = require('../src/config/company-listings-seed');
+function site(port) {
+  const express = require('express'), app = express();
+  app.use(express.json()); app.use(require('cookie-parser')()); app.use(express.static(path.join(root, 'public')));
+  app.set('view engine', 'ejs'); app.set('views', path.join(root, 'src/views'));
+  app.use((req, res, next) => { req.lang = normalizeLang(req.cookies.lang); Object.assign(res.locals, { lang: req.lang, currentPath: req.originalUrl, t: translate(req.lang), isRememberedProvider: false, googleTagId: '' }); next(); });
+  const routes = require('../src/routes/public.routes');
+  app.use('/', routes); app.use('/:locale(ru|en)', routes);
+  app.use((e, req, res, next) => { console.error(e); res.status(500).send(String(e.stack)); });
+  return new Promise(resolve => { const s = http.createServer(app).listen(port, '127.0.0.1', () => resolve(s)); });
+}
+(async () => {
+  // Как на сайте: часть компаний уже в списке обзвона; одна отказалась, одну владелец удалил.
+  await require('../src/services/prospect.service').importMany([
+    { name: 'gatana.ge', website: 'https://gatana.ge', services: ['junk'] }, { name: 'litex.ge', phone: '595270900', website: 'https://litex.ge', services: ['junk'] }], { source: 'test' });
+  await pool.query("UPDATE outreach_prospects SET removed_at = NOW() WHERE website LIKE '%litex%'");
+  const stop = seed.find(s => s.name === 'გამტანერი');
+  await pool.query("INSERT INTO outreach_optouts (phone) VALUES ($1)", ['+995' + stop.phone]);
+
+  const first = await listings.ensureSeed();
+  assert.equal(first.opened, seed.length - 2, JSON.stringify(first));
+  const again = await listings.ensureSeed();
+  assert.deepEqual([again.created, again.opened], [0, 0], 'повтор ничего не меняет');
+  const rows = (await pool.query('SELECT * FROM outreach_prospects')).rows;
+  assert.ok(!rows.find(r => /litex/.test(r.website || '')).listed_at, 'удалённая не открыта');
+  assert.equal(rows.find(r => /gatana\.ge$/.test(r.website || '')).phone, '+995555550032', 'номер дописан');
+  assert.equal(new Set(rows.map(r => r.slug)).size, rows.length, 'адреса разные');
+
+  const server = await site(Number(process.env.KEEP) || 0), base = 'http://127.0.0.1:' + server.address().port;
+  const get = async p => { const r = await fetch(base + p); return { status: r.status, html: await r.text() }; };
+  const home = (await get('/ru')).html, block = home.slice(home.indexOf('home-companies'), home.indexOf('home-sectors-join'));
+  assert.ok(block.includes('владелец ещё не подтвердил') && block.includes('/img/companies/gadaitane.png'));
+  assert.ok(!/5\d{2}[ -]?\d{2}[ -]?\d{2}[ -]?\d{2}/.test(block), 'номеров на главной нет');
+  for (const r of rows.filter(r => r.slug && !/litex/.test(r.slug) && r.phone !== '+995' + stop.phone)) for (const p of ['', '/ru', '/en']) {
+    const page = await get(p + '/company/' + r.slug);
+    assert.equal(page.status, 200, p + '/company/' + r.slug);
+    assert.ok(page.html.includes('data-unconfirmed') && page.html.includes('data-owner="remove"'), 'пометка и удаление: ' + r.slug);
+    assert.ok(!page.html.includes('ნომერი დადასტურებულია SMS') || p, 'нет отметки «номер подтверждён»');
+  }
+  assert.equal((await get('/company/litex')).status, 404);
+  console.log('company-listings-seed: ok');
+  if (!process.env.KEEP) { server.close(); process.exit(0); }
+})().catch(e => { console.error(e); process.exit(1); });

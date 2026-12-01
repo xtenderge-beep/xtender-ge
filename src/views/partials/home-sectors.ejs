@@ -13,7 +13,7 @@
     <% sectors.companies.forEach(function (c) { %>
     <a class="home-company" href="<%= c.href %>">
       <span class="home-company-logo<%= c.logo && c.logo.dark ? ' is-dark' : '' %>"><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= c.name.slice(0, 1).toUpperCase() %><% } %></span>
-      <b><%= c.name %></b><span><%= c.services %></span><% if (c.avg) { %><span>★ <%= c.avg %> · <%= c.n %></span><% } %><em><%= sectors.copy.open %> →</em>
+      <b><%= c.name %></b><span><%= c.services %></span><% if (c.unconfirmed) { %><span class="home-company-note"><%= sectors.copy.unconfirmed %></span><% } %><% if (c.avg) { %><span>★ <%= c.avg %> · <%= c.n %></span><% } %><em><%= sectors.copy.open %> →</em>
     </a>
     <% }); %>
   </div>

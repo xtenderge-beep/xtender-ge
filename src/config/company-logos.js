@@ -21,4 +21,5 @@ module.exports = {
   'davitiani': { src: '/img/companies/davitiani.png', w: 180, h: 180, og: true },
   'gadaitane': { src: '/img/companies/gadaitane.png', w: 280, h: 68, og: true },
   'pereezdge': { src: '/img/companies/pereezdge.png', w: 560, h: 193, og: true },
+  'cleancompany': { src: '/img/companies/cleancompany.png', w: 280, h: 280 },
 };
