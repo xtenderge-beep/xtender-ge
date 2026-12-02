@@ -11,7 +11,9 @@ const STEPS = {
   claim_click: { n: 2, text: e => `нажал «Подтвердить страницу» (${CLICK_TEXT[e.detail] || e.detail})` },
   claim_form: { n: 2, text: () => 'оставил номер, просит перезвонить для подтверждения' },
   bot_start: { n: 3, text: () => 'запустил бота владельцев' },
+  sms_sent: { n: 3, text: () => 'запросил код по SMS на номер компании' },
   phone_shared: { n: 4, text: e => e.detail === 'matched' ? 'поделился номером — совпал с номером компании' : 'поделился номером — не совпал, нужно позвонить' },
+  sms_verified: { n: 4, text: () => 'ввёл код из SMS — номер компании подтверждён' },
   confirmed: { n: 5, text: () => 'подтвердил, что данные верны' },
   wants_leads: { n: 5, text: () => 'хочет получать заявки' },
   remove_request: { n: 5, text: () => 'просит удалить страницу' },
@@ -19,9 +21,9 @@ const STEPS = {
 };
 const CHANNELS = { sms: 'sms', wa: 'wa', mail: 'mail' };
 const CHANNEL_TEXT = { sms: 'SMS', wa: 'WhatsApp', mail: 'письма' };
-const CLICK_TEXT = { top: 'верхняя кнопка', bottom: 'нижняя кнопка', call: '«нет Telegram, перезвоните»' };
-// Со страницы приходят только эти шаги; шаги бота и модератора пишет сервер.
-const PAGE_STEPS = { page_open: [''], claim_click: ['top', 'bottom', 'call'] };
+const CLICK_TEXT = { top: 'верхняя кнопка Telegram', sms: 'верхняя кнопка SMS', bottom: 'нижняя кнопка', call: '«не получается, перезвоните»' };
+// Со страницы приходят только эти шаги; шаги бота, SMS-кода и модератора пишет сервер.
+const PAGE_STEPS = { page_open: [''], claim_click: ['top', 'sms', 'bottom', 'call'] };
 // Сканеры ссылок, превью мессенджеров и роботы — не человек.
 const BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|viber|skype|slack|discord|curl|wget|python|java\/|go-http|okhttp|axios|node-fetch|headless|lighthouse|phantom|scanner|monitor/i;
 

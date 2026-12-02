@@ -43,7 +43,7 @@ const PHONE = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 M
   // Клики «Подтвердить»: сверху и снизу — по разу.
   assert.equal(await events.fromPage('davitiani', { step: 'claim_click', detail: 'top', utm: 'sms-own-davitiani', ua: PHONE }), true);
   assert.equal(await events.fromPage('davitiani', { step: 'claim_click', detail: 'top', utm: 'sms-own-davitiani', ua: PHONE }), false);
-  assert.match(told[1], /^Davitiani: нажал «Подтвердить страницу» \(верхняя кнопка\), \d\d:\d\d$/);
+  assert.match(told[1], /^Davitiani: нажал «Подтвердить страницу» \(верхняя кнопка Telegram\), \d\d:\d\d$/);
 
   // Бот владельцев: /start, номер (совпал), «данные верны», «хочу заявки». Второй /start не пишется.
   const from = { id: 777, first_name: 'Davit', language_code: 'ka' }, chat = { id: 777 };

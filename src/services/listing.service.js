@@ -181,6 +181,9 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
     lang, copy, name, slug, items, label, prices, hours, areas, extras, vehicles, experience: experience(facts, lang), from, checked,
     // Номер целиком на страницу не попадает: открывается после кода из SMS (contact).
     phone: require('../config/catalogContacts').maskedPhone(row.phone), channels, crumbs, similar,
+    // Мобильный номер компании (скрытый) для подтверждения страницы кодом по SMS (ownerSms.service); нет — кнопки SMS нет.
+    smsPhone: require('../config/catalogContacts').maskedPhone(require('./ownerSms.service').mobileOf(row)),
+    botChoices: (({ ok, leads, remove }) => ({ ok, leads, remove }))(require('../config/owner-bot-copy')[lang]),
     indexable: isIndexable(facts, review.n),
     open: openStatus(facts.hours, copy, lang, now),
     priceContext: context ? copy.priceContext(context) : '',

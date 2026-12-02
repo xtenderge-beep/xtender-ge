@@ -471,6 +471,22 @@ router.post('/company/:slug/owner-step', asyncHandler(async (req, res) => {
   await require('../services/ownerEvents.service').fromPage(req.params.slug, { step: body.step, detail: body.detail || '', utm: body.utm, ua: req.get('user-agent') });
   res.status(204).end();
 }));
+// Подтверждение страницы кодом по SMS на мобильный номер компании (services/ownerSms.service.js): код → выбор.
+const OWNER_SMS_STATUS = { not_found: 404, rate_limited: 429, expired: 410 };
+function ownerSmsReply(res, result) {
+  res.set('Cache-Control', 'no-store');
+  if (result.error) return res.status(OWNER_SMS_STATUS[result.error] || 400).json({ success: false, error: result.error });
+  res.json({ success: true, ...(result.token ? { token: result.token } : {}) });
+}
+router.post('/company/:slug/owner-sms/send', asyncHandler(async (req, res) => {
+  ownerSmsReply(res, await require('../services/ownerSms.service').send(req.params.slug, req.ip));
+}));
+router.post('/company/:slug/owner-sms/verify', asyncHandler(async (req, res) => {
+  ownerSmsReply(res, await require('../services/ownerSms.service').verify(req.params.slug, req.body?.code, normalizeLang(req.params.locale)));
+}));
+router.post('/company/:slug/owner-sms/choose', asyncHandler(async (req, res) => {
+  ownerSmsReply(res, await require('../services/ownerSms.service').choose(req.params.slug, req.body?.token, req.body?.action));
+}));
 router.post('/company/:slug/request', asyncHandler(async (req, res) => {
   const result = await listings.request(req.params.slug, req.body?.kind, { contact: req.body?.contact, note: req.body?.note });
   if (!result) return res.status(404).json({ success: false });

@@ -64,6 +64,9 @@ async function sendCode(phone, purpose = 'order', orderId = null, context = {}) 
         catch (error) { console.error(`Order code SMS with the autofill line was not sent, sending without it: ${error.message}`); }
       }
       if (!result) result = await smsService.sendOrderNotification(phone, text, { log: false });
+    } else if (purpose === 'owner') {
+      // Владелец компании подтверждает свою страницу (ownerSms.service): код на номер компании со страницы.
+      result = await smsService.sendOrderNotification(phone, serviceMessage.sms('ownerCode', { code }), { log: false });
     } else {
       result = await smsService.sendOtp(phone, code);
     }

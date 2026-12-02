@@ -46,6 +46,8 @@ const smsMessages = {
   // The same code for a request made through an AI assistant (rfq.controller): the person is not on
   // the site. «Not you?» — anyone can type someone else's number into a chat.
   orderCodeAssistant: 'Xtender code: {code}. Give it to your AI assistant to send your request. Not you? Ignore this SMS.',
+  // Code for a company owner confirming their page on xtender.ge (ownerSms.service), sent to the company number.
+  ownerCode: 'Xtender code: {code}. Enter it on your company page to confirm it. Not you? Ignore this SMS.',
   orderLink: 'Xtender: request #{id} is sent. Status and closing: {link}',
   // Last line of the code SMS when the admin setting is on (otp.service adds it after a blank line):
   // the format browsers read to offer the code on the site itself. host is the site's domain.
