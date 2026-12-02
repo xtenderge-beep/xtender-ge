@@ -42,7 +42,14 @@
         <nav aria-label="breadcrumb" class="text-xs text-stone-500 mb-3 flex flex-wrap gap-1">
             <% l.crumbs.forEach((b, n) => { %><% if (n) { %><span aria-hidden="true">›</span><% } %><% if (n < l.crumbs.length - 1) { %><a href="<%= b.href %>" class="hover:text-stone-900 underline decoration-stone-300"><%= b.name %></a><% } else { %><span class="text-stone-700"><%= b.name %></span><% } %><% }); %>
         </nav>
-        <p class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900" data-unconfirmed><%= l.unconfirmed %></p>
+        <p class="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 break-words" data-unconfirmed><%= l.unconfirmed %></p>
+        <%# Призыв владельцу наверху (2026-12-02): компаниям шлём ссылку на эту страницу, и кнопка должна быть видна сразу,
+            а не в самом низу (#owner). Шаблон показывается только до подтверждения — после него призыва нет. %>
+        <div class="mb-4 p-3 rounded-xl bg-white border-2 border-sky-500 shadow-sm flex flex-wrap items-center gap-x-3 gap-y-2" data-owner-cta>
+            <p class="flex-1 min-w-[12rem] text-sm font-bold text-stone-900 break-words"><%= k.ownerCta %></p>
+            <a href="https://t.me/<%= l.botUsername %>?start=own_<%= l.slug %>" rel="nofollow noopener" target="_blank" data-owner-step="top" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-black"><i class="fa-brands fa-telegram" aria-hidden="true"></i><%= k.claim %></a>
+            <button type="button" data-owner="claim" data-owner-step="call" class="basis-full text-left text-xs text-stone-600 underline decoration-stone-300"><%= k.ownerCtaCall %></button>
+        </div>
 
         <div class="grid gap-4 md:grid-cols-[300px_minmax(0,1fr)] items-start">
             <aside class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 md:sticky md:top-4 min-w-0">
@@ -179,8 +186,8 @@
                     <h2 class="text-base font-black text-stone-900"><%= k.ownerTitle %></h2>
                     <p class="text-sm text-stone-600 mt-1"><%= k.ownerText %></p>
                     <div class="mt-3 flex flex-wrap gap-2">
-                        <a href="https://t.me/<%= l.botUsername %>?start=own_<%= l.slug %>" rel="nofollow noopener" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">Telegram</a>
-                        <button type="button" data-owner="claim" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-bold"><%= k.claim %></button>
+                        <a href="https://t.me/<%= l.botUsername %>?start=own_<%= l.slug %>" rel="nofollow noopener" target="_blank" data-owner-step="bottom" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">Telegram</a>
+                        <button type="button" data-owner="claim" data-owner-step="bottom" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-bold"><%= k.claim %></button>
                         <button type="button" data-owner="remove" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 text-sm font-bold"><%= k.remove %></button>
                     </div>
                     <form id="ownerForm" class="mt-4 space-y-2" hidden>
@@ -222,6 +229,24 @@
     })();
     </script><% } %>
     <script>
+    // Журнал шагов владельца (services/ownerEvents.service.js): открыл страницу по своей ссылке (utm_source=sms-own-<адрес>,
+    // wa-own-, mail-own-) и нажал «Подтвердить». Открытие — только если вкладку реально видно 1,5 с: сканеры ссылок не считаются.
+    (function () {
+        var utm = '';
+        try { utm = new URLSearchParams(location.search).get('utm_source') || ''; if (utm) sessionStorage.setItem('xown', utm); else utm = sessionStorage.getItem('xown') || ''; } catch (e) {}
+        function step(name, detail) {
+            try { fetch(location.pathname.replace(/\/$/, '') + '/owner-step', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: name, detail: detail || '', utm: utm }) }).catch(function () {}); } catch (e) {}
+        }
+        if (/^(sms|wa|mail)-own-/.test(utm)) {
+            var sent = false;
+            var open = function () { if (!sent && document.visibilityState === 'visible') { sent = true; step('page_open'); } };
+            setTimeout(open, 1500);
+            document.addEventListener('visibilitychange', function () { setTimeout(open, 1500); });
+        }
+        document.querySelectorAll('[data-owner-step]').forEach(function (el) {
+            el.addEventListener('click', function () { step('claim_click', el.getAttribute('data-owner-step')); });
+        });
+    })();
     (function () {
         var form = document.getElementById('ownerForm'), kind = null;
         var TEXT = <%- JSON.stringify({ claim: [k.claimTitle, k.claimText, k.claimDone], remove: [k.removeTitle, l.removeText, k.removeDone], error: k.formError }).replace(/</g, '\\u003c') %>;

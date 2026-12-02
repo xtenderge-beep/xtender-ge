@@ -1137,6 +1137,19 @@ CREATE TABLE IF NOT EXISTS listing_owners (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_listing_owners_once ON listing_owners(prospect_id, telegram_id);
+-- Журнал шагов владельца после нашего SMS (владелец 2026-12-02, services/ownerEvents.service.js): открыл страницу по
+-- своей ссылке, нажал «Подтвердить», бот, номер, подтвердил, модератор одобрил. Каждый шаг — один раз на компанию
+-- (уникальный индекс: повторы не пишутся). Без личных данных: ни номеров, ни имён — шаг, канал ссылки, пометка.
+CREATE TABLE IF NOT EXISTS owner_events (
+    id SERIAL PRIMARY KEY,
+    prospect_id INTEGER NOT NULL,
+    step VARCHAR(20) NOT NULL,
+    channel VARCHAR(8) NOT NULL DEFAULT '',
+    detail VARCHAR(24) NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_owner_events_once ON owner_events(prospect_id, step, channel, detail);
+CREATE INDEX IF NOT EXISTS idx_owner_events_time ON owner_events(created_at);
 -- Что искали в каталоге и у ИИ и сколько нашли (владелец 2026-12-02): кого добирать. Без цифр и без данных о человеке.
 CREATE TABLE IF NOT EXISTS catalog_searches (
     id SERIAL PRIMARY KEY,

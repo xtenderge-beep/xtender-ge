@@ -6,6 +6,8 @@ const COPY = require('../config/owner-bot-copy');
 const { localizedPath } = require('../config/seo');
 const { getBaseUrl } = require('../config/url');
 const telegram = require('./telegram.service');
+// Журнал шагов владельца (ownerEvents): здесь без отдельной строки модератору — tell() ниже и так ему пишет.
+const events = require('./ownerEvents.service');
 
 const langOf = from => { const l = String(from && from.language_code || '').slice(0, 2); return COPY[l] ? l : 'ka'; };
 const digits = v => String(v || '').replace(/\D/g, '').slice(-9);
@@ -35,6 +37,7 @@ async function start(message) {
     { inline_keyboard: [[{ text: k.ok, callback_data: 'ow:ok' }], [{ text: k.leads, callback_data: 'ow:leads' }], [{ text: k.remove, callback_data: 'ow:remove' }]] });
   await telegram.sendToChat(message.chat.id, k.askPhone, telegram.contactKeyboard(k.contact));
   if (!had) await tell(await ownerOf(from.id), 'Пришли в бот по своей ссылке.');
+  await events.record(p.id, 'bot_start');
 }
 
 // Номер, которым поделились кнопкой (свой — проверяет order.controller). true — это владелец карточки.
@@ -45,6 +48,7 @@ async function onContact(message, phone) {
   await pool.query('UPDATE listing_owners SET phone = $2, verified = $3, updated_at = NOW() WHERE id = $1', [o.id, phone, match]);
   await telegram.sendToChat(message.chat.id, match ? COPY[o.lang].matched : COPY[o.lang].notMatched, { remove_keyboard: true });
   await tell({ ...o, verified: match }, match ? 'Поделились номером, он есть на карточке.' : `Поделились номером ${phone}, на карточке его нет: позвоните компании.`);
+  await events.record(o.prospect_id, 'phone_shared', { detail: match ? 'matched' : 'not_matched' });
   return true;
 }
 
@@ -72,6 +76,8 @@ async function onButton(callback) {
   const k = COPY[o.lang], chat = callback.message.chat.id;
   if (action === 'ok') { await pool.query('UPDATE listing_owners SET confirmed_at = NOW(), updated_at = NOW() WHERE id = $1', [o.id]); await telegram.sendToChat(chat, k.okDone); await tell(o, 'Данные верны.'); }
   if (action === 'leads') { await pool.query('UPDATE listing_owners SET wants_leads = true, leads_at = NOW(), updated_at = NOW() WHERE id = $1', [o.id]); await telegram.sendToChat(chat, k.leadsDone); await tell(o, 'Хотят получать заявки.'); }
+  const step = { ok: 'confirmed', leads: 'wants_leads', remove: 'remove_request' }[action];
+  if (step) await events.record(o.prospect_id, step);
   if (action === 'remove') { await pool.query('INSERT INTO listing_requests (prospect_id, kind, contact, note) VALUES ($1, $2, $3, $4)', [o.prospect_id, 'remove', String(o.phone || ''), 'из бота']); await telegram.sendToChat(chat, k.removeDone); await tell(o, '🗑 Просят удалить страницу.'); }
 }
 async function reply(ownerId, text) {

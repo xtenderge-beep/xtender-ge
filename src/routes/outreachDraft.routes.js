@@ -73,6 +73,9 @@ api.post('/listings', wrap(async (req, res) => {
   res.json(await require('../services/listing.service').setListings(list));
 }));
 
+// Журнал шагов владельцев компаний после нашего SMS (services/ownerEvents.service.js): для скрипта переговоров.
+api.get('/owner-events', wrap(async (req, res) => res.json(await require('../services/ownerEvents.service').since(req.query.since))));
+
 api.use((req, res) => res.status(404).json({ error: 'not_found', message: 'Unknown endpoint. See docs: GET /api/outreach/services, POST /api/outreach/drafts …' }));
 
 api.use((err, req, res, next) => {

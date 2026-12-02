@@ -387,6 +387,8 @@ async function request(slug, kind, { contact = '', note = '' } = {}) {
   const recent = (await pool.query("SELECT COUNT(*)::int AS n FROM listing_requests WHERE prospect_id = $1 AND created_at > NOW() - INTERVAL '1 day'", [row.id])).rows[0].n;
   if (recent >= 5) return { ok: true };
   await pool.query('INSERT INTO listing_requests (prospect_id, kind, contact, note) VALUES ($1, $2, $3, $4)', [row.id, kind, phone, text]);
+  // Журнал шагов владельца: модератору и так уходит сообщение ниже, отдельной строки не нужно.
+  await require('./ownerEvents.service').record(row.id, kind === 'remove' ? 'remove_request' : 'claim_form');
   await require('./telegram.service').notifyModeratorText(`${kind === 'remove' ? '🗑 Просят удалить карточку' : '✋ Владелец хочет подтвердить карточку'}: ${nameOf(row)} (/company/${row.slug}). Телефон: ${phone}. Номер компании: ${row.phone || '—'}.${text ? ' Комментарий: ' + text : ''}`);
   return { ok: true };
 }

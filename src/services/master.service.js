@@ -345,6 +345,12 @@ async function getMasterLeads(masterId, masterCategory = null, limit = 100) {
 }
 
 async function approveMaster(id) {
+  const approved = await approveInTransaction(id);
+  // Компания из списка обзвона: шаг «модератор одобрил» в журнал владельца (ownerEvents).
+  if (approved) await require('./ownerEvents.service').onMasterApproved(approved);
+  return approved;
+}
+function approveInTransaction(id) {
   return pool.withTransaction(async client => {
     const found = await client.query('SELECT * FROM masters WHERE id = $1 FOR UPDATE', [id]);
     const master = found.rows[0];

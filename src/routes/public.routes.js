@@ -464,6 +464,13 @@ router.post('/company/:slug/review', asyncHandler(async (req, res) => {
   res.json({ success: true });
 }));
 // «Это моя компания» / «удалить страницу» с карточки каталога.
+// Шаги владельца со страницы (открыл по своей ссылке, нажал «Подтвердить»): в журнал, ответ всегда пустой 204.
+router.post('/company/:slug/owner-step', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const body = req.body || {};
+  await require('../services/ownerEvents.service').fromPage(req.params.slug, { step: body.step, detail: body.detail || '', utm: body.utm, ua: req.get('user-agent') });
+  res.status(204).end();
+}));
 router.post('/company/:slug/request', asyncHandler(async (req, res) => {
   const result = await listings.request(req.params.slug, req.body?.kind, { contact: req.body?.contact, note: req.body?.note });
   if (!result) return res.status(404).json({ success: false });
