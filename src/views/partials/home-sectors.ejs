@@ -8,6 +8,11 @@
     <a class="home-sector" href="<%= s.href %>"><i class="fa-solid <%= s.icon %>" aria-hidden="true"></i><span class="home-sector-body"><b><%= s.title %></b><span><%= s.text %></span><%# Малое число («3 исполнителя») отпугивает сильнее, чем его отсутствие (2026-12-02): показываем от 10. %><% if (s.count >= 10) { %><em><%= sectors.copy.count(s.count) %></em><% } %></span></a>
     <% }); %>
   </div>
+  <%# Задачи и виды работ (~45 ссылок) свёрнуты в одну строку под плитками (владелец 2026-12-02: «много текста, неудобно»):
+      на телефоне это были две стены кнопок. Ссылки остаются в коде страницы — Google по ним ходит, раскрытие одним касанием. %>
+  <% if (sectors.tasks.length || sectors.catalogList.length) { %>
+  <details class="home-more-services">
+    <summary><%= sectors.copy.allServices %></summary>
   <% if (sectors.tasks.length) { %>
   <h2 class="home-kind"><%= sectors.copy.tasks %></h2>
   <p class="home-sectors-text"><%= sectors.copy.tasksText %></p>
@@ -16,6 +21,8 @@
   <% if (sectors.catalogList.length) { const ck = sectors.catalogCopy; %>
   <form class="cat-search" action="<%= sectors.catalogHref %>" method="get" role="search"><input name="q" type="search" maxlength="80" placeholder="<%= ck.search %>" aria-label="<%= ck.search %>"><button><%= ck.find %></button></form>
   <ul class="home-tasks"><% sectors.catalogList.forEach(function (p) { %><li><a href="<%= p.href %>"><%= p.name %> · <%= p.n %></a></li><% }); %></ul>
+  <% } %>
+  </details>
   <% } %>
   <p class="home-choose"><%= sectors.copy.choose %></p>
   <div class="home-jump">

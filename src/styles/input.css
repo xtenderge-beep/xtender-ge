@@ -1046,7 +1046,21 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .home-sectors-join { display:inline-block; margin-top:14px; font-size:14px; font-weight:700; color:var(--home-green); text-decoration:underline; text-underline-offset:3px; }
 @media (min-width:768px) { .home-sectors-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .home-companies { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 .home-company-note { font-size:12px; color:#a8a29e; }
-@media (max-width:767px) { .home-companies { grid-template-columns:none; grid-template-rows:repeat(2,auto); grid-auto-flow:column; grid-auto-columns:minmax(150px,46%); overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:6px; } .home-company { scroll-snap-align:start; } }
+/* Компании на телефоне — один ряд широких карточек, следующая выглядывает справа и листается пальцем (2026-12-02):
+   две узкие строки по 46% выглядели как обрезанная вёрстка. Логотип слева, текст справа — карточка ниже. */
+@media (max-width:767px) {
+  .home-companies { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:84%; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; }
+  .home-company { scroll-snap-align:start; display:grid; grid-template-columns:64px minmax(0,1fr); column-gap:12px; row-gap:2px; align-content:start; }
+  .home-company > :not(.home-company-logo) { grid-column:2; }
+  .home-company-logo { grid-row:1 / span 5; height:64px; padding:6px; }
+  .home-company-logo img { max-height:48px; }
+}
+/* Все задачи и виды работ — одной строкой под плитками (home-sectors.ejs). */
+.home-more-services { margin-top:14px; }
+.home-more-services > summary { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:52px; padding:10px 16px; border:1px solid var(--home-line); border-radius:16px; background:#fff; font-size:16px; font-weight:700; color:#1c1917; cursor:pointer; }
+.home-more-services > summary::after { content:'›'; font-size:22px; line-height:1; color:var(--home-green); transition:transform .15s; }
+.home-more-services[open] > summary::after { transform:rotate(90deg); }
+.home-more-services > summary:hover { border-color:var(--home-green); }
 .home-why { display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 22px; padding:0; list-style:none; font-size:14px; font-weight:650; color:#1c1917; }
 .home-why i { margin-right:6px; color:var(--home-green); }
 .home-sectors h2 { margin:0 0 12px; }
