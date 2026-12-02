@@ -1097,6 +1097,9 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .home-page:has(.ai-dock), body:has(.ai-dock) { padding-bottom:92px; }
 .home-more { display:block; margin-top:12px; min-height:44px; padding:8px 18px; border:1px solid var(--home-green); border-radius:12px; background:#fff; font:inherit; font-size:14px; font-weight:700; color:var(--home-green); }
 .home-more[hidden] { display:none; }
+/* Свёрнутые карточки исполнителей на главной (foldCards в index.ejs). */
+.master-card.is-folded { display:none; }
+#catalogMore { margin-left:auto; margin-right:auto; }
 /* Каталог и поиск. */
 .cat-search { display:flex; gap:8px; margin:16px 0; }
 .cat-search input { flex:1; min-width:0; min-height:46px; padding:8px 14px; border:1px solid #d6d3d1; border-radius:12px; background:#fff; font:inherit; font-size:16px; }

@@ -46,7 +46,8 @@ function site(port) {
 
   let html = await get('/ru');
   assert.ok(html.includes('home-sectors') && html.includes('Переезд с машиной') && html.includes('Вывоз строительного мусора'));
-  assert.ok(html.includes('3 исполнителя') && html.includes('5 исполнителей') && html.includes('1 исполнитель<'), 'живые числа по разделам');
+  // Число на плитке раздела — от 10 (2026-12-02): «3 исполнителя» отпугивает сильнее, чем его отсутствие.
+  assert.ok(!/<em>\d исполнител/.test(html), 'малые числа на плитках разделов не показываем');
   assert.ok(!html.includes('home-companies') && !/onlock/i.test(html) && !html.includes('598171350'), 'неподтверждённых компаний нет');
   assert.equal((html.match(/<h1/g) || []).length, 1, 'один h1');
 

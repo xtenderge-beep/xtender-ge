@@ -5,7 +5,7 @@
   <h2 id="home-sectors-title"><%= sectors.copy.title %></h2>
   <div class="home-sectors-grid">
     <% sectors.items.forEach(function (s) { %>
-    <a class="home-sector" href="<%= s.href %>"><i class="fa-solid <%= s.icon %>" aria-hidden="true"></i><span class="home-sector-body"><b><%= s.title %></b><span><%= s.text %></span><% if (s.count) { %><em><%= sectors.copy.count(s.count) %></em><% } %></span></a>
+    <a class="home-sector" href="<%= s.href %>"><i class="fa-solid <%= s.icon %>" aria-hidden="true"></i><span class="home-sector-body"><b><%= s.title %></b><span><%= s.text %></span><%# Малое число («3 исполнителя») отпугивает сильнее, чем его отсутствие (2026-12-02): показываем от 10. %><% if (s.count >= 10) { %><em><%= sectors.copy.count(s.count) %></em><% } %></span></a>
     <% }); %>
   </div>
   <% if (sectors.tasks.length) { %>

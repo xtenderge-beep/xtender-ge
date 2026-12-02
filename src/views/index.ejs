@@ -709,6 +709,7 @@
                       <% } %>
                     <% }); %>
                     </div>
+                    <button type="button" class="home-more" id="catalogMore" data-label="<%= lang === 'ka' ? 'ყველას ჩვენება' : lang === 'en' ? 'Show all' : 'Показать всех' %>" hidden></button>
 
                     <% if (typeof moreMasters !== 'undefined' && moreMasters) { %><a class="home-sectors-join" href="<%= moreMasters.href %>"><%= lang === 'ka' ? 'ყველა შემსრულებელი' : lang === 'en' ? 'All providers' : 'Все исполнители' %> (<%= moreMasters.count %>) →</a><% } %>
                     </section>
@@ -1034,6 +1035,24 @@
             btn.classList.toggle('border-stone-200', !active);
         }
 
+        // Свёрнутый список исполнителей (2026-12-02): на телефоне главная была длиной ~74 экрана из-за сотни карточек.
+        // Показываем первые 4 (карточка на телефоне — полэкрана; на широком экране 9) из видимых после фильтров и подбора,
+        // ниже — «Показать всех (N)». Свёрнутые помечены классом is-folded, а не hidden: hidden — это результат фильтра,
+        // счётчики подбора считают по нему.
+        let catalogExpanded = false;
+        const CATALOG_FOLD = window.matchMedia('(min-width: 768px)').matches ? 9 : 4;
+        function foldCards() {
+            const more = document.getElementById('catalogMore');
+            const visible = Array.from(document.querySelectorAll('.master-card:not(.hidden)'))
+                .map((card, index) => ({ card, index, order: Number(getComputedStyle(card).order) || 0 }))
+                .sort((a, b) => a.order - b.order || a.index - b.index);
+            visible.forEach((item, n) => item.card.classList.toggle('is-folded', !catalogExpanded && n >= CATALOG_FOLD));
+            if (more) {
+                more.hidden = catalogExpanded || visible.length <= CATALOG_FOLD;
+                more.textContent = more.dataset.label + ' (' + visible.length + ')';
+            }
+        }
+
         function applyFilters() {
             document.querySelectorAll('[data-catalog-field-panel]').forEach(panel => { const on = panel.dataset.catalogFieldPanel === activeCategory; panel.classList.toggle('hidden', !on); panel.classList.toggle('flex', on); });
             document.querySelectorAll('[data-group]').forEach((group) => {
@@ -1070,7 +1089,8 @@
                 if (document.getElementById('catalog-only-language').checked && !card.dataset.languages.split(' ').includes(document.getElementById('catalog-language').value)) show = false;
                 card.classList.toggle('hidden', !show);
             });
-            document.querySelectorAll('[data-group]').forEach(group => { group.classList.toggle('hidden', !group.querySelector('.master-card:not(.hidden)')); });
+            foldCards();
+            document.querySelectorAll('[data-group]').forEach(group => { group.classList.toggle('hidden', !group.querySelector('.master-card:not(.hidden):not(.is-folded)')); });
             document.getElementById('catalog-empty').classList.toggle('hidden', Boolean(document.querySelector('.master-card:not(.hidden)')));
             sizeFilterBar.classList.toggle('hidden', activeCategory !== 'van');
             sizeFilterBar.classList.toggle('flex', activeCategory === 'van');
@@ -2115,6 +2135,8 @@
             });
         }
 
+        const catalogMoreButton = document.getElementById('catalogMore');
+        if (catalogMoreButton) catalogMoreButton.addEventListener('click', () => { catalogExpanded = true; applyFilters(); });
         applyFilters();
         resetWizard();
         <% if (draftPage) { %>
