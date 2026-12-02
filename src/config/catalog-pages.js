@@ -535,6 +535,51 @@ const PAGES = [
     "Plan carrying heavy boxes in advance."
    ]
   }
+ },
+ {
+  "slug": "saremonto-kompaniebi",
+  "extras": [
+   "renovation"
+  ],
+  "cats": [
+   "svc_cab27219d964"
+  ],
+  "related": [
+   "samsheneblo-masalebi",
+   "kafel-metlakhi",
+   "eleqtrikosebi"
+  ],
+  "words": "რემონტი სარემონტო ბინის რემონტი კარკასი ремонт ремонт квартир отделка под ключ renovation apartment renovation finishing",
+  "ka": {
+   "name": "სარემონტო კომპანიები",
+   "h1": "ბინის რემონტის კომპანიები თბილისში",
+   "intro": "კომპანიები, რომლებიც ბინას, სახლს ან ოფისს არემონტებენ: შავი, თეთრი და მწვანე კარკასი, კოსმეტიკური და კაპიტალური რემონტი.",
+   "tips": [
+    "მოითხოვეთ წერილობითი ხარჯთაღრიცხვა სამუშაოებისა და მასალების ცალ-ცალკე ჩამონათვალით.",
+    "შეთანხმდით, ვინ ყიდულობს მასალას და ვინ ზიდავს მას სართულზე.",
+    "ხელშეკრულებაში ჩაწერეთ ეტაპები, ვადები და გადახდა ეტაპების მიხედვით."
+   ]
+  },
+  "ru": {
+   "name": "Ремонтные компании",
+   "h1": "Компании по ремонту квартир в Тбилиси",
+   "intro": "Компании, которые ремонтируют квартиры, дома и офисы: чёрный, белый и зелёный каркас, косметический и капитальный ремонт.",
+   "tips": [
+    "Просите письменную смету, где работы и материалы расписаны отдельно.",
+    "Договоритесь, кто покупает материалы и кто поднимает их на этаж.",
+    "Впишите в договор этапы, сроки и оплату по этапам."
+   ]
+  },
+  "en": {
+   "name": "Renovation companies",
+   "h1": "Apartment renovation companies in Tbilisi",
+   "intro": "Companies that renovate apartments, houses and offices: black, white and green frame, cosmetic and full renovation.",
+   "tips": [
+    "Ask for a written estimate with works and materials listed separately.",
+    "Agree who buys the materials and who carries them up.",
+    "Put stages, deadlines and payment by stage into the contract."
+   ]
+  }
  }
 ];
 module.exports = { MIN, PAGES };

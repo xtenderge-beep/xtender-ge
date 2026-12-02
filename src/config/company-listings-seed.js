@@ -1541,5 +1541,431 @@ module.exports = [
   },
   "source": "armatura.ge",
   "checked": "2026-12-02"
+ },
+ {
+  "name": "Geometria",
+  "website": "https://geometria.ge",
+  "phone": "500508282",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "prices": [
+    {
+     "item": "renovation_cosmetic_m2",
+     "from": 190
+    },
+    {
+     "item": "renovation_capital_m2",
+     "from": 340
+    },
+    {
+     "item": "renovation_design_m2",
+     "from": 430
+    }
+   ],
+   "areas": [
+    "tbilisi_all",
+    "batumi"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "geometria.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Metrix",
+  "website": "https://metrix.ge",
+  "phone": "592104040",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "since": 2018
+  },
+  "source": "metrix.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "KeRemont",
+  "website": "https://keremont.ge",
+  "phone": "557971000",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ]
+  },
+  "source": "keremont.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Remonta.ge",
+  "website": "https://remonta.ge",
+  "phone": "511262266",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ]
+  },
+  "source": "remonta.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Easy Tbilisi",
+  "website": "https://easy-tbilisi.ge",
+  "phone": "598780857",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "since": 2018,
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "09:00",
+     "t": "20:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all",
+    "batumi"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "easy-tbilisi.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "TrueHomeBuild",
+  "website": "https://truehomebuild.com",
+  "phone": "599514950",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "since": 2016,
+   "prices": [
+    {
+     "item": "renovation_cosmetic_m2",
+     "from": 148
+    },
+    {
+     "item": "renovation_capital_m2",
+     "from": 310
+    },
+    {
+     "item": "renovation_design_m2",
+     "from": 462
+    }
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "truehomebuild.com",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "EvoSpace",
+  "website": "https://evospace.ge",
+  "phone": "595830088",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ]
+  },
+  "source": "evospace.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "KPI Studios",
+  "website": "https://kpistudios.com",
+  "phone": "598800198",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "since": 2017,
+   "hours": [
+    {
+     "d": "mon-fri",
+     "f": "10:00",
+     "t": "19:00"
+    }
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "kpistudios.com",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "GeoRenovate",
+  "website": "https://georenovate.com",
+  "phone": "599988293",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "georenovate.com",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Green Color",
+  "website": "https://greencolor.ge",
+  "phone": "597615858",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "since": 2019,
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "greencolor.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "PB Services",
+  "website": "https://pbservices.ge",
+  "phone": "599654454",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "pbservices.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Gamiremonte",
+  "website": "https://gamiremonte.ge",
+  "phone": "599514770",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "hours": [
+    {
+     "d": "mon-sat",
+     "f": "10:00",
+     "t": "19:00"
+    }
+   ]
+  },
+  "source": "gamiremonte.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "My New Home",
+  "website": "https://mynewhome.ge",
+  "phone": "598171322",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "mynewhome.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Remonté",
+  "website": "https://remonte.ge",
+  "phone": "599881106",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "hours": [
+    {
+     "d": "mon-sat",
+     "f": "08:00",
+     "t": "17:30"
+    }
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "remonte.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "OBRA.ge",
+  "website": "https://obra.ge",
+  "phone": "511260215",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "obra.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Rinox",
+  "website": "https://rinox.ge",
+  "phone": "591800600",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ]
+  },
+  "source": "rinox.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Remodel",
+  "website": "https://remodel.ge",
+  "phone": "551092344",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "since": 2019
+  },
+  "source": "remodel.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Remontali",
+  "website": "https://remontali.ge",
+  "phone": "599353016",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "since": 2008
+  },
+  "source": "remontali.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Grenova",
+  "website": "https://grenova.ge",
+  "phone": "557102277",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "since": 2020,
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "grenova.ge",
+  "checked": "2026-12-02"
+ },
+ {
+  "name": "Vertical Group",
+  "website": "https://vgroup.ge",
+  "phone": "566993355",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "since": 2015
+  },
+  "source": "vgroup.ge",
+  "checked": "2026-12-02"
  }
 ];
