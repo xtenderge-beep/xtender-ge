@@ -45,14 +45,16 @@ async function companies(codes, lang, limit) {
 }
 
 async function find(query, lang) {
-  const q = String(query || '').slice(0, 80);
+  const q = String(query || '').slice(0, 400);
   const scores = catScores(q), top = Math.max(0, ...Object.values(scores));
   const codes = Object.keys(scores).filter(code => scores[code] >= Math.max(3, top * 0.8)).sort((a, b) => scores[b] - scores[a]).slice(0, 3);
   const speaks = (SPEAKS.find(([, re]) => re.test(norm(q))) || [])[0] || null;
   const sections = await Promise.all(codes.map(async code => ({ code, name: CATS.find(c => c.code === code)[lang], n: await khelosnebi.countIn(code), href: khelosnebi.listHref(code, lang) })));
   const people = await khelosnebi.findPeople(codes, lang, { speaks, limit: 10 });
   const firms = await companies(codes, lang, 4);
-  return { q, sections: sections.filter(s => s.n), people: [...people.filter(p => p.kind === 'xtender'), ...firms, ...people.filter(p => p.kind !== 'xtender')].slice(0, 12) };
+  // По заявке сейчас подбираем только переезд, грузчиков и вывоз мусора (владелец 2026-12-04: подписаны только
+  // они); по остальным разделам человек звонит сам. tender — можно ли эту задачу отправить заявкой.
+  return { q, tender: !codes.length || Boolean(scores.movers || scores.junk), sections: sections.filter(s => s.n), people: [...people.filter(p => p.kind === 'xtender'), ...firms, ...people.filter(p => p.kind !== 'xtender')].slice(0, 12) };
 }
 
 module.exports = { find, catScores, norm };

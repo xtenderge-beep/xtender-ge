@@ -342,6 +342,13 @@
                                     </div>
                                 </div>
 
+                                <%# Заявкой сейчас подбираем только переезд, грузчиков и вывоз мусора (подписаны только они, владелец 2026-12-04).
+                                    Другие задачи — не в пустоту: подсказка ведёт в раздел мастеров, где человек звонит сам (GET /find, tender). %>
+                                <% const SCOPE = { ka: { line: 'განაცხადით ახლა ვარჩევთ: გადაზიდვა, მტვირთავები, ნარჩენების გატანა. სხვა ხელოსნები — ძებნაში ზემოთ, დაურეკეთ პირდაპირ.', no: 'ამას განაცხადით ჯერ არ ვარჩევთ — დაურეკეთ ხელოსნებს პირდაპირ:' },
+                                  ru: { line: 'По заявке сейчас подбираем: переезд, грузчиков, вывоз мусора. Других мастеров ищите в строке сверху и звоните напрямую.', no: 'Это мы по заявке пока не подбираем — позвоните мастерам сами:' },
+                                  en: { line: 'Requests are matched for moving, movers and waste removal. For other tradespeople use the search above and call them directly.', no: 'We don’t match this by request yet — call the tradespeople directly:' } }[lang] || {}; %>
+                                <p class="mt-2 text-xs text-stone-500 leading-snug" data-scope-line><%= SCOPE.line %></p>
+                                <div data-scope-note hidden class="mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900"><p><%= SCOPE.no %></p><div class="mt-2 flex flex-wrap gap-2" data-scope-links></div></div>
                                 <% const pageExamples = !draftPage && (autoPage ? autoPage.examples : topic ? topic.examples : null) || []; %>
                                 <% if (pageExamples.length) { %>
                                 <div class="page-examples">
@@ -1185,6 +1192,21 @@
             if (attachmentsInput.files.length) showToast(T.js_photo_added_toast);
         });
 
+        // Можно ли эту задачу отправить заявкой (переезд, грузчики, мусор). Нет — показываем разделы мастеров, где
+        // человек звонит сам (GET /find). Сбой проверки заявку не держит.
+        function scopeCheck(text) {
+            const note = document.querySelector('[data-scope-note]');
+            if (!note) return Promise.resolve(true);
+            return fetch('/find?lang=' + encodeURIComponent(document.documentElement.lang || 'ka') + '&q=' + encodeURIComponent(text.slice(0, 400)))
+                .then(function (r) { return r.json(); })
+                .then(function (r) {
+                    if (r.tender !== false) { note.hidden = true; return true; }
+                    note.querySelector('[data-scope-links]').innerHTML = r.sections.map(function (s) { return '<a class="px-3 py-1.5 rounded-full bg-white border border-amber-300 font-semibold" href="' + s.href + '">' + String(s.name).replace(/</g, '&lt;') + ' · ' + s.n + ' →</a>'; }).join('');
+                    note.hidden = false;
+                    note.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    return false;
+                }).catch(function () { return true; });
+        }
         function submitFreeform() {
             const field = document.getElementById('freeformInput');
             const text = field.value.trim();
@@ -1193,9 +1215,12 @@
                 else showMsg(T.js_err_wizard_required, true);
                 return;
             }
-            showMsg('');
-            descriptionInput.value = text;
-            goToPhoneStep();
+            scopeCheck(text).then(function (ok) {
+                if (!ok) { showMsg(''); return; }
+                showMsg('');
+                descriptionInput.value = text;
+                goToPhoneStep();
+            });
         }
 
         function goToPhoneStep() {

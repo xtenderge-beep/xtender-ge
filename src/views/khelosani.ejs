@@ -54,7 +54,7 @@
             <a href="<%= m.more.href %>" class="inline-block mt-2 text-sm underline"><%= m.more.name %> →</a>
         </section>
         <% } %>
-        <a href="<%= lang === 'ka' ? '/' : '/' + lang %>#post-section" class="mt-4 block rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm"><span class="text-stone-800"><%= k.ask %></span> <b class="text-emerald-700 whitespace-nowrap"><%= k.askBtn %> →</b></a>
+        <% if (m.tender) { %><a href="<%= lang === 'ka' ? '/' : '/' + lang %>#post-section" class="mt-4 block rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm"><span class="text-stone-800"><%= k.ask %></span> <b class="text-emerald-700 whitespace-nowrap"><%= k.askBtn %> →</b></a><% } %>
         <% if (!m.registered) { %>
         <details class="mt-6 rounded-2xl bg-white border border-stone-200 p-4" id="me">
             <summary class="font-bold text-sm cursor-pointer"><%= k.me %></summary>

@@ -59,7 +59,7 @@
         var html = recentHtml();
         if (r && r.sections.length) html += '<div class="flex flex-wrap gap-2 p-1">' + r.sections.map(function (s) { return '<a href="' + esc(s.href) + '" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-800">' + esc(s.name) + ' · ' + s.n + ' →</a>'; }).join('') + '</div>';
         if (r && r.people.length) html += '<ul class="space-y-2 mt-1">' + r.people.map(person).join('') + '</ul>';
-        if (r && r.q.trim().length >= 3) html += '<a href="' + HOME + '#post-section" class="mt-2 block p-3 rounded-xl bg-stone-50 border border-stone-200 text-sm">' + esc(F.none) + ' <b class="text-emerald-700 whitespace-nowrap">' + esc(F.ask) + ' →</b></a>';
+        if (r && r.q.trim().length >= 3 && r.sections.some(function (s) { return s.code === 'movers' || s.code === 'junk'; })) html += '<a href="' + HOME + '#post-section" class="mt-2 block p-3 rounded-xl bg-stone-50 border border-stone-200 text-sm">' + esc(F.none) + ' <b class="text-emerald-700 whitespace-nowrap">' + esc(F.ask) + ' →</b></a>';
         panel.innerHTML = html;
         panel.hidden = !html;
     }

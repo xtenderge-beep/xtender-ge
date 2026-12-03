@@ -17,3 +17,12 @@ test('одна-две буквы и пустой запрос ничего не 
   assert.deepEqual(catScores(''), {});
   assert.deepEqual(catScores('с'), {});
 });
+
+test('переноска техники и мусор после ремонта — задачи для заявки (есть грузчики или мусор)', () => {
+  for (const q of ['поднять холодильник на 5 этаж', 'вынести строительный мусор после ремонта', 'გადაზიდვა ვაკეში']) {
+    const s = catScores(q);
+    assert.ok(s.movers || s.junk, q);
+  }
+  const paint = catScores('нужен маляр покрасить стены');
+  assert.ok(!paint.movers && !paint.junk && paint.plaster);
+});

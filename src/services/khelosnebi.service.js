@@ -21,6 +21,8 @@ const FROM_SERVICE = { van: 'movers', movers: 'movers', junk: 'junk', tow: 'tow'
   svc_ce5bac031194: 'assembly', svc_ddf01aac1746: 'plumbing', svc_faf66a8924d6: 'tiles' };
 // Своё описание подключённого исполнителя от стольких знаков (или одобренный отзыв) — карточка в поиске.
 const OWN_TEXT = 80;
+// Разделы, где заявку разошлют исполнителям (подписаны только они, владелец 2026-12-04); в остальных — звонок самому.
+const TENDER = ['movers', 'junk'];
 // Своё содержание карточки: заголовки объявлений (до трёх), цена при услуге, опыт. От OWN — открыта поиску.
 const OWN = 4;
 
@@ -151,7 +153,7 @@ async function list(catSlug, city, lang) {
     lang, k, cat: { slug: cat.slug, name: cat[lang] }, city, path: listPath(cat, city), n: masters.length,
     h1: k.h1(cat[lang], where), intro: k.intro(cat[lang], where, masters.length),
     title: k.seoTitle(cat[lang], where, masters.length), rows: masters.map(m => row(m, lang, cat)),
-    indexable: masters.length >= MIN, related, cities,
+    indexable: masters.length >= MIN, related, cities, tender: TENDER.includes(cat.code),
     crumbs: [{ name: k.home, href: localizedPath(lang, '/') }, { name: k.masters, href: localizedPath(lang, '/khelosnebi') }, { name: cat[lang] }],
   };
 }
@@ -179,7 +181,7 @@ async function card(id, lang) {
   const k = COPY[lang], cats = m.cats.map(catBy.code).filter(Boolean), where = cityIn(m.city, lang), name = displayName(m, lang);
   const others = (await all()).filter(x => x.id !== m.id && x.city === m.city && x.cats.includes(cats[0].code)).sort((a, b) => rank(b, cats[0]) - rank(a, cats[0])).slice(0, 5);
   return {
-    lang, k, id: m.id, name, named: Boolean(m.name), registered: Boolean(m.registered), masterId: m.masterId || null,
+    lang, k, id: m.id, name, named: Boolean(m.name), tender: cats.some(c => TENDER.includes(c.code)), registered: Boolean(m.registered), masterId: m.masterId || null,
     about: m.registered ? aboutIn(m, lang) : '', languages: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), cats: cats.map(c => ({ name: c[lang], href: localizedPath(lang, listPath(c, m.city)) })),
     city: CITIES[m.city][lang], summary: k.summary({ name, cats: cats.slice(0, 3).map(c => c[lang]).join(', '), city: where, years: m.years }),
     titles: m.titles.map(t => ({ text: t.text, from: t.from ? k.from(t.from) : '' })), years: m.years ? k.years(m.years) : '',

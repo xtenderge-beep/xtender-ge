@@ -23,7 +23,7 @@
         <form class="cat-search" action="<%= base %>/catalog" method="get" role="search"><input name="q" type="search" maxlength="80" value="<%= q || '' %>" placeholder="<%= k.search %>" aria-label="<%= k.search %>"><button><%= k.find %></button></form>
         <% if (result) { const none = !result.categories.length && !result.tasks.length && !result.companies.length; %>
         <h2 class="cat-h2"><%= k.results %></h2>
-        <% if (none) { %><p><%= k.nothing %> <a class="cat-link" href="<%= base || '/' %>#post-section"><%= k.request %> →</a></p><% } %>
+        <% if (none) { %><p><%= k.nothing %></p><% } %>
         <div class="cat-chips"><% [...result.categories.map(c => ({ href: c.href, title: c.name + ' · ' + c.n })), ...result.tasks].forEach(function (x) { %><a href="<%= x.href %>"><%= x.title %></a><% }); %></div>
         <ul class="cat-list"><% result.companies.forEach(function (c) { %><li><a href="<%= c.href %>"><%= c.name %></a> <span><%= [c.services, c.from].filter(Boolean).join(' · ') %></span></li><% }); %></ul>
         <% } %>
