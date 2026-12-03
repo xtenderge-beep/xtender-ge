@@ -25,7 +25,7 @@ const ICONS = {
     'headset', 'helmet-safety', 'key', 'list-check', 'lock', 'mobile-screen',
     'magnifying-glass', 'paper-plane', 'paperclip', 'pen', 'phone', 'right-to-bracket', 'screwdriver-wrench', 'shield-halved',
     'square-plus', 'star', 'tag', 'trash-can', 'triangle-exclamation',
-    'truck', 'truck-pickup', 'xmark',
+    'truck', 'truck-pickup', 'xmark', 'paint-roller', 'couch', 'broom', 'store',
   ],
   regular: ['copy', 'image'],
   brands: ['telegram', 'viber', 'whatsapp'],

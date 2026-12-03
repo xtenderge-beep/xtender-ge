@@ -87,7 +87,7 @@
         });
     }
     function act(ref, kind) {
-        var p = last && last.people.find(function (x) { return x.ref === ref; });
+        var p = (last && last.people.find(function (x) { return x.ref === ref; })) || extra[ref];
         open(ref).then(function (r) {
             if (r.need) { pending = function () { act(ref, kind); }; unlock.hidden = false; unlock.querySelector('[name=fphone]').focus(); return; }
             unlock.hidden = true;
@@ -100,6 +100,16 @@
             } else location.href = 'tel:+995' + r.digits;
         }).catch(function () { alert(F.err); });
     }
+    // Кнопки «Позвонить» вне поиска (карточки на новой главной): data-home-act, data-ref, data-name.
+    var extra = {};
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-home-act]');
+        if (!b) return;
+        e.preventDefault();
+        var ref = b.getAttribute('data-ref');
+        extra[ref] = { ref: ref, name: b.getAttribute('data-name') || ref, href: location.href, wa: '' };
+        act(ref, b.getAttribute('data-home-act'));
+    });
     panel.addEventListener('click', function (e) {
         var b = e.target.closest('[data-act]');
         if (b) { e.preventDefault(); act(b.getAttribute('data-ref'), b.getAttribute('data-act')); return; }

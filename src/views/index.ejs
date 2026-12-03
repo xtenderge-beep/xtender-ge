@@ -11,6 +11,8 @@
       // скрытыми, потому что на них опирается скрипт страницы. Страницы задач и услуг — в этой же вёрстке
       // (единый стандарт, docs/seo.md); ветка без simple — прежняя вёрстка, её больше никто не вызывает.
       const simple = typeof simpleHome !== 'undefined' && simpleHome;
+      // Новая главная (2026-12-04, partials/home-v2*.ejs): только на самой главной, не на страницах задач и услуг.
+      const v2 = simple && typeof homeV2 !== 'undefined' && homeV2;
       // Автоматическая страница «услуга + город» (/s/mushebi-tbilisi, servicePages.service.js) — та же главная:
       // свой заголовок, пример в поле, нажатый хэштег услуги и свой SEO-текст внизу. С малым числом исполнителей
       // она закрыта от поиска.
@@ -63,7 +65,7 @@
         name: 'xtender.ge',
         url: topic || autoPage ? seo.canonical.split('/s/')[0] + (lang === 'ka' ? '/' : '') : seo.canonical,
         // Тот же текст, что в блоке «Что такое xtender.ge» внизу главной: разметка совпадает с видимым текстом.
-        ...(simple ? { description: t('seo_what_body') } : {}),
+        ...(simple ? { description: v2 ? v2.k.about : t('seo_what_body') } : {}),
         areaServed: {
           '@type': 'City',
           name: 'Tbilisi',
@@ -240,7 +242,8 @@
             <% } %>
           </div>
           <% } %>
-                    <section id="post-section" class="home-request scroll-mt-20" <% if (simple) { %>aria-label="<%= t('simple_publish') %>"<% } else { %>aria-labelledby="home-form-title"<% } %>>
+          <% if (v2) { %><%- include('partials/home-v2-top', { homeV2 }) %><% } %>
+                    <section id="post-section" class="home-request scroll-mt-20<%= v2 ? ' hv-ask hv-ask-closed' : '' %>" <% if (simple) { %>aria-label="<%= t('simple_publish') %>"<% } else { %>aria-labelledby="home-form-title"<% } %>>
                         <div class="composer-card">
 
                             <div id="detailsStep" class="p-3.5 sm:p-5">
@@ -347,7 +350,7 @@
                                 <% const SCOPE = { ka: { line: 'განაცხადით ახლა ვარჩევთ: გადაზიდვა, მტვირთავები, ნარჩენების გატანა. სხვა ხელოსნები — ძებნაში ზემოთ, დაურეკეთ პირდაპირ.', no: 'ამას განაცხადით ჯერ არ ვარჩევთ — დაურეკეთ ხელოსნებს პირდაპირ:' },
                                   ru: { line: 'По заявке сейчас подбираем: переезд, грузчиков, вывоз мусора. Других мастеров ищите в строке сверху и звоните напрямую.', no: 'Это мы по заявке пока не подбираем — позвоните мастерам сами:' },
                                   en: { line: 'Requests are matched for moving, movers and waste removal. For other tradespeople use the search above and call them directly.', no: 'We don’t match this by request yet — call the tradespeople directly:' } }[lang] || {}; %>
-                                <p class="mt-2 text-xs text-stone-500 leading-snug" data-scope-line><%= SCOPE.line %></p>
+                                <p class="mt-2 px-3.5 pb-3 text-xs text-stone-500 leading-snug" data-scope-line><%= SCOPE.line %></p>
                                 <div data-scope-note hidden class="mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900"><p><%= SCOPE.no %></p><div class="mt-2 flex flex-wrap gap-2" data-scope-links></div></div>
                                 <% const pageExamples = !draftPage && (autoPage ? autoPage.examples : topic ? topic.examples : null) || []; %>
                                 <% if (pageExamples.length) { %>
@@ -510,8 +513,9 @@
         <% } %>
 
                     <section id="masters-section" class="home-catalog space-y-5 scroll-mt-24">
-                        <% if (typeof sectors !== 'undefined' && sectors) { %><%- include('partials/home-sectors', { sectors }) %><% } %>
-                        <% if (simple) { %>
+                        <% if (v2) { %><%- include('partials/home-v2', { homeV2, faqItems }) %><% } %>
+                        <% if (!v2 && typeof sectors !== 'undefined' && sectors) { %><%- include('partials/home-sectors', { sectors }) %><% } %>
+                        <% if (simple && !v2) { %>
                         <%# Выбор исполнителя сам — второстепенный путь. Поле задачи — оно же поиск: пока человек пишет,
                             здесь остаются подходящие исполнители (словарь service-search-words.js), подходящие хэштеги
                             подсвечиваются. Хэштег в ряду или на карточке показывает всех с ним. Ряд — карусель: пальцем на
@@ -536,6 +540,8 @@
                           </div>
                         </div>
                         <% } %>
+                        <% const reviewLocale = lang === 'ka' ? 'ka-GE' : (lang === 'en' ? 'en-US' : 'ru-RU'); const groups = focus ? catalogGroups.slice().sort((a, b) => Number(focus.services.includes(b.key)) - Number(focus.services.includes(a.key))) : catalogGroups; %>
+                        <% if (!v2) { %><%# Новая главная: каталог карточек и фильтры — на страницах разделов, не здесь. %>
 
                         <div class="border-b border-stone-200 pb-4">
                             <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1"><%= t('catalog_choice_label') %></p>
@@ -548,8 +554,6 @@
 
                         <%
                           // На странице задачи или услуги её группы первые: карточки выводятся по группам.
-                          const groups = focus ? catalogGroups.slice().sort((a, b) => Number(focus.services.includes(b.key)) - Number(focus.services.includes(a.key))) : catalogGroups;
-                          const reviewLocale = lang === 'ka' ? 'ka-GE' : (lang === 'en' ? 'en-US' : 'ru-RU');
                           function reviewsWord(n) {
                             const m10 = n % 10, m100 = n % 100;
                             if (m10 === 1 && m100 !== 11) return t('reviews_word_one');
@@ -719,10 +723,12 @@
                     </div>
                     <button type="button" class="home-more" id="catalogMore" data-label="<%= lang === 'ka' ? 'ყველას ჩვენება' : lang === 'en' ? 'Show all' : 'Показать всех' %>" hidden></button>
 
-                    <% if (typeof moreMasters !== 'undefined' && moreMasters) { %><a class="home-sectors-join" href="<%= moreMasters.href %>"><%= lang === 'ka' ? 'ყველა შემსრულებელი' : lang === 'en' ? 'All providers' : 'Все исполнители' %> (<%= moreMasters.count %>) →</a><% } %>
+                        <% } %>
+                    <% if (!v2 && typeof moreMasters !== 'undefined' && moreMasters) { %><a class="home-sectors-join" href="<%= moreMasters.href %>"><%= lang === 'ka' ? 'ყველა შემსრულებელი' : lang === 'en' ? 'All providers' : 'Все исполнители' %> (<%= moreMasters.count %>) →</a><% } %>
                     </section>
 
-                    <% if (simple) { %>
+                    <% if (v2) { %>
+                    <% } else if (simple) { %>
                     <%# SEO-текст — один стандарт для главной, страниц задач и страниц услуг (владелец 2026-10-16).
                         Заголовок страницы для поисковиков (h1) стоит здесь, а не над полем: первый экран по эскизу без
                         заголовка. Под ним — своё у страницы (у страницы задачи — фраза о группе и статья), дальше общее:
@@ -852,11 +858,11 @@
     <nav id="mobileNav" class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-stone-900/95 backdrop-blur-md border-t border-stone-700/60 grid grid-cols-4 transition-transform duration-300 ease-out">
         <button type="button" onclick="openComposer()" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-emerald-400 active:scale-95 transition-transform">
             <i class="fa-solid fa-square-plus text-base"></i>
-            <span class="text-[10px] font-bold"><%= t('mobilenav_post') %></span>
+            <span class="text-[10px] font-bold"><%= v2 ? v2.k.nav.request : t('mobilenav_post') %></span>
         </button>
-        <button type="button" onclick="setCategoryFilter('all', 'masters-section')" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-stone-300 active:scale-95 transition-transform">
+        <button type="button" onclick="<%= v2 ? "location.hash='home-groups'" : "setCategoryFilter('all', 'masters-section')" %>" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-stone-300 active:scale-95 transition-transform">
             <i class="fa-solid fa-address-book text-base"></i>
-            <span class="text-[10px] font-bold"><%= t('mobilenav_masters') %></span>
+            <span class="text-[10px] font-bold"><%= v2 ? v2.k.nav.groups : t('mobilenav_masters') %></span>
         </button>
         <a href="/my-orders" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-stone-300 active:scale-95 transition-transform">
             <i class="fa-solid fa-list-check text-base"></i>
@@ -1062,6 +1068,7 @@
         }
 
         function applyFilters() {
+            if (!document.getElementById('catalog-empty')) return; // новая главная: каталога карточек на странице нет
             document.querySelectorAll('[data-catalog-field-panel]').forEach(panel => { const on = panel.dataset.catalogFieldPanel === activeCategory; panel.classList.toggle('hidden', !on); panel.classList.toggle('flex', on); });
             document.querySelectorAll('[data-group]').forEach((group) => {
                 const show = activeCategory === 'all' || group.dataset.group === activeCategory;
@@ -1857,8 +1864,8 @@
             document.querySelectorAll('.catalog-language-badge').forEach(b => b.classList.toggle('is-preferred', b.dataset.language === language));
             applyFilters();
         }
-        document.getElementById('catalog-language').addEventListener('change', sortCatalogLanguages);
-        document.getElementById('catalog-only-language').addEventListener('change', sortCatalogLanguages);
+        document.getElementById('catalog-language')?.addEventListener('change', sortCatalogLanguages);
+        document.getElementById('catalog-only-language')?.addEventListener('change', sortCatalogLanguages);
         let revealPendingAction = null;
 
         document.querySelectorAll('.reveal-contact-btn').forEach((btn) => {

@@ -1,0 +1,14 @@
+<%# Верх новой главной (config/home-groups.js): заголовок, популярное, два пути. Кнопка популярного вписывает слово
+    в строку поиска шапки и сразу показывает людей с «Позвонить» (без JS — ссылка на раздел). Второй путь открывает
+    форму заявки ниже: по заявке сейчас подбираем только переезд, грузчиков и вывоз мусора. %>
+<% const k = homeV2.k; %>
+<div class="hv-top">
+  <h1 id="simple-seo-title"><%= k.h1 %></h1>
+  <p class="hv-lead"><%= k.lead(homeV2.total) %></p>
+  <p class="hv-label"><%= k.popular %></p>
+  <ul class="hv-chips"><% homeV2.popular.forEach(function (c) { %><li><a href="<%= c.href %>" data-hv-find="<%= c.label %>"><%= c.label %></a></li><% }); %></ul>
+  <div class="hv-doors">
+    <a class="hv-door" href="#home-groups"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span><b><%= k.door1[0] %></b><span><%= k.door1[1] %></span></span></a>
+    <a class="hv-door hv-door--ask" href="#post-section" data-hv-ask><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span><b><%= k.door2[0] %></b><span><%= k.door2[1] %></span></span></a>
+  </div>
+</div>

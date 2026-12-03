@@ -271,32 +271,27 @@ function startSite() {
         assert.ok(html.includes(piece), `${where}: ${piece}`);
     }
 
-    // Общая главная (вёрстка по эскизу владельца 2026-10-16): поле задачи без заголовка над ним, h1 и
-    // короткий текст в SEO-блоке внизу, ссылки на страницы задач; страница открыта для поиска.
+    // Общая главная (новая вёрстка 2026-12-04, partials/home-v2*.ejs): заголовок, популярное, два пути, разделы;
+    // форма заявки та же, закрыта до выбора «заявкой»; ссылки на страницы задач внизу; страница открыта для поиска.
+    const HG = require('../src/config/home-groups');
     for (const lang of LANGS) {
       const response = await get(lang === 'ka' ? '/?lang=ka' : '/' + lang);
       assert.equal(response.status, 200);
-      const html = await response.text(), t = translate(lang);
+      const html = await response.text(), t = translate(lang), k = HG.COPY[lang];
       assert.match(html, /<body class="home-page home-simple font-sans /, `${lang}: the general homepage has no task mark`);
       assert.ok(html.includes(`<title>${t('site_title_index')}</title>`), `${lang}: general tab title`);
-      assert.ok(html.includes(`<h1 id="simple-seo-title">${t('home_hero_title')} ${t('home_hero_title_accent')}</h1>`) && html.includes(`<p class="simple-seo-lead">${t('home_hero_lead_short')}</p>`), `${lang}: general headline and lead`);
+      assert.ok(html.includes(`<h1 id="simple-seo-title">${k.h1}</h1>`), `${lang}: general headline`);
       assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${lang}: one h1`);
-      assert.ok(html.indexOf('id="post-section"') < html.indexOf('<h1 id="simple-seo-title">') && !html.includes('class="page-examples"'), `${lang}: the homepage keeps the field without a headline or examples`);
+      assert.ok(html.indexOf('<h1 id="simple-seo-title">') < html.indexOf('id="post-section"') && html.includes('hv-ask-closed') && !html.includes('class="page-examples"'), `${lang}: headline first, the request form closed`);
+      for (const piece of ['id="freeformInput"', 'onclick="submitFreeform()"', 'id="phoneStep"', 'id="otpStep"', 'data-hv-ask', 'data-hv-find'])
+        assert.ok(html.includes(piece), `${lang}: ${piece}`);
       assert.ok(html.includes(`placeholder="${t('simple_placeholder')}"`), `${lang}: general text in the form`);
       assert.doesNotMatch(html, /noindex/, `${lang}: the homepage is open to search`);
-      assert.doesNotMatch(html, /home-usp|home-article"|"serviceType"|"BreadcrumbList"/, `${lang}: nothing of a task page on the general homepage`);
+      assert.doesNotMatch(html, /home-usp|home-article"|"serviceType"|"BreadcrumbList"|class="master-card |class="simple-seo"/, `${lang}: nothing of a task page or the old home`);
       for (const page of [moving, cargo, junk]) assert.ok(html.includes(`<a href="${lang === 'ka' ? '' : '/' + lang}/s/${page.slug}">${page.content[lang].title} ${page.content[lang].accent}<i`), `${lang}: homepage links to ${page.slug}`);
       for (const other of LANGS) assert.ok(html.includes(`<link rel="alternate" hreflang="${other}" href="https://xtender.test${other === 'ka' ? '/' : '/' + other}">`), `${lang}: homepage hreflang ${other}`);
-      // Внизу — что это за сервис, как работает и чем удобнее обзвона; описание в разметке то же, что на странице.
-      assert.ok(html.includes(`<h2>${t('seo_what_title')}</h2>`) && html.includes(`<p>${t('seo_what_body')}</p>`), `${lang}: what the service is`);
-      assert.ok(html.includes(`"description":${JSON.stringify(t('seo_what_body'))}`), `${lang}: the same description in the markup`);
-      assert.equal((html.match(/<ol class="simple-seo-steps">[\s\S]*?<\/ol>/)[0].match(/<li><h3>/g) || []).length, 4, `${lang}: four steps`);
-      assert.equal((html.match(/<ul class="simple-seo-list">[\s\S]*?<\/ul>/)[0].match(/<li>/g) || []).length, t('seo_why').length, `${lang}: the reasons`);
-      // Живое число — столько же, сколько карточек в каталоге.
-      const cards = (html.match(/class="master-card /g) || []).length;
-      assert.ok(cards > 0 && html.includes('<p>' + t('seo_now_count').replace('{n}', cards).split('{city}')[0]), `${lang}: the live number equals the cards (${cards})`);
-      // Карточки в прежнем виде: строка категории, без хэштегов.
-      assert.ok(html.includes('<p class="catalog-card-category">') && !html.includes('class="card-tag"'), `${lang}: cards keep the category line`);
+      // «Что такое xtender.ge» — тот же текст, что в разметке.
+      assert.ok(html.includes(`<p class="hv-about">${k.about}</p>`) && html.includes(`"description":${JSON.stringify(k.about)}`), `${lang}: what the service is, same in the markup`);
     }
     // Маленькая группа: фраза без числа и без кружков (на проде 2026-10-09 так вышла страница груза).
     const realGroup = orders.getDispatchRecipients;

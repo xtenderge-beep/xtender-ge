@@ -1,0 +1,103 @@
+// Новая главная (владелец 2026-12-04: «переработать с нуля… чтобы человек, зайдя, понимал, как решить вопрос с поиском
+// мастера»). Порядок экрана: заголовок → популярное (кнопки сразу ищут в строке шапки) → два пути (найти и позвонить
+// самому / заявка на переезд, грузчиков, мусор — по заявке сейчас подбираем только их) → шесть групп разделов вместо
+// 38 плиток → цены → подключённые к xtender → как это работает → вопросы.
+// Разделы — коды частных мастеров (config/khelosnebi.js); company — страницы каталога компаний (config/catalog-pages.js):
+// у раздела мастеров рядом ссылка «компании N», магазины — своя группа. Грузинский текст вычитывает владелец.
+const GROUPS = [
+  { key: 'move', icon: 'fa-truck', codes: ['movers', 'junk', 'machinery', 'tow'] },
+  { key: 'repair', icon: 'fa-paint-roller', codes: ['renovation', 'plaster', 'tiles', 'floors', 'drywall', 'demolition', 'builders', 'roofing', 'stairs'] },
+  { key: 'home', icon: 'fa-screwdriver-wrench', codes: ['plumbing', 'electric', 'heating', 'aircon', 'handyman', 'windows', 'locks', 'glass', 'welding'] },
+  { key: 'furniture', icon: 'fa-couch', codes: ['furniture', 'assembly', 'appliances'] },
+  { key: 'cleaning', icon: 'fa-broom', codes: ['cleaning', 'drycleaning'] },
+  { key: 'shops', icon: 'fa-store', codes: [] },
+];
+// Страница компаний того же вида, что раздел мастеров (одноимённые разделы — одна строка, без повторов).
+const COMPANY_OF = { electric: 'eleqtrikosebi', plumbing: 'santeqnikosebi', heating: 'gatboba', floors: 'iataki', windows: 'kar-fanjara', renovation: 'saremonto-kompaniebi' };
+const SHOPS = ['samsheneblo-masalebi', 'saghebavebi', 'eleqtrosaqoneli', 'khelsatskoebi', 'litoni', 'santeqnika-maghazia', 'kafel-metlakhi'];
+// Популярное: что люди ищут чаще всего; кнопка вписывает слово в строку поиска и сразу показывает людей с телефонами.
+const POPULAR = ['movers', 'van', 'junk', 'plumbing', 'electric', 'handyman', 'cleaning', 'aircon'];
+
+const word = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && !(b >= 12 && b <= 14) ? few : many; };
+const COPY = {
+  ka: {
+    h1: 'ხელოსნები და მტვირთავები თბილისში — ტელეფონები და ფასები',
+    lead: n => `${n}+ ხელოსანი და კომპანია. იპოვეთ და დაურეკეთ თავად.`,
+    popular: 'ხშირად ეძებენ',
+    chips: { movers: 'მტვირთავები', van: 'გადაზიდვა', junk: 'ნარჩენების გატანა', plumbing: 'სანტექნიკოსი', electric: 'ელექტრიკოსი', handyman: 'ხელოსანი', cleaning: 'დასუფთავება', aircon: 'კონდიციონერი' },
+    door1: ['იპოვეთ და დაურეკეთ თავად', 'ყველა კატეგორია: ხელოსნები, კომპანიები, მაღაზიები'],
+    door2: ['გადაზიდვა, მტვირთავები, ნარჩენები — განაცხადით', 'აღწერეთ ერთხელ — შემსრულებლები თავად დაგირეკავენ ფასით'],
+    groupsTitle: 'ყველა კატეგორია',
+    groups: { move: 'გადაზიდვა და ტვირთი', repair: 'ბინის რემონტი', home: 'ხელოსანი სახლში', furniture: 'ავეჯი და ტექნიკა', cleaning: 'დასუფთავება', shops: 'მაღაზიები და მასალები' },
+    companies: 'კომპანიები',
+    prices: 'რა ღირს',
+    pricesText: 'რეალური განაცხადების მიხედვით',
+    people: 'დარეგისტრირდნენ xtender-ზე',
+    peopleText: 'თავად დარეგისტრირდნენ და მართავენ თავის ბარათს',
+    all: 'ყველა',
+    call: 'დარეკვა', card: 'ბარათი',
+    aboutTitle: 'რა არის xtender.ge',
+    about: 'xtender.ge — თბილისის ხელოსნებისა და კომპანიების კატალოგი: კატეგორიები, ტელეფონები და ფასები. ხელოსანს პირდაპირ ურეკავთ, ნომერი SMS კოდით იხსნება. გადაზიდვა, მტვირთავები და ნარჩენების გატანა შეგიძლიათ განაცხადით შეუკვეთოთ — შემსრულებლები თავად დაასახელებენ ფასს. საიტი ქართულ, რუსულ და ინგლისურ ენებზეა.',
+    how: 'როგორ მუშაობს',
+    steps: ['იპოვეთ ხელოსანი ძიების ველში ან კატეგორიებში.', 'დააჭირეთ „დარეკვა“ — ნომერი გაიხსნება SMS კოდით, ერთხელ ვიზიტზე.', 'გადაზიდვა, მტვირთავები, ნარჩენები — შეგიძლიათ განაცხადით: შემსრულებლები თავად დაგირეკავენ ფასით.'],
+    faq: 'ხშირი კითხვები',
+    links: 'სერვისების გვერდები',
+    join: 'ხელოსანი ან კომპანია ხართ? დაემატეთ უფასოდ',
+    nav: { search: 'ძიება', groups: 'კატეგორიები', request: 'განაცხადი' },
+  },
+  ru: {
+    h1: 'Мастера и грузчики в Тбилиси — телефоны и цены',
+    lead: n => `${n}+ мастеров и компаний. Найдите нужного и позвоните сами.`,
+    popular: 'Часто ищут',
+    chips: { movers: 'Грузчики', van: 'Переезд', junk: 'Вывоз мусора', plumbing: 'Сантехник', electric: 'Электрик', handyman: 'Мастер на час', cleaning: 'Уборка', aircon: 'Кондиционер' },
+    door1: ['Найти и позвонить самому', 'Все разделы: мастера, компании, магазины'],
+    door2: ['Переезд, грузчики, мусор — заявкой', 'Опишите один раз — исполнители сами позвонят и назовут цену'],
+    groupsTitle: 'Все разделы',
+    groups: { move: 'Переезд и грузы', repair: 'Ремонт квартиры', home: 'Мастер по дому', furniture: 'Мебель и техника', cleaning: 'Уборка и химчистка', shops: 'Магазины и материалы' },
+    companies: 'компании',
+    prices: 'Сколько стоит',
+    pricesText: 'По реальным заявкам',
+    people: 'Зарегистрированы на xtender',
+    peopleText: 'Зарегистрировались сами и ведут свою карточку',
+    all: 'Все',
+    call: 'Позвонить', card: 'Карточка',
+    aboutTitle: 'Что такое xtender.ge',
+    about: 'xtender.ge — каталог мастеров и компаний Тбилиси: разделы, телефоны и цены. Мастерам звоните напрямую, номер открывается кодом из SMS. Переезд, грузчиков и вывоз мусора можно заказать заявкой — исполнители сами назовут цену. Сайт на грузинском, русском и английском.',
+    how: 'Как это работает',
+    steps: ['Найдите мастера в строке поиска или в разделах.', 'Нажмите «Позвонить» — номер откроется после кода из SMS, один раз за визит.', 'Переезд, грузчики, мусор — можно заявкой: исполнители сами позвонят с ценой.'],
+    faq: 'Частые вопросы',
+    links: 'Страницы услуг',
+    join: 'Вы мастер или компания? Добавьтесь бесплатно',
+    nav: { search: 'Поиск', groups: 'Разделы', request: 'Заявка' },
+  },
+  en: {
+    h1: 'Tradespeople and movers in Tbilisi — phone numbers and prices',
+    lead: n => `${n}+ tradespeople and companies. Find the right one and call directly.`,
+    popular: 'Popular',
+    chips: { movers: 'Movers', van: 'Moving', junk: 'Junk removal', plumbing: 'Plumber', electric: 'Electrician', handyman: 'Handyman', cleaning: 'Cleaning', aircon: 'Air conditioning' },
+    door1: ['Find and call yourself', 'All categories: tradespeople, companies, shops'],
+    door2: ['Moving, movers, junk — by request', 'Describe it once — providers call you with a price'],
+    groupsTitle: 'All categories',
+    groups: { move: 'Moving and cargo', repair: 'Renovation', home: 'Home repairs', furniture: 'Furniture and appliances', cleaning: 'Cleaning', shops: 'Shops and materials' },
+    companies: 'companies',
+    prices: 'How much',
+    pricesText: 'Based on real requests',
+    people: 'Registered on xtender',
+    peopleText: 'Signed up themselves and keep their profile',
+    all: 'All',
+    call: 'Call', card: 'Profile',
+    aboutTitle: 'What is xtender.ge',
+    about: 'xtender.ge is a catalog of tradespeople and companies in Tbilisi: categories, phone numbers and prices. Call tradespeople directly; the number opens with an SMS code. Moving, movers and junk removal can be ordered by request — providers name their own price. The site is in Georgian, Russian and English.',
+    how: 'How it works',
+    steps: ['Find a tradesperson in the search bar or in the categories.', 'Tap “Call” — the number opens after an SMS code, once per visit.', 'Moving, movers, junk — you can post a request: providers call you with a price.'],
+    faq: 'FAQ',
+    links: 'Service pages',
+    join: 'Are you a tradesperson or a company? Join for free',
+    nav: { search: 'Search', groups: 'Categories', request: 'Request' },
+  },
+};
+COPY.ru.count = n => `${n} ${word(n, 'исполнитель', 'исполнителя', 'исполнителей')}`;
+COPY.ka.count = n => `${n} შემსრულებელი`;
+COPY.en.count = n => `${n} ${n === 1 ? 'provider' : 'providers'}`;
+
+module.exports = { GROUPS, COMPANY_OF, SHOPS, POPULAR, COPY };

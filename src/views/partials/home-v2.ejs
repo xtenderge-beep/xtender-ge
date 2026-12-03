@@ -1,0 +1,92 @@
+<%# Низ новой главной (config/home-groups.js): шесть групп разделов (свёрнуты, в коде страницы все ссылки), цены,
+    шесть подключённых к xtender с «Позвонить» (тот же код из SMS, что в поиске шапки), как это работает в три строки,
+    частые вопросы (те же, что в разметке FAQPage), страницы услуг и «добавьтесь». %>
+<% const k = homeV2.k; %>
+<section id="home-groups" class="hv-block scroll-mt-28" aria-labelledby="hv-groups-title">
+  <h2 id="hv-groups-title"><%= k.groupsTitle %></h2>
+  <div class="hv-groups">
+    <% homeV2.groups.forEach(function (g) { %>
+    <details class="hv-group">
+      <summary><i class="fa-solid <%= g.icon %>" aria-hidden="true"></i><span><b><%= g.title %></b><span><%= g.items.slice(0, 3).map(function (x) { return x.name; }).join(', ') %><%= g.items.length > 3 ? '…' : '' %></span></span><i class="fa-solid fa-chevron-down hv-chev" aria-hidden="true"></i></summary>
+      <ul>
+        <% g.items.forEach(function (x) { %><li><a href="<%= x.href %>"><%= x.name %> <em><%= x.n %></em></a><% if (x.firms) { %><a class="hv-firms" href="<%= x.firms.href %>"><%= k.companies %> <em><%= x.firms.n %></em></a><% } %></li><% }); %>
+      </ul>
+    </details>
+    <% }); %>
+  </div>
+</section>
+
+<% if (homeV2.prices && homeV2.prices.length) { %>
+<section class="hv-block" aria-labelledby="hv-prices-title">
+  <h2 id="hv-prices-title"><%= k.prices %></h2>
+  <p class="hv-note"><%= k.pricesText %></p>
+  <ul class="hv-chips hv-chips--price"><% homeV2.prices.forEach(function (x) { %><li><a href="<%= x.href %>"><%= x.name %> →</a></li><% }); %></ul>
+</section>
+<% } %>
+
+<% if (homeV2.people.length) { %>
+<section class="hv-block" aria-labelledby="hv-people-title">
+  <h2 id="hv-people-title"><%= k.people %></h2>
+  <p class="hv-note"><%= k.peopleText %></p>
+  <div class="hv-people">
+    <% homeV2.people.forEach(function (p) { %>
+    <div class="hv-person">
+      <a href="<%= p.href %>"><b><%= p.name %></b><% if (p.what) { %><span><%= p.what %></span><% } %></a>
+      <button type="button" data-home-act="call" data-ref="m<%= p.id %>" data-name="<%= p.name %>"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
+    </div>
+    <% }); %>
+  </div>
+  <% if (homeV2.peopleN > homeV2.people.length) { %><a class="hv-more" href="<%= homeV2.peopleHref %>"><%= k.all %> <%= homeV2.peopleN %> →</a><% } %>
+</section>
+<% } %>
+
+<section class="hv-block" aria-labelledby="hv-how-title">
+  <h2 id="hv-how-title"><%= k.how %></h2>
+  <ol class="hv-steps"><% k.steps.forEach(function (s) { %><li><%= s %></li><% }); %></ol>
+</section>
+
+<section class="hv-block" aria-labelledby="hv-about-title">
+  <h2 id="hv-about-title"><%= k.aboutTitle %></h2>
+  <p class="hv-about"><%= k.about %></p>
+</section>
+
+<section id="faq" class="hv-block" aria-labelledby="hv-faq-title">
+  <h2 id="hv-faq-title"><%= k.faq %></h2>
+  <% faqItems.forEach(function (item) { %><details class="hv-faq"><summary><%= item.q %></summary><p><%= item.a %></p></details><% }); %>
+</section>
+
+<% const bottomLinks = [...(typeof serviceLinks !== 'undefined' ? serviceLinks : []), ...(typeof landingLinks !== 'undefined' ? landingLinks : [])]; %>
+<% if (bottomLinks.length) { %>
+<details class="hv-block hv-links"><summary><%= k.links %></summary>
+  <nav class="home-task-links" aria-label="<%= k.links %>"><% bottomLinks.forEach(function (link) { %><a href="<%= link.href %>"><%= link.title %><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><% }); %></nav>
+</details>
+<% } %>
+
+<a class="hv-join" href="<%= homeV2.joinHref %>"><%= k.join %> →</a>
+
+<script>
+(function () {
+  // Заявка закрыта, пока человек сам не выбрал «заявкой» (кнопка, нижнее меню, ссылка #post-section).
+  var ask = document.getElementById('post-section');
+  function openAsk() { if (ask) ask.classList.remove('hv-ask-closed'); }
+  document.addEventListener('click', function (e) { var a = e.target.closest('[data-hv-ask], a[href$="#post-section"]'); if (a) openAsk(); }, true);
+  if (location.hash === '#post-section') openAsk();
+  window.addEventListener('hashchange', function () { if (location.hash === '#post-section') openAsk(); });
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof window.openComposer !== 'function') return;
+    var o = window.openComposer;
+    window.openComposer = function () { openAsk(); return o.apply(this, arguments); };
+  });
+  var input = document.querySelector('[data-find-input]');
+  document.querySelectorAll('[data-hv-find]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (!input) return;
+      e.preventDefault();
+      input.value = a.getAttribute('data-hv-find');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      input.focus();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+})();
+</script>

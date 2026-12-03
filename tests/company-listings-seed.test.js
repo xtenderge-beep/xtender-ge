@@ -43,9 +43,9 @@ function site(port) {
 
   const server = await site(Number(process.env.KEEP) || 0), base = 'http://127.0.0.1:' + server.address().port;
   const get = async p => { const r = await fetch(base + p); return { status: r.status, html: await r.text() }; };
-  const home = (await get('/ru')).html, block = home.slice(home.indexOf('home-companies'), home.indexOf('home-sectors-join'));
-  assert.ok(block.includes('владелец ещё не подтвердил') && block.includes('/img/companies/gadaitane.png'));
-  assert.ok(!/5\d{2}[ -]?\d{2}[ -]?\d{2}[ -]?\d{2}/.test(block), 'номеров на главной нет');
+  // Новая главная (2026-12-04): компании — в разделах каталога и в поиске, не каруселью; номеров на главной нет.
+  const home = (await get('/ru')).html, block = home.slice(home.indexOf('class="hv-top"'), home.indexOf('class="hv-join"'));
+  assert.ok(block.includes('id="home-groups"') && !/5\d{2}[ -]?\d{2}[ -]?\d{2}[ -]?\d{2}/.test(block), 'разделы есть, номеров на главной нет');
   for (const r of rows.filter(r => r.slug && !/litex/.test(r.slug) && r.phone !== '+995' + stop.phone)) for (const p of ['', '/ru', '/en']) {
     const page = await get(p + '/company/' + r.slug);
     assert.equal(page.status, 200, p + '/company/' + r.slug);
@@ -53,7 +53,7 @@ function site(port) {
     assert.ok(!page.html.includes('ნომერი დადასტურებულია SMS') || p, 'нет отметки «номер подтверждён»');
   }
   assert.equal((await get('/company/litex')).status, 404);
-  assert.ok(['repair', 'shop', 'clean'].every(g => home.includes(`data-company-filter="${g}"`)) && home.includes('data-company-more'), 'группы и «показать все»');
+  assert.ok(block.includes('/ru/catalog/samsheneblo-masalebi'), 'магазины — своя группа разделов');
   assert.ok((await get('/ru/company/gorgia')).html.includes('стройматериалы') && (await get('/ru/company/elwork')).html.includes('электрика'));
   assert.ok((await get('/ru/company/smartplumber')).html.includes('Вызов сантехника') && (await get('/ru/company/gorgia')).html.includes('09:00'), 'цены и часы');
   assert.ok(!(await get('/ru/company/gadaitane')).html.includes('evakuatori-tbilisi'), 'нет ссылки на пустую страницу');

@@ -45,20 +45,19 @@ function site(port) {
   const get = async p => (await fetch(base + p)).text();
 
   let html = await get('/ru');
-  assert.ok(html.includes('home-sectors') && html.includes('Переезд с машиной') && html.includes('Вывоз строительного мусора'));
-  // Число на плитке раздела — от 10 (2026-12-02): «3 исполнителя» отпугивает сильнее, чем его отсутствие.
-  assert.ok(!/<em>\d исполнител/.test(html), 'малые числа на плитках разделов не показываем');
-  assert.ok(!html.includes('home-companies') && !/onlock/i.test(html) && !html.includes('598171350'), 'неподтверждённых компаний нет');
+  // Новая главная (2026-12-04): заголовок, популярное, два пути; неподтверждённых компаний и номеров нет.
+  assert.ok(html.includes('class="hv-top"') && html.includes('data-hv-find="Грузчики"') && html.includes('data-hv-ask'), 'новая главная');
+  assert.ok(!/onlock/i.test(html) && !html.includes('598171350'), 'неподтверждённых компаний нет');
   assert.equal((html.match(/<h1/g) || []).length, 1, 'один h1');
 
   const long = 'Перевозим мебель по Тбилиси и регионам каждый день. Разбираем и собираем мебель, упаковываем вещи в плёнку и картон, поднимаем на этаж. Работаем десять лет.';
   await master('van', { name: 'Gadaitane.Ge', phone: '+995571030763', slug: 'gadaitane', description: long });
   await master('van', { name: 'Thin', phone: '+995571030764', slug: 'thin', description: 'Коротко' });
   html = await get('/ru');
-  assert.ok(html.includes('/ru/company/gadaitane') && html.includes('/img/companies/gadaitane.png') && !html.includes('/ru/company/thin'));
-  const block = html.slice(html.indexOf('home-companies'), html.indexOf('home-sectors-join'));
-  assert.ok(!block.includes('571030763') && !block.includes('571 03'), 'номера в блоке нет');
-  assert.ok((await get('/')).includes('კომპანიები') && (await get('/en')).includes('Moving by van'));
+  // Подтверждённая компания с описанием — первой среди подключённых, с кнопкой «Позвонить» (номер — после кода).
+  assert.ok(html.includes('/ru/company/gadaitane') && !html.includes('/ru/company/thin'), 'компания среди подключённых');
+  assert.ok(!html.includes('571030763') && !html.includes('571 03'), 'номеров на главной нет');
+  assert.ok((await get('/')).includes('ხელოსნები და მტვირთავები თბილისში') && (await get('/en')).includes('Tradespeople and movers in Tbilisi'));
   console.log('home-sectors: ok');
   if (!process.env.KEEP) { server.close(); process.exit(0); }
 })().catch(e => { console.error(e); process.exit(1); });

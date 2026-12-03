@@ -234,8 +234,8 @@ async function renderHome(req, res, locale, page, options = {}) {
 
   // Компания или частный исполнитель: у компании своя страница /company/<slug>.
   try {
-    const own = new Set((await require('../config/db').query('SELECT id FROM masters WHERE public_slug IS NOT NULL')).rows.map(r => r.id));
-    masters.forEach(m => { m.isCompany = own.has(m.id); });
+    const own = new Map((await require('../config/db').query('SELECT id, public_slug FROM masters WHERE public_slug IS NOT NULL')).rows.map(r => [r.id, r.public_slug]));
+    masters.forEach(m => { m.isCompany = own.has(m.id); if (m.isCompany) m.companyHref = localizedPath(locale, '/company/' + own.get(m.id)); });
   } catch (err) { console.error('isCompany:', err.message); }
   // Своя страница у подключённого исполнителя (services/khelosnebi.service.js): имя на карточке ведёт на неё.
   try {
@@ -276,7 +276,37 @@ async function renderHome(req, res, locale, page, options = {}) {
     }) };
   }
 
+  // Новая главная (config/home-groups.js): шесть групп разделов, популярное, подключённые компактно.
+  let homeV2 = null;
+  if (sectors) {
+    try {
+      const HG = require('../config/home-groups'), kh = require('../services/khelosnebi.service'), { CATS } = require('../config/khelosnebi');
+      const k = HG.COPY[locale] || HG.COPY.ka;
+      const open = new Set(sectors.cats.map(c => c.href));
+      const pages = new Map(sectors.catalogList.map(p => [p.slug, p]));
+      const item = async code => { const c = CATS.find(x => x.code === code), href = kh.listHref(code, locale), n = await kh.countIn(code);
+        const firm = pages.get(HG.COMPANY_OF[code]);
+        return c && n && open.has(href) ? { name: c[locale] || c.ka, n, href, firms: firm ? { n: firm.n, href: firm.href } : null } : null; };
+      const groups = [];
+      for (const g of HG.GROUPS) {
+        const items = g.key === 'shops' ? HG.SHOPS.map(slug => pages.get(slug)).filter(Boolean).map(p => ({ name: p.name, n: p.n, href: p.href, firms: null }))
+          : (await Promise.all(g.codes.map(item))).filter(Boolean).sort((a, b) => b.n - a.n);
+        if (items.length) groups.push({ key: g.key, icon: g.icon, title: k.groups[g.key], items });
+      }
+      let companiesTotal = 0;
+      try { companiesTotal = (await require('../services/catalogPages.service').cards(locale)).length; } catch (err) { console.error('home total:', err.message); }
+      const total = sectors.masters + companiesTotal, cg = await categoryService.catalogGroups(locale);
+      const confirmed = new Set(sectors.companies.filter(c => !c.unconfirmed).map(c => c.href));
+      // Сначала компании с карточкой на главной (лого, описание), потом подключённые мастера со своей страницей.
+      const people = [...masters.filter(m => m.companyHref && confirmed.has(m.companyHref)), ...masters.filter(m => !m.isCompany && m.pageHref)].slice(0, 6).map(m => ({ id: m.id, name: m.display_name || m.name, what: [...new Set([m.service_type, ...(m.services || []).map(x => x.service_type)])].map(key => (cg.find(g => g.key === key) || {}).label).filter(Boolean).slice(0, 2).join(', '), href: m.pageHref || m.companyHref }));
+      homeV2 = { k, groups, total: (total >= 100 ? Math.floor(total / 100) * 100 : total).toLocaleString('ru-RU'), people, peopleN: sectors.people, peopleHref: localizedPath(locale, '/khelosnebi'),
+        popular: HG.POPULAR.map(code => ({ label: k.chips[code], href: kh.listHref(code === 'van' ? 'movers' : code, locale) })),
+        prices: sectors.prices, joinHref: sectors.joinHref };
+    } catch (err) { console.error('homeV2:', err.message); }
+  }
+
   res.render('index', {
+    homeV2,
     sectors,
     kindCopy: options.simple ? require('../config/home-sectors-copy')[locale] : null,
     consent: await consentService.bundle('client', locale),
