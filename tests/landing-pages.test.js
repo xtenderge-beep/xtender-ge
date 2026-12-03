@@ -364,8 +364,16 @@ function startSite() {
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].replace('https://xtender.test', ''));
     const three = suffix => [suffix, '/ru' + (suffix === '/' ? '' : suffix), '/en' + (suffix === '/' ? '' : suffix)];
     // Разделы частных мастеров (khelosnebi) — отдельно: тестовые исполнители дают их сами (tests/khelosnebi.test.js).
-    const masterLocs = locs.filter(loc => /\/(khelosnebi|khelosani)\//.test(loc));
-    assert.ok(masterLocs.every(loc => /\/khelosnebi\//.test(loc)), 'no registered master card without own text');
+    // Страницы цен (config/prices.js) — всегда, на трёх языках.
+    for (const slug of ['gadazidva', 'mushebi', 'nagvis-gatana']) for (const loc of three('/fasebi/' + slug)) assert.ok(locs.includes(loc), loc);
+    const pricePage = await get('/ru/fasebi/gadazidva');
+    assert.equal(pricePage.status, 200);
+    const priceHtml = await pricePage.text();
+    assert.match(priceHtml, /Обычно от 200 до 450 ₾/);
+    assert.match(priceHtml, /"@type":"FAQPage"/);
+    assert.equal((await get('/ru/fasebi/no-such')).status, 404);
+    const masterLocs = locs.filter(loc => /\/(khelosnebi|khelosani|fasebi)\//.test(loc));
+    assert.ok(masterLocs.every(loc => /\/(khelosnebi|fasebi)\//.test(loc)), 'no registered master card without own text');
     assert.deepEqual(locs.filter(loc => !masterLocs.includes(loc)), [...['/', '/join', '/terms', '/privacy', '/guides/request'].flatMap(three), ...[moving, cargo, junk].flatMap(page => three('/s/' + page.slug)), ...['gadazidva', 'mushebi', 'nagvis-gatana'].flatMap(service => three('/s/' + service + '-tbilisi')), ...three('/catalog')]);
     assert.doesNotMatch(xml, /test-page/, 'a switched-off page is not in the sitemap');
     assert.equal((xml.match(/hreflang="x-default"/g) || []).length, locs.length, 'every address names its default version');

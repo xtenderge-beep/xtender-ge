@@ -232,7 +232,19 @@ async function stats() {
     listPages: pages.length, listPagesBelowMin: Object.keys(counts).length - pages.length, byCategory: counts };
 }
 
+// Для страниц цен (config/prices.js): сколько мастеров раздела в городе и начальные цены их объявлений
+// (у каждого мастера — наименьшая «от … ₾» в этом разделе; показываем середину: от четверти до трёх четвертей).
+async function catStats(code, city = 'tbilisi') {
+  const cat = catBy.code(code);
+  if (!cat) return null;
+  const masters = (await all()).filter(m => m.city === city && m.cats.includes(code));
+  const prices = masters.map(m => titlesIn(m, cat).filter(t => t.from).map(t => t.from)).filter(p => p.length).map(p => Math.min(...p)).sort((a, b) => a - b);
+  const at = q => prices[Math.floor((prices.length - 1) * q)];
+  return { n: masters.length, registered: masters.filter(m => m.registered).length,
+    ads: prices.length >= 5 ? { n: prices.length, low: at(0.25), high: at(0.75) } : null };
+}
+
 // id исполнителей xtender, у которых есть карточка /khelosani/m<id> (для ссылки с их карточки на главной).
 async function registeredPages() { return new Set((await all()).filter(m => m.registered).map(m => m.masterId)); }
 
-module.exports = { registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
+module.exports = { catStats, registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };

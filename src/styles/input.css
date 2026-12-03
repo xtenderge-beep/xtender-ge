@@ -1074,6 +1074,8 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .home-cats span { font-size:13px; font-weight:700; color:var(--home-green); }
 @media (min-width:768px) { .home-cats { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 .home-jump a { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border:1px solid var(--home-green); border-radius:12px; background:#fff; font-size:14px; font-weight:700; color:var(--home-green); }
+.home-prices { margin-top:12px; font-size:14px; color:#57534e; }
+.home-prices a { color:var(--home-green); font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 .home-sectors .home-kind { margin:28px 0 2px; scroll-margin-top:76px; }
 .home-filter { display:flex; gap:8px; margin:0 0 12px; overflow-x:auto; }
 .home-filter button { flex:none; min-height:40px; padding:6px 14px; border:1px solid var(--home-line); border-radius:999px; background:#fff; font:inherit; font-size:14px; font-weight:650; }

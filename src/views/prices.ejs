@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>" class="h-full bg-stone-50">
+<head>
+    <% const o = page.orders, answer = t.answer(o), source = k.source(o.n, t.what); %>
+    <%- include('partials/head', { title: k.title(t.h1), metaDescription: answer + ' ' + source.split('. ')[0] + '.', noindex: false }) %>
+    <% const origin = seo.canonical.split('/').slice(0, 3).join('/'); %>
+    <link rel="canonical" href="<%= seo.canonical %>">
+    <% Object.entries(seo.alternates).forEach(([code, href]) => { %><link rel="alternate" hreflang="<%= code %>" href="<%= href %>">
+    <% }); %><link rel="alternate" hreflang="x-default" href="<%= seo.xDefault %>">
+    <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'BreadcrumbList', itemListElement: crumbs.map((b, n) => ({ '@type': 'ListItem', position: n + 1, name: b.name, ...(b.href ? { item: origin + b.href } : {}) })) },
+      { '@type': 'FAQPage', mainEntity: [{ q: t.h1 + '?', a: answer + ' ' + source }, ...t.faq].map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    ] }).replace(/</g, '\\u003c') %></script>
+</head>
+<%# Страница цен (config/prices.js): ответ цифрой сверху, откуда цифра, от чего зависит, заявка, кто делает. %>
+<body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
+    <%- include('partials/khelosnebi-header', { lang, langHref, crumbs }) %>
+    <main class="max-w-3xl mx-auto px-4 py-5 pb-16">
+        <h1 class="text-2xl font-extrabold text-stone-900 leading-tight"><%= t.h1 %></h1>
+        <section class="mt-4 rounded-2xl bg-white border border-emerald-200 p-4">
+            <p class="text-lg font-bold text-stone-900 leading-snug"><%= answer %></p>
+            <p class="mt-2 text-sm text-stone-600 leading-snug"><%= source %></p>
+            <% if (stats && stats.ads) { %><p class="mt-2 text-sm text-stone-600 leading-snug"><%= k.ads(stats.ads.n, stats.ads.low, stats.ads.high) %></p><% } %>
+        </section>
+        <a href="<%= home %>#post-section" class="mt-4 block text-center px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold"><%= k.ask %> →</a>
+
+        <h2 class="mt-7 text-lg font-bold"><%= k.depends %></h2>
+        <ul class="mt-2 space-y-1.5 text-sm">
+            <% t.depends.forEach(d => { %><li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">•</span><span><%= d %></span></li><% }); %>
+        </ul>
+
+        <h2 class="mt-7 text-lg font-bold"><%= k.how %></h2>
+        <p class="mt-2 text-sm leading-snug"><%= k.howText %></p>
+        <p class="mt-2 text-sm"><a class="underline text-emerald-700" href="<%= service %>"><%= k.service %> →</a></p>
+
+        <% if (stats && stats.n) { %>
+        <h2 class="mt-7 text-lg font-bold"><%= k.who %></h2>
+        <a href="<%= list %>" class="mt-2 flex justify-between gap-2 px-4 py-3 rounded-xl bg-white border border-stone-200 hover:border-emerald-500"><span class="font-semibold"><%= k.masters(stats.n) %></span><span aria-hidden="true">→</span></a>
+        <% } %>
+
+        <h2 class="mt-7 text-lg font-bold"><%= k.faq %></h2>
+        <div class="mt-2 space-y-3">
+            <% t.faq.forEach(f => { %><div><h3 class="font-semibold text-sm"><%= f.q %></h3><p class="text-sm text-stone-700 mt-1 leading-snug"><%= f.a %></p></div><% }); %>
+        </div>
+
+        <h2 class="mt-7 text-base font-bold"><%= k.others %></h2>
+        <div class="mt-2 flex flex-wrap gap-2"><% others.forEach(x => { %><a href="<%= x.href %>" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-sm hover:border-emerald-500"><%= x.name %></a><% }); %></div>
+        <p class="mt-8 text-xs text-stone-400"><%= k.updated %></p>
+    </main>
+</body>
+</html>

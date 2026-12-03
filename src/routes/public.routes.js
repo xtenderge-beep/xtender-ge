@@ -266,10 +266,10 @@ async function renderHome(req, res, locale, page, options = {}) {
     } catch (err) { console.error('home masters:', err.message); }
     const seen = new Set(cats.map(c => c.name.toLowerCase()));
     cats = [...cats, ...catalogList.filter(p => !seen.has(p.name.toLowerCase())).map(p => ({ name: p.name, n: p.n, href: p.href }))].sort((a, b) => b.n - a.n);
-    const home = { ka: { title: 'ხელოსნები და კომპანიები კატეგორიებით', allCats: 'ყველა კატეგორია', masters: 'კერძო ხელოსნები', people: 'xtender-ზე დაკავშირებული' },
-      ru: { title: 'Мастера и компании по разделам', allCats: 'Все разделы', masters: 'Частные мастера', people: 'Подключены к xtender' },
-      en: { title: 'Tradespeople and companies by category', allCats: 'All categories', masters: 'Independent tradespeople', people: 'On xtender' } }[locale] || {};
-    sectors = { copy, catalogList, cats, home, masters: mastersTotal, mastersHref: localizedPath(locale, '/khelosnebi'), catalogHref: localizedPath(locale, '/catalog'), catalogCopy: require('../config/catalog-pages-copy')[locale], tasks, companies, people: masters.filter(m => !m.isCompany).length, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
+    const home = { ka: { title: 'ხელოსნები და კომპანიები კატეგორიებით', allCats: 'ყველა კატეგორია', masters: 'კერძო ხელოსნები', people: 'xtender-ზე დაკავშირებული', prices: 'რა ღირს:' },
+      ru: { title: 'Мастера и компании по разделам', allCats: 'Все разделы', masters: 'Частные мастера', people: 'Подключены к xtender', prices: 'Сколько стоит:' },
+      en: { title: 'Tradespeople and companies by category', allCats: 'All categories', masters: 'Independent tradespeople', people: 'On xtender', prices: 'How much:' } }[locale] || {};
+    sectors = { copy, catalogList, cats, home, prices: require('../config/prices').PAGES.map(p => ({ name: p.short[locale] || p.short.ka, href: localizedPath(locale, '/fasebi/' + p.slug) })), masters: mastersTotal, mastersHref: localizedPath(locale, '/khelosnebi'), catalogHref: localizedPath(locale, '/catalog'), catalogCopy: require('../config/catalog-pages-copy')[locale], tasks, companies, people: masters.filter(m => !m.isCompany).length, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
       const slug = cityPages.find(item => item.indexable && item.category.slug === key)?.slug;
       return { icon: icons[key], title: copy.items[key][0], text: copy.items[key][1], count: masters.filter(m => servesKey(m, key)).length,
         href: slug ? localizedPath(locale, '/s/' + slug) : '#masters-section' };
@@ -556,6 +556,7 @@ router.get('/khelosnebi/:cat/:city?', asyncHandler(async (req, res, next) => {
   const l = await khelosnebi.list(req.params.cat, req.params.city, lang);
   if (!l) return next();
   const seo = buildSeo(lang, l.path);
+  l.prices = require('../config/prices').PAGES.filter(p => p.list === l.path).map(p => ({ name: p[lang].h1, href: localizedPath(lang, '/fasebi/' + p.slug) }));
   res.render('khelosnebi', { lang, k: l.k, seo, cities: null, l, langHref: code => seo.alternates[code] });
 }));
 router.get('/khelosani/:id', asyncHandler(async (req, res, next) => {
@@ -581,6 +582,18 @@ router.post('/khelosani/:id/request', asyncHandler(async (req, res) => {
   const result = await khelosnebi.request(req.params.id, req.body?.kind, { contact: req.body?.contact, note: req.body?.note });
   if (!result) return res.status(404).json({ success: false });
   res.status(result.error ? 400 : 200).json(result.error ? { success: false, error: result.error } : { success: true });
+}));
+// Страницы цен «Сколько стоит … в Тбилиси» (config/prices.js): цены по заявкам mushebi.ge и из объявлений мастеров.
+router.get('/fasebi/:slug', asyncHandler(async (req, res, next) => {
+  const { PAGES, COPY } = require('../config/prices');
+  const lang = normalizeLang(req.params.locale), page = PAGES.find(p => p.slug === req.params.slug);
+  if (!page) return next();
+  const t = page[lang], k = COPY[lang], stats = await khelosnebi.catStats(page.cat).catch(() => null);
+  const seo = buildSeo(lang, '/fasebi/' + page.slug), home = localizedPath(lang, '/');
+  res.render('prices', { lang, k, t, page, stats, seo, langHref: code => seo.alternates[code],
+    home, list: localizedPath(lang, page.list), service: localizedPath(lang, page.service),
+    others: PAGES.filter(p => p !== page).map(p => ({ name: p[lang].h1, href: localizedPath(lang, '/fasebi/' + p.slug) })),
+    crumbs: [{ name: k.home, href: home }, { name: k.prices }, { name: t.h1 }] });
 }));
 // Текстовый слой для ИИ-ассистентов: обычные GET-страницы без вёрстки. От Google закрыты (дубли страниц для людей).
 const sendText = (res, body) => res.set({ 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=600', 'Access-Control-Allow-Origin': '*' }).type('text/plain; charset=utf-8').send(body);
@@ -620,7 +633,8 @@ router.get('/sitemap.xml', asyncHandler(async (req, res, next) => {
   } catch (error) {
     console.error('Master pages unavailable:', error.message);
   }
-  res.type('application/xml').send(sitemapXml([...(await publishedLandings()), ...services, ...catalog, ...companies, ...masters]));
+  const prices = require('../config/prices').PAGES.map(p => ({ path: '/fasebi/' + p.slug, languages: ['ka', 'ru', 'en'] }));
+  res.type('application/xml').send(sitemapXml([...(await publishedLandings()), ...services, ...catalog, ...companies, ...masters, ...prices]));
 }));
 
 // Персональная ссылка менеджера для заказчика. Ставим куку с токеном приглашения,

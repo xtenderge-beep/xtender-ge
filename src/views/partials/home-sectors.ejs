@@ -36,6 +36,7 @@
     <% if (sectors.companies.length) { %><a href="#home-companies"><i class="fa-solid fa-address-book" aria-hidden="true"></i><%= sectors.copy.companies %> <b><%= sectors.companies.length %></b></a><% } %>
     <a href="#home-people"><i class="fa-solid fa-people-carry-box" aria-hidden="true"></i><%= hc.people %><% if (sectors.people) { %> <b><%= sectors.people %></b><% } %></a>
   </div>
+  <% if (sectors.prices && sectors.prices.length) { %><p class="home-prices"><%= hc.prices %> <% sectors.prices.forEach(function (x, n) { %><%= n ? ' · ' : '' %><a href="<%= x.href %>"><%= x.name %></a><% }); %></p><% } %>
   <% if (sectors.companies.length) { %>
   <h2 id="home-companies" class="home-kind"><%= sectors.copy.companies %></h2>
   <p class="home-sectors-text"><%= sectors.copy.companiesText %></p>
