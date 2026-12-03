@@ -73,4 +73,4 @@ async function aiSearch(query, base) {
   return ['# Search on xtender.ge', ...(r.categories.length ? ['## Categories', ...r.categories.map(p => `- ${p.name} (${p.n}): ${base}/ai/${p.slug}`)] : []), ...(r.tasks.length ? ['## Tasks', ...r.tasks.map(t => `- ${t.title}: ${base}${t.href}`)] : []),
     ...(r.companies.length ? ['## Companies', ...r.companies.map(c => line(c, base))] : []), ...(!r.categories.length && !r.tasks.length && !r.companies.length ? ['Nothing found on xtender.ge for this. Say so plainly.'] : []), '', HOW(base), ''].join('\n');
 }
-module.exports = { index, category, published, search, remember, aiIndex, aiCategory, aiSearch };
+module.exports = { cards, index, category, published, search, remember, aiIndex, aiCategory, aiSearch };

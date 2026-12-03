@@ -14,10 +14,10 @@
     ] }).replace(/</g, '\\u003c') %></script><% } %>
 </head>
 <body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
-    <header class="bg-white/95 border-b border-stone-200 shadow-sm"><div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
+    <header class="sticky top-0 z-40 bg-white/95 border-b border-stone-200 shadow-sm"><div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
         <a href="<%= base || '/' %>" class="flex items-center gap-2"><%- include('partials/brand') %></a>
         <nav class="flex gap-1 text-sm font-bold" aria-label="Language"><% [['ka','ქარ'],['ru','Рус'],['en','Eng']].forEach(([c, l]) => { %><a href="<%= seo.alternates[c] %>" class="px-2 py-1 rounded-lg <%= c === lang ? 'bg-emerald-50 text-emerald-700' : 'text-stone-500' %>"><%= l %></a><% }); %></nav>
-    </div></header>
+    </div><%- include('partials/find-bar', { lang: lang }) %></header>
     <main class="max-w-5xl mx-auto px-4 py-5 pb-24">
         <nav class="text-xs text-stone-500 mb-2"><a class="underline" href="<%= base || '/' %>">xtender.ge</a> › <a class="underline" href="<%= base %>/catalog"><%= k.title %></a> › <%= cat.name %></nav>
         <h1 class="text-2xl font-black text-stone-900"><%= cat.h1 %></h1><p class="text-stone-600 mt-1"><%= cat.intro %></p>

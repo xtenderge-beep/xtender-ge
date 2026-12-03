@@ -23,7 +23,7 @@ const ICONS = {
     'address-book', 'arrow-down', 'arrow-left', 'arrow-right', 'bolt', 'briefcase', 'building-columns',
     'check', 'chevron-down', 'location-dot', 'people-carry-box', 'truck', 'truck-ramp-box', 'truck-pickup', 'language', 'circle-check', 'circle-info', 'clock', 'eye', 'gift',
     'headset', 'helmet-safety', 'key', 'list-check', 'lock', 'mobile-screen',
-    'paper-plane', 'paperclip', 'pen', 'phone', 'right-to-bracket', 'screwdriver-wrench', 'shield-halved',
+    'magnifying-glass', 'paper-plane', 'paperclip', 'pen', 'phone', 'right-to-bracket', 'screwdriver-wrench', 'shield-halved',
     'square-plus', 'star', 'tag', 'trash-can', 'triangle-exclamation',
     'truck', 'truck-pickup', 'xmark',
   ],

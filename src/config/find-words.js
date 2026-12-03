@@ -1,0 +1,32 @@
+// Слова поиска в шапке (services/find.service.js): как люди называют мастера — по-русски, по-грузински, по-английски и
+// грузинским словом латиницей (santeqniki). Ключ — раздел частных мастеров (config/khelosnebi.js). Слово сравнивается
+// по началу: «сант» находит «сантехник». Добавлять сюда, если в catalog_searches видно, что что-то не нашлось.
+module.exports = {
+  movers: ['грузчик', 'перевоз', 'переезд', 'грузоперевоз', 'газель', 'грузовик', 'мебель перевез', 'მტვირთავ', 'გადაზიდ', 'გადატან', 'გადაბარგ', 'ბარგ', 'mtvirtav', 'gadazid', 'gadatan', 'mover', 'moving', 'cargo', 'porter', 'loader', 'truck', 'van'],
+  junk: ['мусор', 'вывоз мусор', 'хлам', 'ნაგავ', 'ნარჩენ', 'nagav', 'narchen', 'junk', 'trash', 'garbage', 'rubbish', 'waste'],
+  assembly: ['сборк', 'собрать мебел', 'разобрать мебел', 'сборщик', 'აწყობ', 'დაშლ', 'awyob', 'atsyob', 'assembl'],
+  cleaning: ['уборк', 'клининг', 'убрать', 'помыть', 'мойка окон', 'დასუფთავ', 'დალაგ', 'dasuftav', 'dalageb', 'clean', 'housekeep'],
+  drycleaning: ['химчист', 'чистка ковр', 'чистка дивана', 'ქიმწმენდ', 'ხალიჩ', 'qimtsmend', 'ximwmend', 'carpet', 'upholster', 'dry clean'],
+  appliances: ['ремонт техник', 'стиральн', 'холодильн', 'посудомоечн', 'микроволн', 'духовк', 'бытов', 'ტექნიკ', 'სარეცხ', 'მაცივარ', 'teqnik', 'saretsx', 'macivar', 'appliance', 'washing machine', 'fridge', 'refrigerator', 'dishwasher', 'oven'],
+  furniture: ['мебель на заказ', 'кухн', 'шкаф', 'столяр', 'мебельщик', 'ავეჯ', 'სამზარეულ', 'კარად', 'დურგალ', 'avej', 'samzareulo', 'furniture', 'kitchen', 'wardrobe', 'carpenter', 'joiner'],
+  floors: ['пол', 'ламинат', 'паркет', 'циклёвк', 'циклевк', 'линолеум', 'იატაკ', 'ლამინატ', 'პარკეტ', 'iatak', 'laminat', 'parket', 'floor', 'parquet', 'laminate'],
+  handyman: ['мастер на час', 'муж на час', 'мастер', 'мелкий ремонт', 'повесить', 'ხელოსან', 'xelosan', 'khelosan', 'handyman', 'odd job'],
+  machinery: ['спецтехник', 'экскаватор', 'бобкэт', 'бобкат', 'самосвал', 'кран', 'манипулятор', 'автовышк', 'бетономешал', 'трактор', 'სპეცტექნიკ', 'ექსკავატორ', 'ბობკეტ', 'თვითმცლელ', 'ამწე', 'speciteqnik', 'ekskavator', 'bobcat', 'excavator', 'crane', 'dump truck', 'tipper'],
+  aircon: ['кондиционер', 'сплит', 'вентиляц', 'кондиц', 'კონდიციონერ', 'ვენტილაც', 'kondicioner', 'ventilac', 'air condition', 'aircon', 'hvac'],
+  drywall: ['гипсокартон', 'потол', 'натяжн', 'თაბაშირ', 'ჭერ', 'tabashir', 'cher', 'drywall', 'plasterboard', 'ceiling'],
+  welding: ['сварк', 'сварщик', 'металлоконстр', 'решётк', 'решетк', 'ворота', 'შედუღ', 'შემდუღ', 'ლითონ', 'shedug', 'shemdug', 'weld', 'metalwork', 'gate'],
+  locks: ['замок', 'замк', 'вскрыт', 'открыть двер', 'ключ', 'საკეტ', 'გაღებ', 'კარის გაღ', 'saket', 'lock', 'locksmith'],
+  tow: ['эвакуатор', 'эвакуац', 'ევაკუატორ', 'evakuator', 'tow', 'towing', 'recovery'],
+  demolition: ['демонтаж', 'снос', 'разбор стен', 'отбойн', 'დემონტაჟ', 'დანგრევ', 'demontaj', 'demolition', 'demolish'],
+  glass: ['стекл', 'стекольщ', 'зеркал', 'მინ', 'სარკ', 'minis', 'glass', 'glazier', 'mirror'],
+  electric: ['электрик', 'электрон', 'проводк', 'розетк', 'щиток', 'свет', 'ელექტრიკ', 'ელექტროობ', 'გაყვანილობ', 'eleqtrik', 'elektrik', 'electric', 'wiring', 'socket'],
+  plumbing: ['сантехник', 'сантех', 'труб', 'засор', 'канализац', 'кран', 'унитаз', 'бойлер', 'სანტექნიკ', 'მილ', 'კანალიზაც', 'santeqnik', 'santechnik', 'santexnik', 'plumb', 'pipe', 'drain', 'toilet', 'leak'],
+  heating: ['отоплен', 'котёл', 'котел', 'котл', 'газ', 'радиатор', 'тёплый пол', 'теплый пол', 'გათბობ', 'ქვაბ', 'გაზ', 'რადიატორ', 'gatbob', 'qvab', 'gaz', 'heating', 'boiler', 'radiator', 'gas'],
+  tiles: ['плитк', 'плиточник', 'кафел', 'керамогранит', 'კაფელ', 'მეტლახ', 'ფილ', 'kafel', 'metlax', 'tile', 'tiler'],
+  plaster: ['штукатур', 'покраск', 'маляр', 'обои', 'шпаклёвк', 'шпаклевк', 'шпатлев', 'ლესვ', 'შეღებ', 'შპალერ', 'შპაკლ', 'lesva', 'shegheb', 'shpaler', 'plaster', 'paint', 'wallpaper'],
+  builders: ['строител', 'бригад', 'стройк', 'кладк', 'бетон', 'фундамент', 'მშენებ', 'ბრიგად', 'მშენებლობ', 'mshenebel', 'brigad', 'builder', 'construction', 'mason', 'concrete'],
+  renovation: ['ремонт', 'ремонт под ключ', 'ремонт квартир', 'отделк', 'რემონტ', 'remont', 'renovat', 'refurbish'],
+  windows: ['окн', 'двер', 'металлопласт', 'пластиков', 'ფანჯარ', 'ფანჯრ', 'კარ', 'მეტალოპლასტ', 'fanjar', 'metaloplast', 'window', 'door'],
+  roofing: ['кровл', 'крыш', 'навес', 'кровельщ', 'სახურავ', 'ფარდულ', 'saxurav', 'roof', 'canopy'],
+  stairs: ['лестниц', 'კიბ', 'kibe', 'stair'],
+};

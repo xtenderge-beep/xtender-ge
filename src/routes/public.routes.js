@@ -583,6 +583,28 @@ router.post('/khelosani/:id/request', asyncHandler(async (req, res) => {
   if (!result) return res.status(404).json({ success: false });
   res.status(result.error ? 400 : 200).json(result.error ? { success: false, error: result.error } : { success: true });
 }));
+// Поиск в шапке (services/find.service.js): разделы и люди по мере ввода; номера — отдельно, кнопкой после кода.
+router.get('/find', asyncHandler(async (req, res, next) => {
+  if (req.params.locale) return next();
+  const lang = normalizeLang(req.query.lang), q = typeof req.query.q === 'string' ? req.query.q : '';
+  res.set('Cache-Control', 'no-store');
+  const result = await require('../services/find.service').find(q, lang);
+  if (req.query.log === '1') await catalogPages.remember(q, result.sections.length + result.people.length);
+  res.json(result);
+}));
+// «Дозвонились?» после звонка из поиска: только от того, кто открыл номера кодом (сессия каталога); одна отметка
+// на человека и мастера в сутки. Потом поднимает живые номера выше (khelosani_events).
+router.post('/find/outcome', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const phone = await require('../services/catalogSession.service').getPhone(req);
+  const ref = String(req.body?.ref || ''), ok = req.body?.ok === true;
+  if (!phone || !/^(?:k[a-f0-9]{10}|m\d{1,7}|c[a-z0-9-]{1,60})$/.test(ref)) return res.status(400).json({ success: false });
+  const id = ref[0] === 'k' ? ref.slice(1) : ref.slice(0, 16), who = phone.replace(/\D/g, '').slice(-9);
+  const db = require('../config/db');
+  const seen = await db.query("SELECT 1 AS x FROM khelosani_events WHERE master_id = $1 AND contact = $2 AND kind IN ('reached', 'noanswer') AND created_at > NOW() - INTERVAL '1 day' LIMIT 1", [id, who]);
+  if (!seen.rows.length) await db.query('INSERT INTO khelosani_events (master_id, kind, contact) VALUES ($1, $2, $3)', [id, ok ? 'reached' : 'noanswer', who]);
+  res.json({ success: true });
+}));
 // Страницы цен «Сколько стоит … в Тбилиси» (config/prices.js): цены по заявкам mushebi.ge и из объявлений мастеров.
 router.get('/fasebi/:slug', asyncHandler(async (req, res, next) => {
   const { PAGES, COPY } = require('../config/prices');

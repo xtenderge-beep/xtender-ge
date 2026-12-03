@@ -1,4 +1,4 @@
-<header class="bg-white/95 border-b border-stone-200 shadow-sm">
+<header class="sticky top-0 z-40 bg-white/95 border-b border-stone-200 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
         <a href="<%= lang === 'ka' ? '/' : '/' + lang %>" class="flex items-center gap-2"><%- include('brand') %></a>
         <nav class="flex gap-1 text-sm font-bold" aria-label="Language">
@@ -7,6 +7,7 @@
             <% }); %>
         </nav>
     </div>
+    <%- include('find-bar', { lang }) %>
 </header>
 <% if (crumbs) { %>
 <nav aria-label="breadcrumb" class="max-w-5xl mx-auto px-4 pt-4 text-xs text-stone-500 flex flex-wrap gap-1">

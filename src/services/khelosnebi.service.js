@@ -244,7 +244,31 @@ async function catStats(code, city = 'tbilisi') {
     ads: prices.length >= 5 ? { n: prices.length, low: at(0.25), high: at(0.75) } : null };
 }
 
+// Поиск в шапке (services/find.service.js): мастера разделов codes, лучшие сверху; lang — язык страницы, speaks — язык
+// общения, который человек назвал в запросе (подключённые с этим языком выше).
+async function findPeople(codes, lang, { city = 'tbilisi', speaks = null, limit = 12 } = {}) {
+  lang = LANGS.includes(lang) ? lang : 'ka';
+  const cats = codes.map(catBy.code).filter(Boolean);
+  if (!cats.length) return [];
+  // Отметки «Дозвонились?» из поиска за 90 дней: кто берёт трубку — выше, чей номер молчит — ниже.
+  const calls = new Map();
+  try {
+    for (const r of (await pool.query("SELECT master_id, SUM(CASE WHEN kind = 'reached' THEN 1 ELSE 0 END)::int AS yes, SUM(CASE WHEN kind = 'noanswer' THEN 1 ELSE 0 END)::int AS no FROM khelosani_events WHERE kind IN ('reached', 'noanswer') AND created_at > NOW() - INTERVAL '90 days' GROUP BY master_id")).rows) calls.set(r.master_id, r.yes * 30 - r.no * 20);
+  } catch (err) { console.error('khelosnebi calls:', err.message); }
+  const score = m => Math.max(...cats.map((c, i) => (m.cats.includes(c.code) ? rank(m, c) + (cats.length - i) * 2 : -1))) + (speaks && (m.languages || []).includes(speaks) ? 500 : 0) + (calls.get(m.id) || 0);
+  return (await all()).filter(m => m.city === city && cats.some(c => m.cats.includes(c.code)))
+    .map(m => ({ m, s: score(m) })).sort((a, b) => b.s - a.s).slice(0, limit)
+    .map(({ m }) => {
+      const cat = cats.find(c => m.cats.includes(c.code)), r = row(m, lang, cat);
+      return { ref: m.registered ? 'm' + m.masterId : 'k' + m.id, kind: m.registered ? 'xtender' : 'ad', name: r.name, what: r.what, from: r.from,
+        note: r.title.slice(0, 90), href: r.href, langs: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), wa: cat.ka };
+    });
+}
+// Число мастеров раздела в городе (для подсказок поиска).
+async function countIn(code, city = 'tbilisi') { return (await grid())[code + '|' + city] || 0; }
+const listHref = (code, lang, city = 'tbilisi') => { const c = catBy.code(code); return c ? localizedPath(lang, listPath(c, city)) : null; };
+
 // id исполнителей xtender, у которых есть карточка /khelosani/m<id> (для ссылки с их карточки на главной).
 async function registeredPages() { return new Set((await all()).filter(m => m.registered).map(m => m.masterId)); }
 
-module.exports = { catStats, registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
+module.exports = { findPeople, countIn, listHref, catStats, registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };

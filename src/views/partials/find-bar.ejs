@@ -1,0 +1,124 @@
+<%#
+  Поиск в шапке (владелец 2026-12-04): под логотипом строка «Кто нужен?»; пока человек печатает — разделы и люди
+  с кнопками «Позвонить» и WhatsApp (services/find.service.js, GET /find). Номер открывается кодом из SMS один раз за
+  визит (сессия каталога, как на карточках); WhatsApp — с готовым текстом по-грузински. «Вы звонили» хранится в этом
+  браузере (localStorage) и спрашивает «Дозвонились?» — ответ уходит в POST /find/outcome.
+  Параметр: lang.
+%>
+<% const F = {
+  ka: { ph: 'ვინ გჭირდებათ? სანტექნიკოსი, მტვირთავი…', call: 'დარეკვა', wa: 'WhatsApp', card: 'ბარათი', xt: 'xtender-ზე', firm: 'კომპანია', none: 'ვერ იპოვეთ? აღწერეთ დავალება — გავუგზავნით ყველას', ask: 'განაცხადის დატოვება', called: 'თქვენ დარეკეთ', reached: 'დაუკავშირდით?', yes: 'კი', no: 'არა', thanks: 'მადლობა', phone: 'თქვენი ნომერი', getCode: 'კოდის მიღება', code: 'კოდი SMS-დან', open: 'გახსნა', why: 'ნომრები იხსნება SMS კოდით ერთხელ — ასე ვიცავთ ხელოსნებს სპამისგან.', err: 'ვერ მოხერხდა, სცადეთ ისევ', all: 'ყველა', from: 'წყარო: განცხადება' },
+  ru: { ph: 'Кто нужен? сантехник, грузчики…', call: 'Позвонить', wa: 'WhatsApp', card: 'Карточка', xt: 'на xtender', firm: 'компания', none: 'Не нашли? Опишите задачу — отправим всем', ask: 'Оставить заявку', called: 'Вы звонили', reached: 'Дозвонились?', yes: 'Да', no: 'Нет', thanks: 'Спасибо', phone: 'Ваш номер', getCode: 'Получить код', code: 'Код из SMS', open: 'Открыть', why: 'Номера открываются кодом из SMS один раз — так мы защищаем мастеров от спама.', err: 'Не получилось, попробуйте ещё раз', all: 'все', from: 'из объявления' },
+  en: { ph: 'Who do you need? plumber, movers…', call: 'Call', wa: 'WhatsApp', card: 'Profile', xt: 'on xtender', firm: 'company', none: 'Not found? Describe the task — we will send it to everyone', ask: 'Post a request', called: 'You called', reached: 'Got through?', yes: 'Yes', no: 'No', thanks: 'Thanks', phone: 'Your number', getCode: 'Get code', code: 'SMS code', open: 'Open', why: 'Numbers open with an SMS code once — this protects tradespeople from spam.', err: 'Something went wrong, try again', all: 'all', from: 'from an ad' },
+}[lang] || {}; const home = lang === 'ka' ? '/' : '/' + lang; %>
+<div class="relative max-w-5xl mx-auto px-4 pb-2" data-find>
+    <form role="search" action="<%= lang === 'ka' ? '' : '/' + lang %>/catalog" method="get" class="flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 focus-within:border-emerald-600" onsubmit="return false">
+        <i class="fa-solid fa-magnifying-glass text-stone-400" aria-hidden="true"></i>
+        <input name="q" type="search" autocomplete="off" maxlength="80" placeholder="<%= F.ph %>" aria-label="<%= F.ph %>" class="w-full py-2.5 text-base outline-none bg-transparent" data-find-input>
+        <button type="button" data-find-recent hidden class="shrink-0 text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-900"></button>
+    </form>
+    <div data-find-panel hidden class="absolute left-2 right-2 top-full z-50 max-h-[75vh] overflow-y-auto rounded-2xl bg-white border border-stone-200 shadow-xl p-2 text-left"></div>
+    <div data-find-unlock hidden class="fixed inset-x-0 bottom-0 z-[60] bg-white border-t border-stone-300 shadow-2xl p-4 space-y-2 text-left">
+        <p class="text-sm text-stone-700"><%= F.why %></p>
+        <label class="block"><span class="font-bold text-sm"><%= F.phone %></span><input name="fphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
+        <button type="button" data-find-code class="px-4 py-2 rounded-xl border border-stone-300 font-bold text-sm"><%= F.getCode %></button>
+        <div data-find-crow hidden class="space-y-2"><label class="block"><span class="font-bold text-sm"><%= F.code %></span><input name="fcode" inputmode="numeric" autocomplete="one-time-code" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
+        <button type="button" data-find-verify class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm"><%= F.open %></button></div>
+        <p data-find-err class="text-sm text-red-700"></p>
+        <button type="button" data-find-close class="absolute top-2 right-3 text-2xl text-stone-400" aria-label="×">×</button>
+    </div>
+</div>
+<script>
+(function () {
+    var F = <%- JSON.stringify(F) %>, LANG = <%- JSON.stringify(lang) %>, HOME = <%- JSON.stringify(home) %>;
+    var root = document.querySelector('[data-find]'), input = root.querySelector('[data-find-input]'), panel = root.querySelector('[data-find-panel]');
+    var unlock = root.querySelector('[data-find-unlock]'); document.body.appendChild(unlock); var err = unlock.querySelector('[data-find-err]'), recentBtn = root.querySelector('[data-find-recent]');
+    var timer = null, logTimer = null, seq = 0, pending = null, last = null;
+    var esc = function (s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); }); }
+    function called() { try { return JSON.parse(localStorage.getItem('xt_called') || '[]'); } catch (e) { return []; } }
+    function saveCalled(list) { try { localStorage.setItem('xt_called', JSON.stringify(list.slice(0, 10))); } catch (e) {} showRecentBtn(); }
+    function showRecentBtn() { var open = called().filter(function (c) { return !c.done; }); recentBtn.hidden = !open.length; recentBtn.textContent = F.called + ' · ' + open.length; }
+    function recentHtml() {
+        var open = called().filter(function (c) { return !c.done; });
+        if (!open.length) return '';
+        return '<div class="p-2 mb-1 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xs font-bold text-amber-900 mb-1">' + esc(F.called) + '</div>' + open.map(function (c) {
+            return '<div class="flex items-center justify-between gap-2 py-1"><a class="font-semibold text-sm underline" href="' + esc(c.href) + '">' + esc(c.name) + '</a><span class="flex items-center gap-1 text-xs whitespace-nowrap">' + esc(F.reached) +
+                ' <button type="button" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-bold" data-out="' + esc(c.ref) + '" data-ok="1">' + esc(F.yes) + '</button><button type="button" class="px-2 py-1 rounded-lg border border-stone-300 font-bold" data-out="' + esc(c.ref) + '" data-ok="0">' + esc(F.no) + '</button></span></div>';
+        }).join('') + '</div>';
+    }
+    function person(p) {
+        var badge = p.kind === 'xtender' ? ' <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">' + esc(F.xt) + '</span>' : p.kind === 'company' ? ' <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800">' + esc(F.firm) + '</span>' : '';
+        var btns = p.ref ? '<div class="mt-2 grid grid-cols-2 gap-2"><button type="button" data-act="call" data-ref="' + esc(p.ref) + '" class="flex justify-center items-center gap-1.5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-phone" aria-hidden="true"></i>' + esc(F.call) + '</button>' +
+            '<button type="button" data-act="wa" data-ref="' + esc(p.ref) + '" class="flex justify-center items-center gap-1.5 py-2 rounded-xl border border-emerald-600 text-emerald-700 font-bold text-sm"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>' + esc(F.wa) + '</button></div>'
+            : '<a href="' + esc(p.href) + '" class="mt-2 block text-center py-2 rounded-xl border border-stone-300 font-bold text-sm">' + esc(F.card) + ' →</a>';
+        return '<li class="p-3 rounded-xl border border-stone-200"><a href="' + esc(p.href) + '" class="block"><div class="flex items-baseline justify-between gap-2"><span class="font-bold text-stone-900">' + esc(p.name) + badge + '</span>' + (p.from ? '<span class="text-sm font-bold text-emerald-700 whitespace-nowrap">' + esc(p.from) + '</span>' : '') + '</div>' +
+            '<div class="text-xs text-stone-500 mt-0.5">' + esc(p.what) + (p.langs && p.langs.length ? ' · ' + esc(p.langs.join(', ')) : '') + '</div>' + (p.note ? '<div class="text-sm text-stone-700 mt-1 line-clamp-2 break-words">' + esc(p.note) + '</div>' : '') + '</a>' + btns + '</li>';
+    }
+    function render(r) {
+        last = r;
+        var html = recentHtml();
+        if (r && r.sections.length) html += '<div class="flex flex-wrap gap-2 p-1">' + r.sections.map(function (s) { return '<a href="' + esc(s.href) + '" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-800">' + esc(s.name) + ' · ' + s.n + ' →</a>'; }).join('') + '</div>';
+        if (r && r.people.length) html += '<ul class="space-y-2 mt-1">' + r.people.map(person).join('') + '</ul>';
+        if (r && r.q.trim().length >= 3) html += '<a href="' + HOME + '#post-section" class="mt-2 block p-3 rounded-xl bg-stone-50 border border-stone-200 text-sm">' + esc(F.none) + ' <b class="text-emerald-700 whitespace-nowrap">' + esc(F.ask) + ' →</b></a>';
+        panel.innerHTML = html;
+        panel.hidden = !html;
+    }
+    function search() {
+        var q = input.value.trim(), my = ++seq;
+        if (q.length < 2) { render(null); return; }
+        fetch('/find?lang=' + LANG + '&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (r) { if (my === seq) render(r); }).catch(function () {});
+        clearTimeout(logTimer);
+        logTimer = setTimeout(function () { fetch('/find?log=1&lang=' + LANG + '&q=' + encodeURIComponent(q)).catch(function () {}); }, 2500);
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 180); });
+    input.addEventListener('focus', function () { if (input.value.trim().length >= 2) search(); else render(null); });
+    recentBtn.addEventListener('click', function () { render(last && input.value.trim().length >= 2 ? last : null); panel.hidden = false; panel.innerHTML = recentHtml() || panel.innerHTML; });
+    document.addEventListener('click', function (e) { if (!root.contains(e.target) && !unlock.contains(e.target)) panel.hidden = true; });
+
+    // Номер: частник (k…), подключённый к xtender (m…), компания (c…). Без кода — окно кода, потом то же действие.
+    function open(ref) {
+        var t = ref[0], id = ref.slice(1);
+        var req = t === 'm' ? post('/api/masters/' + id + '/reveal-phone', { action: 'show' }) : t === 'c' ? post('/company/' + id + '/contact', { channel: 'call' }) : post('/khelosani/' + id + '/contact');
+        return req.then(function (d) {
+            if (d.needsVerification) return { need: true };
+            if (!d.success) throw new Error('fail');
+            var digits = String(d.phone || '').replace(/\D/g, '').slice(-9);
+            return { digits: digits };
+        });
+    }
+    function act(ref, kind) {
+        var p = last && last.people.find(function (x) { return x.ref === ref; });
+        open(ref).then(function (r) {
+            if (r.need) { pending = function () { act(ref, kind); }; unlock.hidden = false; unlock.querySelector('[name=fphone]').focus(); return; }
+            unlock.hidden = true;
+            var list = called().filter(function (c) { return c.ref !== ref; });
+            list.unshift({ ref: ref, name: p ? p.name : ref, href: p ? p.href : HOME, ts: Date.now() });
+            saveCalled(list);
+            if (kind === 'wa') {
+                var text = 'გამარჯობა! თქვენი ნომერი ვიპოვე xtender.ge-ზე.' + (p && p.wa ? ' მჭირდება: ' + p.wa + '.' : '');
+                location.href = 'https://wa.me/995' + r.digits + '?text=' + encodeURIComponent(text);
+            } else location.href = 'tel:+995' + r.digits;
+        }).catch(function () { alert(F.err); });
+    }
+    panel.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-act]');
+        if (b) { e.preventDefault(); act(b.getAttribute('data-ref'), b.getAttribute('data-act')); return; }
+        var o = e.target.closest('[data-out]');
+        if (o) {
+            var ref = o.getAttribute('data-out');
+            post('/find/outcome', { ref: ref, ok: o.getAttribute('data-ok') === '1' }).catch(function () {});
+            saveCalled(called().map(function (c) { if (c.ref === ref) c.done = true; return c; }));
+            o.parentNode.textContent = F.thanks;
+        }
+    });
+    function phone(v) { var d = v.replace(/\D/g, ''); return d.length === 9 ? '+995' + d : d.length === 12 && d.indexOf('995') === 0 ? '+' + d : v; }
+    unlock.querySelector('[data-find-code]').addEventListener('click', function () {
+        post('/api/catalog/otp/send', { phone: phone(unlock.querySelector('[name=fphone]').value) }).then(function (d) { if (d.success) { unlock.querySelector('[data-find-crow]').hidden = false; unlock.querySelector('[name=fcode]').focus(); err.textContent = ''; } else err.textContent = d.message || F.err; }).catch(function () { err.textContent = F.err; });
+    });
+    unlock.querySelector('[data-find-verify]').addEventListener('click', function () {
+        post('/api/catalog/otp/verify', { phone: phone(unlock.querySelector('[name=fphone]').value), code: unlock.querySelector('[name=fcode]').value }).then(function (d) { if (!d.success) { err.textContent = d.message || F.err; return; } err.textContent = ''; unlock.hidden = true; if (pending) { var f = pending; pending = null; f(); } }).catch(function () { err.textContent = F.err; });
+    });
+    unlock.querySelector('[data-find-close]').addEventListener('click', function () { unlock.hidden = true; });
+    showRecentBtn();
+})();
+</script>
