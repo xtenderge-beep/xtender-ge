@@ -154,7 +154,10 @@
     <header class="home-header">
       <div class="home-header-inner">
         <a href="<%= homePrefix || '/' %>" class="home-brand" aria-label="Xtender"><%- include('partials/brand') %></a>
-        <% if (simple) { %>
+        <% if (v2) { %>
+        <%# Новая главная: поиск — большим блоком ниже; в шапке лупа ведёт к нему (как у Яндекс Исполнителей). %>
+        <button type="button" class="hv-head-search" onclick="window.xtFind && window.xtFind()" aria-label="<%= v2.k.nav.search %>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+        <% } else if (simple) { %>
         <button type="button" class="simple-how-link" onclick="openHowDialog()" aria-haspopup="dialog"><%= t('simple_how') %></button>
         <% } else { %>
         <nav class="home-desktop-nav" aria-label="<%= t('how_it_works_title') %>">
@@ -168,7 +171,7 @@
           <a class="home-provider-link" href="/master"><i class="fa-solid fa-briefcase" aria-hidden="true"></i><span><%= isRememberedProvider ? t('nav_my_cabinet') : t('home_providers_label') %></span><span class="home-provider-short" aria-hidden="true"><%= isRememberedProvider ? t('nav_my_cabinet') : t('master_login_nav') %></span></a>
         </div>
       </div>
-      <%- include('partials/find-bar', { lang }) %>
+      <% if (!v2) { %><%- include('partials/find-bar', { lang }) %><% } %>
     </header>
     <%- include('partials/lang-suggest', { alternates: seo.hreflang || seo.alternates, chooser: topic && topic.languageChooser }) %>
     <% if (typeof aiGuide !== 'undefined' && aiGuide) { %>

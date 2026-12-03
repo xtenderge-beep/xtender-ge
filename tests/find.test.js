@@ -26,3 +26,16 @@ test('переноска техники и мусор после ремонта 
   const paint = catScores('нужен маляр покрасить стены');
   assert.ok(!paint.movers && !paint.junk && paint.plaster);
 });
+
+// Подсказки задачами (config/find-tasks.js): выбранная фраза ведёт ровно в свой раздел на всех трёх языках.
+test('task phrases lead to their own section', async () => {
+  const assert = require('node:assert');
+  const { exactTask, suggest } = require('../src/services/find.service');
+  const { CATS } = require('../src/config/khelosnebi');
+  for (const t of require('../src/config/find-tasks')) {
+    assert.ok(CATS.some(c => c.code === t.code), t.ru);
+    for (const l of ['ru', 'ka', 'en']) assert.equal(exactTask(t[l]).code, t.code, l + ': ' + t[l]);
+  }
+  assert.deepEqual(suggest('теч', 'ru').map(x => x.text), ['Течёт кран']);
+  assert.ok(suggest('', 'ka').length >= 6, 'popular when empty');
+});

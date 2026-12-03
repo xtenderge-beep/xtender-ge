@@ -1,14 +1,24 @@
-<%# Верх новой главной (config/home-groups.js): заголовок, популярное, два пути. Кнопка популярного вписывает слово
-    в строку поиска шапки и сразу показывает людей с «Позвонить» (без JS — ссылка на раздел). Второй путь открывает
-    форму заявки ниже: по заявке сейчас подбираем только переезд, грузчиков и вывоз мусора. %>
+<%# Верх главной по образцу Яндекс Исполнителей (владелец 2026-12-04): баннер заявки на переезд (по заявке сейчас
+    подбираем только переезд, грузчиков и мусор), блок поиска — заголовок, большое поле (partials/find-bar big),
+    ряд значков популярного (вписывают слово в поле и сразу ищут), плитки частых задач с числом мастеров. %>
 <% const k = homeV2.k; %>
 <div class="hv-top">
+<a class="hv-banner" href="#post-section" data-hv-ask>
+  <span class="hv-banner-text"><b><%= k.banner[0] %></b><span><%= k.banner[1] %></span><em><%= k.banner[2] %></em></span>
+  <i class="fa-solid fa-truck-ramp-box" aria-hidden="true"></i>
+</a>
+<section class="hv-search" aria-labelledby="simple-seo-title">
   <h1 id="simple-seo-title"><%= k.h1 %></h1>
   <p class="hv-lead"><%= k.lead(homeV2.total) %></p>
-  <p class="hv-label"><%= k.popular %></p>
-  <ul class="hv-chips"><% homeV2.popular.forEach(function (c) { %><li><a href="<%= c.href %>" data-hv-find="<%= c.label %>"><%= c.label %></a></li><% }); %></ul>
-  <div class="hv-doors">
-    <a class="hv-door" href="#home-groups"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span><b><%= k.door1[0] %></b><span><%= k.door1[1] %></span></span></a>
-    <a class="hv-door hv-door--ask" href="#post-section" data-hv-ask><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span><b><%= k.door2[0] %></b><span><%= k.door2[1] %></span></span></a>
-  </div>
+  <%- include('find-bar', { lang, big: true }) %>
+  <ul class="hv-icons" aria-label="<%= k.popular %>">
+    <% homeV2.popular.forEach(function (c) { %><li><a href="<%= c.href %>" data-hv-find="<%= c.label %>"><span><i class="fa-solid <%= c.icon %>" aria-hidden="true"></i></span><%= c.label %></a></li><% }); %>
+  </ul>
+</section>
+<section class="hv-block" aria-labelledby="hv-tiles-title">
+  <h2 id="hv-tiles-title"><%= k.tilesTitle %></h2>
+  <ul class="hv-tiles">
+    <% homeV2.tiles.forEach(function (x) { %><li><a href="<%= x.href %>"><b><%= x.text %></b><% if (x.n) { %><span><%= k.masters(x.n) %></span><% } %><i class="fa-solid <%= x.icon %>" aria-hidden="true"></i></a></li><% }); %>
+  </ul>
+</section>
 </div>

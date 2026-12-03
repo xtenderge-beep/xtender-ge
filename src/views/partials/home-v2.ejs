@@ -3,7 +3,8 @@
     частые вопросы (те же, что в разметке FAQPage), страницы услуг и «добавьтесь». %>
 <% const k = homeV2.k; %>
 <section id="home-groups" class="hv-block scroll-mt-28" aria-labelledby="hv-groups-title">
-  <h2 id="hv-groups-title"><%= k.groupsTitle %></h2>
+  <h2 id="hv-groups-title"><%= k.catalog %></h2>
+  <p class="hv-about"><%= k.about %></p>
   <div class="hv-groups">
     <% homeV2.groups.forEach(function (g) { %>
     <details class="hv-group">
@@ -40,16 +41,6 @@
 </section>
 <% } %>
 
-<section class="hv-block" aria-labelledby="hv-how-title">
-  <h2 id="hv-how-title"><%= k.how %></h2>
-  <ol class="hv-steps"><% k.steps.forEach(function (s) { %><li><%= s %></li><% }); %></ol>
-</section>
-
-<section class="hv-block" aria-labelledby="hv-about-title">
-  <h2 id="hv-about-title"><%= k.aboutTitle %></h2>
-  <p class="hv-about"><%= k.about %></p>
-</section>
-
 <section id="faq" class="hv-block" aria-labelledby="hv-faq-title">
   <h2 id="hv-faq-title"><%= k.faq %></h2>
   <% faqItems.forEach(function (item) { %><details class="hv-faq"><summary><%= item.q %></summary><p><%= item.a %></p></details><% }); %>
@@ -77,16 +68,8 @@
     var o = window.openComposer;
     window.openComposer = function () { openAsk(); return o.apply(this, arguments); };
   });
-  var input = document.querySelector('[data-find-input]');
   document.querySelectorAll('[data-hv-find]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      if (!input) return;
-      e.preventDefault();
-      input.value = a.getAttribute('data-hv-find');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      input.focus();
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+    a.addEventListener('click', function (e) { if (!window.xtFind) return; e.preventDefault(); window.xtFind(a.getAttribute('data-hv-find')); });
   });
 })();
 </script>

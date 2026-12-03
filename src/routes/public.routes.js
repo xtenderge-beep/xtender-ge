@@ -300,7 +300,9 @@ async function renderHome(req, res, locale, page, options = {}) {
       // Сначала компании с карточкой на главной (лого, описание), потом подключённые мастера со своей страницей.
       const people = [...masters.filter(m => m.companyHref && confirmed.has(m.companyHref)), ...masters.filter(m => !m.isCompany && m.pageHref)].slice(0, 6).map(m => ({ id: m.id, name: m.display_name || m.name, what: [...new Set([m.service_type, ...(m.services || []).map(x => x.service_type)])].map(key => (cg.find(g => g.key === key) || {}).label).filter(Boolean).slice(0, 2).join(', '), href: m.pageHref || m.companyHref }));
       homeV2 = { k, groups, total: (total >= 100 ? Math.floor(total / 100) * 100 : total).toLocaleString('ru-RU'), people, peopleN: sectors.people, peopleHref: localizedPath(locale, '/khelosnebi'),
-        popular: HG.POPULAR.map(code => ({ label: k.chips[code], href: kh.listHref(code === 'van' ? 'movers' : code, locale) })),
+        popular: HG.POPULAR.map(code => ({ label: k.chips[code], icon: HG.POPULAR_ICONS[code], href: kh.listHref(code === 'van' ? 'movers' : code, locale) })),
+        tiles: await Promise.all(HG.TILES.map(async ([ru, icon]) => { const t = require('../config/find-tasks').find(x => x.ru === ru); const n = await kh.countIn(t.code);
+          return { text: t[locale] || t.ru, icon, n, href: kh.listHref(t.code, locale) }; })),
         prices: sectors.prices, joinHref: sectors.joinHref };
     } catch (err) { console.error('homeV2:', err.message); }
   }
