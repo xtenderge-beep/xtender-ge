@@ -10,7 +10,7 @@
   </div>
   <%# Задачи и виды работ (~45 ссылок) свёрнуты в одну строку под плитками (владелец 2026-12-02: «много текста, неудобно»):
       на телефоне это были две стены кнопок. Ссылки остаются в коде страницы — Google по ним ходит, раскрытие одним касанием. %>
-  <% if (sectors.tasks.length || sectors.catalogList.length) { %>
+  <% if (sectors.tasks.length) { %>
   <details class="home-more-services">
     <summary><%= sectors.copy.allServices %></summary>
   <% if (sectors.tasks.length) { %>
@@ -18,16 +18,23 @@
   <p class="home-sectors-text"><%= sectors.copy.tasksText %></p>
   <ul class="home-tasks"><% sectors.tasks.forEach(function (x) { %><li><a href="<%= x.href %>"><%= x.title %></a></li><% }); %></ul>
   <% } %>
-  <% if (sectors.catalogList.length) { const ck = sectors.catalogCopy; %>
-  <form class="cat-search" action="<%= sectors.catalogHref %>" method="get" role="search"><input name="q" type="search" maxlength="80" placeholder="<%= ck.search %>" aria-label="<%= ck.search %>"><button><%= ck.find %></button></form>
-  <ul class="home-tasks"><% sectors.catalogList.forEach(function (p) { %><li><a href="<%= p.href %>"><%= p.name %> · <%= p.n %></a></li><% }); %></ul>
-  <% } %>
   </details>
   <% } %>
+  <%# Каталог на виду (владелец 2026-12-04: «на главной не вижу ни компаний, ни категорий, ни мастеров»): поиск, плитки разделов
+      с числом исполнителей (частные мастера + компании), три входа. Все разделы — в коде страницы, на телефоне видно восемь. %>
+  <% const hc = sectors.home, ck = sectors.catalogCopy; %>
+  <h2 id="home-catalog" class="home-kind"><%= hc.title %></h2>
+  <form class="cat-search" action="<%= sectors.catalogHref %>" method="get" role="search"><input name="q" type="search" maxlength="80" placeholder="<%= ck.search %>" aria-label="<%= ck.search %>"><button><%= ck.find %></button></form>
+  <ul class="home-cats">
+    <% sectors.cats.forEach(function (c, n) { %><li<% if (n >= 8) { %> hidden data-cat-more<% } %>><a href="<%= c.href %>"><b><%= c.name %></b><span><%= c.n %></span></a></li><% }); %>
+  </ul>
+  <% if (sectors.cats.length > 8) { %><button type="button" class="home-more" data-cats-more><%= hc.allCats %> (<%= sectors.cats.length %>)</button>
+  <script>(function () { var b = document.querySelector('[data-cats-more]'); b.addEventListener('click', function () { document.querySelectorAll('[data-cat-more]').forEach(function (li) { li.hidden = false; }); b.hidden = true; }); })();</script><% } %>
   <p class="home-choose"><%= sectors.copy.choose %></p>
   <div class="home-jump">
+    <% if (sectors.masters) { %><a href="<%= sectors.mastersHref %>"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><%= hc.masters %> <b><%= sectors.masters %></b></a><% } %>
     <% if (sectors.companies.length) { %><a href="#home-companies"><i class="fa-solid fa-address-book" aria-hidden="true"></i><%= sectors.copy.companies %> <b><%= sectors.companies.length %></b></a><% } %>
-    <a href="#home-people"><i class="fa-solid fa-people-carry-box" aria-hidden="true"></i><%= sectors.copy.people %><% if (sectors.people) { %> <b><%= sectors.people %></b><% } %></a>
+    <a href="#home-people"><i class="fa-solid fa-people-carry-box" aria-hidden="true"></i><%= hc.people %><% if (sectors.people) { %> <b><%= sectors.people %></b><% } %></a>
   </div>
   <% if (sectors.companies.length) { %>
   <h2 id="home-companies" class="home-kind"><%= sectors.copy.companies %></h2>

@@ -622,7 +622,7 @@
                                           <span class="catalog-card-avatar" aria-hidden="true"><%= cardInitials %></span>
                                           <div class="flex-1 min-w-0">
                                               <div class="flex items-center gap-2 flex-wrap">
-                                                  <h3 class="font-extrabold text-stone-900 text-sm sm:text-base"><%= cardName %></h3>
+                                                  <h3 class="font-extrabold text-stone-900 text-sm sm:text-base"><% if (master.pageHref) { %><a href="<%= master.pageHref %>" class="underline decoration-stone-300 underline-offset-2 hover:decoration-emerald-600"><%= cardName %></a><% } else { %><%= cardName %><% } %></h3>
                                                   <% if (master.price_text) { %>
                                                     <span class="font-mono text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md whitespace-nowrap"><%= master.price_text %></span>
                                                   <% } %>

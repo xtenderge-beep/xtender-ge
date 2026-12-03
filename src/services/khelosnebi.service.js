@@ -12,6 +12,15 @@ const { localizedPath } = require('../config/seo');
 
 const LANGS = ['ka', 'ru', 'en'];
 const ID_RE = /^[a-f0-9]{10}$/;
+// Карточка исполнителя, подключённого к xtender: m<id из masters>.
+const CARD_RE = /^(?:[a-f0-9]{10}|m\d{1,7})$/;
+// Услуги xtender (master_services.service_type) → разделы мастеров. Компании со своей страницей (public_slug) — не здесь.
+const FROM_SERVICE = { van: 'movers', movers: 'movers', junk: 'junk', tow: 'tow', bucket_lift: 'machinery',
+  svc_0f371fff20fd: 'heating', svc_b71502cded72: 'heating', svc_3de90fdb369e: 'cleaning', svc_46a85ceac266: 'windows', svc_57ef6dcbb18e: 'plaster',
+  svc_832f3c04e658: 'demolition', svc_a5321928d441: 'roofing', svc_cab27219d964: 'renovation', svc_cce8104aabd0: 'electric',
+  svc_ce5bac031194: 'assembly', svc_ddf01aac1746: 'plumbing', svc_faf66a8924d6: 'tiles' };
+// Своё описание подключённого исполнителя от стольких знаков (или одобренный отзыв) — карточка в поиске.
+const OWN_TEXT = 80;
 // Своё содержание карточки: заголовки объявлений (до трёх), цена при услуге, опыт. От OWN — открыта поиску.
 const OWN = 4;
 
@@ -30,7 +39,7 @@ async function all() {
     for (const r of (await pool.query('SELECT phone FROM outreach_prospects WHERE phone IS NOT NULL')).rows) taken.add(String(r.phone).replace(/\D/g, '').slice(-9));
     for (const r of (await pool.query("SELECT master_id FROM khelosani_events WHERE kind = 'removed'")).rows) taken.add('id:' + r.master_id);
   } catch (_) { /* таблиц может не быть в тестовой базе */ }
-  cache = masters.filter(m => m && m.phone && !taken.has(m.phone) && !taken.has('id:' + m.id));
+  cache = [...await registered(), ...masters.filter(m => m && m.phone && !taken.has(m.phone) && !taken.has('id:' + m.id))];
   cacheAt = Date.now();
   return cache;
 }
@@ -67,9 +76,35 @@ async function importMasters(list, remove = []) {
 }
 const reset = () => { cache = null; };
 
+// Исполнители, подключённые к xtender (masters): описание и языки — их собственные, номер — через /api/masters/<id>/reveal-phone.
+async function registered() {
+  try {
+    const rows = (await pool.query(`SELECT m.id, m.name, m.display_name_override, m.phone, m.description, m.description_translations, m.spoken_languages, c.slug AS city
+      FROM masters m LEFT JOIN cities c ON c.id = m.city_id
+      WHERE m.is_active = true AND COALESCE(m.is_banned, false) = false AND COALESCE(m.is_technical, false) = false AND m.public_slug IS NULL`)).rows;
+    if (!rows.length) return [];
+    const services = new Map();
+    for (const r of (await pool.query('SELECT master_id, service_type FROM master_services')).rows) {
+      if (!services.has(r.master_id)) services.set(r.master_id, []);
+      services.get(r.master_id).push(r.service_type);
+    }
+    const reviews = new Map();
+    try { for (const r of (await pool.query("SELECT master_id, COUNT(*)::int AS n FROM master_reviews WHERE is_approved = true GROUP BY master_id")).rows) reviews.set(r.master_id, r.n); } catch (_) { /* нет таблицы в тесте */ }
+    const name = require('../config/providerName');
+    return rows.map(r => {
+      const cats = [...new Set((services.get(r.id) || []).map(code => FROM_SERVICE[code]).filter(Boolean))];
+      const json = v => (typeof v === 'string' ? (() => { try { return JSON.parse(v); } catch (_) { return {}; } })() : v || {});
+      return { id: 'm' + r.id, masterId: r.id, registered: true, name: name.resolve(r) || null, phone: String(r.phone || '').replace(/\D/g, '').slice(-9),
+        cats, city: CITIES[r.city] ? r.city : 'tbilisi', titles: [], years: null, responses: 0, reviews: reviews.get(r.id) || 0,
+        about: { src: String(r.description || '').trim(), ...json(r.description_translations) }, languages: Array.isArray(r.spoken_languages) ? r.spoken_languages : [] };
+    }).filter(m => m.cats.length);
+  } catch (err) { console.error('khelosnebi registered:', err.message); return []; }
+}
+const aboutIn = (m, lang) => { const t = m.about && (m.about[lang] || m.about.src) || ''; return String(t).replace(/\s+/g, ' ').trim(); };
+
 const catBy = { slug: s => CATS.find(c => c.slug === s), code: c => CATS.find(x => x.code === c) };
 const own = m => Math.min(m.titles.length, 3) + (m.titles.some(t => t.from) ? 1 : 0) + (m.years ? 1 : 0);
-const isIndexable = m => own(m) >= OWN;
+const isIndexable = m => (m.registered ? String(m.about && m.about.src || '').trim().length >= OWN_TEXT || m.reviews > 0 : own(m) >= OWN);
 const listPath = (cat, city) => '/khelosnebi/' + cat.slug + (city === 'tbilisi' ? '' : '/' + city);
 const cityIn = (city, lang) => lang === 'ka' ? CITIES[city].kaIn : lang === 'ru' ? CITIES[city].ruIn : CITIES[city].en;
 // Имя на языке страницы: грузинское — буквами страницы (გიორგი → Гиорги / Giorgi), латинское на русской — как есть.
@@ -83,11 +118,11 @@ function translit(name, lang) {
   const out = name.split('').map(ch => { const i = KA.indexOf(ch); return i < 0 ? ch : TO[lang][i]; }).join('');
   return out[0].toUpperCase() + out.slice(1);
 }
-const displayName = (m, lang) => (m.name ? translit(m.name, lang) : COPY[lang].unnamed);
+const displayName = (m, lang) => (m.name ? (m.registered ? m.name : translit(m.name, lang)) : COPY[lang].unnamed);
 // Заголовки объявлений этого раздела (у заголовка без раздела — любого).
 const titlesIn = (m, cat) => m.titles.filter(t => !cat || !t.cats || !t.cats.length || t.cats.includes(cat.code));
 // Порядок в списке: заголовки и цены именно этого раздела, имя, опыт, потом отзывчивость в группе Facebook.
-const rank = (m, cat) => { const t = titlesIn(m, cat); return Math.min(t.length, 3) * 10 + (t.some(x => x.from) ? 10 : 0) + (m.name ? 8 : 0) + (m.years ? 5 : 0) + Math.min(m.responses || 0, 4); };
+const rank = (m, cat) => { const t = titlesIn(m, cat); return (m.registered ? 1000 + (m.reviews || 0) * 10 + Math.min(aboutIn(m, 'src').length, 300) / 10 : 0) + Math.min(t.length, 3) * 10 + (t.some(x => x.from) ? 10 : 0) + (m.name ? 8 : 0) + (m.years ? 5 : 0) + Math.min(m.responses || 0, 4); };
 
 function row(m, lang, cat) {
   const k = COPY[lang];
@@ -96,7 +131,7 @@ function row(m, lang, cat) {
   return {
     id: m.id, name: displayName(m, lang), href: localizedPath(lang, '/khelosani/' + m.id),
     what: (cat ? [cat, ...cats.filter(c => c !== cat)] : cats).slice(0, 3).map(c => c[lang]).join(' · '),
-    title: (own[0] || {}).text || '', from: prices.length ? k.from(Math.min(...prices.map(p => p.from))) : '',
+    registered: Boolean(m.registered), title: m.registered ? aboutIn(m, lang).slice(0, 110) : (own[0] || {}).text || '', from: prices.length ? k.from(Math.min(...prices.map(p => p.from))) : '',
     years: m.years ? k.years(m.years) : '',
   };
 }
@@ -137,14 +172,15 @@ async function index(lang) {
 }
 
 async function card(id, lang) {
-  if (!ID_RE.test(String(id || ''))) return null;
+  if (!CARD_RE.test(String(id || ''))) return null;
   lang = LANGS.includes(lang) ? lang : 'ka';
   const m = (await all()).find(x => x.id === id);
   if (!m) return null;
   const k = COPY[lang], cats = m.cats.map(catBy.code).filter(Boolean), where = cityIn(m.city, lang), name = displayName(m, lang);
   const others = (await all()).filter(x => x.id !== m.id && x.city === m.city && x.cats.includes(cats[0].code)).sort((a, b) => rank(b, cats[0]) - rank(a, cats[0])).slice(0, 5);
   return {
-    lang, k, id: m.id, name, named: Boolean(m.name), cats: cats.map(c => ({ name: c[lang], href: localizedPath(lang, listPath(c, m.city)) })),
+    lang, k, id: m.id, name, named: Boolean(m.name), registered: Boolean(m.registered), masterId: m.masterId || null,
+    about: m.registered ? aboutIn(m, lang) : '', languages: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), cats: cats.map(c => ({ name: c[lang], href: localizedPath(lang, listPath(c, m.city)) })),
     city: CITIES[m.city][lang], summary: k.summary({ name, cats: cats.slice(0, 3).map(c => c[lang]).join(', '), city: where, years: m.years }),
     titles: m.titles.map(t => ({ text: t.text, from: t.from ? k.from(t.from) : '' })), years: m.years ? k.years(m.years) : '',
     phone: '+995 ' + m.phone.slice(0, 3) + ' ' + m.phone.slice(3, 5) + ' •• ••',
@@ -156,6 +192,7 @@ async function card(id, lang) {
 }
 
 
+const LANG_NAMES = { ka: 'ქართული', ru: 'Русский', en: 'English', hy: 'Հայերեն', az: 'Azərbaycan dili', tr: 'Türkçe', uk: 'Українська' };
 // Номер после кода из SMS: записываем, что клиент хотел связаться, и отдаём номер.
 async function contact(id, visitor = null) {
   const m = ID_RE.test(String(id || '')) && (await all()).find(x => x.id === id);
@@ -195,4 +232,7 @@ async function stats() {
     listPages: pages.length, listPagesBelowMin: Object.keys(counts).length - pages.length, byCategory: counts };
 }
 
-module.exports = { importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
+// id исполнителей xtender, у которых есть карточка /khelosani/m<id> (для ссылки с их карточки на главной).
+async function registeredPages() { return new Set((await all()).filter(m => m.registered).map(m => m.masterId)); }
+
+module.exports = { registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };

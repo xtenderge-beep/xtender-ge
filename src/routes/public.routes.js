@@ -237,6 +237,11 @@ async function renderHome(req, res, locale, page, options = {}) {
     const own = new Set((await require('../config/db').query('SELECT id FROM masters WHERE public_slug IS NOT NULL')).rows.map(r => r.id));
     masters.forEach(m => { m.isCompany = own.has(m.id); });
   } catch (err) { console.error('isCompany:', err.message); }
+  // Своя страница у подключённого исполнителя (services/khelosnebi.service.js): имя на карточке ведёт на неё.
+  try {
+    const pages = await require('../services/khelosnebi.service').registeredPages();
+    masters.forEach(m => { if (!m.isCompany && pages.has(m.id)) m.pageHref = localizedPath(locale, '/khelosani/m' + m.id); });
+  } catch (err) { console.error('master pages:', err.message); }
   // Разделы главной: только на самой главной (не на страницах задач, услуг и черновиков).
   let sectors = null;
   if (options.simple && !page && !servicePage && !options.draft) {
@@ -252,7 +257,19 @@ async function renderHome(req, res, locale, page, options = {}) {
     const tasks = require('../config/tasks-map').filter(x => open.has(x.page)).map(x => ({ title: x[locale], href: localizedPath(locale, '/s/' + x.page) }));
     let catalogList = [];
     try { catalogList = await require('../services/catalogPages.service').index(locale); } catch (err) { console.error('home catalog:', err.message); }
-    sectors = { copy, catalogList, catalogHref: localizedPath(locale, '/catalog'), catalogCopy: require('../config/catalog-pages-copy')[locale], tasks, companies, people: masters.filter(m => !m.isCompany).length, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
+    // Плитки разделов: частные мастера Тбилиси (вместе с подключёнными) и разделы компаний; одноимённые — один раз.
+    let cats = [], mastersTotal = 0;
+    try {
+      const kh = require('../services/khelosnebi.service');
+      cats = ((await kh.index(locale)).find(c => c.city === 'tbilisi') || { cats: [] }).cats;
+      mastersTotal = (await kh.stats()).masters;
+    } catch (err) { console.error('home masters:', err.message); }
+    const seen = new Set(cats.map(c => c.name.toLowerCase()));
+    cats = [...cats, ...catalogList.filter(p => !seen.has(p.name.toLowerCase())).map(p => ({ name: p.name, n: p.n, href: p.href }))].sort((a, b) => b.n - a.n);
+    const home = { ka: { title: 'ხელოსნები და კომპანიები კატეგორიებით', allCats: 'ყველა კატეგორია', masters: 'კერძო ხელოსნები', people: 'xtender-ზე დაკავშირებული' },
+      ru: { title: 'Мастера и компании по разделам', allCats: 'Все разделы', masters: 'Частные мастера', people: 'Подключены к xtender' },
+      en: { title: 'Tradespeople and companies by category', allCats: 'All categories', masters: 'Independent tradespeople', people: 'On xtender' } }[locale] || {};
+    sectors = { copy, catalogList, cats, home, masters: mastersTotal, mastersHref: localizedPath(locale, '/khelosnebi'), catalogHref: localizedPath(locale, '/catalog'), catalogCopy: require('../config/catalog-pages-copy')[locale], tasks, companies, people: masters.filter(m => !m.isCompany).length, joinHref: localizedPath(locale, '/join'), items: ['van', 'movers', 'junk'].map(key => {
       const slug = cityPages.find(item => item.indexable && item.category.slug === key)?.slug;
       return { icon: icons[key], title: copy.items[key][0], text: copy.items[key][1], count: masters.filter(m => servesKey(m, key)).length,
         href: slug ? localizedPath(locale, '/s/' + slug) : '#masters-section' };

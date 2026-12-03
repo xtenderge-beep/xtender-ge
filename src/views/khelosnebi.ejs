@@ -31,12 +31,13 @@
         <h1 class="text-2xl font-extrabold text-stone-900 leading-tight"><%= l.h1 %></h1>
         <p class="mt-2 text-sm text-stone-600 leading-snug"><%= l.intro %></p>
         <p class="mt-3 mb-4 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs leading-snug text-amber-900"><%= k.unconfirmed %></p>
+        <a href="<%= lang === 'ka' ? '/' : '/' + lang %>#post-section" class="mb-3 block rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-sm"><span class="text-stone-800"><%= k.ask %></span> <b class="text-emerald-700 whitespace-nowrap"><%= k.askBtn %> →</b></a>
         <ol class="space-y-2" data-list>
             <% l.rows.forEach((r, n) => { %>
             <li <%- n >= 40 ? 'hidden data-more' : '' %>>
                 <a href="<%= r.href %>" class="block px-4 py-3 rounded-2xl bg-white border border-stone-200 hover:border-emerald-500">
                     <div class="flex items-baseline justify-between gap-3">
-                        <span class="font-bold text-stone-900"><%= r.name %></span>
+                        <span class="font-bold text-stone-900"><%= r.name %><% if (r.registered) { %> <span class="align-middle text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800"><%= k.onXtender %></span><% } %></span>
                         <% if (r.from) { %><span class="text-sm font-bold text-emerald-700 whitespace-nowrap"><%= r.from %></span><% } %>
                     </div>
                     <div class="text-xs text-stone-500 mt-0.5"><%= r.what %><%= r.years ? ' · ' + r.years : '' %></div>

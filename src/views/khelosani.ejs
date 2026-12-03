@@ -19,11 +19,14 @@
     <% const k = m.k, lang = m.lang; %>
     <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: m.crumbs }) %>
     <main class="max-w-3xl mx-auto px-4 py-4 pb-24 md:pb-8">
-        <p class="mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs leading-snug text-amber-900"><%= k.unconfirmed %></p>
+        <% if (m.registered) { %><p class="mb-3 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs leading-snug text-emerald-900"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= k.verified %></p>
+        <% } else { %><p class="mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs leading-snug text-amber-900"><%= k.unconfirmed %></p><% } %>
         <section class="rounded-2xl bg-white border border-stone-200 p-5">
-            <h1 class="text-2xl font-extrabold text-stone-900"><%= m.name %></h1>
+            <h1 class="text-2xl font-extrabold text-stone-900"><%= m.name %><% if (m.registered) { %> <span class="align-middle text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"><%= k.onXtender %></span><% } %></h1>
             <p class="text-sm text-stone-600 mt-1"><% m.cats.forEach((c, n) => { %><%= n ? ' · ' : '' %><a class="underline decoration-stone-300" href="<%= c.href %>"><%= c.name %></a><% }); %> — <%= m.city %></p>
             <p class="mt-3 text-stone-800"><%= m.summary %></p>
+            <% if (m.about) { %><p class="mt-2 text-stone-700 whitespace-pre-line break-words"><%= m.about %></p><% } %>
+            <% if (m.languages.length) { %><p class="mt-2 text-sm text-stone-600"><%= k.langs %>: <%= m.languages.join(', ') %></p><% } %>
             <p class="mt-4 text-2xl font-extrabold tracking-wide" data-phone><%= m.phone %></p>
             <button type="button" data-contact class="mt-3 w-full flex justify-center items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.show %></button>
             <div id="unlock" hidden class="mt-3 space-y-2 rounded-xl border border-stone-200 p-3">
@@ -51,6 +54,8 @@
             <a href="<%= m.more.href %>" class="inline-block mt-2 text-sm underline"><%= m.more.name %> →</a>
         </section>
         <% } %>
+        <a href="<%= lang === 'ka' ? '/' : '/' + lang %>#post-section" class="mt-4 block rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm"><span class="text-stone-800"><%= k.ask %></span> <b class="text-emerald-700 whitespace-nowrap"><%= k.askBtn %> →</b></a>
+        <% if (!m.registered) { %>
         <details class="mt-6 rounded-2xl bg-white border border-stone-200 p-4" id="me">
             <summary class="font-bold text-sm cursor-pointer"><%= k.me %></summary>
             <form class="mt-3 space-y-2" data-me>
@@ -61,6 +66,7 @@
                 <p data-me-result class="text-sm"></p>
             </form>
         </details>
+        <% } %>
     </main>
     <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3">
         <button type="button" data-contact class="w-full flex justify-center items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.show %></button>
@@ -68,11 +74,12 @@
     <script>
     (function () {
         var ERR = <%- JSON.stringify(k.error) %>, DONE = <%- JSON.stringify(k.done) %>, box = document.getElementById('unlock'), out = box.querySelector('[data-cresult]'), then = null;
-        var base = location.pathname.replace(/\/$/, '');
+        var base = location.pathname.replace(/\/$/, ''), REG = <%- JSON.stringify(m.registered ? m.masterId : null) %>;
         function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
         function phone(v) { var d = v.replace(/\D/g, ''); return d.length === 9 ? '+995' + d : d.length === 12 && d.indexOf('995') === 0 ? '+' + d : v; }
         function reveal() {
-            post(base + '/contact', {}).then(function (d) {
+            post(REG ? '/api/masters/' + REG + '/reveal-phone' : base + '/contact', REG ? { action: 'show' } : {}).then(function (d) {
+                if (REG && d.success) { d.href = 'tel:' + d.phone; d.phone = d.phoneDisplay || d.phone; }
                 if (d.needsVerification) { then = reveal; box.hidden = false; box.scrollIntoView({ block: 'center' }); box.querySelector('[name=cphone]').focus(); return; }
                 if (!d.success) { box.hidden = false; out.textContent = ERR; return; }
                 box.hidden = true; document.querySelector('[data-phone]').textContent = d.phone; location.href = d.href;
@@ -85,8 +92,8 @@
         box.querySelector('[data-cverify]').addEventListener('click', function () {
             post('/api/catalog/otp/verify', { phone: phone(box.querySelector('[name=cphone]').value), code: box.querySelector('[name=ccode]').value }).then(function (d) { if (!d.success) { out.textContent = d.message || ERR; return; } out.textContent = ''; if (then) then(); }).catch(function () { out.textContent = ERR; });
         });
-        var form = document.querySelector('[data-me]'), res = form.querySelector('[data-me-result]');
-        form.addEventListener('submit', function (e) {
+        var form = document.querySelector('[data-me]'), res = form && form.querySelector('[data-me-result]');
+        if (form) form.addEventListener('submit', function (e) {
             e.preventDefault();
             var kind = e.submitter ? e.submitter.value : 'remove';
             post(base + '/request', { kind: kind, contact: form.contact.value, note: form.note.value }).then(function (d) { res.textContent = d.success ? DONE : ERR; }).catch(function () { res.textContent = ERR; });
