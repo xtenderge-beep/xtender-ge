@@ -521,6 +521,46 @@ router.get('/catalog/:slug', asyncHandler(async (req, res, next) => {
   const l = await catalogLocals(req, lang, '/catalog/' + cat.slug, { from: cat.slug, title: cat.h1, first: cat.rows.map(r => r.slug).filter(Boolean) });
   res.render('catalog-category', { ...l, q: '', cat, title: `${cat.h1} — ${l.k.n(cat.rows.length)} | xtender.ge`, metaDescription: cat.intro + ' ' + l.k.requestText, indexable: cat.indexable });
 }));
+// Частные мастера из открытых объявлений (демо 2026-12-04, services/khelosnebi.service.js): списки и карточки.
+const khelosnebi = require('../services/khelosnebi.service');
+router.get('/khelosnebi', asyncHandler(async (req, res, next) => {
+  const lang = normalizeLang(req.params.locale), cities = await khelosnebi.index(lang);
+  if (!cities.length) return next();
+  const seo = buildSeo(lang, '/khelosnebi'), k = require('../config/khelosnebi').COPY[lang];
+  res.render('khelosnebi', { lang, k, seo, cities, l: null, langHref: code => seo.alternates[code] });
+}));
+router.get('/khelosnebi/:cat/:city?', asyncHandler(async (req, res, next) => {
+  const lang = normalizeLang(req.params.locale);
+  if (req.params.city === 'tbilisi') return res.redirect(301, localizedPath(lang, '/khelosnebi/' + req.params.cat));
+  const l = await khelosnebi.list(req.params.cat, req.params.city, lang);
+  if (!l) return next();
+  const seo = buildSeo(lang, l.path);
+  res.render('khelosnebi', { lang, k: l.k, seo, cities: null, l, langHref: code => seo.alternates[code] });
+}));
+router.get('/khelosani/:id', asyncHandler(async (req, res, next) => {
+  const lang = normalizeLang(req.params.locale), m = await khelosnebi.card(req.params.id, lang);
+  if (!m) return next();
+  const seo = buildSeo(lang, '/khelosani/' + m.id);
+  res.render('khelosani', { m, seo, langHref: code => seo.alternates[code] });
+}));
+router.post('/khelosani/:id/contact', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const phone = await require('../services/catalogSession.service').getPhone(req);
+  if (!phone) return res.json({ success: false, needsVerification: true });
+  const redis = require('../config/redis'), key = `listing_contact_limit:${phone}`, count = await redis.incr(key);
+  if (count === 1) await redis.expire(key, 3600);
+  if (count > LISTING_CONTACTS_PER_HOUR) return res.status(429).json({ success: false });
+  const visitor = /^[a-f0-9]{32}$/.test(req.cookies?.xv || '') ? req.cookies.xv : null;
+  const result = await khelosnebi.contact(req.params.id, visitor);
+  if (!result) return res.status(404).json({ success: false });
+  res.json({ success: true, href: result.href, phone: result.phone });
+}));
+router.post('/khelosani/:id/request', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const result = await khelosnebi.request(req.params.id, req.body?.kind, { contact: req.body?.contact, note: req.body?.note });
+  if (!result) return res.status(404).json({ success: false });
+  res.status(result.error ? 400 : 200).json(result.error ? { success: false, error: result.error } : { success: true });
+}));
 // Текстовый слой для ИИ-ассистентов: обычные GET-страницы без вёрстки. От Google закрыты (дубли страниц для людей).
 const sendText = (res, body) => res.set({ 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=600', 'Access-Control-Allow-Origin': '*' }).type('text/plain; charset=utf-8').send(body);
 router.get('/ai', asyncHandler(async (req, res, next) => (req.params.locale ? next() : sendText(res, await catalogPages.aiIndex(getBaseUrl())))));
@@ -553,7 +593,13 @@ router.get('/sitemap.xml', asyncHandler(async (req, res, next) => {
   } catch (error) {
     console.error('Catalog pages unavailable:', error.message);
   }
-  res.type('application/xml').send(sitemapXml([...(await publishedLandings()), ...services, ...catalog, ...companies]));
+  let masters = [];
+  try {
+    masters = (await khelosnebi.published()).map(path => ({ path, languages: ['ka', 'ru', 'en'] }));
+  } catch (error) {
+    console.error('Master pages unavailable:', error.message);
+  }
+  res.type('application/xml').send(sitemapXml([...(await publishedLandings()), ...services, ...catalog, ...companies, ...masters]));
 }));
 
 // Персональная ссылка менеджера для заказчика. Ставим куку с токеном приглашения,

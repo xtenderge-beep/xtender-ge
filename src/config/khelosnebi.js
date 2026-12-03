@@ -1,0 +1,101 @@
+// Частные мастера (демо 2026-12-04, без выкладки): разделы, города, слова. Источник — объявления мастеров
+// (группа Facebook «რემონტი • ხელოსნები», services.ss.ge, madloba.info, masteron.ge), собирает scripts/build-khelosnebi.js.
+// from — названия разделов в источниках. Грузинский — вычитать владельцу.
+const CATS = [
+  { code: 'movers', slug: 'gadazidva', from: ['Грузовые перевозки', 'Разнорабочие, грузчики, вывоз мусора'],
+    ka: 'მტვირთავები და გადაზიდვა', ru: 'Грузчики и перевозки', en: 'Movers and cargo' },
+  { code: 'cleaning', slug: 'dasuftaveba', from: ['Уборка'], ka: 'დასუფთავება', ru: 'Уборка', en: 'Cleaning' },
+  { code: 'drycleaning', slug: 'qimtsmenda', from: ['Химчистка мебели и ковров'],
+    ka: 'ავეჯისა და ხალიჩების ქიმწმენდა', ru: 'Химчистка мебели и ковров', en: 'Furniture and carpet cleaning' },
+  { code: 'appliances', slug: 'teqnikis-shekeTeba', from: ['Ремонт бытовой техники', 'Бытовая техника'],
+    ka: 'საყოფაცხოვრებო ტექნიკის შეკეთება', ru: 'Ремонт бытовой техники', en: 'Appliance repair' },
+  { code: 'furniture', slug: 'avejis-damzadeba', from: ['Мебель на заказ', 'Мебель и кухни'],
+    ka: 'ავეჯის დამზადება', ru: 'Мебель на заказ', en: 'Custom furniture' },
+  { code: 'floors', slug: 'iatakebi', from: ['Полы'], ka: 'იატაკის დაგება', ru: 'Полы: укладка и циклёвка', en: 'Flooring' },
+  { code: 'handyman', slug: 'xelosani-gamodzaxebit', from: ['Мастер на час'], ka: 'ხელოსანი გამოძახებით', ru: 'Мастер на час', en: 'Handyman' },
+  { code: 'machinery', slug: 'speetsteqnika', from: ['Спецтехника (экскаватор, бобкэт, бетономешалка)', 'Самосвалы', 'Автовышки', 'Манипуляторы и краны'],
+    ka: 'სპეცტექნიკა', ru: 'Спецтехника', en: 'Heavy machinery' },
+  { code: 'aircon', slug: 'kondicionerebi', from: ['Кондиционеры и вентиляция', 'Вентиляция'],
+    ka: 'კონდიციონერები და ვენტილაცია', ru: 'Кондиционеры и вентиляция', en: 'Air conditioning' },
+  { code: 'drywall', slug: 'tabashiri', from: ['Гипсокартон и потолки'], ka: 'თაბაშირმუყაო და ჭერი', ru: 'Гипсокартон и потолки', en: 'Drywall and ceilings' },
+  { code: 'welding', slug: 'shedugeba', from: ['Сварка и металлоконструкции', 'Сварка и металл'],
+    ka: 'შედუღება და ლითონის კონსტრუქციები', ru: 'Сварка и металлоконструкции', en: 'Welding and metalwork' },
+  { code: 'locks', slug: 'saketebi', from: ['Замки и вскрытие дверей'], ka: 'საკეტები და კარის გაღება', ru: 'Замки и вскрытие дверей', en: 'Locks and door opening' },
+  { code: 'tow', slug: 'evakuatori', from: ['Эвакуаторы'], ka: 'ევაკუატორი', ru: 'Эвакуаторы', en: 'Tow trucks' },
+  { code: 'demolition', slug: 'demontaji', from: ['Демонтаж'], ka: 'დემონტაჟი', ru: 'Демонтаж', en: 'Demolition' },
+  { code: 'glass', slug: 'minis-xelosani', from: ['Стекольщики'], ka: 'მინის ხელოსნები', ru: 'Стекольщики', en: 'Glaziers' },
+  { code: 'electric', slug: 'eleqtrikosi', from: ['Электрики', 'Электрика'], ka: 'ელექტრიკოსები', ru: 'Электрики', en: 'Electricians' },
+  { code: 'plumbing', slug: 'santeqnikosi', from: ['Сантехника и протечки'], ka: 'სანტექნიკოსები', ru: 'Сантехники', en: 'Plumbers' },
+  { code: 'heating', slug: 'gatboba-gazi', from: ['Отопление и котлы', 'Газ, колонки, водонагреватели'],
+    ka: 'გათბობა, ქვაბები და გაზი', ru: 'Отопление, котлы и газ', en: 'Heating, boilers and gas' },
+  { code: 'tiles', slug: 'kafeli', from: ['Плитка и камень'], ka: 'კაფელ-მეტლახის დაგება', ru: 'Плиточники', en: 'Tilers' },
+  { code: 'plaster', slug: 'lesva-shegebva', from: ['Штукатурка, шпаклёвка, покраска, обои'],
+    ka: 'ლესვა, შეღებვა, შპალერი', ru: 'Штукатурка, покраска, обои', en: 'Plastering, painting, wallpaper' },
+  { code: 'builders', slug: 'msheneblebi', from: ['Стройка, кладка, монолит, бригады'], ka: 'მშენებლები და ბრიგადები', ru: 'Стройка и бригады', en: 'Builders and crews' },
+  { code: 'renovation', slug: 'remonti', from: ['Ремонт под ключ'], ka: 'რემონტი გასაღებით', ru: 'Ремонт под ключ', en: 'Turnkey renovation' },
+  { code: 'windows', slug: 'kar-fanjara-xelosani', from: ['Окна и двери'], ka: 'კარ-ფანჯრის ხელოსნები', ru: 'Окна и двери', en: 'Windows and doors' },
+  { code: 'roofing', slug: 'saxuravi', from: ['Кровля, навесы, водостоки'], ka: 'სახურავი და ფარდული', ru: 'Кровля и навесы', en: 'Roofing and canopies' },
+  { code: 'stairs', slug: 'kibeebi', from: ['Лестницы'], ka: 'კიბეები', ru: 'Лестницы', en: 'Stairs' },
+];
+CATS.forEach(c => { c.slug = c.slug.toLowerCase(); });
+
+// Город: в адресе — латиницей; на странице — «в Тбилиси». Тбилиси — без города в адресе.
+const CITIES = {
+  tbilisi: { from: 'Тбилиси', ka: 'თბილისი', kaIn: 'თბილისში', ru: 'Тбилиси', ruIn: 'в Тбилиси', en: 'Tbilisi' },
+  batumi: { from: 'Батуми', ka: 'ბათუმი', kaIn: 'ბათუმში', ru: 'Батуми', ruIn: 'в Батуми', en: 'Batumi' },
+  kutaisi: { from: 'Кутаиси', ka: 'ქუთაისი', kaIn: 'ქუთაისში', ru: 'Кутаиси', ruIn: 'в Кутаиси', en: 'Kutaisi' },
+  rustavi: { from: 'Рустави', ka: 'რუსთავი', kaIn: 'რუსთავში', ru: 'Рустави', ruIn: 'в Рустави', en: 'Rustavi' },
+};
+
+// Список категории × город открыт поиску с MIN мастеров (правило 02.12: 3+ исполнителей).
+const MIN = 3;
+
+const COPY = {
+  ka: {
+    home: 'მთავარი', masters: 'ხელოსნები', master: 'ხელოსანი',
+    h1: (cat, city) => `${cat} ${city}`, n: n => `${n} ხელოსანი`,
+    intro: (cat, city, n) => `${n} კერძო ხელოსანი — ${cat.toLowerCase()} ${city}. მონაცემები მათი ღია განცხადებებიდან; ნომერი იხსნება SMS-კოდის შემდეგ.`,
+    summary: ({ name, cats, city, years }) => `${name} — ${cats.toLowerCase()} ${city}.${years ? ` გამოცდილება: ${years} წელი.` : ''}`,
+    works: 'რას აკეთებს', fromAd: 'განცხადებიდან', prices: 'ფასები, რომლებიც განცხადებაში ჰქონდა', areas: 'უბნები',
+    unconfirmed: 'მონაცემები ხელოსნის ღია განცხადებიდან. პროფილი არ არის დადასტურებული — ფასი და პირობები დააზუსტეთ ზარისას.',
+    show: 'ნომრის ნახვა', call: 'დარეკვა', why: 'ნომერი იხსნება SMS-კოდით: ასე ნომრებს ბოტები ვერ აგროვებენ.',
+    phone: 'თქვენი ნომერი', getCode: 'კოდის მიღება', code: 'კოდი SMS-დან', open: 'ნომრის გახსნა', error: 'ვერ მოხერხდა. სცადეთ თავიდან.',
+    me: 'ეს მე ვარ — წაშლა ან შესწორება', meText: 'დაგვიტოვეთ ნომერი, რომელიც ამ გვერდზეა — გადავამოწმებთ და წავშლით ან შევასწორებთ.',
+    remove: 'წაშლა', fix: 'შესწორება', note: 'რა შევასწოროთ', send: 'გაგზავნა', done: 'მივიღეთ. გადავამოწმებთ და გავასწორებთ.',
+    others: 'სხვა ხელოსნები', more: 'ყველა', unnamed: 'ხელოსანი', years: y => `${y} წლის გამოცდილება`, from: v => `${v} ₾-დან`,
+    seoTitle: (cat, city, n) => `${cat} ${city} — ${n} ხელოსანი, ნომრები | xtender.ge`,
+    cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} ${city} | xtender.ge`,
+  },
+  ru: {
+    home: 'Главная', masters: 'Мастера', master: 'Мастер',
+    h1: (cat, city) => `${cat} ${city}`, n: n => `мастеров: ${n}`,
+    intro: (cat, city, n) => `Частные мастера (${n}) — ${cat.toLowerCase()} ${city}. Данные из их открытых объявлений; номер открывается после кода из SMS.`,
+    summary: ({ name, cats, city, years }) => `${name} — ${cats.toLowerCase()} ${city}.${years ? ` Опыт: ${years} лет.` : ''}`,
+    works: 'Что делает', fromAd: 'из объявления', prices: 'Цены, которые он называл в объявлении', areas: 'Районы',
+    unconfirmed: 'Данные из открытого объявления мастера. Профиль не подтверждён — цену и условия уточните при звонке.',
+    show: 'Показать номер', call: 'Позвонить', why: 'Номер открывается по коду из SMS — так его не соберут боты.',
+    phone: 'Ваш номер', getCode: 'Получить код', code: 'Код из SMS', open: 'Открыть номер', error: 'Не получилось. Попробуйте ещё раз.',
+    me: 'Это я — удалить или исправить', meText: 'Оставьте номер, указанный на этой странице: проверим и удалим или исправим.',
+    remove: 'Удалить', fix: 'Исправить', note: 'Что исправить', send: 'Отправить', done: 'Получили. Проверим и исправим.',
+    others: 'Другие мастера', more: 'Все', unnamed: 'Мастер', years: y => `опыт ${y} лет`, from: v => `от ${v} ₾`,
+    seoTitle: (cat, city, n) => `${cat} ${city} — частные мастера (${n}), телефоны | xtender.ge`,
+    cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} ${city} | xtender.ge`,
+  },
+  en: {
+    home: 'Home', masters: 'Tradespeople', master: 'Tradesperson',
+    h1: (cat, city) => `${cat} in ${city}`, n: n => `${n} tradespeople`,
+    intro: (cat, city, n) => `${n} independent tradespeople — ${cat.toLowerCase()} in ${city}. Details from their public ads; the number opens after an SMS code.`,
+    summary: ({ name, cats, city, years }) => `${name} — ${cats.toLowerCase()} in ${city}.${years ? ` ${years} years of experience.` : ''}`,
+    works: 'What they do', fromAd: 'from the ad', prices: 'Prices quoted in the ad', areas: 'Districts',
+    unconfirmed: 'Details from the tradesperson’s public ad. Profile not confirmed — check price and terms when you call.',
+    show: 'Show number', call: 'Call', why: 'The number opens with an SMS code so bots cannot harvest it.',
+    phone: 'Your number', getCode: 'Get code', code: 'Code from SMS', open: 'Open number', error: 'Something went wrong. Try again.',
+    me: 'This is me — remove or correct', meText: 'Leave the number shown on this page: we will check and remove or correct it.',
+    remove: 'Remove', fix: 'Correct', note: 'What to correct', send: 'Send', done: 'Received. We will check and fix it.',
+    others: 'Other tradespeople', more: 'All', unnamed: 'Tradesperson', years: y => `${y} years of experience`, from: v => `from ${v} ₾`,
+    seoTitle: (cat, city, n) => `${cat} in ${city} — ${n} tradespeople, phone numbers | xtender.ge`,
+    cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} in ${city} | xtender.ge`,
+  },
+};
+
+module.exports = { CATS, CITIES, MIN, COPY };

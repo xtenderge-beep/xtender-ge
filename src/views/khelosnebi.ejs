@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>" class="h-full bg-stone-50">
+<head>
+    <% const title = l ? l.title : k.masters + ' | xtender.ge'; const indexable = l ? l.indexable : true; %>
+    <%- include('partials/head', { title, metaDescription: l ? l.intro : k.masters, noindex: !indexable }) %>
+    <% if (indexable) { const origin = seo.canonical.split('/').slice(0, 3).join('/'); %>
+    <link rel="canonical" href="<%= seo.canonical %>">
+    <% Object.entries(seo.alternates).forEach(([code, href]) => { %><link rel="alternate" hreflang="<%= code %>" href="<%= href %>">
+    <% }); %><link rel="alternate" hreflang="x-default" href="<%= seo.xDefault %>">
+    <% if (l) { %><script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'BreadcrumbList', itemListElement: l.crumbs.map((b, n) => ({ '@type': 'ListItem', position: n + 1, name: b.name, ...(b.href ? { item: origin + b.href } : {}) })) },
+      { '@type': 'ItemList', name: l.h1, numberOfItems: l.n, itemListElement: l.rows.slice(0, 30).map((r, n) => ({ '@type': 'ListItem', position: n + 1, url: origin + r.href, name: r.name })) },
+    ] }).replace(/</g, '\\u003c') %></script><% } %>
+    <% } %>
+</head>
+<%# Частные мастера (services/khelosnebi.service.js): указатель разделов и список «раздел × город». Номеров на странице нет. %>
+<body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
+    <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: l ? l.crumbs : null }) %>
+    <main class="max-w-5xl mx-auto px-4 py-5 pb-16">
+    <% if (!l) { %>
+        <h1 class="text-2xl font-extrabold text-stone-900 mb-4"><%= k.masters %></h1>
+        <% cities.forEach(c => { %>
+        <section class="mb-6">
+            <h2 class="text-lg font-bold mb-2"><%= c.name %></h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                <% c.cats.forEach(x => { %><li><a href="<%= x.href %>" class="flex justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-stone-200 hover:border-emerald-500"><span class="font-semibold"><%= x.name %></span><span class="text-stone-500 text-sm"><%= x.n %></span></a></li><% }); %>
+            </ul>
+        </section>
+        <% }); %>
+    <% } else { %>
+        <h1 class="text-2xl font-extrabold text-stone-900 leading-tight"><%= l.h1 %></h1>
+        <p class="mt-2 text-sm text-stone-600 leading-snug"><%= l.intro %></p>
+        <p class="mt-3 mb-4 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs leading-snug text-amber-900"><%= k.unconfirmed %></p>
+        <ol class="space-y-2" data-list>
+            <% l.rows.forEach((r, n) => { %>
+            <li <%- n >= 40 ? 'hidden data-more' : '' %>>
+                <a href="<%= r.href %>" class="block px-4 py-3 rounded-2xl bg-white border border-stone-200 hover:border-emerald-500">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <span class="font-bold text-stone-900"><%= r.name %></span>
+                        <% if (r.from) { %><span class="text-sm font-bold text-emerald-700 whitespace-nowrap"><%= r.from %></span><% } %>
+                    </div>
+                    <div class="text-xs text-stone-500 mt-0.5"><%= r.what %><%= r.years ? ' · ' + r.years : '' %></div>
+                    <% if (r.title) { %><div class="text-sm text-stone-700 mt-1 line-clamp-2 break-words"><%= r.title %></div><% } %>
+                </a>
+            </li>
+            <% }); %>
+        </ol>
+        <% if (l.rows.length > 40) { %><button type="button" data-show-more class="mt-3 w-full px-4 py-3 rounded-xl border border-stone-300 font-bold text-sm"><%= k.more %> (<%= l.rows.length %>)</button>
+        <script>document.querySelector('[data-show-more]').addEventListener('click', function (e) { document.querySelectorAll('[data-more]').forEach(function (li) { li.hidden = false; }); e.target.remove(); });</script><% } %>
+        <% if (l.cities.length) { %><p class="mt-6 text-sm"><% l.cities.forEach((c, n) => { %><%= n ? ' · ' : '' %><a class="underline" href="<%= c.href %>"><%= l.cat.name %> — <%= c.name %></a><% }); %></p><% } %>
+        <% if (l.related.length) { %>
+        <section class="mt-6">
+            <h2 class="text-base font-bold mb-2"><%= k.others %></h2>
+            <div class="flex flex-wrap gap-2"><% l.related.forEach(x => { %><a href="<%= x.href %>" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-sm hover:border-emerald-500"><%= x.name %> <span class="text-stone-400"><%= x.n %></span></a><% }); %></div>
+        </section>
+        <% } %>
+    <% } %>
+    </main>
+</body>
+</html>

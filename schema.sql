@@ -1194,6 +1194,19 @@ CREATE TABLE IF NOT EXISTS listing_requests (
 -- «пустой звезды»: что делали, совпала ли цена с названной, приехали ли вовремя. Публикуется после модератора.
 ALTER TABLE listing_clicks ADD COLUMN IF NOT EXISTS visitor VARCHAR(32);
 
+-- Частные мастера из открытых объявлений (services/khelosnebi.service.js): клиент открыл номер после кода из SMS
+-- (contact), мастер просит удалить или исправить карточку (remove / fix), модератор убрал карточку (removed).
+CREATE TABLE IF NOT EXISTS khelosani_events (
+    id SERIAL PRIMARY KEY,
+    master_id VARCHAR(16) NOT NULL,
+    kind VARCHAR(10) NOT NULL,
+    contact VARCHAR(40),
+    note VARCHAR(500),
+    visitor VARCHAR(32),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_khelosani_events_master ON khelosani_events(master_id, created_at);
+
 -- Multiple provider services and immutable dispatch context.
 ALTER TABLE master_services ADD COLUMN IF NOT EXISTS requires_own_transport BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS requirements JSONB NOT NULL DEFAULT '{}';
@@ -1217,3 +1230,4 @@ ALTER TABLE dispatch_deliveries ADD COLUMN IF NOT EXISTS matched_categories JSON
 ALTER TABLE dispatch_deliveries ADD COLUMN IF NOT EXISTS service_snapshot JSONB NOT NULL DEFAULT '[]';
 ALTER TABLE dispatch_runs ADD COLUMN IF NOT EXISTS retry_of INTEGER;
 ALTER TABLE dispatch_deliveries ADD COLUMN IF NOT EXISTS retry_run_id INTEGER;
+
