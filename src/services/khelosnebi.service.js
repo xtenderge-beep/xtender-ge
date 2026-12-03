@@ -1,10 +1,10 @@
-// Частные мастера из открытых объявлений (демо 2026-12-04, на сайт — только после «да» владельца).
+// Частные мастера из открытых объявлений (владелец дал «да» на выкладку 2026-12-04).
 // Списки «раздел × город» /khelosnebi/<раздел>[/<город>] — главный вход из поиска: открыты от MIN мастеров.
 // Карточка /khelosani/<id>: имя без фамилии, разделы, город, заголовки и цены из его объявления, опыт; номер скрыт и
 // открывается клиенту после кода из SMS (как у компаний), каждое открытие записывается; пометка «не подтверждено» и
 // «это я — удалить / исправить». Карточка открыта поиску, только если в ней достаточно своего (OWN).
-// Данные о людях в открытом репозитории не лежат: файл задаёт KHELOSNEBI_FILE (собирает scripts/build-khelosnebi.js).
-// Нет файла — разделов нет, маршруты отдают 404.
+// Данные о людях в открытом репозитории не лежат: сборку (scripts/build-khelosnebi.js) загружают в таблицу
+// khelosani_masters через /api/outreach/khelosnebi. Пусто — разделов нет, маршруты отдают 404.
 const fs = require('fs');
 const pool = require('../config/db');
 const { CATS, CITIES, MIN, COPY } = require('../config/khelosnebi');
@@ -18,9 +18,11 @@ const OWN = 4;
 let cache = null, cacheAt = 0;
 async function all() {
   if (cache && Date.now() - cacheAt < 10 * 60 * 1000) return cache;
-  const file = process.env.KHELOSNEBI_FILE;
   let masters = [];
-  if (file && fs.existsSync(file)) masters = JSON.parse(fs.readFileSync(file, 'utf8')).masters || [];
+  // На сайте — таблица khelosani_masters (загрузка через /api/outreach/khelosnebi); KHELOSNEBI_FILE — для показа на компьютере.
+  try { masters = (await pool.query('SELECT data FROM khelosani_masters WHERE removed_at IS NULL')).rows.map(r => (typeof r.data === 'string' ? JSON.parse(r.data) : r.data)); } catch (_) { masters = []; }
+  const file = process.env.KHELOSNEBI_FILE;
+  if (!masters.length && file && fs.existsSync(file)) masters = JSON.parse(fs.readFileSync(file, 'utf8')).masters || [];
   // Номер уже у исполнителя xtender или в карточке компании — не дублируем (проверка на живой базе, не только при сборке).
   const taken = new Set();
   try {
@@ -28,9 +30,36 @@ async function all() {
     for (const r of (await pool.query('SELECT phone FROM outreach_prospects WHERE phone IS NOT NULL')).rows) taken.add(String(r.phone).replace(/\D/g, '').slice(-9));
     for (const r of (await pool.query("SELECT master_id FROM khelosani_events WHERE kind = 'removed'")).rows) taken.add('id:' + r.master_id);
   } catch (_) { /* таблиц может не быть в тестовой базе */ }
-  cache = masters.filter(m => m.phone && !taken.has(m.phone) && !taken.has('id:' + m.id));
+  cache = masters.filter(m => m && m.phone && !taken.has(m.phone) && !taken.has('id:' + m.id));
   cacheAt = Date.now();
   return cache;
+}
+
+// Загрузка сборки (scripts/build-khelosnebi.js) частями: проверяем поля, пишем или обновляем по id.
+const CAT_CODES = new Set(CATS.map(c => c.code));
+function cleanMaster(m) {
+  if (!m || !ID_RE.test(String(m.id || '')) || !/^5\d{8}$/.test(String(m.phone || '')) || !CITIES[m.city]) return null;
+  const cats = (Array.isArray(m.cats) ? m.cats : []).filter(c => CAT_CODES.has(c));
+  if (!cats.length) return null;
+  const str = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const titles = (Array.isArray(m.titles) ? m.titles : []).slice(0, 6).map(t => ({ text: str(t && t.text, 80), cats: (Array.isArray(t && t.cats) ? t.cats : []).filter(c => CAT_CODES.has(c)),
+    ...(t && Number.isInteger(t.from) && t.from >= 5 && t.from < 1000000 ? { from: t.from } : {}) })).filter(t => t.text);
+  const name = m.name && /^[ა-ჺA-Za-zА-Яа-яЁё]{2,15}$/.test(m.name) ? m.name : null;
+  return { id: m.id, phone: m.phone, name, cats, city: m.city, districts: [], titles, years: Number.isInteger(m.years) && m.years > 0 && m.years < 60 ? m.years : null,
+    sources: (Array.isArray(m.sources) ? m.sources : []).filter(x => /^[a-z]{2,10}$/.test(x)), responses: Number.isInteger(m.responses) ? Math.min(m.responses, 999) : 0 };
+}
+async function importMasters(list) {
+  if (!Array.isArray(list) || list.length > 500) return { error: 'list', message: 'Send up to 500 masters in "masters".' };
+  let saved = 0; const skipped = [];
+  for (const [i, raw] of list.entries()) {
+    const m = cleanMaster(raw);
+    if (!m) { skipped.push(i); continue; }
+    await pool.query(`INSERT INTO khelosani_masters (id, phone, data) VALUES ($1, $2, $3::jsonb)
+      ON CONFLICT (id) DO UPDATE SET phone = EXCLUDED.phone, data = EXCLUDED.data, updated_at = NOW()`, [m.id, m.phone, JSON.stringify(m)]);
+    saved++;
+  }
+  cache = null;
+  return { saved, skipped };
 }
 const reset = () => { cache = null; };
 
@@ -162,4 +191,4 @@ async function stats() {
     listPages: pages.length, listPagesBelowMin: Object.keys(counts).length - pages.length, byCategory: counts };
 }
 
-module.exports = { list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
+module.exports = { importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };

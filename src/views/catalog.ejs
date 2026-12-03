@@ -29,6 +29,10 @@
         <% } %>
         <h2 class="cat-h2"><%= k.title %></h2>
         <div class="cat-grid"><% list.forEach(function (p) { %><a href="<%= p.href %>"><b><%= p.name %></b><span><%= k.n(p.n) %></span></a><% }); %></div>
+        <% if (typeof masters !== 'undefined' && masters.length) { %>
+        <h2 class="cat-h2"><%= mastersTitle %></h2>
+        <div class="cat-grid"><% masters.forEach(function (p) { %><a href="<%= p.href %>"><b><%= p.name %></b><span><%= p.n %></span></a><% }); %></div>
+        <% } %>
         <h2 class="cat-h2"><%= k.services %></h2>
         <div class="cat-chips"><% tasks.forEach(function (x) { %><a href="<%= x.href %>"><%= x.title %></a><% }); %></div>
     </main>

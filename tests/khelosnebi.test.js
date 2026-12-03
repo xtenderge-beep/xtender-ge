@@ -42,8 +42,11 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.ok(!JSON.stringify(built).includes('Beridze'), 'фамилии нет');
 
   const k = require('../src/services/khelosnebi.service');
-  assert.equal(await k.list('eleqtrikosi', null, 'ru'), null, 'без файла данных разделов нет');
-  process.env.KHELOSNEBI_FILE = out; k.reset();
+  assert.equal(await k.list('eleqtrikosi', null, 'ru'), null, 'без данных разделов нет');
+  const loaded = await k.importMasters([...built.masters, { id: 'bad', phone: '1' }]);
+  assert.deepEqual(loaded, { saved: built.masters.length, skipped: [built.masters.length] });
+  assert.equal((await k.importMasters(built.masters)).saved, built.masters.length, 'повторная загрузка обновляет');
+  assert.equal((await pool.query('SELECT COUNT(*)::int AS n FROM khelosani_masters')).rows[0].n, built.masters.length);
   const l = await k.list('eleqtrikosi', null, 'ru');
   assert.equal(l.n, 5); assert.equal(l.indexable, true); assert.equal(l.rows[0].name, 'Гиорги', 'полный — первым, имя буквами страницы');
   assert.equal(l.rows[0].from, 'от 30 ₾');

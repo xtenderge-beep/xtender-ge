@@ -513,7 +513,11 @@ router.get('/catalog', asyncHandler(async (req, res) => {
   const l = await catalogLocals(req, lang, '/catalog', { from: 'catalog', title: k.title });
   const result = q ? await catalogPages.search(q, lang) : null;
   if (q) await catalogPages.remember(q, result.categories.length + result.tasks.length + result.companies.length);
-  res.render('catalog', { ...l, q, result, cat: null, list: await catalogPages.index(lang), title: k.title + ' | xtender.ge', metaDescription: k.lead, indexable: !q });
+  // Частные мастера Тбилиси (services/khelosnebi.service.js): разделы с 3+ мастерами — ссылками со страницы каталога.
+  let masters = [];
+  try { masters = ((await require('../services/khelosnebi.service').index(lang)).find(c => c.city === 'tbilisi') || { cats: [] }).cats; } catch (err) { console.error('catalog masters:', err.message); }
+  res.render('catalog', { ...l, q, result, cat: null, list: await catalogPages.index(lang), title: k.title + ' | xtender.ge', metaDescription: k.lead, indexable: !q,
+    masters, mastersTitle: require('../config/khelosnebi').COPY[lang].masters });
 }));
 router.get('/catalog/:slug', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale), cat = await catalogPages.category(req.params.slug, lang);

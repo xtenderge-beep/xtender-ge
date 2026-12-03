@@ -1206,6 +1206,14 @@ CREATE TABLE IF NOT EXISTS khelosani_events (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_khelosani_events_master ON khelosani_events(master_id, created_at);
+-- Сами карточки частных мастеров (сборка scripts/build-khelosnebi.js); data — имя, разделы, город, заголовки, цены, опыт.
+CREATE TABLE IF NOT EXISTS khelosani_masters (
+    id VARCHAR(16) PRIMARY KEY,
+    phone VARCHAR(16) NOT NULL,
+    data JSONB NOT NULL,
+    removed_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
 -- Multiple provider services and immutable dispatch context.
 ALTER TABLE master_services ADD COLUMN IF NOT EXISTS requires_own_transport BOOLEAN NOT NULL DEFAULT false;

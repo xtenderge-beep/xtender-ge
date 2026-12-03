@@ -73,6 +73,11 @@ api.post('/listings', wrap(async (req, res) => {
   res.json(await require('../services/listing.service').setListings(list));
 }));
 
+// Частные мастера из открытых объявлений (services/khelosnebi.service.js): сборка частями до 500.
+api.post('/khelosnebi', wrap(async (req, res) => {
+  const result = await require('../services/khelosnebi.service').importMasters(Array.isArray(req.body) ? req.body : req.body?.masters);
+  res.status(result.error ? 400 : 200).json(result);
+}));
 // Журнал шагов владельцев компаний после нашего SMS (services/ownerEvents.service.js): для скрипта переговоров.
 api.get('/owner-events', wrap(async (req, res) => res.json(await require('../services/ownerEvents.service').since(req.query.since))));
 
