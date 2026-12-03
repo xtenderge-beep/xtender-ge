@@ -61,12 +61,15 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.ok(!/[Ⴀ-ჿ]/.test(JSON.stringify([ru.prices, ru.areas, ru.summary, ru.faq])), 'на русской карточке нет грузинского');
 
   const thin = await listings.bySlug('gatana', 'ru');
-  assert.equal(thin.indexable, false, 'без цен — не в поиске');
+  assert.equal(thin.indexable, true, 'без цен, но с номером и услугой — в поиске (04.12)');
+  assert.equal(listings.model({ ...brmRow, phone: '' }, 'ru').indexable, false, 'без номера — не в поиске');
+  assert.equal(listings.model({ ...brmRow, services: '[]', facts: JSON.stringify({ extras: ['packing'] }) }, 'ru').indexable, true, 'магазин: услуги из доп. услуг');
+  assert.equal(listings.model({ ...brmRow, services: '[]', facts: JSON.stringify({ hours: 'always' }) }, 'ru').indexable, false, 'без услуги — не в поиске');
   assert.equal(await listings.bySlug('secret', 'ru'), null, 'закрытая карточка не видна');
   assert.equal(await listings.bySlug('already', 'ru'), null, 'зарегистрированная компания карточкой не показывается');
   assert.equal(await listings.bySlug('Bad Slug', 'ru'), null);
 
-  // Страница: canonical, hreflang и разметка у полной; noindex у почти пустой.
+  // Страница: canonical, hreflang и разметка; noindex — только у карточки без номера или услуги.
   const seo = buildSeo('ru', '/company/gadazide-brm');
   const html = await render('listing.ejs', { l: ru, seo, langHref: code => seo.alternates[code] });
   assert.ok(html.includes('<link rel="canonical" href="https://xtender.ge/ru/company/gadazide-brm">'));
@@ -74,7 +77,10 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.ok(html.includes(ru.unconfirmed) && html.includes('Это ваша компания?') && html.includes('data-contact="whatsapp"'));
   assert.ok(!html.includes('gadazide-brm.ge/'), 'ссылки на сайт компании нет');
   const thinHtml = await render('listing.ejs', { l: thin, seo: buildSeo('ru', '/company/gatana'), langHref: () => '#' });
-  assert.ok(thinHtml.includes('noindex') && !thinHtml.includes('rel="canonical"') && !thinHtml.includes('application/ld+json'));
+  assert.ok(!thinHtml.includes('noindex') && thinHtml.includes('rel="canonical"') && thinHtml.includes(thin.unconfirmed), 'открыта, пометка «не подтверждено» на месте');
+  const noPhone = listings.model({ ...brmRow, phone: '' }, 'ru');
+  const noPhoneHtml = await render('listing.ejs', { l: noPhone, seo: buildSeo('ru', '/company/gadazide-brm'), langHref: () => '#' });
+  assert.ok(noPhoneHtml.includes('noindex') && !noPhoneHtml.includes('rel="canonical"'));
 
   // Кнопки: нажатие записано, адрес канала; канала, которого нет у компании, — нет.
   assert.equal(await listings.click('gadazide-brm', 'call', 'ru'), 'tel:+995599111222');
@@ -90,8 +96,8 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   const tableHtml = await render('partials/listing-table.ejs', { rows: table, k: require('../src/config/listing-copy').ru });
   assert.ok(tableHtml.includes('id="companies"') && tableHtml.includes('href="/ru/company/gadazide-brm"') && tableHtml.includes('от 80 ₾'));
 
-  // В карте сайта — только открытая поиску карточка.
-  assert.deepEqual(await listings.published(), ['gadazide-brm']);
+  // В карте сайта — все видимые карточки с номером и услугой; закрытая (secret) и зарегистрированная — нет.
+  assert.deepEqual((await listings.published()).sort(), ['gadazide-brm', 'gatana']);
 
   // Просьбы владельца: без номера — ошибка; с номером — модератору; «удалить» и повторная загрузка.
   assert.deepEqual(await listings.request('gatana', 'remove', { contact: '12' }), { error: 'contact' });

@@ -82,15 +82,8 @@ const { buildSeo } = require('../src/config/seo');
   assert.ok(html.includes('"aggregateRating":{"@type":"AggregateRating","ratingValue":4,"reviewCount":1') && html.includes('"@type":"Review"'));
   assert.ok(html.includes('id="reviewForm"') && html.includes('data-price-context') && html.includes('data-open'));
 
-  // Отзыв — вид фактов: почти пустая карточка с одобренным отзывом открывается поиску.
-  assert.equal((await listings.bySlug('thin', 'ru')).indexable, false);
-  const v2 = 'cd'.repeat(16);
-  await listings.click('thin', 'call', 'ru', v2);
-  await listings.submitReview('thin', { visitor: v2, phone: '+995555000222', rating: 5 });
-  await listings.moderateReview(told[told.length - 1].markup.inline_keyboard[0][0].callback_data.split(':')[2], 'ok');
-  assert.equal((await listings.bySlug('thin', 'ru')).indexable, false, 'отзыв + доп. услуги = 2 вида, мало');
-  await pool.query("UPDATE outreach_prospects SET facts = $1::jsonb WHERE website = 'https://thin.ge'", [JSON.stringify({ extras: ['packing'], hours: 'always' })]);
-  assert.equal((await listings.bySlug('thin', 'ru')).indexable, true, 'отзыв + часы + доп. услуги');
+  // С 04.12 карточка с номером и услугой открыта поиску и без отзывов и цен.
+  assert.equal((await listings.bySlug('thin', 'ru')).indexable, true);
   assert.ok((await listings.published()).includes('thin'));
 
   // Маршруты: кнопка ставит куку браузера, отзыв без подтверждённого номера — 401, с сессией каталога — принят.

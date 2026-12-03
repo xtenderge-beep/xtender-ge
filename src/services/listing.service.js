@@ -2,7 +2,8 @@
 // видна на сайте карточкой /company/<slug>: факты с её сайта (цены «от», часы, машины, районы, доп. услуги) на трёх
 // языках из словаря config/catalog-terms.js, пометка «владелец не подтвердил», кнопки «позвонить / WhatsApp / Viber»
 // со счётчиком, «это моя компания» и «удалить страницу». Страницы услуг показывают таблицу «Компании и цены».
-// Поиску открыта только карточка с настоящими фактами (QUALITY), остальные — по ссылке, noindex.
+// Поиску открыта каждая карточка с номером и хотя бы одной услугой из справочника (решение 04.12: растём как каталог,
+// не дожидаясь подтверждения). Тексты карточки собираются из нашего словаря, со страниц компаний не копируются.
 const pool = require('../config/db');
 const LOGOS = require('../config/company-logos');
 const COPY = require('../config/listing-copy');
@@ -15,8 +16,8 @@ const { BUILT_IN } = require('./servicePages.service');
 const LANGS = ['ka', 'ru', 'en'];
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CHANNELS = ['call', 'whatsapp', 'viber'];
-// Порог качества: цены и ещё хотя бы два вида фактов (часы, районы, транспорт, доп. услуги, опыт). Иначе карточка
-// почти пустая — такие десятками Google считает шаблонными, и это бьёт по всему сайту.
+// Полнота карточки: цены и ещё виды фактов (часы, районы, транспорт, доп. услуги, опыт, отзывы). Порогом для поиска
+// больше не служит (04.12), но полные карточки идут первыми в списках и «похожих».
 const QUALITY = 3;
 // «С компанией связались N раз за 30 дней» — только с заметного числа, иначе это не довод.
 const CONTACTS_SHOWN = 5;
@@ -69,9 +70,13 @@ function score(facts, reviews = 0) {
   return (facts.prices ? 1 : 0) + ['hours', 'areas', 'vehicles', 'extras'].filter(k => facts[k]).length
     + (facts.since || facts.years || facts.jobs || facts.workers ? 1 : 0) + (reviews ? 1 : 0);
 }
-const isIndexable = (facts, reviews = 0) => score(facts, reviews) >= QUALITY;
+// Открыта поиску: есть номер и хотя бы одна услуга на карточке — из разделов каталога или, у магазина и мастера,
+// из его доп. услуг (их карточка и показывает вместо разделов).
+const shownServices = row => json(row.services, []).filter(code => PAGE.ka.services[code]).length
+  + (json(row.facts, {}).extras || []).filter(code => EXTRA[code]).length;
+const isIndexable = row => String(row.phone || '').replace(/\D/g, '').length >= 9 && shownServices(row) > 0;
 const rowScore = row => score(json(row.facts, {}), row.reviews_n || 0);
-const rowIndexable = row => isIndexable(json(row.facts, {}), row.reviews_n || 0);
+const rowIndexable = isIndexable;
 
 // «Открыто сейчас» по часам работы, время Тбилиси (UTC+4, без перехода на летнее).
 const DAY_SETS = { 'mon-fri': [1, 2, 3, 4, 5], 'mon-sat': [1, 2, 3, 4, 5, 6], 'mon-sun': [0, 1, 2, 3, 4, 5, 6], sat: [6], sun: [0] };
@@ -184,7 +189,7 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
     // Мобильный номер компании (скрытый) для подтверждения страницы кодом по SMS (ownerSms.service); нет — кнопки SMS нет.
     smsPhone: require('../config/catalogContacts').maskedPhone(require('./ownerSms.service').mobileOf(row)),
     botChoices: (({ ok, leads, remove }) => ({ ok, leads, remove }))(require('../config/owner-bot-copy')[lang]),
-    indexable: isIndexable(facts, review.n),
+    indexable: isIndexable(row),
     open: openStatus(facts.hours, copy, lang, now),
     priceContext: context ? copy.priceContext(context) : '',
     contacts: contacts >= CONTACTS_SHOWN ? copy.contacts(contacts) : '',
