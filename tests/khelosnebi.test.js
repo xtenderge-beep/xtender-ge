@@ -44,7 +44,7 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   const k = require('../src/services/khelosnebi.service');
   assert.equal(await k.list('eleqtrikosi', null, 'ru'), null, 'без данных разделов нет');
   const loaded = await k.importMasters([...built.masters, { id: 'bad', phone: '1' }]);
-  assert.deepEqual(loaded, { saved: built.masters.length, skipped: [built.masters.length] });
+  assert.deepEqual(loaded, { saved: built.masters.length, skipped: [built.masters.length], removed: 0 });
   assert.equal((await k.importMasters(built.masters)).saved, built.masters.length, 'повторная загрузка обновляет');
   assert.equal((await pool.query('SELECT COUNT(*)::int AS n FROM khelosani_masters')).rows[0].n, built.masters.length);
   const l = await k.list('eleqtrikosi', null, 'ru');
@@ -65,6 +65,9 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.deepEqual(await k.request(rich.id, 'remove', { contact: '+995 599 100 006' }), { ok: true });
   assert.ok(told[0].includes('удалить') && told[0].includes('/khelosani/' + rich.id));
 
+  // Карточка, которой нет в новой сборке, убирается.
+  assert.equal((await k.importMasters([], [thin.id])).removed, 1); k.reset();
+  assert.equal(await k.card(thin.id, 'ru'), null);
   // Номер появился у исполнителя xtender — карточка частника пропадает.
   await pool.query("INSERT INTO masters (name, phone, is_active) VALUES ('Now here', '+995599100006', true)"); k.reset();
   assert.equal(await k.card(rich.id, 'ru'), null);

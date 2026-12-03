@@ -117,6 +117,16 @@ function main([suppliersPath, contactsPath, excludePath, outPath]) {
     prev.name = prev.name || item.name; prev.years = prev.years || item.years; prev.sources = [...new Set([...prev.sources, ...item.sources])];
     prev.responses += item.responses; prev.districts = [...new Set([...prev.districts, ...item.districts])];
   }
+  // Один человек с несколькими номерами (то же имя и те же объявления) — одна карточка, первый номер.
+  const seen = new Map();
+  for (const [phone, m] of [...byPhone.entries()]) {
+    if (!m.titles.length) continue;
+    const key = (m.name || '') + '|' + m.titles.map(t => t.text).sort().join('/');
+    const first = seen.get(key);
+    if (!first) { seen.set(key, m); continue; }
+    first.cats = [...new Set([...first.cats, ...m.cats])]; first.years = first.years || m.years;
+    byPhone.delete(phone); stats.sameAd = (stats.sameAd || 0) + 1;
+  }
   const salt = 'xtender-khelosani';
   const masters = [...byPhone.values()].map(m => ({ id: crypto.createHash('sha1').update(salt + m.phone).digest('hex').slice(0, 10), ...m }));
   fs.writeFileSync(outPath, JSON.stringify({ built: new Date().toISOString(), stats, masters }, null, 1));

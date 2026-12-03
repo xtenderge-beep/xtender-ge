@@ -48,8 +48,12 @@ function cleanMaster(m) {
   return { id: m.id, phone: m.phone, name, cats, city: m.city, districts: [], titles, years: Number.isInteger(m.years) && m.years > 0 && m.years < 60 ? m.years : null,
     sources: (Array.isArray(m.sources) ? m.sources : []).filter(x => /^[a-z]{2,10}$/.test(x)), responses: Number.isInteger(m.responses) ? Math.min(m.responses, 999) : 0 };
 }
-async function importMasters(list) {
+async function importMasters(list, remove = []) {
   if (!Array.isArray(list) || list.length > 500) return { error: 'list', message: 'Send up to 500 masters in "masters".' };
+  // Убрать карточки, которых нет в новой сборке (склеенные повторы и т.п.).
+  const gone = (Array.isArray(remove) ? remove : []).filter(id => ID_RE.test(String(id))).slice(0, 2000);
+  let removed = 0;
+  for (const id of gone) removed += (await pool.query('UPDATE khelosani_masters SET removed_at = NOW() WHERE id = $1 AND removed_at IS NULL', [id])).rowCount || 0;
   let saved = 0; const skipped = [];
   for (const [i, raw] of list.entries()) {
     const m = cleanMaster(raw);
@@ -59,7 +63,7 @@ async function importMasters(list) {
     saved++;
   }
   cache = null;
-  return { saved, skipped };
+  return { saved, skipped, removed };
 }
 const reset = () => { cache = null; };
 
