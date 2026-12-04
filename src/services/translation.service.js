@@ -116,6 +116,7 @@ async function translateProviderDescription(text, sourceLangRaw) {
     const translated = await Promise.all(targets.map(async target => {
       const output = await callModel(clean, target, 'provider');
       if (!output) throw new Error(`Empty ${target} translation`);
+      if (!fits(output, target)) throw new Error(`${target} translation came back untranslated`);
       return [target, output];
     }));
     return { sourceLang, translations: Object.fromEntries(translated) };
@@ -148,4 +149,8 @@ ${JSON.stringify(texts)}`;
   }
 }
 
-module.exports = { translateOrder, translateProviderDescription, translateList, detectLang };
+// Перевод годится, если написан алфавитом своего языка: грузинский «перевод» на русский — это непереведённый оригинал
+// (бывает у модели). Для английского достаточно, что это не грузинский и не кириллица.
+const fits = (text, lang) => Boolean(String(text || '').trim()) && detectLang(text) === lang;
+
+module.exports = { translateOrder, translateProviderDescription, translateList, detectLang, fits };

@@ -32,7 +32,7 @@ function isTranslated(row) {
   if (!row.description || !String(row.description).trim()) return true;
   const source = sourceOf(row);
   const t = parse(row.description_translations);
-  return LANGS.filter(lang => lang !== source).every(lang => t[lang]);
+  return LANGS.filter(lang => lang !== source).every(lang => translation.fits(t[lang], lang));
 }
 
 // Переводит текущее описание и сохраняет, только если описание за это время не поменялось:

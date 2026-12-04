@@ -17,9 +17,10 @@ async function load() {
 function tr(text, lang) {
   const t = String(text || '');
   if (!t || translation.detectLang(t) === lang) return t;
-  return (map.get(t) || {})[lang] || t;
+  const x = (map.get(t) || {})[lang];
+  return translation.fits(x, lang) ? x : t;
 }
-const missing = (text, lang) => translation.detectLang(text) !== lang && !(map.get(text) || {})[lang];
+const missing = (text, lang) => translation.detectLang(text) !== lang && !translation.fits((map.get(text) || {})[lang], lang);
 
 async function backfill(limit = PER_RUN) {
   await load();
@@ -35,7 +36,7 @@ async function backfill(limit = PER_RUN) {
       const part = todo.slice(i, i + BATCH), out = await translation.translateList(part, lang);
       if (!out) continue;
       for (let n = 0; n < part.length; n++) {
-        if (!out[n]) continue;
+        if (!translation.fits(out[n], lang)) continue;
         const all = { ...(map.get(part[n]) || {}), [lang]: out[n] };
         await pool.query(`INSERT INTO khelosani_title_tr (text, tr) VALUES ($1, $2::jsonb)
           ON CONFLICT (text) DO UPDATE SET tr = EXCLUDED.tr, updated_at = NOW()`, [part[n], JSON.stringify(all)]);
