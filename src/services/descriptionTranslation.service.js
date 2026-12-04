@@ -19,10 +19,18 @@ function parse(value) {
   return typeof value === 'string' ? JSON.parse(value) : value;
 }
 
+// Язык оригинала: отмеченный, но если текст написан другим алфавитом (грузинский или кириллица) — по тексту.
+// Иначе грузинское описание с отметкой «ru» оставалось без русского перевода и шло на русскую страницу как есть (2026-12-04).
+function sourceOf(row) {
+  const seen = translation.detectLang(row.description);
+  const marked = LANGS.includes(row.description_source_lang) ? row.description_source_lang : null;
+  return !marked || (seen !== marked && seen !== 'en') ? seen : marked;
+}
+
 // Перевод полный, если есть оба языка, кроме исходного.
 function isTranslated(row) {
   if (!row.description || !String(row.description).trim()) return true;
-  const source = LANGS.includes(row.description_source_lang) ? row.description_source_lang : translation.detectLang(row.description);
+  const source = sourceOf(row);
   const t = parse(row.description_translations);
   return LANGS.filter(lang => lang !== source).every(lang => t[lang]);
 }
@@ -32,7 +40,7 @@ function isTranslated(row) {
 async function translateMaster(masterId) {
   const row = (await pool.query('SELECT id, description, description_source_lang, description_translations FROM masters WHERE id=$1', [masterId])).rows[0];
   if (!row || isTranslated(row)) return false;
-  const result = await translation.translateProviderDescription(row.description, row.description_source_lang);
+  const result = await translation.translateProviderDescription(row.description, sourceOf(row));
   if (!result) return false;
   const saved = await pool.query('UPDATE masters SET description_source_lang=$1, description_translations=$2::jsonb WHERE id=$3 AND description=$4 RETURNING id',
     [result.sourceLang, JSON.stringify(result.translations), masterId, row.description]);
@@ -63,4 +71,4 @@ function start() {
   setInterval(run, EVERY_MS).unref();
 }
 
-module.exports = { isTranslated, translateMaster, queue, backfill, start };
+module.exports = { isTranslated, sourceOf, translateMaster, queue, backfill, start };

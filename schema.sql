@@ -1214,6 +1214,12 @@ CREATE TABLE IF NOT EXISTS khelosani_masters (
     removed_at TIMESTAMPTZ,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- Переводы заголовков объявлений частных мастеров (services/titleTranslation.service.js): текст → { ka, ru, en }.
+CREATE TABLE IF NOT EXISTS khelosani_title_tr (
+    text VARCHAR(200) PRIMARY KEY,
+    tr JSONB NOT NULL DEFAULT '{}',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
 -- Multiple provider services and immutable dispatch context.
 ALTER TABLE master_services ADD COLUMN IF NOT EXISTS requires_own_transport BOOLEAN NOT NULL DEFAULT false;

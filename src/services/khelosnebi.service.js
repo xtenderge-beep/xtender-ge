@@ -6,6 +6,7 @@
 // Данные о людях в открытом репозитории не лежат: сборку (scripts/build-khelosnebi.js) загружают в таблицу
 // khelosani_masters через /api/outreach/khelosnebi. Пусто — разделов нет, маршруты отдают 404.
 const fs = require('fs');
+const titleTr = require('./titleTranslation.service');
 const pool = require('../config/db');
 const { CATS, CITIES, MIN, COPY } = require('../config/khelosnebi');
 const { localizedPath } = require('../config/seo');
@@ -41,6 +42,7 @@ async function all() {
     for (const r of (await pool.query('SELECT phone FROM outreach_prospects WHERE phone IS NOT NULL')).rows) taken.add(String(r.phone).replace(/\D/g, '').slice(-9));
     for (const r of (await pool.query("SELECT master_id FROM khelosani_events WHERE kind = 'removed'")).rows) taken.add('id:' + r.master_id);
   } catch (_) { /* таблиц может не быть в тестовой базе */ }
+  await titleTr.load();
   cache = [...await registered(), ...masters.filter(m => m && m.phone && !taken.has(m.phone) && !taken.has('id:' + m.id))];
   cacheAt = Date.now();
   return cache;
@@ -133,7 +135,7 @@ function row(m, lang, cat) {
   return {
     id: m.id, name: displayName(m, lang), href: localizedPath(lang, '/khelosani/' + m.id),
     what: (cat ? [cat, ...cats.filter(c => c !== cat)] : cats).slice(0, 3).map(c => c[lang]).join(' · '),
-    registered: Boolean(m.registered), title: m.registered ? aboutIn(m, lang).slice(0, 110) : (own[0] || {}).text || '', from: prices.length ? k.from(Math.min(...prices.map(p => p.from))) : '',
+    registered: Boolean(m.registered), title: m.registered ? aboutIn(m, lang).slice(0, 110) : titleTr.tr((own[0] || {}).text || '', lang), from: prices.length ? k.from(Math.min(...prices.map(p => p.from))) : '',
     years: m.years ? k.years(m.years) : '',
     // Для карточки по образцу Яндекс Услуг (partials/pcard.ejs): номер открывается тем же кодом, что в поиске.
     ref: m.registered ? 'm' + m.masterId : 'k' + m.id, wa: cat ? cat.ka : '', more: Math.max(0, m.titles.length - (m.registered ? 0 : 1)),
@@ -186,7 +188,7 @@ async function card(id, lang) {
     lang, k, pc: require('../config/person-card'), id: m.id, name, named: Boolean(m.name), tender: cats.some(c => TENDER.includes(c.code)), registered: Boolean(m.registered), masterId: m.masterId || null,
     about: m.registered ? aboutIn(m, lang) : '', languages: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), cats: cats.map(c => ({ name: c[lang], href: localizedPath(lang, listPath(c, m.city)) })),
     city: CITIES[m.city][lang], summary: k.summary({ name, cats: cats.slice(0, 3).map(c => c[lang]).join(', '), city: where, years: m.years }),
-    titles: m.titles.map(t => ({ text: t.text, from: t.from ? k.from(t.from) : '' })), years: m.years ? k.years(m.years) : '',
+    titles: m.titles.map(t => ({ text: titleTr.tr(t.text, lang), from: t.from ? k.from(t.from) : '' })), years: m.years ? k.years(m.years) : '',
     phone: '+995 ' + m.phone.slice(0, 3) + ' ' + m.phone.slice(3, 5) + ' •• ••',
     indexable: isIndexable(m),
     title: k.cardTitle(name, cats[0][lang], where), metaDescription: k.summary({ name, cats: cats.map(c => c[lang]).join(', '), city: where, years: m.years }).slice(0, 160),

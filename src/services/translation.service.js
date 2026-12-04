@@ -125,4 +125,27 @@ async function translateProviderDescription(text, sourceLangRaw) {
   }
 }
 
-module.exports = { translateOrder, translateProviderDescription, detectLang };
+// Короткие заголовки объявлений частных мастеров — списком за один запрос (services/titleTranslation.service.js).
+// Возвращает массив той же длины или null; пустая строка — перевода нет.
+async function translateList(texts, target) {
+  if (!KEY || !texts.length) return null;
+  const prompt = `Translate each item of the JSON array into ${LANG_NAME[target]}. Items are short ad titles of tradespeople and services in Tbilisi (moving, loaders, repairs, plumbing, cranes, cleaning).
+Rules: keep names, brands, numbers and units exactly; write place names in the target script; no notes; keep it short like a service title.
+Glossary: эвакуатор = ევაკუატორი; автовышка = ავტოამწე (კალათიანი ამწე); манипулятор = მანიპულატორი; грузчики = მუშები (დამტვირთავები); гидроборт = ჰიდრობორტი.
+Return ONLY a JSON array of ${texts.length} strings in the same order.
+
+${JSON.stringify(texts)}`;
+  try {
+    const res = await axios.post('https://openrouter.ai/api/v1/chat/completions',
+      { model: MODEL, messages: [{ role: 'user', content: prompt }], temperature: 0.2, max_tokens: 4000 },
+      { headers: { Authorization: `Bearer ${KEY}`, 'HTTP-Referer': 'https://xtender.ge', 'X-Title': 'xtender.ge' }, timeout: 45000 });
+    const raw = (res.data.choices?.[0]?.message?.content || '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+    const out = JSON.parse(raw);
+    return Array.isArray(out) && out.length === texts.length ? out.map(x => String(x || '').trim().slice(0, 200)) : null;
+  } catch (err) {
+    console.error('[translation] list failed:', err.response?.status || '', err.message);
+    return null;
+  }
+}
+
+module.exports = { translateOrder, translateProviderDescription, translateList, detectLang };
