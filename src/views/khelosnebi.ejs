@@ -2,7 +2,7 @@
 <html lang="<%= lang %>" class="h-full bg-stone-50">
 <head>
     <% const title = l ? l.title : (cat ? cat.h1 : k.masters) + ' | xtender.ge'; const indexable = l ? l.indexable : true; %>
-    <%- include('partials/head', { title, metaDescription: l ? (l.description || l.intro) : k.masters, noindex: !indexable }) %>
+    <%- include('partials/head', { title, metaDescription: l ? (l.description || l.intro) : (cat ? cat.description : k.masters), noindex: !indexable }) %>
     <% if (indexable) { const origin = seo.canonical.split('/').slice(0, 3).join('/'); %>
     <link rel="canonical" href="<%= seo.canonical %>">
     <% Object.entries(seo.alternates).forEach(([code, href]) => { %><link rel="alternate" hreflang="<%= code %>" href="<%= href %>">

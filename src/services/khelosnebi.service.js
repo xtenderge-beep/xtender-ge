@@ -174,7 +174,7 @@ async function list(catSlug, city, lang, { page = 1, q = '' } = {}) {
   const mid = prices.length >= 5 ? [prices[Math.floor((prices.length - 1) * 0.25)], prices[Math.floor((prices.length - 1) * 0.75)]] : null;
   // «Люди искали похожее»: частые заголовки объявлений раздела на языке страницы — ссылка ищет внутри раздела.
   const freq = new Map();
-  for (const m of all_) for (const t of new Set(titlesIn(m, cat).map(t => titleTr.tr(t.text, lang).toLowerCase().replace(/[.,!:;()«»"]+/g, ' ').replace(/\s+/g, ' ').trim()))) {
+  for (const m of all_) for (const t of new Set(titlesIn(m, cat).filter(t => t.cats && t.cats.length).map(t => titleTr.tr(t.text, lang).toLowerCase().replace(/[.,!:;()«»"]+/g, ' ').replace(/\s+/g, ' ').trim()))) {
     if (t.length >= 4 && t.length <= 40 && !/\d{3,}/.test(t)) freq.set(t, (freq.get(t) || 0) + 1);
   }
   const searched = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).filter(([, n], i) => n >= 2 || i < 8).map(([t]) => t);
@@ -187,7 +187,7 @@ async function list(catSlug, city, lang, { page = 1, q = '' } = {}) {
   return {
     lang, k, cat: { slug: cat.slug, name: cat[lang] }, city, path: listPath(cat, city), n: all_.length, found: masters.length, q,
     h1: k.h1(cat[lang], where), intro: k.intro(cat[lang], where, all_.length),
-    title: k.seoTitle(cat[lang], where, all_.length, avg) + (page > 1 ? ' — ' + k.page(page) : ''),
+    title: k.seoTitle(cat[lang], where, all_.length, avg).replace(' | xtender.ge', (page > 1 ? ' — ' + k.page(page) : '') + ' | xtender.ge'),
     description: k.seoDescription(cat[lang], where, all_.length, priceFrom ? k.from(priceFrom) : '', reviews, avg),
     rows: masters.slice((page - 1) * PER, page * PER).map(m => row(m, lang, cat)), pc: require('../config/person-card'),
     page, pages, pageHrefs: Array.from({ length: pages }, (_, i) => href(i + 1)), searched: searched.map(t => ({ text: t, href: href(1, t), on: t === ql })),
@@ -216,7 +216,8 @@ async function catalog(lang, city = 'tbilisi') {
   const groups = HG.GROUPS.map(g => ({ key: g.key, name: HG.COPY[lang].groups[g.key], items: g.codes.map(catBy.code).filter(Boolean).map(item).filter(x => x.n >= MIN).sort((a, b) => b.n - a.n) }))
     .concat([{ key: 'other', name: COPY[lang].otherGroup, items: CATS.filter(c => !used.has(c.code)).map(item).filter(x => x.n >= MIN) }]).filter(g => g.items.length);
   const total = (await all()).filter(m => m.city === city).length;
-  return { total, groups, h1: COPY[lang].catalogH1(total, cityIn(city, lang)) };
+  const h1 = COPY[lang].catalogH1(total, cityIn(city, lang));
+  return { total, groups, h1, description: (h1 + ': ' + groups.map(g => g.name).join(', ') + '.').slice(0, 160) };
 }
 async function index(lang) {
   lang = LANGS.includes(lang) ? lang : 'ka';
