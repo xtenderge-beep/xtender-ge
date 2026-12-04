@@ -91,6 +91,7 @@ const CITIES = {
 // Список категории × город открыт поиску с MIN мастеров (правило 02.12: 3+ исполнителей).
 const MIN = 3;
 
+const ruN = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && !(b >= 12 && b <= 14) ? few : many; };
 const COPY = {
   ka: {
     home: 'მთავარი', masters: 'ხელოსნები', master: 'ხელოსანი',
@@ -104,7 +105,15 @@ const COPY = {
     me: 'ეს მე ვარ — წაშლა ან შესწორება', meText: 'დაგვიტოვეთ ნომერი, რომელიც ამ გვერდზეა — გადავამოწმებთ და წავშლით ან შევასწორებთ.',
     remove: 'წაშლა', fix: 'შესწორება', note: 'რა შევასწოროთ', send: 'გაგზავნა', done: 'მივიღეთ. გადავამოწმებთ და გავასწორებთ.',
     others: 'სხვა ხელოსნები', onXtender: 'xtender-ზე', verified: 'ხელოსანი დაკავშირებულია xtender-თან: პროფილი თავად შეავსო. ფასი და პირობები დააზუსტეთ ზარისას.', langs: 'საუბრობს', ask: 'არ გინდათ რეკვა? დატოვეთ განაცხადი — ხელოსნები თავად დაგირეკავენ', askBtn: 'განაცხადის დატოვება', more: 'ყველა', unnamed: 'ხელოსანი', years: y => `${y} წლის გამოცდილება`, from: v => `${v} ₾-დან`,
-    seoTitle: (cat, city, n) => `${cat} ${city} — ${n} ხელოსანი, ნომრები | xtender.ge`,
+    seoTitle: (cat, city, n, avg) => `${cat} ${city}: ${n} ხელოსანი${avg ? `, საშუალო შეფასება ${avg}` : ''} — შეფასებები და ფასები | xtender.ge`,
+    seoDescription: (cat, city, n, from, reviews, avg) => `${cat} ${city}${from ? ` — ${from}` : ''}.${reviews ? ` ${reviews} შეფასება, საშუალო ${avg}.` : ''} ${n} ხელოსანი — აირჩიეთ ფასით, შეფასებით და გამოცდილებით xtender.ge-ზე.`,
+    page: n => `გვერდი ${n}`, searchedTitle: 'ხალხი ეძებდა მსგავსს', faqTitle: 'ხშირი კითხვები', found: n => `ნაპოვნია: ${n}`, reset: 'ყველა',
+    faq: ({ cat, where, n, registered, from, mid, reviews, avg }) => [
+      [`რამდენი ხელოსანია ${where} — „${cat}“?`, `xtender.ge-ზე ${n} ხელოსანია${registered ? `, მათგან ${registered} თავად დარეგისტრირდა და ავსებს პროფილს` : ''}.`],
+      [`რა ღირს „${cat.toLowerCase()}“ ${where}?`, mid ? `განცხადებებში ფასი ჩვეულებრივ ${mid[0]}–${mid[1]} ₾-ია${from ? `, ყველაზე დაბალი — ${from}` : ''}. ზუსტ ფასს ხელოსანი ზარისას გეტყვით.` : from ? `ფასები იწყება ${from}. ზუსტ ფასს ხელოსანი ზარისას გეტყვით.` : 'ფასი დამოკიდებულია სამუშაოზე — დააზუსტეთ ზარისას.'],
+      ['როგორ ავირჩიოთ ხელოსანი?', `ნახეთ შეფასებები${reviews ? ` (სულ ${reviews}, საშუალო ${avg})` : ''}, ფასი „-დან“, გამოცდილება და რას აკეთებს განცხადების მიხედვით. „დაკავშირებულია xtender-თან“ — ხელოსანმა პროფილი თავად შეავსო.`],
+      ['როგორ დავუკავშირდე?', 'დააჭირეთ „დარეკვა“ ან WhatsApp — ნომერი იხსნება SMS-კოდის შემდეგ. ხელოსანს პირდაპირ ურეკავთ, xtender საკომისიოს არ იღებს.'],
+    ],
     leadTitle: (lead, city, from, name) => `${lead} ${city}${from ? ' — ' + from : ''}${name ? ' · ' + name : ''} | xtender.ge`,
     cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} ${city} | xtender.ge`,
   },
@@ -120,7 +129,15 @@ const COPY = {
     me: 'Это я — удалить или исправить', meText: 'Оставьте номер, указанный на этой странице: проверим и удалим или исправим.',
     remove: 'Удалить', fix: 'Исправить', note: 'Что исправить', send: 'Отправить', done: 'Получили. Проверим и исправим.',
     others: 'Другие мастера', onXtender: 'на xtender', verified: 'Исполнитель подключён к xtender, профиль заполнил сам. Цену и условия уточните при звонке.', langs: 'Говорит', ask: 'Не хотите обзванивать? Оставьте заявку — мастера позвонят сами', askBtn: 'Оставить заявку', more: 'Все', unnamed: 'Мастер', years: y => `опыт ${y} лет`, from: v => `от ${v} ₾`,
-    seoTitle: (cat, city, n) => `${cat} ${city} — частные мастера (${n}), телефоны | xtender.ge`,
+    seoTitle: (cat, city, n, avg) => `${cat} ${city}: ${n} ${ruN(n, 'мастер', 'мастера', 'мастеров')}${avg ? ` со средним рейтингом ${avg}` : ''} с отзывами и ценами | xtender.ge`,
+    seoDescription: (cat, city, n, from, reviews, avg) => `${cat}${from ? ` ${from}` : ''} ${city}.${reviews ? ` ${reviews} ${ruN(reviews, 'отзыв', 'отзыва', 'отзывов')}, средний рейтинг ${avg}.` : ''} ${n} ${ruN(n, 'мастер', 'мастера', 'мастеров')} — выбирайте по ценам, рейтингам и отзывам на xtender.ge.`,
+    page: n => `страница ${n}`, searchedTitle: 'Люди искали похожее', faqTitle: 'Вы часто спрашиваете', found: n => `Найдено: ${n}`, reset: 'Все',
+    faq: ({ cat, where, n, registered, from, mid, reviews, avg }) => [
+      [`Сколько ${where} мастеров «${cat}»?`, `На xtender.ge ${n} ${ruN(n, 'мастер', 'мастера', 'мастеров')}${registered ? `, из них ${registered} зарегистрировались сами и ведут свой профиль` : ''}.`],
+      [`Сколько стоит «${cat.toLowerCase()}» ${where}?`, mid ? `В объявлениях обычно ${mid[0]}–${mid[1]} ₾${from ? `, самая низкая цена — ${from}` : ''}. Точную цену мастер назовёт по телефону.` : from ? `Цены начинаются ${from}. Точную цену мастер назовёт по телефону.` : 'Цена зависит от работы — уточните при звонке.'],
+      ['Как выбрать мастера?', `Смотрите отзывы${reviews ? ` (всего ${reviews}, средний рейтинг ${avg})` : ''}, цену «от», опыт и что он делает по объявлению. Отметка «на xtender» — мастер сам заполнил профиль.`],
+      ['Как связаться с мастером?', 'Нажмите «Позвонить» или WhatsApp — номер откроется после кода из SMS. Звоните мастеру напрямую, xtender комиссию не берёт.'],
+    ],
     leadTitle: (lead, city, from, name) => `${lead} ${city}${from ? ' — ' + from : ''}${name ? ' · ' + name : ''} | xtender.ge`,
     cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} ${city} | xtender.ge`,
   },
@@ -136,7 +153,15 @@ const COPY = {
     me: 'This is me — remove or correct', meText: 'Leave the number shown on this page: we will check and remove or correct it.',
     remove: 'Remove', fix: 'Correct', note: 'What to correct', send: 'Send', done: 'Received. We will check and fix it.',
     others: 'Other tradespeople', onXtender: 'on xtender', verified: 'This provider joined xtender and filled in the profile. Check price and terms when you call.', langs: 'Speaks', ask: 'Rather not call around? Post a request — tradespeople will call you', askBtn: 'Post a request', more: 'All', unnamed: 'Tradesperson', years: y => `${y} years of experience`, from: v => `from ${v} ₾`,
-    seoTitle: (cat, city, n) => `${cat} in ${city} — ${n} tradespeople, phone numbers | xtender.ge`,
+    seoTitle: (cat, city, n, avg) => `${cat} in ${city}: ${n} ${n === 1 ? 'tradesperson' : 'tradespeople'}${avg ? `, average rating ${avg}` : ''} with reviews and prices | xtender.ge`,
+    seoDescription: (cat, city, n, from, reviews, avg) => `${cat}${from ? ` ${from}` : ''} in ${city}.${reviews ? ` ${reviews} reviews, average rating ${avg}.` : ''} ${n} tradespeople — compare prices, ratings and reviews on xtender.ge.`,
+    page: n => `page ${n}`, searchedTitle: 'People also searched', faqTitle: 'Frequently asked questions', found: n => `Found: ${n}`, reset: 'All',
+    faq: ({ cat, where, n, registered, from, mid, reviews, avg }) => [
+      [`How many ${cat.toLowerCase()} tradespeople are there in ${where}?`, `xtender.ge lists ${n}${registered ? `, ${registered} of them signed up and keep their own profile` : ''}.`],
+      [`How much does ${cat.toLowerCase()} cost in ${where}?`, mid ? `Ads usually quote ${mid[0]}–${mid[1]} ₾${from ? `, the lowest is ${from}` : ''}. The tradesperson will give the exact price on the phone.` : from ? `Prices start ${from}. The tradesperson will give the exact price on the phone.` : 'It depends on the job — ask when you call.'],
+      ['How do I choose?', `Check reviews${reviews ? ` (${reviews} in total, average ${avg})` : ''}, the starting price, experience and what they do. “On xtender” means the tradesperson filled in the profile.`],
+      ['How do I contact them?', 'Tap “Call” or WhatsApp — the number opens after an SMS code. You call directly; xtender takes no commission.'],
+    ],
     leadTitle: (lead, city, from, name) => `${lead} in ${city}${from ? ' — ' + from : ''}${name ? ' · ' + name : ''} | xtender.ge`,
     cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} in ${city} | xtender.ge`,
   },

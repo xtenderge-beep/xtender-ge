@@ -585,9 +585,11 @@ router.get('/khelosnebi', asyncHandler(async (req, res, next) => {
 router.get('/khelosnebi/:cat/:city?', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale);
   if (req.params.city === 'tbilisi') return res.redirect(301, localizedPath(lang, '/khelosnebi/' + req.params.cat));
-  const l = await khelosnebi.list(req.params.cat, req.params.city, lang);
+  const l = await khelosnebi.list(req.params.cat, req.params.city, lang, { page: req.query.p, q: typeof req.query.q === 'string' ? req.query.q : '' });
   if (!l) return next();
   const seo = buildSeo(lang, l.path);
+  // Страница 2, 3… — своя каноническая (как у Яндекс Исполнителей), поиск внутри раздела (?q) закрыт от поиска.
+  if (l.page > 1) seo.canonical = seo.canonical.split('/').slice(0, 3).join('/') + l.canonical;
   l.prices = require('../config/prices').PAGES.filter(p => p.list === l.path).map(p => ({ name: p[lang].h1, href: localizedPath(lang, '/fasebi/' + p.slug) }));
   res.render('khelosnebi', { lang, k: l.k, seo, cities: null, l, langHref: code => seo.alternates[code] });
 }));

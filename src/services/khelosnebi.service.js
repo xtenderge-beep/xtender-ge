@@ -27,6 +27,8 @@ const OWN_TEXT = 80;
 const TENDER = ['movers', 'junk'];
 // Своё содержание карточки: заголовки объявлений (до трёх), цена при услуге, опыт. От OWN — открыта поиску.
 const OWN = 4;
+// Мастеров на странице раздела (как у Яндекс Исполнителей — постранично).
+const PER = 20;
 
 let cache = null, cacheAt = 0;
 async function all() {
@@ -144,23 +146,57 @@ function row(m, lang, cat) {
   };
 }
 
-async function list(catSlug, city, lang) {
+// Хлебные крошки как у Яндекса: Главная → Все услуги → большой раздел → раздел (большие разделы — config/home-groups.js).
+function groupCrumb(cat, lang) {
+  const HG = require('../config/home-groups'), g = HG.GROUPS.find(x => x.codes.includes(cat.code));
+  return g ? [{ name: HG.COPY[lang].groups[g.key], href: localizedPath(lang, '/khelosnebi') + '#' + g.key }] : [];
+}
+async function list(catSlug, city, lang, { page = 1, q = '' } = {}) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   const cat = catBy.slug(catSlug);
   city = city || 'tbilisi';
   if (!cat || !CITIES[city]) return null;
-  const masters = (await all()).filter(m => m.city === city && m.cats.includes(cat.code)).sort((a, b) => rank(b, cat) - rank(a, cat));
-  if (!masters.length) return null;
+  const all_ = (await all()).filter(m => m.city === city && m.cats.includes(cat.code)).sort((a, b) => rank(b, cat) - rank(a, cat));
+  if (!all_.length) return null;
+  // Как у Яндекс Исполнителей (Артур 04.12: «один в один»): постранично по PER, поиск внутри раздела (?q — «Люди искали
+  // похожее»), заголовок и описание с числом мастеров, ценой «от» и оценкой, вопросы с цифрами.
+  q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const ql = q.toLowerCase();
+  const textOf = m => [...titlesIn(m, cat).map(t => t.text + ' ' + titleTr.tr(t.text, lang)), aboutIn(m, lang)].join(' ').toLowerCase();
+  const masters = ql ? all_.filter(m => textOf(m).includes(ql)) : all_;
+  const pages = Math.max(1, Math.ceil(masters.length / PER));
+  page = Math.min(Math.max(1, Number(page) || 1), pages);
+  const prices = all_.map(m => titlesIn(m, cat).filter(t => t.from).map(t => t.from)).filter(p => p.length).map(p => Math.min(...p)).sort((a, b) => a - b);
+  const stats = all_.map(m => masterReview.statOf(masterReview.refOf(m.id))).filter(Boolean);
+  const reviews = stats.reduce((a, x) => a + x.n, 0);
+  const avg = reviews ? Math.round(stats.reduce((a, x) => a + x.avg * x.n, 0) / reviews * 10) / 10 : null;
+  const priceFrom = prices.length ? prices[0] : null;
+  const mid = prices.length >= 5 ? [prices[Math.floor((prices.length - 1) * 0.25)], prices[Math.floor((prices.length - 1) * 0.75)]] : null;
+  // «Люди искали похожее»: частые заголовки объявлений раздела на языке страницы — ссылка ищет внутри раздела.
+  const freq = new Map();
+  for (const m of all_) for (const t of new Set(titlesIn(m, cat).map(t => titleTr.tr(t.text, lang).toLowerCase().replace(/[.,!:;()«»"]+/g, ' ').replace(/\s+/g, ' ').trim()))) {
+    if (t.length >= 4 && t.length <= 40 && !/\d{3,}/.test(t)) freq.set(t, (freq.get(t) || 0) + 1);
+  }
+  const searched = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).filter(([, n], i) => n >= 2 || i < 8).map(([t]) => t);
   const k = COPY[lang], where = cityIn(city, lang);
   const counts = await grid();
+  const base = localizedPath(lang, listPath(cat, city));
+  const href = (n, qq = q) => base + (n > 1 || qq ? '?' + [qq ? 'q=' + encodeURIComponent(qq) : '', n > 1 ? 'p=' + n : ''].filter(Boolean).join('&') : '');
   const related = CATS.filter(c => c !== cat && (counts[c.code + '|' + city] || 0) >= MIN).map(c => ({ name: c[lang], n: counts[c.code + '|' + city], href: localizedPath(lang, listPath(c, city)) }));
   const cities = Object.keys(CITIES).filter(c => c !== city && (counts[cat.code + '|' + c] || 0) >= MIN).map(c => ({ name: CITIES[c][lang], href: localizedPath(lang, listPath(cat, c)) }));
   return {
-    lang, k, cat: { slug: cat.slug, name: cat[lang] }, city, path: listPath(cat, city), n: masters.length,
-    h1: k.h1(cat[lang], where), intro: k.intro(cat[lang], where, masters.length),
-    title: k.seoTitle(cat[lang], where, masters.length), rows: masters.map(m => row(m, lang, cat)), pc: require('../config/person-card'),
-    indexable: masters.length >= MIN, related, cities, tender: TENDER.includes(cat.code),
-    crumbs: [{ name: k.home, href: localizedPath(lang, '/') }, { name: k.masters, href: localizedPath(lang, '/khelosnebi') }, { name: cat[lang] }],
+    lang, k, cat: { slug: cat.slug, name: cat[lang] }, city, path: listPath(cat, city), n: all_.length, found: masters.length, q,
+    h1: k.h1(cat[lang], where), intro: k.intro(cat[lang], where, all_.length),
+    title: k.seoTitle(cat[lang], where, all_.length, avg) + (page > 1 ? ' — ' + k.page(page) : ''),
+    description: k.seoDescription(cat[lang], where, all_.length, priceFrom ? k.from(priceFrom) : '', reviews, avg),
+    rows: masters.slice((page - 1) * PER, page * PER).map(m => row(m, lang, cat)), pc: require('../config/person-card'),
+    page, pages, pageHrefs: Array.from({ length: pages }, (_, i) => href(i + 1)), searched: searched.map(t => ({ text: t, href: href(1, t), on: t === ql })),
+    rating: avg ? { avg, n: reviews, from: priceFrom } : null,
+    faq: k.faq({ cat: cat[lang], where, n: all_.length, registered: all_.filter(m => m.registered).length, from: priceFrom ? k.from(priceFrom) : '', mid, reviews, avg }),
+    // Поиск внутри раздела (?q) — не для Google: canonical на сам раздел, noindex.
+    indexable: all_.length >= MIN && !q, canonical: href(page, ''), related, cities, tender: TENDER.includes(cat.code),
+    crumbs: [{ name: k.home, href: localizedPath(lang, '/') }, { name: k.masters, href: localizedPath(lang, '/khelosnebi') },
+      ...groupCrumb(cat, lang), { name: cat[lang] }],
   };
 }
 
