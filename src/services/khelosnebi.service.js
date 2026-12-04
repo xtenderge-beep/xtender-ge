@@ -228,8 +228,16 @@ async function card(id, lang) {
   const leadPrices = m.registered ? [] : titlesIn(m, cats[0]).filter(t => t.from).map(t => t.from);
   const leadFrom = leadPrices.length ? k.from(Math.min(...leadPrices)) : '';
   const adLines = [...m.titles].sort((x, y) => (y.cats && y.cats.length ? 1 : 0) - (x.cats && x.cats.length ? 1 : 0)).slice(0, 3).map(t => titleTr.tr(t.text, lang).replace(/[.\s]+$/, '')).join(' · ');
+  // Как у Яндекса: «Услуги других специалистов» — соседние разделы того же большого раздела; «отвечает на звонки» —
+  // клиенты из поиска отметили «дозвонились» за 90 дней (khelosani_events).
+  const HG = require('../config/home-groups'), group = HG.GROUPS.find(g => g.codes.includes(cats[0].code)), counts = await grid();
+  const relatedCats = (group ? group.codes : []).map(catBy.code).filter(c => c && !m.cats.includes(c.code) && (counts[c.code + '|' + m.city] || 0) >= MIN)
+    .map(c => ({ name: c[lang], n: counts[c.code + '|' + m.city], href: localizedPath(lang, listPath(c, m.city)) }));
+  let reached = 0;
+  try { reached = (await pool.query("SELECT COUNT(*)::int AS n FROM khelosani_events WHERE master_id = $1 AND kind = 'reached' AND created_at > NOW() - INTERVAL '90 days'", [m.id])).rows[0].n; } catch (_) { /* нет таблицы в тесте */ }
   const others = (await all()).filter(x => x.id !== m.id && x.city === m.city && x.cats.includes(cats[0].code)).sort((a, b) => rank(b, cats[0]) - rank(a, cats[0])).slice(0, 5);
   return {
+    relatedCats, reached,
     lang, k, pc: require('../config/person-card'), id: m.id, name, named: Boolean(m.name), tender: cats.some(c => TENDER.includes(c.code)), registered: Boolean(m.registered), masterId: m.masterId || null,
     about: m.registered ? aboutIn(m, lang) : '', languages: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), cats: cats.map(c => ({ name: c[lang], href: localizedPath(lang, listPath(c, m.city)) })),
     city: CITIES[m.city][lang], summary: k.summary({ name, cats: cats.slice(0, 3).map(c => c[lang]).join(', '), city: where, years: m.years }),

@@ -21,7 +21,7 @@
     <%# Вид по образцу профиля в Яндекс Услугах (владелец 2026-12-04): круг с буквой, имя, город, три отметки, «Позвонить»
         и WhatsApp, ниже «О себе», услуги с ценами и похожие исполнители теми же карточками, что в списках. %>
     <% const PC = m.pc, t = PC.COPY[lang] || PC.COPY.ka;
-       const facts = [m.registered ? ['fa-circle-check', t.onXtender, true] : ['fa-tag', t.fromAd], m.years ? ['fa-briefcase', m.years] : null, m.languages.length ? ['fa-language', m.languages.join(', ')] : null].filter(Boolean); %>
+       const facts = [m.registered ? ['fa-circle-check', t.onXtender, true] : ['fa-tag', t.fromAd], m.years ? ['fa-briefcase', m.years] : null, m.languages.length ? ['fa-language', m.languages.join(', ')] : null, m.reached ? ['fa-phone-volume', k.reached(m.reached), true] : null].filter(Boolean); %>
     <main class="max-w-3xl mx-auto px-4 py-4 pb-24 md:pb-8">
         <section class="pp">
             <div class="pp-ava" style="--h:<%= PC.hue(m.name) %>" aria-hidden="true"><%= PC.initial(m.name) %></div>
@@ -54,7 +54,7 @@
         <section class="pp-block">
             <h2><%= k.works %> <span class="pp-src">— <%= k.fromAd %></span></h2>
             <ul class="pp-works">
-                <% m.titles.forEach(t => { %><li><span><%= t.text %></span><% if (t.from) { %><b><%= t.from %></b><% } %></li><% }); %>
+                <% m.titles.forEach(t => { %><li><span><%= t.text %></span><b<%- t.from ? '' : ' class="is-soft"' %>><%= t.from || k.byAgreement %></b></li><% }); %>
             </ul>
         </section>
         <% } %>
@@ -78,6 +78,12 @@
             <h2 class="text-lg font-bold mb-2"><%= k.others %></h2>
             <ul class="pc-list"><% m.others.forEach(r => { %><li><%- include('partials/pcard', { lang, pc: m.pc, p: { name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa } }) %></li><% }); %></ul>
             <a href="<%= m.more.href %>" class="inline-block mt-3 text-sm font-semibold text-emerald-800"><%= m.more.name %> →</a>
+        </section>
+        <% } %>
+        <% if (m.relatedCats && m.relatedCats.length) { %>
+        <section class="mt-5">
+            <h2 class="text-lg font-bold mb-2"><%= k.otherServices %></h2>
+            <div class="flex flex-wrap gap-2"><% m.relatedCats.forEach(x => { %><a href="<%= x.href %>" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-sm hover:border-emerald-500"><%= x.name %> <span class="text-stone-400"><%= x.n %></span></a><% }); %></div>
         </section>
         <% } %>
         <% if (m.tender) { %><a href="<%= lang === 'ka' ? '/' : '/' + lang %>#post-section" class="mt-4 block rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm"><span class="text-stone-800"><%= k.ask %></span> <b class="text-emerald-700 whitespace-nowrap"><%= k.askBtn %> →</b></a><% } %>

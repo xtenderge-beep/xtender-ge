@@ -1307,6 +1307,7 @@ body.fb-lock { overflow:hidden; }
 .pp-works li:first-child { border-top:0; padding-top:2px; }
 .pp-works span { min-width:0; overflow-wrap:anywhere; }
 .pp-works b { flex-shrink:0; white-space:nowrap; font-weight:800; }
+.pp-works b.is-soft { font-weight:500; color:#78716c; }
 
 /* Страницы компаний (listing.ejs, partials/company-card.ejs) — тот же верх, что у мастера. */
 .pp--side { min-width:0; }
