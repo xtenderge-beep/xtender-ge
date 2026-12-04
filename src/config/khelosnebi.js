@@ -174,3 +174,48 @@ const COPY = {
 };
 
 module.exports = { CATS, CITIES, MIN, COPY, splitMachinery };
+
+// ── Иерархия как у Яндекс Исполнителей (Артур 04.12: «один в один») ──
+// Адрес: /khelosnebi[/<город не Тбилиси>]/<большой раздел>/<раздел>[/<услуга>]. Старые /khelosnebi/<раздел>[/<город>] —
+// переадресация 301 (routes/public.routes.js). Большие разделы — config/home-groups.js.
+const GROUP_SLUG = { move: 'gadazidva-da-tvirti', repair: 'binis-remonti', home: 'xelosani-saxlshi', furniture: 'aveji-da-teqnika',
+  cleaning: 'dasuftaveba-da-qimtsmenda', other: 'sxva' };
+// Услуги третьего уровня: мастер попадает в услугу, если заголовок его объявления подходит под re (по исходному тексту и
+// русскому переводу). Страница услуги открыта поиску от MIN мастеров. Грузинский — вычитать владельцу.
+const SERVICES = [
+  ['movers', 'binis-gadazidva', /квартирн|переезд|გადასვლ|ბინის გადაზიდ/i, 'ბინის გადაზიდვა', 'Квартирный переезд', 'Apartment moving'],
+  ['movers', 'avejis-gadazidva', /мебел|ავეჯ/i, 'ავეჯის გადაზიდვა', 'Перевозка мебели', 'Furniture moving'],
+  ['movers', 'mtvirtavebi', /грузчик|მტვირთავ/i, 'მტვირთავები', 'Услуги грузчиков', 'Movers (labour)'],
+  ['movers', 'tvirtis-gadazidva', /грузоперевоз|перевозк\w* груз|грузовик|ტვირთ/i, 'ტვირთის გადაზიდვა', 'Грузоперевозки', 'Cargo transport'],
+  ['plumbing', 'kanalizaciis-gacmenda', /канализ|засор|კანალიზაც/i, 'კანალიზაციის გაწმენდა', 'Прочистка канализации', 'Drain cleaning'],
+  ['plumbing', 'onkanis-shecvla', /смесител|кран|ონკან/i, 'ონკანის შეცვლა', 'Замена смесителя', 'Faucet replacement'],
+  ['plumbing', 'unitazis-montaji', /унитаз|უნიტაზ/i, 'უნიტაზის მონტაჟი', 'Установка унитаза', 'Toilet installation'],
+  ['plumbing', 'boileris-montaji', /бойлер|водонагрев|ბოილერ/i, 'ბოილერის მონტაჟი', 'Установка бойлера', 'Water heater installation'],
+  ['electric', 'gayvaniloba', /проводк|გაყვანილობ/i, 'ელექტროგაყვანილობა', 'Электропроводка', 'Wiring'],
+  ['electric', 'rozetebi', /розетк|выключател|როზეტ/i, 'როზეტები და ჩამრთველები', 'Розетки и выключатели', 'Sockets and switches'],
+  ['electric', 'chaghebi', /люстр|светильник|освещен|ჭაღ|განათებ/i, 'ჭაღები და განათება', 'Люстры и освещение', 'Lighting installation'],
+  ['heating', 'qvabis-shekeTeba', /котл|котёл|ქვაბ/i, 'ქვაბის შეკეთება და მონტაჟი', 'Ремонт и установка котлов', 'Boiler repair and installation'],
+  ['heating', 'radiatorebi', /радиатор|батаре|რადიატორ/i, 'რადიატორები', 'Радиаторы отопления', 'Radiators'],
+  ['heating', 'gazis-xelosani', /газ|колонк|გაზ/i, 'გაზის ხელოსანი', 'Газовщик', 'Gas fitter'],
+  ['aircon', 'kondicioneris-montaji', /установк|монтаж|მონტაჟ/i, 'კონდიციონერის მონტაჟი', 'Установка кондиционера', 'AC installation'],
+  ['aircon', 'kondicioneris-shekeTeba', /ремонт|заправ|чистк|შეკეთებ|დატენ/i, 'კონდიციონერის შეკეთება', 'Ремонт и заправка кондиционера', 'AC repair and refill'],
+  ['appliances', 'sarecxi-manqana', /стиральн|სარეცხ/i, 'სარეცხი მანქანის შეკეთება', 'Ремонт стиральных машин', 'Washing machine repair'],
+  ['appliances', 'macivari', /холодильн|მაცივ/i, 'მაცივრის შეკეთება', 'Ремонт холодильников', 'Fridge repair'],
+  ['machinery', 'ekskavatori', /экскаватор|jcb|ექსკავატორ/i, 'ექსკავატორის ქირაობა', 'Аренда экскаватора', 'Excavator hire'],
+  ['machinery', 'bobkati', /бобк[эа]т|bobcat|ბობკეტ/i, 'ბობკეტის ქირაობა', 'Аренда бобкэта', 'Bobcat hire'],
+  ['machinery', 'satkepni', /кат(ок|ка)|სატკეპნ/i, 'სატკეპნის ქირაობა', 'Аренда катка', 'Roller hire'],
+  ['machinery', 'tvitmcleli', /самосвал|თვითმცლელ/i, 'თვითმცლელის ქირაობა', 'Аренда самосвала', 'Dump truck hire'],
+  ['lifts', 'avtokoshkis-qiraoba', /автовыш|вышк|вышек|корзин|კალათ|კოშკ/i, 'ავტოკოშკის ქირაობა', 'Аренда автовышки', 'Bucket truck hire'],
+  ['lifts', 'jirafi', /жираф|лифт|ჟირაფ|ლიფტ/i, 'ტვირთის ლიფტი (ჟირაფი)', 'Грузовой подъёмник «жираф»', 'Cargo hoist'],
+  ['cleaning', 'remontis-shemdeg', /после ремонт|სარემონტო|რემონტის შემდეგ/i, 'დალაგება რემონტის შემდეგ', 'Уборка после ремонта', 'Post-renovation cleaning'],
+  ['cleaning', 'binis-dalageba', /квартир|генеральн|ბინ/i, 'ბინის დალაგება', 'Уборка квартир', 'Apartment cleaning'],
+  ['handyman', 'avejis-awyoba', /сборк|собрат|აწყობ/i, 'ავეჯის აწყობა', 'Сборка мебели', 'Furniture assembly'],
+  ['handyman', 'televizoris-dakideba', /телевизор|полк|повес|ტელევიზორ|თარო/i, 'ტელევიზორის და თაროს დაკიდება', 'Повесить телевизор или полку', 'TV and shelf mounting'],
+  ['tiles', 'abazanis-kafeli', /ванн|санузл|აბაზან/i, 'აბაზანის მოპირკეთება', 'Плитка в ванной', 'Bathroom tiling'],
+  ['plaster', 'kedlebis-shegebva', /покрас|маляр|შეღებ/i, 'კედლების შეღებვა', 'Покраска стен', 'Wall painting'],
+  ['plaster', 'shpaleri', /обо[ий]|შპალერ/i, 'შპალერის გაკვრა', 'Поклейка обоев', 'Wallpapering'],
+  ['floors', 'laminati', /ламинат|ლამინატ/i, 'ლამინატის დაგება', 'Укладка ламината', 'Laminate laying'],
+].map(([cat, slug, re, ka, ru, en]) => ({ cat, slug, re, ka, ru, en }));
+
+module.exports.GROUP_SLUG = GROUP_SLUG;
+module.exports.SERVICES = SERVICES;

@@ -583,15 +583,19 @@ router.get('/khelosnebi', asyncHandler(async (req, res, next) => {
   const cat = await khelosnebi.catalog(lang);
   res.render('khelosnebi', { lang, k, seo, cities, cat, l: null, langHref: code => seo.alternates[code] });
 }));
-router.get('/khelosnebi/:cat/:city?', asyncHandler(async (req, res, next) => {
-  const lang = normalizeLang(req.params.locale);
-  if (req.params.city === 'tbilisi') return res.redirect(301, localizedPath(lang, '/khelosnebi/' + req.params.cat));
-  const l = await khelosnebi.list(req.params.cat, req.params.city, lang, { page: req.query.p, q: typeof req.query.q === 'string' ? req.query.q : '' });
+// Разделы мастеров по иерархии как у Яндекс Исполнителей: /khelosnebi[/<город>]/<большой раздел>/<раздел>[/<услуга>];
+// старые адреса /khelosnebi/<раздел>[/<город>] — переадресация 301 с сохранением ?p и ?q.
+router.get(/^\/khelosnebi\/(.+)$/, asyncHandler(async (req, res, next) => {
+  const lang = normalizeLang(req.params.locale), r = khelosnebi.parsePath(String(req.params[0] || '').split('/'));
+  if (!r) return next();
+  const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+  if (r.old) return res.redirect(301, localizedPath(lang, khelosnebi.listPath(r.cat, r.city)) + qs);
+  const l = await khelosnebi.list(r.cat.slug, r.city, lang, { page: req.query.p, q: typeof req.query.q === 'string' ? req.query.q : '', svc: r.svc });
   if (!l) return next();
   const seo = buildSeo(lang, l.path);
   // Страница 2, 3… — своя каноническая (как у Яндекс Исполнителей), поиск внутри раздела (?q) закрыт от поиска.
   if (l.page > 1) seo.canonical = seo.canonical.split('/').slice(0, 3).join('/') + l.canonical;
-  l.prices = require('../config/prices').PAGES.filter(p => p.list === l.path).map(p => ({ name: p[lang].h1, href: localizedPath(lang, '/fasebi/' + p.slug) }));
+  l.prices = r.svc || r.city !== 'tbilisi' ? [] : require('../config/prices').PAGES.filter(p => p.cat === r.cat.code).map(p => ({ name: p[lang].h1, href: localizedPath(lang, '/fasebi/' + p.slug) }));
   res.render('khelosnebi', { lang, k: l.k, seo, cities: null, cat: null, l, langHref: code => seo.alternates[code] });
 }));
 router.get('/khelosani/:id', asyncHandler(async (req, res, next) => {
@@ -661,7 +665,7 @@ router.get('/fasebi/:slug', asyncHandler(async (req, res, next) => {
   const t = page[lang], k = COPY[lang], stats = await khelosnebi.catStats(page.cat).catch(() => null);
   const seo = buildSeo(lang, '/fasebi/' + page.slug), home = localizedPath(lang, '/');
   res.render('prices', { lang, k, t, page, stats, seo, langHref: code => seo.alternates[code],
-    home, list: localizedPath(lang, page.list), service: localizedPath(lang, page.service),
+    home, list: khelosnebi.listHref(page.cat, lang) || localizedPath(lang, page.list), service: localizedPath(lang, page.service),
     others: PAGES.filter(p => p !== page).map(p => ({ name: p[lang].h1, href: localizedPath(lang, '/fasebi/' + p.slug) })),
     crumbs: [{ name: k.home, href: home }, { name: k.prices }, { name: t.h1 }] });
 }));

@@ -72,6 +72,6 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   await pool.query("INSERT INTO masters (name, phone, is_active) VALUES ('Now here', '+995599100006', true)"); k.reset();
   assert.equal(await k.card(rich.id, 'ru'), null);
   const pub = await k.published();
-  assert.ok(pub.includes('/khelosnebi/eleqtrikosi') && !pub.some(p => p.startsWith('/khelosani/')));
+  assert.ok(pub.includes('/khelosnebi/xelosani-saxlshi/eleqtrikosi') && !pub.some(p => p.startsWith('/khelosani/')));
   console.log('khelosnebi ok');
 })().catch(e => { console.error(e); process.exit(1); });

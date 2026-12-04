@@ -40,3 +40,22 @@ assert.equal(new Set(CATS.map(c => c.slug)).size, CATS.length, 'адреса р�
 assert.equal(COPY.ru.leadTitle('Аренда автовышки', 'в Тбилиси', 'от 300 ₾', 'Гио'), 'Аренда автовышки в Тбилиси — от 300 ₾ · Гио | xtender.ge');
 assert.equal(COPY.en.leadTitle('Bucket truck rental', 'Tbilisi', '', ''), 'Bucket truck rental in Tbilisi | xtender.ge');
 console.log('khelosnebi-split ok');
+
+// Адреса по иерархии (как у Яндекса) и старые адреса → переадресация.
+{
+  const fs = require('fs'), path = require('path'), stub = (p, exports) => require.cache[require.resolve(p)] = { exports };
+  const db = require('pg-mem').newDb(); db.public.none(fs.readFileSync(path.join(__dirname, '../schema.sql'), 'utf8'));
+  const { Pool } = db.adapters.createPg(); stub('../src/config/db', new Pool());
+  const kh = require('../src/services/khelosnebi.service');
+  const cat = CATS.find(c => c.code === 'plumbing');
+  assert.equal(kh.listPath(cat, 'tbilisi'), '/khelosnebi/xelosani-saxlshi/santeqnikosi');
+  assert.equal(kh.listPath(cat, 'batumi'), '/khelosnebi/batumi/xelosani-saxlshi/santeqnikosi');
+  assert.deepEqual(kh.parsePath(['santeqnikosi']), { old: true, cat, city: 'tbilisi' });
+  assert.deepEqual(kh.parsePath(['santeqnikosi', 'batumi']), { old: true, cat, city: 'batumi' });
+  assert.equal(kh.parsePath(['xelosani-saxlshi', 'santeqnikosi']).cat, cat);
+  assert.equal(kh.parsePath(['xelosani-saxlshi', 'santeqnikosi', 'kanalizaciis-gacmenda']).svc.ru, 'Прочистка канализации');
+  assert.equal(kh.parsePath(['batumi', 'xelosani-saxlshi', 'santeqnikosi']).city, 'batumi');
+  assert.equal(kh.parsePath(['binis-remonti', 'santeqnikosi']), null, 'чужой большой раздел — 404');
+  assert.equal(kh.parsePath(['xelosani-saxlshi', 'santeqnikosi', 'net-takoy']), null);
+  console.log('paths ok');
+}
