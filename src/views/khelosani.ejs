@@ -18,40 +18,49 @@
 <body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
     <% const k = m.k, lang = m.lang; %>
     <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: m.crumbs }) %>
+    <%# Вид по образцу профиля в Яндекс Услугах (владелец 2026-12-04): круг с буквой, имя, город, три отметки, «Позвонить»
+        и WhatsApp, ниже «О себе», услуги с ценами и похожие исполнители теми же карточками, что в списках. %>
+    <% const PC = m.pc, t = PC.COPY[lang] || PC.COPY.ka;
+       const facts = [m.registered ? ['fa-circle-check', t.onXtender, true] : ['fa-tag', t.fromAd], m.years ? ['fa-briefcase', m.years] : null, m.languages.length ? ['fa-language', m.languages.join(', ')] : null].filter(Boolean); %>
     <main class="max-w-3xl mx-auto px-4 py-4 pb-24 md:pb-8">
-        <% if (m.registered) { %><p class="mb-3 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs leading-snug text-emerald-900"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= k.verified %></p>
-        <% } else { %><p class="mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs leading-snug text-amber-900"><%= k.unconfirmed %></p><% } %>
-        <section class="rounded-2xl bg-white border border-stone-200 p-5">
-            <h1 class="text-2xl font-extrabold text-stone-900"><%= m.name %><% if (m.registered) { %> <span class="align-middle text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"><%= k.onXtender %></span><% } %></h1>
-            <p class="text-sm text-stone-600 mt-1"><% m.cats.forEach((c, n) => { %><%= n ? ' · ' : '' %><a class="underline decoration-stone-300" href="<%= c.href %>"><%= c.name %></a><% }); %> — <%= m.city %></p>
-            <p class="mt-3 text-stone-800"><%= m.summary %></p>
-            <% if (m.about) { %><p class="mt-2 text-stone-700 whitespace-pre-line break-words"><%= m.about %></p><% } %>
-            <% if (m.languages.length) { %><p class="mt-2 text-sm text-stone-600"><%= k.langs %>: <%= m.languages.join(', ') %></p><% } %>
-            <p class="mt-4 text-2xl font-extrabold tracking-wide" data-phone><%= m.phone %></p>
-            <button type="button" data-contact class="mt-3 w-full flex justify-center items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.show %></button>
-            <div id="unlock" hidden class="mt-3 space-y-2 rounded-xl border border-stone-200 p-3">
+        <section class="pp">
+            <div class="pp-ava" style="--h:<%= PC.hue(m.name) %>" aria-hidden="true"><%= PC.initial(m.name) %></div>
+            <h1 class="pp-name"><%= m.name %></h1>
+            <p class="pp-sub"><% m.cats.forEach((c, n) => { %><%= n ? ' · ' : '' %><a href="<%= c.href %>"><%= c.name %></a><% }); %> — <%= m.city %></p>
+            <ul class="pp-facts"><% facts.forEach(f => { %><li<%- f[2] ? ' class="is-ok"' : '' %>><i class="fa-solid <%= f[0] %>" aria-hidden="true"></i><span><%= f[1] %></span></li><% }); %></ul>
+            <div class="pp-btns">
+                <button type="button" data-contact="call" class="pp-call"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
+                <button type="button" data-contact="wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= t.wa %></button>
+            </div>
+            <p class="pp-phone" data-phone><%= m.phone %></p>
+            <div id="unlock" hidden class="mt-3 space-y-2 rounded-xl border border-stone-200 p-3 text-left">
                 <label class="block"><span class="font-bold text-stone-800"><%= k.phone %></span><input name="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
                 <button type="button" data-ccode class="px-4 py-2 rounded-xl border border-stone-300 font-bold"><%= k.getCode %></button>
                 <div data-crow hidden class="space-y-2"><label class="block"><span class="font-bold text-stone-800"><%= k.code %></span><input name="ccode" inputmode="numeric" autocomplete="one-time-code" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
                 <button type="button" data-cverify class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold"><%= k.open %></button></div>
                 <p data-cresult class="text-sm text-red-700"></p>
             </div>
-            <p class="mt-2 text-xs text-stone-500"><%= k.why %></p>
+            <p class="pp-why"><%= k.why %></p>
         </section>
-        <% if (m.titles.length || m.years) { %>
-        <section class="mt-4 rounded-2xl bg-white border border-stone-200 p-5">
-            <h2 class="text-lg font-bold"><%= k.works %> <span class="text-xs font-normal text-stone-500">— <%= k.fromAd %></span></h2>
-            <ul class="mt-2 space-y-1.5">
-                <% m.titles.forEach(t => { %><li class="flex justify-between gap-3 text-sm"><span class="break-words"><%= t.text %></span><% if (t.from) { %><span class="font-bold text-emerald-700 whitespace-nowrap"><%= t.from %></span><% } %></li><% }); %>
-                <% if (m.years) { %><li class="text-sm text-stone-600"><%= m.years %></li><% } %>
+        <p class="pp-note <%= m.registered ? 'is-ok' : '' %>"><% if (m.registered) { %><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= k.verified %><% } else { %><%= k.unconfirmed %><% } %></p>
+        <section class="pp-block">
+            <h2><%= t.aboutTitle %></h2>
+            <p><%= m.summary %></p>
+            <% if (m.about) { %><p class="mt-2 whitespace-pre-line break-words"><%= m.about %></p><% } %>
+        </section>
+        <% if (m.titles.length) { %>
+        <section class="pp-block">
+            <h2><%= k.works %> <span class="pp-src">— <%= k.fromAd %></span></h2>
+            <ul class="pp-works">
+                <% m.titles.forEach(t => { %><li><span><%= t.text %></span><% if (t.from) { %><b><%= t.from %></b><% } %></li><% }); %>
             </ul>
         </section>
         <% } %>
         <% if (m.others.length) { %>
-        <section class="mt-4">
-            <h2 class="text-base font-bold mb-2"><%= k.others %></h2>
-            <ul class="space-y-2"><% m.others.forEach(r => { %><li><a href="<%= r.href %>" class="block px-4 py-3 rounded-2xl bg-white border border-stone-200 hover:border-emerald-500"><span class="font-bold"><%= r.name %></span><% if (r.from) { %> <span class="text-sm text-emerald-700 font-bold"><%= r.from %></span><% } %><div class="text-xs text-stone-500"><%= r.what %></div></a></li><% }); %></ul>
-            <a href="<%= m.more.href %>" class="inline-block mt-2 text-sm underline"><%= m.more.name %> →</a>
+        <section class="mt-5">
+            <h2 class="text-lg font-bold mb-2"><%= k.others %></h2>
+            <ul class="pc-list"><% m.others.forEach(r => { %><li><%- include('partials/pcard', { lang, pc: m.pc, p: { name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa } }) %></li><% }); %></ul>
+            <a href="<%= m.more.href %>" class="inline-block mt-3 text-sm font-semibold text-emerald-800"><%= m.more.name %> →</a>
         </section>
         <% } %>
         <% if (m.tender) { %><a href="<%= lang === 'ka' ? '/' : '/' + lang %>#post-section" class="mt-4 block rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm"><span class="text-stone-800"><%= k.ask %></span> <b class="text-emerald-700 whitespace-nowrap"><%= k.askBtn %> →</b></a><% } %>
@@ -68,8 +77,9 @@
         </details>
         <% } %>
     </main>
-    <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3">
-        <button type="button" data-contact class="w-full flex justify-center items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.show %></button>
+    <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3 pp-btns pp-btns--bar">
+        <button type="button" data-contact="call" class="pp-call"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
+        <button type="button" data-contact="wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= (m.pc.COPY[lang] || m.pc.COPY.ka).wa %></button>
     </div>
     <script>
     (function () {
@@ -77,15 +87,18 @@
         var base = location.pathname.replace(/\/$/, ''), REG = <%- JSON.stringify(m.registered ? m.masterId : null) %>;
         function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
         function phone(v) { var d = v.replace(/\D/g, ''); return d.length === 9 ? '+995' + d : d.length === 12 && d.indexOf('995') === 0 ? '+' + d : v; }
-        function reveal() {
+        // call — звонок; wa — WhatsApp с первой фразой по-грузински (как в поиске, partials/find-bar.ejs).
+        function reveal(kind) {
             post(REG ? '/api/masters/' + REG + '/reveal-phone' : base + '/contact', REG ? { action: 'show' } : {}).then(function (d) {
                 if (REG && d.success) { d.href = 'tel:' + d.phone; d.phone = d.phoneDisplay || d.phone; }
-                if (d.needsVerification) { then = reveal; box.hidden = false; box.scrollIntoView({ block: 'center' }); box.querySelector('[name=cphone]').focus(); return; }
-                if (!d.success) { box.hidden = false; out.textContent = ERR; return; }
-                box.hidden = true; document.querySelector('[data-phone]').textContent = d.phone; location.href = d.href;
+                if (d.needsVerification) { then = function () { reveal(kind); }; box.hidden = false; box.scrollIntoView({ block: 'center' }); box.querySelector('[name=cphone]').focus(); return; }
+                if (!d.success && !d.href) { box.hidden = false; out.textContent = ERR; return; }
+                box.hidden = true; document.querySelector('[data-phone]').textContent = d.phone;
+                var digits = String(d.href || d.phone).replace(/\D/g, '').slice(-9);
+                location.href = kind === 'wa' ? 'https://wa.me/995' + digits + '?text=' + encodeURIComponent('გამარჯობა! თქვენი ნომერი ვიპოვე xtender.ge-ზე.') : 'tel:+995' + digits;
             }).catch(function () { box.hidden = false; out.textContent = ERR; });
         }
-        document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', reveal); });
+        document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', function () { reveal(b.getAttribute('data-contact')); }); });
         box.querySelector('[data-ccode]').addEventListener('click', function () {
             post('/api/catalog/otp/send', { phone: phone(box.querySelector('[name=cphone]').value) }).then(function (d) { if (d.success) { box.querySelector('[data-crow]').hidden = false; box.querySelector('[name=ccode]').focus(); out.textContent = ''; } else out.textContent = d.message || ERR; }).catch(function () { out.textContent = ERR; });
         });

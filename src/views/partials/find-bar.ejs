@@ -6,9 +6,9 @@
   Параметр: lang.
 %>
 <% const F = {
-  ka: { phBig: 'რით დაგეხმაროთ?', tasks: 'ხშირად ეძებენ', back: 'უკან', go: 'ძიება', ph: 'ვინ გჭირდებათ? სანტექნიკოსი, მტვირთავი…', call: 'დარეკვა', wa: 'WhatsApp', card: 'ბარათი', xt: 'xtender-ზე', firm: 'კომპანია', none: 'ვერ იპოვეთ? აღწერეთ დავალება — გავუგზავნით ყველას', ask: 'განაცხადის დატოვება', called: 'თქვენ დარეკეთ', reached: 'დაუკავშირდით?', yes: 'კი', no: 'არა', thanks: 'მადლობა', phone: 'თქვენი ნომერი', getCode: 'კოდის მიღება', code: 'კოდი SMS-დან', open: 'გახსნა', why: 'ნომრები იხსნება SMS კოდით ერთხელ — ასე ვიცავთ ხელოსნებს სპამისგან.', err: 'ვერ მოხერხდა, სცადეთ ისევ', all: 'ყველა', from: 'წყარო: განცხადება' },
-  ru: { phBig: 'Чем вам помочь?', tasks: 'Часто ищут', back: 'Назад', go: 'Найти', ph: 'Кто нужен? сантехник, грузчики…', call: 'Позвонить', wa: 'WhatsApp', card: 'Карточка', xt: 'на xtender', firm: 'компания', none: 'Не нашли? Опишите задачу — отправим всем', ask: 'Оставить заявку', called: 'Вы звонили', reached: 'Дозвонились?', yes: 'Да', no: 'Нет', thanks: 'Спасибо', phone: 'Ваш номер', getCode: 'Получить код', code: 'Код из SMS', open: 'Открыть', why: 'Номера открываются кодом из SMS один раз — так мы защищаем мастеров от спама.', err: 'Не получилось, попробуйте ещё раз', all: 'все', from: 'из объявления' },
-  en: { phBig: 'How can we help?', tasks: 'Popular', back: 'Back', go: 'Search', ph: 'Who do you need? plumber, movers…', call: 'Call', wa: 'WhatsApp', card: 'Profile', xt: 'on xtender', firm: 'company', none: 'Not found? Describe the task — we will send it to everyone', ask: 'Post a request', called: 'You called', reached: 'Got through?', yes: 'Yes', no: 'No', thanks: 'Thanks', phone: 'Your number', getCode: 'Get code', code: 'SMS code', open: 'Open', why: 'Numbers open with an SMS code once — this protects tradespeople from spam.', err: 'Something went wrong, try again', all: 'all', from: 'from an ad' },
+  ka: { phBig: 'რით დაგეხმაროთ?', tasks: 'ხშირად ეძებენ', back: 'უკან', go: 'ძიება', ph: 'ვინ გჭირდებათ? სანტექნიკოსი, მტვირთავი…', call: 'დარეკვა', wa: 'WhatsApp', card: 'ბარათი', xt: 'xtender-ზე', firm: 'კომპანია', ad: 'განცხადებიდან', none: 'ვერ იპოვეთ? აღწერეთ დავალება — გავუგზავნით ყველას', ask: 'განაცხადის დატოვება', called: 'თქვენ დარეკეთ', reached: 'დაუკავშირდით?', yes: 'კი', no: 'არა', thanks: 'მადლობა', phone: 'თქვენი ნომერი', getCode: 'კოდის მიღება', code: 'კოდი SMS-დან', open: 'გახსნა', why: 'ნომრები იხსნება SMS კოდით ერთხელ — ასე ვიცავთ ხელოსნებს სპამისგან.', err: 'ვერ მოხერხდა, სცადეთ ისევ', all: 'ყველა', from: 'წყარო: განცხადება' },
+  ru: { phBig: 'Чем вам помочь?', tasks: 'Часто ищут', back: 'Назад', go: 'Найти', ph: 'Кто нужен? сантехник, грузчики…', call: 'Позвонить', wa: 'WhatsApp', card: 'Карточка', xt: 'на xtender', firm: 'компания', ad: 'из объявления', none: 'Не нашли? Опишите задачу — отправим всем', ask: 'Оставить заявку', called: 'Вы звонили', reached: 'Дозвонились?', yes: 'Да', no: 'Нет', thanks: 'Спасибо', phone: 'Ваш номер', getCode: 'Получить код', code: 'Код из SMS', open: 'Открыть', why: 'Номера открываются кодом из SMS один раз — так мы защищаем мастеров от спама.', err: 'Не получилось, попробуйте ещё раз', all: 'все', from: 'из объявления' },
+  en: { phBig: 'How can we help?', tasks: 'Popular', back: 'Back', go: 'Search', ph: 'Who do you need? plumber, movers…', call: 'Call', wa: 'WhatsApp', card: 'Profile', xt: 'on xtender', firm: 'company', ad: 'from an ad', none: 'Not found? Describe the task — we will send it to everyone', ask: 'Post a request', called: 'You called', reached: 'Got through?', yes: 'Yes', no: 'No', thanks: 'Thanks', phone: 'Your number', getCode: 'Get code', code: 'SMS code', open: 'Open', why: 'Numbers open with an SMS code once — this protects tradespeople from spam.', err: 'Something went wrong, try again', all: 'all', from: 'from an ad' },
 }[lang] || {}; const home = lang === 'ka' ? '/' : '/' + lang;
 // big — большое поле в блоке поиска на главной (2026-12-04, по образцу Яндекс Исполнителей): на телефоне при касании
 // открывается на весь экран, пока поле пустое — «Часто ищут» готовыми задачами.
@@ -51,13 +51,20 @@ const big = Boolean(locals.big); %>
                 ' <button type="button" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-bold" data-out="' + esc(c.ref) + '" data-ok="1">' + esc(F.yes) + '</button><button type="button" class="px-2 py-1 rounded-lg border border-stone-300 font-bold" data-out="' + esc(c.ref) + '" data-ok="0">' + esc(F.no) + '</button></span></div>';
         }).join('') + '</div>';
     }
+    // Та же карточка, что в списках (partials/pcard.ejs, config/person-card.js): по образцу Яндекс Услуг.
     function person(p) {
-        var badge = p.kind === 'xtender' ? ' <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">' + esc(F.xt) + '</span>' : p.kind === 'company' ? ' <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800">' + esc(F.firm) + '</span>' : '';
-        var btns = p.ref ? '<div class="mt-2 grid grid-cols-2 gap-2"><button type="button" data-act="call" data-ref="' + esc(p.ref) + '" class="flex justify-center items-center gap-1.5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-phone" aria-hidden="true"></i>' + esc(F.call) + '</button>' +
-            '<button type="button" data-act="wa" data-ref="' + esc(p.ref) + '" class="flex justify-center items-center gap-1.5 py-2 rounded-xl border border-emerald-600 text-emerald-700 font-bold text-sm"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>' + esc(F.wa) + '</button></div>'
-            : '<a href="' + esc(p.href) + '" class="mt-2 block text-center py-2 rounded-xl border border-stone-300 font-bold text-sm">' + esc(F.card) + ' →</a>';
-        return '<li class="p-3 rounded-xl border border-stone-200"><a href="' + esc(p.href) + '" class="block"><div class="flex items-baseline justify-between gap-2"><span class="font-bold text-stone-900">' + esc(p.name) + badge + '</span>' + (p.from ? '<span class="text-sm font-bold text-emerald-700 whitespace-nowrap">' + esc(p.from) + '</span>' : '') + '</div>' +
-            '<div class="text-xs text-stone-500 mt-0.5">' + esc(p.what) + (p.langs && p.langs.length ? ' · ' + esc(p.langs.join(', ')) : '') + '</div>' + (p.note ? '<div class="text-sm text-stone-700 mt-1 line-clamp-2 break-words">' + esc(p.note) + '</div>' : '') + '</a>' + btns + '</li>';
+        var hue = Array.from(String(p.name || '')).reduce(function (s, ch) { return (s * 31 + ch.codePointAt(0)) % 360; }, 7);
+        var ini = (String(p.name || '?').replace(/^[^\p{L}\p{N}]+/u, '')[0] || '?').toUpperCase();
+        var badge = p.kind === 'xtender' ? ['ok', 'fa-circle-check', F.xt] : p.kind === 'company' ? ['muted', 'fa-store', F.firm] : p.kind === 'ad' ? ['muted', 'fa-tag', F.ad] : null;
+        var sub = (p.what || '') + (p.langs && p.langs.length ? ' · ' + p.langs.join(', ') : '');
+        var btns = p.ref ? '<button type="button" data-act="call" data-ref="' + esc(p.ref) + '"><i class="fa-solid fa-phone" aria-hidden="true"></i>' + esc(F.call) + '</button>' +
+            '<button type="button" data-act="wa" data-ref="' + esc(p.ref) + '"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>' + esc(F.wa) + '</button>'
+            : '<a href="' + esc(p.href) + '">' + esc(F.card) + ' →</a>';
+        return '<li class="pc"><div class="pc-head"><a class="pc-ava" href="' + esc(p.href) + '" tabindex="-1" aria-hidden="true" style="--h:' + hue + '">' + esc(ini) + '</a>' +
+            '<div class="pc-id"><a class="pc-name" href="' + esc(p.href) + '">' + esc(p.name) + '</a>' + (sub ? '<div class="pc-sub">' + esc(sub) + '</div>' : '') + '</div></div>' +
+            (badge ? '<div class="pc-trust"><span class="pc-badge pc-badge--' + badge[0] + '"><i class="fa-solid ' + badge[1] + '" aria-hidden="true"></i>' + esc(badge[2]) + '</span></div>' : '') +
+            (p.note || p.from ? '<a class="pc-line' + (p.from ? ' pc-line--price' : '') + '" href="' + esc(p.href) + '"><span>' + esc(p.note || '') + '</span>' + (p.from ? '<b>' + esc(p.from) + '</b>' : '') + '</a>' : '') +
+            '<div class="pc-btns">' + btns + '</div></li>';
     }
     function render(r) {
         last = r;
@@ -65,7 +72,7 @@ const big = Boolean(locals.big); %>
         if (r && r.tasks && r.tasks.length) html += (r.q.trim() ? '' : '<div class="px-2 pt-1 pb-1 text-xs font-bold uppercase tracking-wide text-stone-500">' + esc(F.tasks) + '</div>') +
             '<ul class="mb-1">' + r.tasks.map(function (t) { return '<li><button type="button" data-task="' + esc(t.text) + '" class="w-full flex items-center gap-3 px-2 py-2.5 text-left rounded-lg hover:bg-stone-50"><i class="fa-solid fa-magnifying-glass text-stone-400 text-sm" aria-hidden="true"></i><span>' + esc(t.text) + '</span></button></li>'; }).join('') + '</ul>';
         if (r && r.sections.length) html += '<div class="flex flex-wrap gap-2 p-1">' + r.sections.map(function (s) { return '<a href="' + esc(s.href) + '" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-800">' + esc(s.name) + ' · ' + s.n + ' →</a>'; }).join('') + '</div>';
-        if (r && r.people.length) html += '<ul class="space-y-2 mt-1">' + r.people.map(person).join('') + '</ul>';
+        if (r && r.people.length) html += '<ul class="pc-list mt-1">' + r.people.map(person).join('') + '</ul>';
         if (r && r.q.trim().length >= 3 && r.sections.some(function (s) { return s.code === 'movers' || s.code === 'junk'; })) html += '<a href="' + HOME + '#post-section" class="mt-2 block p-3 rounded-xl bg-stone-50 border border-stone-200 text-sm">' + esc(F.none) + ' <b class="text-emerald-700 whitespace-nowrap">' + esc(F.ask) + ' →</b></a>';
         panel.innerHTML = html;
         panel.hidden = !html;
@@ -125,7 +132,7 @@ const big = Boolean(locals.big); %>
         if (!b) return;
         e.preventDefault();
         var ref = b.getAttribute('data-ref');
-        extra[ref] = { ref: ref, name: b.getAttribute('data-name') || ref, href: location.href, wa: '' };
+        extra[ref] = { ref: ref, name: b.getAttribute('data-name') || ref, href: b.getAttribute('data-href') || location.href, wa: b.getAttribute('data-wa') || '' };
         act(ref, b.getAttribute('data-home-act'));
     });
     panel.addEventListener('click', function (e) {

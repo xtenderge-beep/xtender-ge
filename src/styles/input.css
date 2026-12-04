@@ -1240,3 +1240,70 @@ body.fb-lock { overflow:hidden; }
 .hv-tiles i { position:absolute; right:10px; bottom:8px; font-size:34px; color:var(--home-green); opacity:.85; }
 .hv-head-search { margin-left:auto; margin-right:8px; width:40px; height:40px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:18px; color:#292524; }
 .hv-about { margin-top:8px; padding:12px 14px; border-radius:16px; background:#fffbeb; border:1px solid #fde68a; font-size:13px; line-height:1.5; color:#44403c; }
+
+/* Карточка исполнителя по образцу Яндекс Услуг (partials/pcard.ejs, поиск find-bar person()). */
+.pc { min-width:0; background:#fff; border:1px solid #e7e5e4; border-radius:16px; padding:14px; }
+.pc > * + * { margin-top:12px; padding-top:12px; border-top:1px solid #f0efed; }
+.pc > .pc-trust { border-top:0; padding-top:0; margin-top:10px; }
+.pc-head { display:flex; align-items:center; gap:12px; }
+.pc-ava { --h:150; flex-shrink:0; width:56px; height:56px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; color:hsl(var(--h) 45% 32%); background:hsl(var(--h) 55% 92%); }
+.pc-ava--logo { background:#fff; border:1px solid #e7e5e4; padding:6px; }
+.pc-ava--logo.is-dark { background:#1c2a39; }
+.pc-ava img { max-width:100%; max-height:100%; object-fit:contain; }
+.pc-id { min-width:0; flex:1; }
+.pc-name { display:block; font-size:17px; font-weight:700; line-height:1.25; color:#065f46; overflow-wrap:anywhere; }
+.pc-name:hover { text-decoration:underline; }
+.pc-sub { margin-top:2px; font-size:13px; color:#78716c; line-height:1.35; }
+.pc-trust { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-size:13px; }
+.pc-rate { display:inline-flex; align-items:center; gap:5px; }
+.pc-rate i { color:#16a34a; }
+.pc-rate b { font-weight:800; color:#1c1917; }
+.pc-rate span { padding:2px 8px; border-radius:999px; background:#ecfdf5; color:#065f46; font-weight:600; }
+.pc-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; border:1px solid #e7e5e4; font-weight:600; }
+.pc-badge--ok { color:#065f46; border-color:#a7f3d0; }
+.pc-badge--ok i { color:#059669; }
+.pc-badge--muted { color:#78716c; }
+.pc-badge--muted i { color:#a8a29e; }
+.pc-line { display:flex; align-items:baseline; justify-content:space-between; gap:12px; font-size:14px; color:#44403c; }
+.pc-line span { min-width:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.pc-line--price span { color:#065f46; }
+.pc-line b { flex-shrink:0; font-weight:800; color:#1c1917; white-space:nowrap; }
+.pc-more { display:block; font-size:14px; font-weight:600; color:#065f46; }
+.pc-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pc-btns > * { display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 8px; border-radius:12px; background:#f1f3f2; color:#1c1917; font-weight:700; font-size:14px; }
+.pc-btns > *:hover { background:#e7eae8; }
+.pc-btns .fa-phone { color:#059669; }
+.pc-btns .fa-whatsapp { color:#16a34a; font-size:17px; }
+.pc-btns > a:only-child { grid-column:1 / -1; }
+.pc-list { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+@media (min-width:640px) { .pc-list--2 { grid-template-columns:1fr 1fr; } }
+@media (min-width:1024px) { .pc-list--3 { grid-template-columns:1fr 1fr 1fr; } }
+
+/* Страница мастера по образцу профиля Яндекс Услуг (khelosani.ejs). */
+.pp { background:#fff; border:1px solid #e7e5e4; border-radius:20px; padding:22px 16px 16px; text-align:center; }
+.pp-ava { --h:150; width:96px; height:96px; margin:0 auto; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:800; color:hsl(var(--h) 45% 32%); background:hsl(var(--h) 55% 92%); }
+.pp-name { margin-top:12px; font-size:26px; line-height:1.15; font-weight:800; color:#1c1917; overflow-wrap:anywhere; }
+.pp-sub { margin-top:6px; font-size:14px; color:#78716c; }
+.pp-sub a { color:#78716c; text-decoration:underline; text-decoration-color:#d6d3d1; }
+.pp-facts { margin-top:16px; display:flex; justify-content:center; gap:8px; }
+.pp-facts li { flex:1 1 0; max-width:130px; min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px; line-height:1.25; color:#44403c; }
+.pp-facts i { width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:20px; background:#f5f5f4; color:#78716c; }
+.pp-facts .is-ok i { background:#ecfdf5; color:#059669; }
+.pp-facts span { overflow-wrap:anywhere; }
+.pp-btns { margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pp-btns button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; border-radius:14px; background:#f1f3f2; color:#1c1917; font-weight:700; font-size:15px; }
+.pp-btns button .fa-whatsapp { color:#16a34a; font-size:19px; }
+.pp-btns .pp-call { background:#059669; color:#fff; }
+.pp-btns .pp-call:hover { background:#047857; }
+.pp-btns--bar { margin-top:0; z-index:30; }
+.pp-phone { margin-top:12px; font-size:18px; font-weight:800; letter-spacing:.02em; color:#1c1917; }
+.pp-why { margin-top:6px; font-size:12px; color:#a8a29e; }
+.pp-note { margin-top:10px; padding:8px 12px; border-radius:12px; background:#fffbeb; border:1px solid #fde68a; font-size:12px; line-height:1.4; color:#78350f; }
+.pp-note.is-ok { background:#ecfdf5; border-color:#a7f3d0; color:#064e3b; }
+.pp-block { margin-top:12px; background:#fff; border:1px solid #e7e5e4; border-radius:20px; padding:18px 16px; font-size:15px; color:#292524; }
+.pp-block h2 { font-size:19px; font-weight:800; color:#1c1917; margin-bottom:8px; }
+.pp-src { font-size:12px; font-weight:400; color:#a8a29e; }
+.pp-works li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:10px 0; border-top:1px solid #f0efed; font-size:14px; }
+.pp-works li:first-child { border-top:0; padding-top:2px; }
+.pp-works span { min-width:0; overflow-wrap:anywhere; }
+.pp-works b { flex-shrink:0; white-space:nowrap; font-weight:800; }

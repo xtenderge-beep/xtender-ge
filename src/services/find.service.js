@@ -42,7 +42,7 @@ async function companies(codes, lang, limit) {
     const own = catScores(text), hit = codes.filter(code => own[code]).length;
     return { c, hit, shop: SHOPS.test(text) && !/ремонт|монтаж|установ|მონტაჟ|შეკეთ|install|repair/i.test(text) };
   }).filter(x => x.hit && !x.shop).sort((a, b) => b.hit - a.hit || Number(!!b.c.from) - Number(!!a.c.from)).slice(0, limit)
-    .map(({ c }) => ({ ref: c.unconfirmed ? 'c' + c.slug : null, kind: 'company', name: c.name, what: c.services, from: c.from || '', note: '', href: c.href, langs: [], wa: '' }));
+    .map(({ c }) => ({ ref: c.unconfirmed ? 'c' + c.slug : c.masterId ? 'm' + c.masterId : null, kind: 'company', name: c.name, what: c.services, from: c.from || '', note: '', href: c.href, langs: [], wa: '' }));
 }
 
 // Подсказки готовыми задачами (config/find-tasks.js): каждое слово запроса — начало какого-то слова фразы.

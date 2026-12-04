@@ -298,8 +298,8 @@ async function renderHome(req, res, locale, page, options = {}) {
       const total = sectors.masters + companiesTotal, cg = await categoryService.catalogGroups(locale);
       const confirmed = new Set(sectors.companies.filter(c => !c.unconfirmed).map(c => c.href));
       // Сначала компании с карточкой на главной (лого, описание), потом подключённые мастера со своей страницей.
-      const people = [...masters.filter(m => m.companyHref && confirmed.has(m.companyHref)), ...masters.filter(m => !m.isCompany && m.pageHref)].slice(0, 6).map(m => ({ id: m.id, name: m.display_name || m.name, what: [...new Set([m.service_type, ...(m.services || []).map(x => x.service_type)])].map(key => (cg.find(g => g.key === key) || {}).label).filter(Boolean).slice(0, 2).join(', '), href: m.pageHref || m.companyHref }));
-      homeV2 = { k, groups, total: (total >= 100 ? Math.floor(total / 100) * 100 : total).toLocaleString('ru-RU'), people, peopleN: sectors.people, peopleHref: localizedPath(locale, '/khelosnebi'),
+      const people = [...masters.filter(m => m.companyHref && confirmed.has(m.companyHref)), ...masters.filter(m => !m.isCompany && m.pageHref)].slice(0, 6).map(m => ({ id: m.id, name: m.display_name || m.name, what: [...new Set([m.service_type, ...(m.services || []).map(x => x.service_type)])].map(key => (cg.find(g => g.key === key) || {}).label).filter(Boolean).slice(0, 2).join(', '), href: m.pageHref || m.companyHref, company: !m.pageHref && Boolean(m.companyHref) }));
+      homeV2 = { k, pc: require('../config/person-card'), groups, total: (total >= 100 ? Math.floor(total / 100) * 100 : total).toLocaleString('ru-RU'), people, peopleN: sectors.people, peopleHref: localizedPath(locale, '/khelosnebi'),
         popular: HG.POPULAR.map(code => ({ label: k.chips[code], icon: HG.POPULAR_ICONS[code], href: kh.listHref(code === 'van' ? 'movers' : code, locale) })),
         tiles: await Promise.all(HG.TILES.map(async ([ru, icon]) => { const t = require('../config/find-tasks').find(x => x.ru === ru); const n = await kh.countIn(t.code);
           return { text: t[locale] || t.ru, icon, n, href: kh.listHref(t.code, locale) }; })),
@@ -554,7 +554,7 @@ async function catalogLocals(req, lang, suffix, topic) {
     ai = chatgptPrompt.build({ base: getBaseUrl(), lang, catalog: await assistantCatalog.getOrEmpty(), source: seo.canonical, from: topic.from, all, companies: all, first: topic.first || [],
       scenario: { ...chatgptPrompt.scenarioFor(lang, { slug: topic.from, title: topic.title }), id: 'catalog' } });
   } catch (err) { console.error('catalog ai:', err.message); }
-  return { lang, seo, tasks, ai, base: lang === 'ka' ? '' : '/' + lang, k: require('../config/catalog-pages-copy')[lang] };
+  return { lang, seo, tasks, ai, base: lang === 'ka' ? '' : '/' + lang, k: require('../config/catalog-pages-copy')[lang], pc: require('../config/person-card') };
 }
 router.get('/catalog', asyncHandler(async (req, res) => {
   const lang = normalizeLang(req.params.locale), q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';

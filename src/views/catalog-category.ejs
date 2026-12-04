@@ -22,9 +22,11 @@
         <nav class="text-xs text-stone-500 mb-2"><a class="underline" href="<%= base || '/' %>">xtender.ge</a> › <a class="underline" href="<%= base %>/catalog"><%= k.title %></a> › <%= cat.name %></nav>
         <h1 class="text-2xl font-black text-stone-900"><%= cat.h1 %></h1><p class="text-stone-600 mt-1"><%= cat.intro %></p>
         <form class="cat-search" action="<%= base %>/catalog" method="get" role="search"><input name="q" type="search" maxlength="80" value="<%= q || '' %>" placeholder="<%= k.search %>" aria-label="<%= k.search %>"><button><%= k.find %></button></form>
-        <div class="cat-table"><table><thead><tr><th><%= k.company %></th><th><%= k.more %></th><th><%= k.price %></th><th><%= k.hours %></th></tr></thead><tbody>
-        <% cat.rows.forEach(function (r) { %><tr><td><a href="<%= r.href %>"><% if (r.logo) { %><img src="<%= r.logo.src %>" alt="" width="<%= r.logo.w %>" height="<%= r.logo.h %>" loading="lazy"<% if (r.logo.dark) { %> class="is-dark"<% } %>><% } %><b><%= r.name %></b></a></td><td><%= r.extrasText || r.services %></td><td><%= r.from || '—' %></td><td><%= r.hours || '—' %><% if (r.open) { %><br><em><%= k.open %></em><% } %></td></tr><% }); %>
-        </tbody></table></div>
+        <%# Компании и магазины — карточками по образцу Яндекс Услуг (partials/pcard.ejs): подтверждённые — «проверено» и
+            оценка, остальные — из открытых данных; «Позвонить» и WhatsApp открывают номер кодом из SMS, как в поиске. %>
+        <ul class="pc-list pc-list--2 mt-4"><% cat.rows.forEach(function (r) { %><li><%- include('partials/pcard', { lang, pc, p: { name: r.name, href: r.href, logo: r.logo,
+            sub: r.services, hours: r.hours ? (r.open ? k.open : r.hours) : '', open: r.open, badge: r.unconfirmed ? null : 'checked', avg: r.avg, n: r.n,
+            line: pc.differs(r.extrasText, r.services) ? r.extrasText : (r.from ? k.price : ''), from: r.from || '', ref: r.unconfirmed ? (r.slug ? 'c' + r.slug : null) : (r.masterId ? 'm' + r.masterId : null) } }) %></li><% }); %></ul>
         <p class="text-xs text-stone-500 mt-2"><%= k.note %></p>
         <section class="cat-cta"><p><%= k.requestText %></p><a href="<%= base || '/' %>#post-section"><%= k.request %></a></section>
         <h2 class="cat-h2"><%= k.tips %></h2><ul class="cat-tips"><% cat.tips.forEach(function (x) { %><li><%= x %></li><% }); %></ul>

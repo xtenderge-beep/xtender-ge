@@ -1,0 +1,25 @@
+<%# Карточка исполнителя в списках по образцу Яндекс Услуг (config/person-card.js). p: name, href, sub, logo?, badge?
+    ('xt' | 'ad' | 'firm' | 'checked'), avg?, n?, hours?, open?, line?, from?, more?, ref?, wa?. Кнопки работают через partials/find-bar
+    (data-home-act: тот же код из SMS); без ref — ссылка на карточку. Тот же вид в поиске собирает find-bar, person(). %>
+<% const PC = pc, t = PC.COPY[lang] || PC.COPY.ka;
+   const badges = { xt: ['ok', 'fa-circle-check', t.onXtender], checked: ['ok', 'fa-shield-halved', t.checked], ad: ['muted', 'fa-tag', t.fromAd], firm: ['muted', 'fa-store', t.company] };
+   const b = p.badge && badges[p.badge]; %>
+<article class="pc">
+  <div class="pc-head">
+    <a class="pc-ava<%= p.logo ? ' pc-ava--logo' + (p.logo.dark ? ' is-dark' : '') : '' %>" href="<%= p.href %>" tabindex="-1" aria-hidden="true"<% if (!p.logo) { %> style="--h:<%= PC.hue(p.name) %>"<% } %>><% if (p.logo) { %><img src="<%= p.logo.src %>" alt="" width="<%= p.logo.w %>" height="<%= p.logo.h %>" loading="lazy"><% } else { %><%= PC.initial(p.name) %><% } %></a>
+    <div class="pc-id"><a class="pc-name" href="<%= p.href %>"><%= p.name %></a><% if (p.sub) { %><div class="pc-sub"><%= p.sub %></div><% } %></div>
+  </div>
+  <% if (p.avg || b || p.hours) { %><div class="pc-trust">
+    <% if (p.avg) { %><span class="pc-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= p.avg %></b><span><%= t.reviews(p.n) %></span></span><% } %>
+    <% if (b) { %><span class="pc-badge pc-badge--<%= b[0] %>"><i class="fa-solid <%= b[1] %>" aria-hidden="true"></i><%= b[2] %></span><% } %>
+    <% if (p.hours) { %><span class="pc-badge pc-badge--<%= p.open ? 'ok' : 'muted' %>"><i class="fa-solid fa-clock" aria-hidden="true"></i><%= p.hours %></span><% } %>
+  </div><% } %>
+  <% if (p.line) { %><a class="pc-line<%= p.from ? ' pc-line--price' : '' %>" href="<%= p.href %>"><span><%= p.line %></span><% if (p.from) { %><b><%= p.from %></b><% } %></a><% } else if (p.from) { %><a class="pc-line pc-line--price" href="<%= p.href %>"><span></span><b><%= p.from %></b></a><% } %>
+  <% if (p.more) { %><a class="pc-more" href="<%= p.href %>"><%= t.more(p.more) %></a><% } %>
+  <div class="pc-btns">
+    <% if (p.ref) { %>
+    <button type="button" data-home-act="call" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= t.call %></button>
+    <button type="button" data-home-act="wa" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= t.wa %></button>
+    <% } else { %><a href="<%= p.href %>"><%= t.card %> →</a><% } %>
+  </div>
+</article>

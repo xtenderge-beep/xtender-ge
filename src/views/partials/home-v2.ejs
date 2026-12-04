@@ -29,14 +29,9 @@
 <section class="hv-block" aria-labelledby="hv-people-title">
   <h2 id="hv-people-title"><%= k.people %></h2>
   <p class="hv-note"><%= k.peopleText %></p>
-  <div class="hv-people">
-    <% homeV2.people.forEach(function (p) { %>
-    <div class="hv-person">
-      <a href="<%= p.href %>"><b><%= p.name %></b><% if (p.what) { %><span><%= p.what %></span><% } %></a>
-      <button type="button" data-home-act="call" data-ref="m<%= p.id %>" data-name="<%= p.name %>"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
-    </div>
-    <% }); %>
-  </div>
+  <ul class="pc-list pc-list--2 pc-list--3 mt-3">
+    <% homeV2.people.forEach(function (p) { %><li><%- include('pcard', { lang, pc: homeV2.pc, p: { name: p.name, href: p.href, sub: p.what, badge: p.company ? 'checked' : 'xt', avg: p.avg, n: p.n, ref: 'm' + p.id } }) %></li><% }); %>
+  </ul>
   <% if (homeV2.peopleN > homeV2.people.length) { %><a class="hv-more" href="<%= homeV2.peopleHref %>"><%= k.all %> <%= homeV2.peopleN %> →</a><% } %>
 </section>
 <% } %>

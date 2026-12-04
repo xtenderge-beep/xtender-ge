@@ -135,6 +135,8 @@ function row(m, lang, cat) {
     what: (cat ? [cat, ...cats.filter(c => c !== cat)] : cats).slice(0, 3).map(c => c[lang]).join(' · '),
     registered: Boolean(m.registered), title: m.registered ? aboutIn(m, lang).slice(0, 110) : (own[0] || {}).text || '', from: prices.length ? k.from(Math.min(...prices.map(p => p.from))) : '',
     years: m.years ? k.years(m.years) : '',
+    // Для карточки по образцу Яндекс Услуг (partials/pcard.ejs): номер открывается тем же кодом, что в поиске.
+    ref: m.registered ? 'm' + m.masterId : 'k' + m.id, wa: cat ? cat.ka : '', more: Math.max(0, m.titles.length - (m.registered ? 0 : 1)),
   };
 }
 
@@ -152,7 +154,7 @@ async function list(catSlug, city, lang) {
   return {
     lang, k, cat: { slug: cat.slug, name: cat[lang] }, city, path: listPath(cat, city), n: masters.length,
     h1: k.h1(cat[lang], where), intro: k.intro(cat[lang], where, masters.length),
-    title: k.seoTitle(cat[lang], where, masters.length), rows: masters.map(m => row(m, lang, cat)),
+    title: k.seoTitle(cat[lang], where, masters.length), rows: masters.map(m => row(m, lang, cat)), pc: require('../config/person-card'),
     indexable: masters.length >= MIN, related, cities, tender: TENDER.includes(cat.code),
     crumbs: [{ name: k.home, href: localizedPath(lang, '/') }, { name: k.masters, href: localizedPath(lang, '/khelosnebi') }, { name: cat[lang] }],
   };
@@ -181,7 +183,7 @@ async function card(id, lang) {
   const k = COPY[lang], cats = m.cats.map(catBy.code).filter(Boolean), where = cityIn(m.city, lang), name = displayName(m, lang);
   const others = (await all()).filter(x => x.id !== m.id && x.city === m.city && x.cats.includes(cats[0].code)).sort((a, b) => rank(b, cats[0]) - rank(a, cats[0])).slice(0, 5);
   return {
-    lang, k, id: m.id, name, named: Boolean(m.name), tender: cats.some(c => TENDER.includes(c.code)), registered: Boolean(m.registered), masterId: m.masterId || null,
+    lang, k, pc: require('../config/person-card'), id: m.id, name, named: Boolean(m.name), tender: cats.some(c => TENDER.includes(c.code)), registered: Boolean(m.registered), masterId: m.masterId || null,
     about: m.registered ? aboutIn(m, lang) : '', languages: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), cats: cats.map(c => ({ name: c[lang], href: localizedPath(lang, listPath(c, m.city)) })),
     city: CITIES[m.city][lang], summary: k.summary({ name, cats: cats.slice(0, 3).map(c => c[lang]).join(', '), city: where, years: m.years }),
     titles: m.titles.map(t => ({ text: t.text, from: t.from ? k.from(t.from) : '' })), years: m.years ? k.years(m.years) : '',
