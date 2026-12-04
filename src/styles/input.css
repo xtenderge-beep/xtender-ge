@@ -1307,3 +1307,23 @@ body.fb-lock { overflow:hidden; }
 .pp-works li:first-child { border-top:0; padding-top:2px; }
 .pp-works span { min-width:0; overflow-wrap:anywhere; }
 .pp-works b { flex-shrink:0; white-space:nowrap; font-weight:800; }
+
+/* Страницы компаний (listing.ejs, partials/company-card.ejs) — тот же верх, что у мастера. */
+.pp--side { min-width:0; }
+.pp-logo { width:120px; height:96px; margin:0 auto; padding:12px; border-radius:20px; border:1px solid #e7e5e4; background:#fff; display:flex; align-items:center; justify-content:center; }
+.pp-logo.is-dark { background:#1c2a39; }
+.pp-logo img { max-width:100%; max-height:100%; object-fit:contain; }
+.pp-rate { margin:10px auto 0; display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; background:#fff; box-shadow:0 1px 6px rgba(0,0,0,.08); font-size:14px; }
+.pp-rate i { color:#16a34a; }
+.pp-rate b { font-weight:800; color:#1c1917; }
+.pp-rate a { color:#065f46; font-weight:600; }
+.pp-open { margin-top:10px; font-size:14px; font-weight:700; color:#78716c; }
+.pp-open.is-ok { color:#047857; }
+.pp-summary { margin-top:14px; font-size:14px; line-height:1.5; color:#44403c; text-align:left; }
+.pp-btns > button:nth-child(3) { grid-column:1 / -1; }
+.pp-btns--co > button { flex:none !important; min-height:50px !important; padding:0 8px !important; border-radius:14px !important; font-size:15px !important; background:#f1f3f2 !important; color:#1c1917 !important; border:0 !important; }
+.pp-btns--co > button:first-child { background:#059669 !important; color:#fff !important; }
+.pp-btns--co > button .fa-whatsapp { color:#16a34a; }
+.pp-whylist { margin-top:12px; font-size:13px; line-height:1.7; color:#44403c; text-align:left; }
+.pp--side #unlock, .pp--side [data-cresult] { text-align:left; }
+.pp-btns > button:only-child { grid-column:1 / -1; }

@@ -75,29 +75,27 @@
         </div>
 
         <div class="grid gap-4 md:grid-cols-[300px_minmax(0,1fr)] items-start">
-            <aside class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 md:sticky md:top-4 min-w-0">
-                <% const logo = l.logo; if (logo) { %><div style="height:104px;border-radius:16px;margin-bottom:14px;padding:16px;display:flex;align-items:center;justify-content:center;border:1px solid #e7e5e4;background:<%= logo.dark ? '#1c2a39' : '#ffffff' %>"><img src="<%= logo.src %>" alt="<%= l.name %>" width="<%= logo.w %>" height="<%= logo.h %>" style="max-width:100%;max-height:72px;object-fit:contain"></div><% } %>
-                <div class="flex items-center gap-3">
-                    <div class="<%= logo ? 'hidden' : '' %> w-14 h-14 shrink-0 rounded-2xl bg-stone-700 text-white flex items-center justify-center text-xl font-black" aria-hidden="true"><%= initials %></div>
-                    <div class="min-w-0">
-                        <h1 class="text-xl font-black tracking-tight text-stone-900 break-words"><%= l.name %></h1>
-                        <p class="text-xs text-stone-500"><%= k.badgeUnconfirmed %></p>
-                    </div>
-                </div>
-                <% if (l.reviews.n) { %><p class="mt-3 text-sm"><span class="text-amber-500" aria-hidden="true"><%= '★'.repeat(Math.round(l.reviews.avg)) %></span> <a href="#reviews" class="font-bold text-stone-800"><%= l.reviews.line %></a></p><% } %>
-                <% if (l.open) { %><p class="mt-3 text-sm font-bold <%= l.open.open ? 'text-emerald-700' : 'text-stone-500' %>" data-open><span class="inline-block w-2 h-2 rounded-full mr-1 <%= l.open.open ? 'bg-emerald-500' : 'bg-stone-400' %>" aria-hidden="true"></span><%= l.open.text %></p><% } %>
-                <p class="text-sm text-stone-700 mt-3" data-summary><%= l.summary %></p>
+            <%# Верх по образцу профиля Яндекс Услуг (владелец 2026-12-04): логотип или круг с буквой, название, оценка, значки,
+                крупные «Позвонить» и WhatsApp. Данные и обработчики те же (data-contact, #unlock). %>
+            <aside class="pp pp--side md:sticky md:top-4 min-w-0">
+                <% const logo = l.logo, hue = [...String(l.name || '')].reduce((x, ch) => (x * 31 + ch.codePointAt(0)) % 360, 7); %>
+                <% if (logo) { %><div class="pp-logo<%= logo.dark ? ' is-dark' : '' %>"><img src="<%= logo.src %>" alt="<%= l.name %>" width="<%= logo.w %>" height="<%= logo.h %>"></div>
+                <% } else { %><div class="pp-ava" style="--h:<%= hue %>" aria-hidden="true"><%= initials %></div><% } %>
+                <% if (l.reviews.n) { %><p class="pp-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= l.reviews.avg %></b><a href="#reviews"><%= l.reviews.line %></a></p><% } %>
+                <h1 class="pp-name"><%= l.name %></h1>
+                <p class="pp-sub"><%= k.badgeUnconfirmed %></p>
+                <% if (l.open) { %><p class="pp-open <%= l.open.open ? 'is-ok' : '' %>" data-open><i class="fa-solid fa-clock" aria-hidden="true"></i> <%= l.open.text %></p><% } %>
                 <% if (l.phone) { %>
                 <div id="contact" class="scroll-mt-20">
-                <p class="mt-4 text-lg font-black text-stone-900 tracking-wide" data-phone><%= l.phone %></p>
-                <p class="text-xs text-stone-500"><%= l.contactCopy.kind %></p>
-                <div class="mt-2 grid gap-2">
+                <div class="pp-btns">
                     <% l.channels.forEach(ch => { %>
-                    <button type="button" data-contact="<%= ch.channel %>" class="flex justify-center items-center gap-2 px-4 py-3 rounded-xl font-bold text-sm <%= ch.channel === 'call' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'border border-stone-300 hover:border-emerald-500 text-stone-800' %>">
+                    <button type="button" data-contact="<%= ch.channel %>" class="<%= ch.channel === 'call' ? 'pp-call' : '' %>">
                         <i class="<%= ch.channel === 'call' ? 'fa-solid fa-phone' : ch.channel === 'whatsapp' ? 'fa-brands fa-whatsapp' : 'fa-brands fa-viber' %>" aria-hidden="true"></i><%= ch.label %>
                     </button>
                     <% }); %>
                 </div>
+                <p class="pp-phone" data-phone><%= l.phone %></p>
+                <p class="pp-why"><%= l.contactCopy.kind %></p>
                 <div id="unlock" hidden class="mt-3 p-3 rounded-xl bg-stone-50 space-y-2 text-sm">
                     <p class="text-xs text-stone-600"><%= l.contactCopy.whyCode %></p>
                     <label class="block"><span class="font-bold text-stone-800"><%= l.contactCopy.phone %></span><input name="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
@@ -106,10 +104,11 @@
                     <button type="button" data-cverify class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold"><%= l.contactCopy.open %></button></div>
                     <p data-cresult role="status"></p>
                 </div>
-                <ul style="margin-top:12px;font-size:13px;color:#44403c;line-height:1.7"><% l.contactCopy.why.forEach(w => { %><li>✓ <%= w %></li><% }); %></ul>
+                <ul class="pp-whylist"><% l.contactCopy.why.forEach(w => { %><li>✓ <%= w %></li><% }); %></ul>
                 </div>
                 <p class="text-xs text-stone-500 mt-2"><%= k.contactNote %></p>
                 <% } %>
+                <p class="pp-summary" data-summary><%= l.summary %></p>
                 <% if (l.contacts) { %><p class="text-xs text-emerald-800 mt-3"><i class="fa-solid fa-phone w-4" aria-hidden="true"></i> <%= l.contacts %></p><% } %>
             </aside>
 
@@ -226,8 +225,8 @@
         </div>
     </main>
     <% if (l.phone) { %>
-    <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3">
-        <button type="button" data-contact="call" class="w-full flex justify-center items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
+    <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3 pp-btns pp-btns--bar">
+        <% l.channels.filter(ch => ch.channel === 'call' || ch.channel === 'whatsapp').forEach(ch => { %><button type="button" data-contact="<%= ch.channel %>" class="<%= ch.channel === 'call' ? 'pp-call' : '' %>"><i class="<%= ch.channel === 'call' ? 'fa-solid fa-phone' : 'fa-brands fa-whatsapp' %>" aria-hidden="true"></i><%= ch.label %></button><% }); %>
     </div>
     <% } %>
     <% if (l.phone) { %><script>

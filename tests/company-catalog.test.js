@@ -119,7 +119,7 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   const server = app.listen(0); const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const page = await fetch(base + '/ru/company/gadazide-brm');
-    assert.equal(page.status, 200); assert.ok((await page.text()).includes('<h1 class="text-xl font-black tracking-tight text-stone-900 break-words">Gadazide-BRM</h1>'));
+    assert.equal(page.status, 200); assert.ok((await page.text()).includes('<h1 class="pp-name">Gadazide-BRM</h1>'));
     const go = await fetch(base + '/ru/go/gadazide-brm/call', { redirect: 'manual' });
     assert.equal(go.status, 302); assert.equal(go.headers.get('location'), '/ru/company/gadazide-brm#contact'); assert.match(go.headers.get('x-robots-tag'), /noindex/);
     const ask = cookie => fetch(base + '/ru/company/gadazide-brm/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify({ channel: 'call' }) });

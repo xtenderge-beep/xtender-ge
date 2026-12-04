@@ -8,35 +8,27 @@
    const initials = String(c.name || '?').replace(/\.(ge|com|org|net)$/i, '').split(/[\s.\-_]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
    const icons = { movers: 'fa-people-carry-box', van: 'fa-truck', junk: 'fa-trash-can', bucket_lift: 'fa-truck-ramp-box', tow: 'fa-truck-pickup' }; %>
 <div class="<%= one ? 'space-y-4' : 'grid gap-4 md:grid-cols-[300px_1fr] items-start' %>">
-    <aside class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 <%= one ? '' : 'md:sticky md:top-4' %>">
-        <% if (c.logo) { %><div style="height:104px;border-radius:16px;margin-bottom:14px;padding:16px;display:flex;align-items:center;justify-content:center;border:1px solid #e7e5e4;background:<%= c.logo.dark ? '#1c2a39' : '#ffffff' %>"><img src="<%= c.logo.src %>" alt="<%= c.name %>" width="<%= c.logo.w %>" height="<%= c.logo.h %>" style="max-width:100%;max-height:72px;object-fit:contain"></div><% } %>
-        <div class="flex items-center gap-3">
-            <% if (!c.logo) { %>
-            <div class="w-14 h-14 shrink-0 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl font-black" aria-hidden="true"><%= initials %></div>
-            <% } %>
-            <div class="min-w-0">
-                <<%= _h %> class="text-xl font-black tracking-tight text-stone-900 break-words"><%= c.name %></<%= _h %>>
-                <% if (c.avg) { %><p class="text-sm"><span class="font-black text-stone-900"><%= c.avg %></span> <span class="text-amber-500" aria-hidden="true"><%= '★'.repeat(Math.round(c.avg)) %></span> <a href="#reviews" class="text-emerald-700 font-bold"><%= k.reviewsCount(c.reviews.length) %></a></p><% } %>
-            </div>
-        </div>
+    <%# Верх по образцу профиля Яндекс Услуг (владелец 2026-12-04): логотип или круг с буквой, оценка, название, значки
+        доверия плитками, кнопки связи сразу под ними (и на телефоне тоже). %>
+    <aside class="pp pp--side <%= one ? '' : 'md:sticky md:top-4' %>">
+        <% const hue = [...String(c.name || '')].reduce((x, ch) => (x * 31 + ch.codePointAt(0)) % 360, 7); %>
+        <% if (c.logo) { %><div class="pp-logo<%= c.logo.dark ? ' is-dark' : '' %>"><img src="<%= c.logo.src %>" alt="<%= c.name %>" width="<%= c.logo.w %>" height="<%= c.logo.h %>"></div>
+        <% } else { %><div class="pp-ava" style="--h:<%= hue %>" aria-hidden="true"><%= initials %></div><% } %>
+        <% if (c.avg) { %><p class="pp-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= c.avg %></b><a href="#reviews"><%= k.reviewsCount(c.reviews.length) %></a></p><% } %>
+        <<%= _h %> class="pp-name"><%= c.name %></<%= _h %>>
+        <p class="pp-sub"><%= k.area %><%= c.districts && c.districts.length ? ': ' + c.districts.join(', ') : '' %></p>
+        <% if (!c.preview) { %><ul class="pp-facts">
+            <li class="is-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><%= k.badgePhone %></span></li>
+            <li class="is-ok"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span><%= k.badgeModerated %></span></li>
+            <% if (c.since) { %><li><i class="fa-solid fa-clock" aria-hidden="true"></i><span><%= k.since(c.since) %></span></li><% } %>
+        </ul><% } %>
+        <% if (c.contact) { %><div class="pp-btns pp-btns--co"><%- include('company-contact-buttons', { c }) %></div><% } %>
         <%# Короткий ответ: кто, что, где, цена, оценка — одной фразой (её берут в сниппет и цитируют ИИ-ассистенты). %>
-        <p class="text-sm text-stone-700 mt-3" data-summary><%= c.summary %></p>
-        <ul class="mt-3 space-y-1.5 text-sm text-stone-600">
-            <li><i class="fa-solid fa-location-dot w-4 text-stone-400" aria-hidden="true"></i> <%= k.area %><%= c.districts && c.districts.length ? ': ' + c.districts.join(', ') : '' %></li>
-            <% if (c.since) { %><li><i class="fa-solid fa-clock w-4 text-stone-400" aria-hidden="true"></i> <%= k.since(c.since) %></li><% } %>
-            <% if (c.languages.length) { %><li><i class="fa-solid fa-language w-4 text-stone-400" aria-hidden="true"></i> <%= k.languagesTitle %>: <%= c.languages.join(', ') %></li><% } %>
-        </ul>
-        <% if (c.preview) { %>
-            <p class="mt-3 text-xs text-stone-400"><%= k.badgePending %></p>
-        <% } else { %>
-        <ul class="mt-3 space-y-1.5 text-sm">
-            <li class="text-emerald-800"><i class="fa-solid fa-circle-check w-4" aria-hidden="true"></i> <%= k.badgePhone %></li>
-            <li class="text-emerald-800"><i class="fa-solid fa-shield-halved w-4" aria-hidden="true"></i> <%= k.badgeModerated %></li>
-        </ul>
-        <% } %>
+        <p class="pp-summary" data-summary><%= c.summary %></p>
+        <% if (c.languages.length) { %><p class="pp-why"><i class="fa-solid fa-language" aria-hidden="true"></i> <%= k.languagesTitle %>: <%= c.languages.join(', ') %></p><% } %>
+        <% if (c.preview) { %><p class="mt-3 text-xs text-stone-400"><%= k.badgePending %></p><% } %>
         <% if (c.contact) { %>
-        <%# В анкете и на компьютере — здесь; на телефоне кнопки закреплены внизу (company.ejs). %>
-        <div class="<%= one ? 'flex' : 'hidden md:flex' %>" style="gap:8px;margin-top:16px"><%- include('company-contact-buttons', { c }) %></div>
+        <%# Почему номер по коду; кнопки — выше, на телефоне ещё и закреплены внизу (company.ejs). %>
         <ul style="margin-top:12px;font-size:13px;color:#44403c;line-height:1.7"><% c.contact.why.forEach(w => { %><li>✓ <%= w %></li><% }); %></ul>
         <% if (!c.preview) { %><div id="unlock" hidden class="mt-3 p-3 rounded-xl bg-stone-50 space-y-2 text-sm">
             <label class="block"><span class="font-bold text-stone-800"><%= c.contact.phone %></span><input name="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
