@@ -25,7 +25,7 @@
         <h2 class="cat-h2"><%= k.results %></h2>
         <% if (none) { %><p><%= k.nothing %></p><% } %>
         <div class="cat-chips"><% [...result.categories.map(c => ({ href: c.href, title: c.name + ' · ' + c.n })), ...result.tasks].forEach(function (x) { %><a href="<%= x.href %>"><%= x.title %></a><% }); %></div>
-        <ul class="pc-list pc-list--2 mt-3"><% result.companies.forEach(function (c) { %><li><%- include('partials/pcard', { lang, pc, p: { name: c.name, href: c.href, logo: c.logo, sub: c.services, badge: c.unconfirmed ? null : 'checked', avg: c.avg, n: c.n, hours: c.hours ? (c.open ? k.open : c.hours) : '', open: c.open, line: pc.differs(c.extrasText, c.services) ? c.extrasText : (c.from ? k.price : ''), from: c.from || '', ref: c.unconfirmed ? (c.slug ? 'c' + c.slug : null) : (c.masterId ? 'm' + c.masterId : null) } }) %></li><% }); %></ul>
+        <ul class="pc-list pc-list--2 mt-3"><% result.companies.forEach(function (c) { %><li><%- include('partials/pcard', { lang, pc, p: { name: c.name, href: c.href, logo: c.logo, sub: c.services, badge: c.unconfirmed ? null : 'checked', avg: c.avg, n: c.n, hours: c.openText || c.hours || '', open: c.open, closed: Boolean(c.openText) && !c.open, line: pc.differs(c.extrasText, c.services) ? c.extrasText : (c.from ? k.price : ''), from: c.from || '', ref: c.unconfirmed ? (c.slug ? 'c' + c.slug : null) : (c.masterId ? 'm' + c.masterId : null) } }) %></li><% }); %></ul>
         <% } %>
         <h2 class="cat-h2"><%= k.title %></h2>
         <div class="cat-grid"><% list.forEach(function (p) { %><a href="<%= p.href %>"><b><%= p.name %></b><span><%= k.n(p.n) %></span></a><% }); %></div>

@@ -25,7 +25,7 @@
         <%# Компании и магазины — карточками по образцу Яндекс Услуг (partials/pcard.ejs): подтверждённые — «проверено» и
             оценка, остальные — из открытых данных; «Позвонить» и WhatsApp открывают номер кодом из SMS, как в поиске. %>
         <ul class="pc-list pc-list--2 mt-4"><% cat.rows.forEach(function (r) { %><li><%- include('partials/pcard', { lang, pc, p: { name: r.name, href: r.href, logo: r.logo,
-            sub: r.services, hours: r.hours ? (r.open ? k.open : r.hours) : '', open: r.open, badge: r.unconfirmed ? null : 'checked', avg: r.avg, n: r.n,
+            sub: r.services, hours: r.openText || r.hours || '', open: r.open, closed: Boolean(r.openText) && !r.open, badge: r.unconfirmed ? null : 'checked', avg: r.avg, n: r.n,
             line: pc.differs(r.extrasText, r.services) ? r.extrasText : (r.from ? k.price : ''), from: r.from || '', ref: r.unconfirmed ? (r.slug ? 'c' + r.slug : null) : (r.masterId ? 'm' + r.masterId : null) } }) %></li><% }); %></ul>
         <p class="text-xs text-stone-500 mt-2"><%= k.note %></p>
         <section class="cat-cta"><p><%= k.requestText %></p><a href="<%= base || '/' %>#post-section"><%= k.request %></a></section>

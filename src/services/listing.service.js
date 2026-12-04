@@ -444,7 +444,7 @@ async function catalogCards(lang) {
   return sortRows(await visibleRows()).map(r => {
     const m = model(r, lang), extras = json(r.facts, {}).extras || [];
     return { name: m.name, slug: r.slug, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, services: m.items.map(i => i.title).join(' · '), codes: json(r.services, []), extras,
-      extrasEn: extras.filter(c => EXTRA[c]).map(c => EXTRA[c].en), extrasText: m.extras.slice(0, 4).join(', '), from: m.from, hours: m.hours, areas: m.areas, open: m.open && m.open.open, unconfirmed: true };
+      extrasEn: extras.filter(c => EXTRA[c]).map(c => EXTRA[c].en), extrasText: m.extras.slice(0, 4).join(', '), from: m.from, hours: m.hours, areas: m.areas, open: m.open && m.open.open, openText: m.open && m.open.text, unconfirmed: true };
   });
 }
 

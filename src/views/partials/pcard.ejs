@@ -12,7 +12,7 @@
   <% if (p.avg || b || p.hours) { %><div class="pc-trust">
     <% if (p.avg) { %><span class="pc-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= p.avg %></b><span><%= t.reviews(p.n) %></span></span><% } %>
     <% if (b) { %><span class="pc-badge pc-badge--<%= b[0] %>"><i class="fa-solid <%= b[1] %>" aria-hidden="true"></i><%= b[2] %></span><% } %>
-    <% if (p.hours) { %><span class="pc-badge pc-badge--<%= p.open ? 'ok' : 'muted' %>"><i class="fa-solid fa-clock" aria-hidden="true"></i><%= p.hours %></span><% } %>
+    <% if (p.hours) { %><span class="pc-badge pc-badge--<%= p.open ? 'ok' : p.closed ? 'closed' : 'muted' %>"><i class="fa-solid fa-clock" aria-hidden="true"></i><%= p.hours %></span><% } %>
   </div><% } %>
   <% if (p.line) { %><a class="pc-line<%= p.from ? ' pc-line--price' : '' %>" href="<%= p.href %>"><span><%= p.line %></span><% if (p.from) { %><b><%= p.from %></b><% } %></a><% } else if (p.from) { %><a class="pc-line pc-line--price" href="<%= p.href %>"><span></span><b><%= p.from %></b></a><% } %>
   <% if (p.more) { %><a class="pc-more" href="<%= p.href %>"><%= t.more(p.more) %></a><% } %>
