@@ -22,4 +22,7 @@
     <button type="button" data-home-act="wa" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= t.wa %></button>
     <% } else { %><a href="<%= p.href %>"><%= t.card %> →</a><% } %>
   </div>
+  <%# «Звонили? Оцените» — звезда ведёт к форме отзыва на странице (сам отзыв — только у того, кто открыл номер). %>
+  <% const anchor = String(p.href).includes('/khelosani/') ? '#review' : '#reviews'; %>
+  <div class="pc-ratecta"><span><%= t.rateCta %></span><span class="pc-stars"><% [5, 4, 3, 2, 1].forEach(n => { %><a href="<%= p.href %>?rate=<%= n %><%= anchor %>" aria-label="<%= n %>/5" rel="nofollow">★</a><% }); %></span></div>
 </article>

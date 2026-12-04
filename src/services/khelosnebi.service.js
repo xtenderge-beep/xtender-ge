@@ -7,6 +7,7 @@
 // khelosani_masters через /api/outreach/khelosnebi. Пусто — разделов нет, маршруты отдают 404.
 const fs = require('fs');
 const titleTr = require('./titleTranslation.service');
+const masterReview = require('./masterReview.service');
 const pool = require('../config/db');
 const { CATS, CITIES, MIN, COPY } = require('../config/khelosnebi');
 const { localizedPath } = require('../config/seo');
@@ -43,6 +44,7 @@ async function all() {
     for (const r of (await pool.query("SELECT master_id FROM khelosani_events WHERE kind = 'removed'")).rows) taken.add('id:' + r.master_id);
   } catch (_) { /* таблиц может не быть в тестовой базе */ }
   await titleTr.load();
+  await masterReview.load();
   cache = [...await registered(), ...masters.filter(m => m && m.phone && !taken.has(m.phone) && !taken.has('id:' + m.id))];
   cacheAt = Date.now();
   return cache;
@@ -138,7 +140,7 @@ function row(m, lang, cat) {
     registered: Boolean(m.registered), title: m.registered ? aboutIn(m, lang).slice(0, 110) : titleTr.tr((own[0] || {}).text || '', lang), from: prices.length ? k.from(Math.min(...prices.map(p => p.from))) : '',
     years: m.years ? k.years(m.years) : '',
     // Для карточки по образцу Яндекс Услуг (partials/pcard.ejs): номер открывается тем же кодом, что в поиске.
-    ref: m.registered ? 'm' + m.masterId : 'k' + m.id, wa: cat ? cat.ka : '', more: Math.max(0, m.titles.length - (m.registered ? 0 : 1)),
+    ref: m.registered ? 'm' + m.masterId : 'k' + m.id, wa: cat ? cat.ka : '', ...(masterReview.statOf(masterReview.refOf(m.id)) || {}), more: Math.max(0, m.titles.length - (m.registered ? 0 : 1)),
   };
 }
 
@@ -188,6 +190,7 @@ async function card(id, lang) {
     lang, k, pc: require('../config/person-card'), id: m.id, name, named: Boolean(m.name), tender: cats.some(c => TENDER.includes(c.code)), registered: Boolean(m.registered), masterId: m.masterId || null,
     about: m.registered ? aboutIn(m, lang) : '', languages: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), cats: cats.map(c => ({ name: c[lang], href: localizedPath(lang, listPath(c, m.city)) })),
     city: CITIES[m.city][lang], summary: k.summary({ name, cats: cats.slice(0, 3).map(c => c[lang]).join(', '), city: where, years: m.years }),
+    reviews: { ...(masterReview.statOf(masterReview.refOf(m.id)) || { n: 0 }), items: (await masterReview.list(masterReview.refOf(m.id))).map(r => ({ rating: r.rating, comment: r.comment, date: new Date(r.created_at).toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'ru' ? 'ru-RU' : 'ka-GE', { day: 'numeric', month: 'long', year: 'numeric' }) })) },
     titles: m.titles.map(t => ({ text: titleTr.tr(t.text, lang), from: t.from ? k.from(t.from) : '' })), years: m.years ? k.years(m.years) : '',
     phone: '+995 ' + m.phone.slice(0, 3) + ' ' + m.phone.slice(3, 5) + ' •• ••',
     indexable: isIndexable(m),
@@ -266,7 +269,7 @@ async function findPeople(codes, lang, { city = 'tbilisi', speaks = null, limit 
     .map(m => ({ m, s: score(m) })).sort((a, b) => b.s - a.s).slice(0, limit)
     .map(({ m }) => {
       const cat = cats.find(c => m.cats.includes(c.code)), r = row(m, lang, cat);
-      return { ref: m.registered ? 'm' + m.masterId : 'k' + m.id, kind: m.registered ? 'xtender' : 'ad', name: r.name, what: r.what, from: r.from,
+      return { ref: m.registered ? 'm' + m.masterId : 'k' + m.id, kind: m.registered ? 'xtender' : 'ad', avg: r.avg, n: r.n, name: r.name, what: r.what, from: r.from,
         note: r.title.slice(0, 90), href: r.href, langs: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), wa: cat.ka };
     });
 }

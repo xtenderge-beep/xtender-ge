@@ -1330,3 +1330,16 @@ body.fb-lock { overflow:hidden; }
 /* «Сейчас закрыто · откроется в 10:00» — красным, как у магазинов в Яндекс Картах. */
 .pc-badge--closed { color:#b91c1c; border-color:#fecaca; }
 .pc-badge--closed i { color:#ef4444; }
+
+/* «Звонили? Оцените» на карточке и форма отзыва на странице мастера. */
+.pc > .pc-ratecta { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; font-weight:600; color:#57534e; }
+.pc-stars { display:inline-flex; flex-direction:row-reverse; }
+.pc-stars a { font-size:26px; line-height:1; padding:0 2px; color:#d6d3d1; }
+.pc-stars a:hover, .pc-stars a:hover ~ a { color:#f59e0b; }
+.rv-stars { display:flex; flex-direction:row-reverse; justify-content:center; gap:4px; }
+.rv-stars input { position:absolute; opacity:0; pointer-events:none; }
+.rv-stars label { font-size:40px; line-height:1; color:#d6d3d1; cursor:pointer; }
+.rv-stars input:checked ~ label, .rv-stars label:hover, .rv-stars label:hover ~ label { color:#f59e0b; }
+.rv-list li { padding:12px 0; border-top:1px solid #f0efed; font-size:14px; }
+.rv-list li:first-child { border-top:0; }
+.rv-gold { color:#f59e0b; letter-spacing:1px; }

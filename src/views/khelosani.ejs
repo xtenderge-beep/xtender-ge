@@ -25,6 +25,7 @@
     <main class="max-w-3xl mx-auto px-4 py-4 pb-24 md:pb-8">
         <section class="pp">
             <div class="pp-ava" style="--h:<%= PC.hue(m.name) %>" aria-hidden="true"><%= PC.initial(m.name) %></div>
+            <% if (m.reviews.n) { %><p class="pp-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= m.reviews.avg %></b><a href="#review"><%= t.reviews(m.reviews.n) %></a></p><% } %>
             <h1 class="pp-name"><%= m.name %></h1>
             <p class="pp-sub"><% m.cats.forEach((c, n) => { %><%= n ? ' · ' : '' %><a href="<%= c.href %>"><%= c.name %></a><% }); %> — <%= m.city %></p>
             <ul class="pp-facts"><% facts.forEach(f => { %><li<%- f[2] ? ' class="is-ok"' : '' %>><i class="fa-solid <%= f[0] %>" aria-hidden="true"></i><span><%= f[1] %></span></li><% }); %></ul>
@@ -56,6 +57,21 @@
             </ul>
         </section>
         <% } %>
+        <%# Отзывы (services/masterReview.service.js): звёзды с карточек ведут сюда (?rate=N#review). %>
+        <% const R = t.review; %>
+        <section class="pp-block scroll-mt-24" id="review">
+            <h2><%= R.title %><% if (m.reviews.n) { %> <span class="pp-src">★ <%= m.reviews.avg %> · <%= t.reviews(m.reviews.n) %></span><% } %></h2>
+            <% if (m.reviews.items.length) { %><ul class="rv-list"><% m.reviews.items.forEach(r => { %><li><span class="rv-gold"><%= '★'.repeat(r.rating) %></span><span class="text-stone-300"><%= '★'.repeat(5 - r.rating) %></span> <span class="text-xs text-stone-500"><%= r.date %></span><% if (r.comment) { %><p class="mt-1"><%= r.comment %></p><% } %></li><% }); %></ul>
+            <% } else { %><p class="text-sm text-stone-500"><%= R.none %></p><% } %>
+            <form data-review class="mt-4 pt-4 border-t border-stone-100 text-center">
+                <p class="font-bold"><%= R.your %></p>
+                <div class="rv-stars mt-2"><% [5, 4, 3, 2, 1].forEach(n => { %><input type="radio" name="rating" value="<%= n %>" id="rv<%= n %>"><label for="rv<%= n %>" aria-label="<%= n %>/5">★</label><% }); %></div>
+                <textarea name="comment" rows="3" maxlength="1000" placeholder="<%= R.comment %>" class="mt-3 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-left"></textarea>
+                <button type="submit" class="mt-2 w-full px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold"><%= R.send %></button>
+                <p class="mt-2 text-xs text-stone-500"><%= R.rule %></p>
+                <p data-review-result class="mt-2 text-sm font-semibold" role="status"></p>
+            </form>
+        </section>
         <% if (m.others.length) { %>
         <section class="mt-5">
             <h2 class="text-lg font-bold mb-2"><%= k.others %></h2>
@@ -105,6 +121,20 @@
         box.querySelector('[data-cverify]').addEventListener('click', function () {
             post('/api/catalog/otp/verify', { phone: phone(box.querySelector('[name=cphone]').value), code: box.querySelector('[name=ccode]').value }).then(function (d) { if (!d.success) { out.textContent = d.message || ERR; return; } out.textContent = ''; if (then) then(); }).catch(function () { out.textContent = ERR; });
         });
+        // Отзыв: нет кода — окно кода, потом отправка; номер не открывали — подсказка.
+        var rv = document.querySelector('[data-review]'), RV = <%- JSON.stringify(t.review).replace(/</g, '\u003c') %>;
+        var rate = Number(new URLSearchParams(location.search).get('rate'));
+        if (rate >= 1 && rate <= 5) { var pick = rv.querySelector('input[value="' + rate + '"]'); if (pick) pick.checked = true; setTimeout(function () { rv.scrollIntoView({ block: 'center' }); }, 50); }
+        function sendReview() {
+            var out2 = rv.querySelector('[data-review-result]'), f = new FormData(rv);
+            if (!f.get('rating')) { out2.textContent = RV.errors.invalid; return; }
+            post(base + '/review', { rating: f.get('rating'), comment: f.get('comment') || '' }).then(function (d) {
+                if (d.success) { out2.textContent = RV.sent; rv.querySelectorAll('input,textarea,button').forEach(function (e) { e.disabled = true; }); return; }
+                if (d.error === 'phone') { then = sendReview; box.hidden = false; box.scrollIntoView({ block: 'center' }); box.querySelector('[name=cphone]').focus(); return; }
+                out2.textContent = RV.errors[d.error] || RV.errors.send;
+            }).catch(function () { out2.textContent = RV.errors.send; });
+        }
+        rv.addEventListener('submit', function (e) { e.preventDefault(); sendReview(); });
         var form = document.querySelector('[data-me]'), res = form && form.querySelector('[data-me-result]');
         if (form) form.addEventListener('submit', function (e) {
             e.preventDefault();

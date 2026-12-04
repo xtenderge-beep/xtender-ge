@@ -604,10 +604,23 @@ router.post('/khelosani/:id/contact', asyncHandler(async (req, res) => {
   const redis = require('../config/redis'), key = `listing_contact_limit:${phone}`, count = await redis.incr(key);
   if (count === 1) await redis.expire(key, 3600);
   if (count > LISTING_CONTACTS_PER_HOUR) return res.status(429).json({ success: false });
-  const visitor = /^[a-f0-9]{32}$/.test(req.cookies?.xv || '') ? req.cookies.xv : null;
+  // Метка браузера (как у компаний): по ней потом можно оставить отзыв — только тому, кто открыл номер.
+  const visitor = /^[a-f0-9]{32}$/.test(req.cookies?.xv || '') ? req.cookies.xv : require('crypto').randomBytes(16).toString('hex');
   const result = await khelosnebi.contact(req.params.id, visitor);
   if (!result) return res.status(404).json({ success: false });
+  res.cookie('xv', visitor, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 365 * 24 * 3600 * 1000 });
   res.json({ success: true, href: result.href, phone: result.phone });
+}));
+// Отзыв о мастере каталога (services/masterReview.service.js): номер подтверждён кодом и номер мастера открывали.
+router.post('/khelosani/:id/review', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const lang = normalizeLang(req.params.locale), m = await khelosnebi.card(req.params.id, lang);
+  if (!m) return res.status(404).json({ success: false });
+  const phone = await require('../services/catalogSession.service').getPhone(req);
+  const result = await require('../services/masterReview.service').save(m.id, m.name, { ...(req.body || {}), phone, visitor: req.cookies?.xv, lang });
+  if (result.error === 'phone') return res.status(401).json({ success: false, error: 'phone' });
+  if (result.error) return res.status(400).json({ success: false, error: result.error });
+  res.json({ success: true });
 }));
 router.post('/khelosani/:id/request', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');

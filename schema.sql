@@ -1214,6 +1214,20 @@ CREATE TABLE IF NOT EXISTS khelosani_masters (
     removed_at TIMESTAMPTZ,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- Отзывы о мастерах каталога (services/masterReview.service.js): ref — k<id> частник из объявлений, m<id> исполнитель
+-- xtender. Оставляет только тот, кто открыл номер этого мастера; публикует модератор (kr:ok / kr:hide в Telegram).
+CREATE TABLE IF NOT EXISTS khelosani_reviews (
+    id SERIAL PRIMARY KEY,
+    master_ref VARCHAR(20) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    rating INTEGER NOT NULL,
+    comment VARCHAR(1000) NOT NULL DEFAULT '',
+    lang VARCHAR(2) NOT NULL DEFAULT 'ka',
+    status VARCHAR(10) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    moderated_at TIMESTAMPTZ,
+    UNIQUE (master_ref, phone)
+);
 -- Переводы заголовков объявлений частных мастеров (services/titleTranslation.service.js): текст → { ka, ru, en }.
 CREATE TABLE IF NOT EXISTS khelosani_title_tr (
     text VARCHAR(200) PRIMARY KEY,

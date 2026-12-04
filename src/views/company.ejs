@@ -89,5 +89,7 @@
         f.addEventListener('submit', function (e) { e.preventDefault(); sendReview(); });
     })();
     </script><% } %>
+    <%# Звезда «Звонили? Оцените» с карточки (?rate=N): открыть форму отзыва с этой оценкой. %>
+    <% if (c.contact && !c.preview) { %><script>(function () { var r = Number(new URLSearchParams(location.search).get('rate')); if (!(r >= 1 && r <= 5)) return; var f = document.getElementById('reviewForm') || document.getElementById('companyReview'); if (!f) return; var d = f.closest('details'); if (d) d.open = true; var i = f.querySelector('input[name="rating"][value="' + r + '"]'); if (i) { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); } setTimeout(function () { f.scrollIntoView({ block: 'center' }); }, 50); })();</script><% } %>
 </body>
 </html>
