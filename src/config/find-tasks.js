@@ -43,4 +43,6 @@ module.exports = [
   { code: 'furniture', ru: 'Кухня на заказ', ka: 'სამზარეულო შეკვეთით', en: 'Custom kitchen' },
   { code: 'tow', ru: 'Эвакуатор', ka: 'ევაკუატორი', en: 'Tow truck' },
   { code: 'machinery', ru: 'Экскаватор или бобкэт', ka: 'ექსკავატორი ან ბობკეტი', en: 'Excavator or bobcat' },
+  { code: 'lifts', ru: 'Нужна автовышка', ka: 'ავტოკოშკი მჭირდება', en: 'Need a bucket truck' },
+  { code: 'scaffold', ru: 'Аренда строительных лесов', ka: 'ხარაჩოს გაქირავება', en: 'Scaffolding rental' },
 ];

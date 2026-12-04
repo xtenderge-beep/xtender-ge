@@ -26,7 +26,7 @@
         <section class="pp">
             <div class="pp-ava" style="--h:<%= PC.hue(m.name) %>" aria-hidden="true"><%= PC.initial(m.name) %></div>
             <% if (m.reviews.n) { %><p class="pp-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= m.reviews.avg %></b><a href="#review"><%= t.reviews(m.reviews.n) %></a></p><% } %>
-            <h1 class="pp-name"><%= m.name %></h1>
+            <h1 class="pp-name"><%= m.h1 || m.name %></h1>
             <p class="pp-sub"><% m.cats.forEach((c, n) => { %><%= n ? ' · ' : '' %><a href="<%= c.href %>"><%= c.name %></a><% }); %> — <%= m.city %></p>
             <ul class="pp-facts"><% facts.forEach(f => { %><li<%- f[2] ? ' class="is-ok"' : '' %>><i class="fa-solid <%= f[0] %>" aria-hidden="true"></i><span><%= f[1] %></span></li><% }); %></ul>
             <div class="pp-btns">

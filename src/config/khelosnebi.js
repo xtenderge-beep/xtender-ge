@@ -15,8 +15,15 @@ const CATS = [
     ka: 'ავეჯის დამზადება', ru: 'Мебель на заказ', en: 'Custom furniture' },
   { code: 'floors', slug: 'iatakebi', from: ['Полы'], ka: 'იატაკის დაგება', ru: 'Полы: укладка и циклёвка', en: 'Flooring' },
   { code: 'handyman', slug: 'xelosani-gamodzaxebit', from: ['Мастер на час'], ka: 'ხელოსანი გამოძახებით', ru: 'Мастер на час', en: 'Handyman' },
-  { code: 'machinery', slug: 'speetsteqnika', from: ['Спецтехника (экскаватор, бобкэт, бетономешалка)', 'Самосвалы', 'Автовышки', 'Манипуляторы и краны'],
-    ka: 'სპეცტექნიკა', ru: 'Спецтехника', en: 'Heavy machinery' },
+  // «Спецтехника» была свалкой (Артур 04.12: «не понятно, о чём речь»): автовышки, краны, леса, прокат инструмента,
+  // альпинисты. Разбита на разделы по тому, как люди ищут; старый адрес speetsteqnika остался за экскаваторами и бобкэтами.
+  { code: 'machinery', slug: 'speetsteqnika', from: ['Спецтехника (экскаватор, бобкэт, бетономешалка)', 'Самосвалы'],
+    ka: 'ექსკავატორი, ბობკეტი, სატკეპნი', ru: 'Экскаваторы, бобкэты и катки', en: 'Excavators, bobcats and rollers' },
+  { code: 'lifts', slug: 'avtokoshki', from: ['Автовышки'], ka: 'ავტოკოშკები და ამწე-ლიფტები', ru: 'Автовышки и подъёмники', en: 'Bucket trucks and hoists' },
+  { code: 'cranes', slug: 'amwe-manipulatori', from: ['Манипуляторы и краны'], ka: 'ამწეები და მანიპულატორები', ru: 'Краны и манипуляторы', en: 'Cranes and manipulator trucks' },
+  { code: 'scaffold', slug: 'xaracho-yalibi', from: [], ka: 'ხარაჩოსა და ყალიბის გაქირავება', ru: 'Аренда лесов и опалубки', en: 'Scaffolding and formwork rental' },
+  { code: 'rental', slug: 'iaraghis-gaqiraveba', from: [], ka: 'ინსტრუმენტისა და აღჭურვილობის გაქირავება', ru: 'Прокат инструмента и оборудования', en: 'Tool and equipment rental' },
+  { code: 'climbers', slug: 'alpinistebi', from: [], ka: 'სიმაღლის სამუშაოები, ალპინისტები', ru: 'Высотные работы и альпинисты', en: 'Rope access and work at height' },
   { code: 'aircon', slug: 'kondicionerebi', from: ['Кондиционеры и вентиляция', 'Вентиляция'],
     ka: 'კონდიციონერები და ვენტილაცია', ru: 'Кондиционеры и вентиляция', en: 'Air conditioning' },
   { code: 'drywall', slug: 'tabashiri', from: ['Гипсокартон и потолки'], ka: 'თაბაშირმუყაო და ჭერი', ru: 'Гипсокартон и потолки', en: 'Drywall and ceilings' },
@@ -40,6 +47,38 @@ const CATS = [
   { code: 'stairs', slug: 'kibeebi', from: ['Лестницы'], ka: 'კიბეები', ru: 'Лестницы', en: 'Stairs' },
 ];
 CATS.forEach(c => { c.slug = c.slug.toLowerCase(); });
+
+// Объявления, попавшие в «спецтехнику», — по разделам по словам заголовка (решение 04.12). Заголовок может дать
+// несколько разделов («автовышка с манипулятором»). Общие подписи из источника («Спецтехника с оператором Гиорги»,
+// «Аренда оборудования у частника») раздела не дают; если ничего не подошло — остаётся machinery.
+const MACHINERY_GENERIC = /спецтехник[а-яё]* с оператором|аренда оборудования у частника|услуги спецтехники|услуги строительной техники|^спецтехника$/i;
+const MACHINERY_SPLIT = [
+  ['climbers', /альпинист|высотн|ალპინისტ|სიმაღლ|rope access/i],
+  ['lifts', /автовыш|вышк|вышек|подъ[её]мник|корзин|лифт|жираф|пионерк|ავტოკოშკ|კოშკ|ჟირაფ|კალათ|bucket truck|cherry picker/i],
+  ['cranes', /кран|манипулятор|ამწე|მანიპულატორ|crane/i],
+  ['tow', /эвакуатор|ევაკუატორ|tow truck/i],
+  ['scaffold', /лесов|леса|строительн[а-яё]* лес|фасадн[а-яё]* лес|башенн[а-яё]* лес|подмост|опалубк|домкрат|данкрат|джек|стойк|балка|балки|фанер|ხარაჩო|ყალიბ|scaffold|formwork/i],
+  ['rental', /компрессор|бетономешалк|перфоратор|виброплит|бетонолом|осушител|кондиционер|karcher|керхер|химчистк|концентратор|станок|станк|инвентар|генератор|металлоискател|инструмент|კომპრესორ|გენერატორ/i],
+  ['junk', /мусор|хлам|ნაგავ|ნარჩენ/i],
+  ['movers', /перевоз|грузовик|рефрижератор|фургон|лафет|грузчик|доставк|transit|volvo|გადაზიდ/i],
+  ['demolition', /демонтаж|разруш/i],
+  ['renovation', /ремонтн[а-яё]* работ/i],
+  ['machinery', /экскаватор|бобк[эа]т|bobcat|jcb|трактор|кат(ок|ка)|погрузчик|manitou|მანიტო|ექსკავატორ|ბობკეტ|бетона|бетононасос|бетоновоз|миксер|насос|самосвал|спецтехник/i],
+];
+// Новые разделы и заголовки объявлений мастера из «спецтехники» (остальные разделы не трогаем).
+function splitMachinery(m) {
+  if (!m || m.registered || !Array.isArray(m.cats) || !m.cats.includes('machinery')) return m;
+  const got = new Set();
+  const titles = (m.titles || []).map(t => {
+    if (!t || !(t.cats || []).includes('machinery')) return t;
+    if (MACHINERY_GENERIC.test(t.text)) return { ...t, cats: (t.cats || []).filter(c => c !== 'machinery') };
+    const codes = MACHINERY_SPLIT.filter(([, re]) => re.test(t.text)).map(([code]) => code);
+    codes.forEach(c => got.add(c));
+    return { ...t, cats: [...new Set([...(t.cats || []).filter(c => c !== 'machinery'), ...codes])] };
+  });
+  if (!got.size) got.add('machinery');
+  return { ...m, titles, cats: [...new Set([...m.cats.filter(c => c !== 'machinery'), ...got])] };
+}
 
 // Город: в адресе — латиницей; на странице — «в Тбилиси». Тбилиси — без города в адресе.
 const CITIES = {
@@ -66,6 +105,7 @@ const COPY = {
     remove: 'წაშლა', fix: 'შესწორება', note: 'რა შევასწოროთ', send: 'გაგზავნა', done: 'მივიღეთ. გადავამოწმებთ და გავასწორებთ.',
     others: 'სხვა ხელოსნები', onXtender: 'xtender-ზე', verified: 'ხელოსანი დაკავშირებულია xtender-თან: პროფილი თავად შეავსო. ფასი და პირობები დააზუსტეთ ზარისას.', langs: 'საუბრობს', ask: 'არ გინდათ რეკვა? დატოვეთ განაცხადი — ხელოსნები თავად დაგირეკავენ', askBtn: 'განაცხადის დატოვება', more: 'ყველა', unnamed: 'ხელოსანი', years: y => `${y} წლის გამოცდილება`, from: v => `${v} ₾-დან`,
     seoTitle: (cat, city, n) => `${cat} ${city} — ${n} ხელოსანი, ნომრები | xtender.ge`,
+    leadTitle: (lead, city, from, name) => `${lead} ${city}${from ? ' — ' + from : ''}${name ? ' · ' + name : ''} | xtender.ge`,
     cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} ${city} | xtender.ge`,
   },
   ru: {
@@ -81,6 +121,7 @@ const COPY = {
     remove: 'Удалить', fix: 'Исправить', note: 'Что исправить', send: 'Отправить', done: 'Получили. Проверим и исправим.',
     others: 'Другие мастера', onXtender: 'на xtender', verified: 'Исполнитель подключён к xtender, профиль заполнил сам. Цену и условия уточните при звонке.', langs: 'Говорит', ask: 'Не хотите обзванивать? Оставьте заявку — мастера позвонят сами', askBtn: 'Оставить заявку', more: 'Все', unnamed: 'Мастер', years: y => `опыт ${y} лет`, from: v => `от ${v} ₾`,
     seoTitle: (cat, city, n) => `${cat} ${city} — частные мастера (${n}), телефоны | xtender.ge`,
+    leadTitle: (lead, city, from, name) => `${lead} ${city}${from ? ' — ' + from : ''}${name ? ' · ' + name : ''} | xtender.ge`,
     cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} ${city} | xtender.ge`,
   },
   en: {
@@ -96,8 +137,9 @@ const COPY = {
     remove: 'Remove', fix: 'Correct', note: 'What to correct', send: 'Send', done: 'Received. We will check and fix it.',
     others: 'Other tradespeople', onXtender: 'on xtender', verified: 'This provider joined xtender and filled in the profile. Check price and terms when you call.', langs: 'Speaks', ask: 'Rather not call around? Post a request — tradespeople will call you', askBtn: 'Post a request', more: 'All', unnamed: 'Tradesperson', years: y => `${y} years of experience`, from: v => `from ${v} ₾`,
     seoTitle: (cat, city, n) => `${cat} in ${city} — ${n} tradespeople, phone numbers | xtender.ge`,
+    leadTitle: (lead, city, from, name) => `${lead} in ${city}${from ? ' — ' + from : ''}${name ? ' · ' + name : ''} | xtender.ge`,
     cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} in ${city} | xtender.ge`,
   },
 };
 
-module.exports = { CATS, CITIES, MIN, COPY };
+module.exports = { CATS, CITIES, MIN, COPY, splitMachinery };

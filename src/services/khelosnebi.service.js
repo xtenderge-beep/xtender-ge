@@ -9,7 +9,7 @@ const fs = require('fs');
 const titleTr = require('./titleTranslation.service');
 const masterReview = require('./masterReview.service');
 const pool = require('../config/db');
-const { CATS, CITIES, MIN, COPY } = require('../config/khelosnebi');
+const { CATS, CITIES, MIN, COPY, splitMachinery } = require('../config/khelosnebi');
 const { localizedPath } = require('../config/seo');
 
 const LANGS = ['ka', 'ru', 'en'];
@@ -17,7 +17,7 @@ const ID_RE = /^[a-f0-9]{10}$/;
 // Карточка исполнителя, подключённого к xtender: m<id из masters>.
 const CARD_RE = /^(?:[a-f0-9]{10}|m\d{1,7})$/;
 // Услуги xtender (master_services.service_type) → разделы мастеров. Компании со своей страницей (public_slug) — не здесь.
-const FROM_SERVICE = { van: 'movers', movers: 'movers', junk: 'junk', tow: 'tow', bucket_lift: 'machinery',
+const FROM_SERVICE = { van: 'movers', movers: 'movers', junk: 'junk', tow: 'tow', bucket_lift: 'lifts',
   svc_0f371fff20fd: 'heating', svc_b71502cded72: 'heating', svc_3de90fdb369e: 'cleaning', svc_46a85ceac266: 'windows', svc_57ef6dcbb18e: 'plaster',
   svc_832f3c04e658: 'demolition', svc_a5321928d441: 'roofing', svc_cab27219d964: 'renovation', svc_cce8104aabd0: 'electric',
   svc_ce5bac031194: 'assembly', svc_ddf01aac1746: 'plumbing', svc_faf66a8924d6: 'tiles' };
@@ -45,7 +45,7 @@ async function all() {
   } catch (_) { /* таблиц может не быть в тестовой базе */ }
   await titleTr.load();
   await masterReview.load();
-  cache = [...await registered(), ...masters.filter(m => m && m.phone && !taken.has(m.phone) && !taken.has('id:' + m.id))];
+  cache = [...await registered(), ...masters.filter(m => m && m.phone && !taken.has(m.phone) && !taken.has('id:' + m.id)).map(splitMachinery)];
   cacheAt = Date.now();
   return cache;
 }
@@ -185,6 +185,13 @@ async function card(id, lang) {
   const m = (await all()).find(x => x.id === id);
   if (!m) return null;
   const k = COPY[lang], cats = m.cats.map(catBy.code).filter(Boolean), where = cityIn(m.city, lang), name = displayName(m, lang);
+  // Заголовок — главная услуга из объявления (Артур 04.12: «Мастер — спецтехника» непонятно): «Аренда автовышки в Тбилиси —
+  // от 300 ₾ · Гио». У подключённых к xtender — как раньше (имя и раздел), у них свой текст.
+  const leadT = m.registered ? null : (titlesIn(m, cats[0]).find(t => t.cats && t.cats.length) || titlesIn(m, cats[0])[0] || m.titles[0]);
+  const lead = leadT ? titleTr.tr(leadT.text, lang).replace(/[.\s]+$/, '').slice(0, 60) : '';
+  const leadPrices = m.registered ? [] : titlesIn(m, cats[0]).filter(t => t.from).map(t => t.from);
+  const leadFrom = leadPrices.length ? k.from(Math.min(...leadPrices)) : '';
+  const adLines = [...m.titles].sort((x, y) => (y.cats && y.cats.length ? 1 : 0) - (x.cats && x.cats.length ? 1 : 0)).slice(0, 3).map(t => titleTr.tr(t.text, lang).replace(/[.\s]+$/, '')).join(' · ');
   const others = (await all()).filter(x => x.id !== m.id && x.city === m.city && x.cats.includes(cats[0].code)).sort((a, b) => rank(b, cats[0]) - rank(a, cats[0])).slice(0, 5);
   return {
     lang, k, pc: require('../config/person-card'), id: m.id, name, named: Boolean(m.name), tender: cats.some(c => TENDER.includes(c.code)), registered: Boolean(m.registered), masterId: m.masterId || null,
@@ -194,7 +201,9 @@ async function card(id, lang) {
     titles: m.titles.map(t => ({ text: titleTr.tr(t.text, lang), from: t.from ? k.from(t.from) : '' })), years: m.years ? k.years(m.years) : '',
     phone: '+995 ' + m.phone.slice(0, 3) + ' ' + m.phone.slice(3, 5) + ' •• ••',
     indexable: isIndexable(m),
-    title: k.cardTitle(name, cats[0][lang], where), metaDescription: k.summary({ name, cats: cats.map(c => c[lang]).join(', '), city: where, years: m.years }).slice(0, 160),
+    h1: lead && !m.name ? lead : name,
+    title: lead ? k.leadTitle(lead, where, leadFrom, m.name ? name : '') : k.cardTitle(name, cats[0][lang], where),
+    metaDescription: (k.summary({ name, cats: cats.map(c => c[lang]).join(', '), city: where, years: m.years }) + (adLines ? ' ' + adLines + (leadFrom ? ', ' + leadFrom : '') + '.' : '')).slice(0, 160),
     others: others.map(x => row(x, lang, cats[0])), more: { name: k.more + ': ' + cats[0][lang], href: localizedPath(lang, listPath(cats[0], m.city)) },
     crumbs: [{ name: k.home, href: localizedPath(lang, '/') }, { name: cats[0][lang], href: localizedPath(lang, listPath(cats[0], m.city)) }, { name }],
   };

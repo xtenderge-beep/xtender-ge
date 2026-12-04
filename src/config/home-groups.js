@@ -5,8 +5,8 @@
 // Разделы — коды частных мастеров (config/khelosnebi.js); company — страницы каталога компаний (config/catalog-pages.js):
 // у раздела мастеров рядом ссылка «компании N», магазины — своя группа. Грузинский текст вычитывает владелец.
 const GROUPS = [
-  { key: 'move', icon: 'fa-truck', codes: ['movers', 'junk', 'machinery', 'tow'] },
-  { key: 'repair', icon: 'fa-paint-roller', codes: ['renovation', 'plaster', 'tiles', 'floors', 'drywall', 'demolition', 'builders', 'roofing', 'stairs'] },
+  { key: 'move', icon: 'fa-truck', codes: ['movers', 'junk', 'tow', 'lifts', 'cranes', 'machinery'] },
+  { key: 'repair', icon: 'fa-paint-roller', codes: ['renovation', 'plaster', 'tiles', 'floors', 'drywall', 'demolition', 'builders', 'roofing', 'stairs', 'scaffold', 'rental', 'climbers'] },
   { key: 'home', icon: 'fa-screwdriver-wrench', codes: ['plumbing', 'electric', 'heating', 'aircon', 'handyman', 'windows', 'locks', 'glass', 'welding'] },
   { key: 'furniture', icon: 'fa-couch', codes: ['furniture', 'assembly', 'appliances'] },
   { key: 'cleaning', icon: 'fa-broom', codes: ['cleaning', 'drycleaning'] },
