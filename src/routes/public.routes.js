@@ -580,7 +580,8 @@ router.get('/khelosnebi', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale), cities = await khelosnebi.index(lang);
   if (!cities.length) return next();
   const seo = buildSeo(lang, '/khelosnebi'), k = require('../config/khelosnebi').COPY[lang];
-  res.render('khelosnebi', { lang, k, seo, cities, l: null, langHref: code => seo.alternates[code] });
+  const cat = await khelosnebi.catalog(lang);
+  res.render('khelosnebi', { lang, k, seo, cities, cat, l: null, langHref: code => seo.alternates[code] });
 }));
 router.get('/khelosnebi/:cat/:city?', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale);
@@ -591,7 +592,7 @@ router.get('/khelosnebi/:cat/:city?', asyncHandler(async (req, res, next) => {
   // Страница 2, 3… — своя каноническая (как у Яндекс Исполнителей), поиск внутри раздела (?q) закрыт от поиска.
   if (l.page > 1) seo.canonical = seo.canonical.split('/').slice(0, 3).join('/') + l.canonical;
   l.prices = require('../config/prices').PAGES.filter(p => p.list === l.path).map(p => ({ name: p[lang].h1, href: localizedPath(lang, '/fasebi/' + p.slug) }));
-  res.render('khelosnebi', { lang, k: l.k, seo, cities: null, l, langHref: code => seo.alternates[code] });
+  res.render('khelosnebi', { lang, k: l.k, seo, cities: null, cat: null, l, langHref: code => seo.alternates[code] });
 }));
 router.get('/khelosani/:id', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale), m = await khelosnebi.card(req.params.id, lang);

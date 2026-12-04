@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="<%= lang %>" class="h-full bg-stone-50">
 <head>
-    <% const title = l ? l.title : k.masters + ' | xtender.ge'; const indexable = l ? l.indexable : true; %>
+    <% const title = l ? l.title : (cat ? cat.h1 : k.masters) + ' | xtender.ge'; const indexable = l ? l.indexable : true; %>
     <%- include('partials/head', { title, metaDescription: l ? (l.description || l.intro) : k.masters, noindex: !indexable }) %>
     <% if (indexable) { const origin = seo.canonical.split('/').slice(0, 3).join('/'); %>
     <link rel="canonical" href="<%= seo.canonical %>">
@@ -21,8 +21,17 @@
     <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: l ? l.crumbs : null }) %>
     <main class="max-w-5xl mx-auto px-4 py-5 pb-16">
     <% if (!l) { %>
-        <h1 class="text-2xl font-extrabold text-stone-900 mb-4"><%= k.masters %></h1>
-        <% cities.forEach(c => { %>
+        <h1 class="text-2xl font-extrabold text-stone-900 mb-3"><%= cat.h1 %></h1>
+        <nav class="mb-5 flex flex-wrap gap-2"><% cat.groups.forEach(g => { %><a href="#<%= g.key %>" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-sm font-semibold hover:border-emerald-500"><%= g.name %></a><% }); %></nav>
+        <% cat.groups.forEach(g => { %>
+        <section class="mb-6 scroll-mt-24" id="<%= g.key %>">
+            <h2 class="text-lg font-bold mb-2"><%= g.name %></h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                <% g.items.forEach(x => { %><li><a href="<%= x.href %>" class="block px-3 py-2 rounded-xl bg-white border border-stone-200 hover:border-emerald-500"><span class="font-semibold"><%= x.name %></span><span class="block text-xs text-stone-500"><%= k.specialists(x.n) %></span></a></li><% }); %>
+            </ul>
+        </section>
+        <% }); %>
+        <% cities.filter(c => c.city !== 'tbilisi').forEach(c => { %>
         <section class="mb-6">
             <h2 class="text-lg font-bold mb-2"><%= c.name %></h2>
             <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">

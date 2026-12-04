@@ -206,6 +206,18 @@ async function grid() {
   return out;
 }
 
+// Каталог как у Яндекса: «Каталог услуг из N мастеров в Тбилиси» — большие разделы (config/home-groups.js), в каждом
+// разделы с числом мастеров; разделы вне больших — в «Разное».
+async function catalog(lang, city = 'tbilisi') {
+  lang = LANGS.includes(lang) ? lang : 'ka';
+  const HG = require('../config/home-groups'), counts = await grid();
+  const item = c => ({ code: c.code, name: c[lang], n: counts[c.code + '|' + city] || 0, href: localizedPath(lang, listPath(c, city)) });
+  const used = new Set(HG.GROUPS.flatMap(g => g.codes));
+  const groups = HG.GROUPS.map(g => ({ key: g.key, name: HG.COPY[lang].groups[g.key], items: g.codes.map(catBy.code).filter(Boolean).map(item).filter(x => x.n >= MIN).sort((a, b) => b.n - a.n) }))
+    .concat([{ key: 'other', name: COPY[lang].otherGroup, items: CATS.filter(c => !used.has(c.code)).map(item).filter(x => x.n >= MIN) }]).filter(g => g.items.length);
+  const total = (await all()).filter(m => m.city === city).length;
+  return { total, groups, h1: COPY[lang].catalogH1(total, cityIn(city, lang)) };
+}
 async function index(lang) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   const counts = await grid();
@@ -333,4 +345,4 @@ const listHref = (code, lang, city = 'tbilisi') => { const c = catBy.code(code);
 // id исполнителей xtender, у которых есть карточка /khelosani/m<id> (для ссылки с их карточки на главной).
 async function registeredPages() { return new Set((await all()).filter(m => m.registered).map(m => m.masterId)); }
 
-module.exports = { findPeople, countIn, listHref, catStats, registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
+module.exports = { catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
