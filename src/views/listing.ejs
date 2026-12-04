@@ -93,6 +93,7 @@
                         <i class="<%= ch.channel === 'call' ? 'fa-solid fa-phone' : ch.channel === 'whatsapp' ? 'fa-brands fa-whatsapp' : 'fa-brands fa-viber' %>" aria-hidden="true"></i><%= ch.label %>
                     </button>
                     <% }); %>
+                    <% const LV = { ka: 'შეფასების დატოვება', ru: 'Оставить отзыв', en: 'Leave a review' }[l.lang] || 'შეფასების დატოვება'; %><a class="pp-rv" href="#reviews"><i class="fa-solid fa-star" aria-hidden="true"></i><%= LV %></a>
                 </div>
                 <p class="pp-phone" data-phone><%= l.phone %></p>
                 <p class="pp-why"><%= l.contactCopy.kind %></p>

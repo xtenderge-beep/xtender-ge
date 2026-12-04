@@ -1343,3 +1343,12 @@ body.fb-lock { overflow:hidden; }
 .rv-list li { padding:12px 0; border-top:1px solid #f0efed; font-size:14px; }
 .rv-list li:first-child { border-top:0; }
 .rv-gold { color:#f59e0b; letter-spacing:1px; }
+
+/* Кнопка «Оставить отзыв» под «Позвонить / WhatsApp» — во всю ширину, с золотой звездой (владелец 2026-12-04). */
+.pc-btns > .pc-rv, .pp-btns > .pp-rv { grid-column:1 / -1; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:12px; background:#fff; border:1.5px solid #f59e0b; color:#92400e; font-weight:700; font-size:14px; min-height:44px; }
+.pc-btns > .pc-rv:hover, .pp-btns > .pp-rv:hover { background:#fffbeb; }
+.pc-rv .fa-star, .pp-rv .fa-star { color:#f59e0b; }
+.pp-btns > .pp-rv { min-height:48px; border-radius:14px; font-size:15px; }
+.pp-btns--co > .pp-rv { flex:1 1 100%; }
+/* Одна кнопка связи + «Оставить отзыв»: кнопка связи тоже во всю ширину. */
+.pp-btns > button:only-of-type, .pc-btns > button:only-of-type, .pc-btns > a:first-child:nth-last-child(2) { grid-column:1 / -1; }

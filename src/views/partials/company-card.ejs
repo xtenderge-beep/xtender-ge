@@ -22,7 +22,7 @@
             <li class="is-ok"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span><%= k.badgeModerated %></span></li>
             <% if (c.since) { %><li><i class="fa-solid fa-clock" aria-hidden="true"></i><span><%= k.since(c.since) %></span></li><% } %>
         </ul><% } %>
-        <% if (c.contact) { %><div class="pp-btns pp-btns--co"><%- include('company-contact-buttons', { c }) %></div><% } %>
+        <% if (c.contact) { %><div class="pp-btns pp-btns--co"><%- include('company-contact-buttons', { c }) %><% if (!c.preview) { %><% const LV = { ka: 'შეფასების დატოვება', ru: 'Оставить отзыв', en: 'Leave a review' }[c.lang] || 'შეფასების დატოვება'; %><a class="pp-rv" href="#reviews"><i class="fa-solid fa-star" aria-hidden="true"></i><%= LV %></a><% } %></div><% } %>
         <%# Короткий ответ: кто, что, где, цена, оценка — одной фразой (её берут в сниппет и цитируют ИИ-ассистенты). %>
         <p class="pp-summary" data-summary><%= c.summary %></p>
         <% if (c.languages.length) { %><p class="pp-why"><i class="fa-solid fa-language" aria-hidden="true"></i> <%= k.languagesTitle %>: <%= c.languages.join(', ') %></p><% } %>
