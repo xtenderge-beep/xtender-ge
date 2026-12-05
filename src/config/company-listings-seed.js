@@ -1981,5 +1981,75 @@ module.exports = [
   },
   "source": "facebook.com/factorymegobroba, factorymegobroba.ge",
   "checked": "2026-12-05"
+ },
+ {
+  "name": "Loft Style Georgia",
+  "phone": "511715571",
+  "services": [
+   "svc_cab27219d964"
+  ],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ]
+  },
+  "source": "facebook.com/profile.php?id=61587916652861",
+  "checked": "2026-12-05"
+ },
+ {
+  "name": "Samsheneblo Masalebi",
+  "phone": "501001815",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials"
+   ]
+  },
+  "source": "facebook.com/profile.php?id=61554880050425",
+  "checked": "2026-12-05"
+ },
+ {
+  "name": "Tabo Group",
+  "website": "https://tabogroup.ge",
+  "phone": "557747449",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials"
+   ],
+   "since": 2009,
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "facebook.com/tabogroupp, tabogroup.ge",
+  "checked": "2026-12-05"
+ },
+ {
+  "name": "WELT",
+  "website": "https://welt.ge",
+  "phone": "322804480",
+  "services": [],
+  "facts": {
+   "extras": [
+    "plumbing_goods",
+    "heating",
+    "electrical_goods",
+    "aircon"
+   ],
+   "hours": [
+    {
+     "d": "mon-fri",
+     "f": "10:00",
+     "t": "19:00"
+    }
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "facebook.com/weltmep, welt.ge",
+  "checked": "2026-12-05"
  }
 ];

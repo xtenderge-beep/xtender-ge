@@ -11,10 +11,10 @@ const COPY = {
     facebook: 'Facebook', messenger: 'Messenger', watch: 'ნახვა Facebook-ზე',
     videosNote: 'ვიდეოები კომპანიის Facebook-გვერდიდან.',
     title: (name, label) => `${name} — ${label} თბილისში | xtender.ge`,
-    faq: ({ name, directions, address, messenger, hasPrices }) => [
+    faq: ({ name, directions, address, messenger, hasPrices, priceNote }) => [
       { q: `რას აკეთებს ${name}?`, a: directions.join('; ') + '.' },
       address && { q: `სად მდებარეობს ${name}?`, a: address + '.' },
-      !hasPrices && { q: `რა ღირს ${name}-ის ნაწარმი?`, a: 'კომპანია ფასებს არ აქვეყნებს: ფასი ზომასა და მასალაზეა დამოკიდებული. დააზუსტეთ ზარისას.' },
+      !hasPrices && { q: `რა ღირს ${name}-ის ნაწარმი?`, a: priceNote || 'კომპანია ფასებს არ აქვეყნებს: ფასი ზომასა და მასალაზეა დამოკიდებული. დააზუსტეთ ზარისას.' },
       { q: `როგორ დავუკავშირდე ${name}-ს?`, a: `ღილაკით „დარეკვა“ ამ გვერდზე — ნომერი გამოჩნდება SMS-კოდის შემდეგ.${messenger ? ' შეგიძლიათ მისწეროთ Messenger-შიც.' : ''}` },
     ].filter(Boolean),
     unconfirmed: 'მონაცემები კომპანიის ღია წყაროებიდან (საიტი და Facebook-გვერდი), შემოწმებულია {date}. კომპანიას ეს გვერდი ჯერ არ დაუდასტურებია — ფასი და პირობები დააზუსტეთ ზარისას.',
@@ -24,10 +24,10 @@ const COPY = {
     facebook: 'Facebook', messenger: 'Messenger', watch: 'Смотреть в Facebook',
     videosNote: 'Видео со страницы компании в Facebook.',
     title: (name, label) => `${name} — ${label} в Тбилиси | xtender.ge`,
-    faq: ({ name, directions, address, messenger, hasPrices }) => [
+    faq: ({ name, directions, address, messenger, hasPrices, priceNote }) => [
       { q: `Что делает ${name}?`, a: directions.join('; ') + '.' },
       address && { q: `Где находится ${name}?`, a: address + '.' },
-      !hasPrices && { q: `Сколько стоит продукция ${name}?`, a: 'Компания не публикует прайс: цена зависит от размеров и материалов. Уточните при звонке.' },
+      !hasPrices && { q: `Сколько стоит продукция ${name}?`, a: priceNote || 'Компания не публикует прайс: цена зависит от размеров и материалов. Уточните при звонке.' },
       { q: `Как связаться с ${name}?`, a: `Кнопкой «Позвонить» на этой странице — номер откроется после кода из SMS.${messenger ? ' Можно написать компании в Messenger.' : ''}` },
     ].filter(Boolean),
     unconfirmed: 'Данные из открытых источников компании (её сайт и страница в Facebook), проверено {date}. Компания ещё не подтвердила эту страницу — цену и условия уточните при звонке.',
@@ -37,10 +37,10 @@ const COPY = {
     facebook: 'Facebook', messenger: 'Messenger', watch: 'Watch on Facebook',
     videosNote: 'Videos from the company’s Facebook page.',
     title: (name, label) => `${name} — ${label} in Tbilisi | xtender.ge`,
-    faq: ({ name, directions, address, messenger, hasPrices }) => [
+    faq: ({ name, directions, address, messenger, hasPrices, priceNote }) => [
       { q: `What does ${name} make?`, a: directions.join('; ') + '.' },
       address && { q: `Where is ${name}?`, a: address + '.' },
-      !hasPrices && { q: `How much do ${name} products cost?`, a: 'The company does not publish a price list: the price depends on size and materials. Ask when you call.' },
+      !hasPrices && { q: `How much do ${name} products cost?`, a: priceNote || 'The company does not publish a price list: the price depends on size and materials. Ask when you call.' },
       { q: `How do I contact ${name}?`, a: `Use the Call button on this page — the number opens after an SMS code.${messenger ? ' You can also message the company on Messenger.' : ''}` },
     ].filter(Boolean),
     unconfirmed: 'Data from the company’s public sources (its website and Facebook page), checked {date}. The company has not confirmed this page yet — check the price and terms when you call.',
@@ -100,6 +100,236 @@ const PROFILES = {
       { url: 'https://www.facebook.com/reel/1488752499079966/', ka: 'ლამინირებული მინა', ru: 'Ламинированное стекло', en: 'Laminated glass' },
     ],
   },
+
+  // Rinox: facebook.com/Rinox.Renovation и rinox.ge, разобрано 2026-12-05. Карточка уже была (только факты) — дополнена.
+  rinox: {
+    facebook: 'https://www.facebook.com/Rinox.Renovation',
+    messenger: 'https://m.me/Rinox.Renovation',
+    address: {
+      ka: 'მერაბ ალექსიძის ქ. 12, ბიზნესცენტრი King David, თბილისი',
+      ru: 'ул. Мераба Алексидзе, 12, бизнес-центр King David, Тбилиси',
+      en: '12 Merab Aleksidze St, King David business centre, Tbilisi',
+    },
+    streetAddress: '12 Merab Aleksidze St',
+    label: { ka: 'ინტერიერის დიზაინი, რემონტი, ავეჯი', ru: 'дизайн интерьера, ремонт под ключ, мебель', en: 'interior design, renovation, furniture' },
+    lead: {
+      ka: 'სრული ციკლის რემონტი თბილისში 2016 წლიდან: დიზაინ-პროექტი და 3D ვიზუალიზაცია, რემონტი გასაღებამდე, ჩაშენებული და კორპუსული ავეჯი შეკვეთით.',
+      ru: 'Ремонт полного цикла в Тбилиси с 2016 года: дизайн-проект и 3D-визуализация, ремонт под ключ, встроенная и корпусная мебель на заказ.',
+      en: 'Full-cycle renovation in Tbilisi since 2016: interior design and 3D visualisation, turnkey renovation, built-in and cabinet furniture to order.',
+    },
+    about: {
+      ka: [
+        'Rinox — თბილისის სრული ციკლის სარემონტო კომპანია, ბაზარზე 2016 წლიდან. სამუშაო დიზაინ-პროექტით იწყება: დაგეგმარება, მასალების შერჩევა და 3D ვიზუალიზაცია, რომ შემკვეთმა ინტერიერი რემონტამდე დაინახოს.',
+        'შემდეგ კომპანია თავად ატარებს ნებისმიერი სირთულის რემონტს — ბინებში, კერძო სახლებსა და კომერციულ ფართებში — და პროექტის ზომებით ამზადებს ჩაშენებულ და კორპუსულ ავეჯს. მუშაობს თბილისსა და შემოგარენში, რეგიონებში გასვლა ცალკე თანხმდება.',
+        'ოფისი მდებარეობს ბიზნესცენტრ King David-ში, მერაბ ალექსიძის ქუჩა 12-ში. კომპანიის Facebook-გვერდზე 23 შეფასებაა და მათგან 96% კომპანიას გირჩევთ.',
+      ],
+      ru: [
+        'Rinox — тбилисская ремонтная компания полного цикла, на рынке с 2016 года. Работа начинается с дизайн-проекта: планировка, подбор материалов и 3D-визуализация, чтобы заказчик увидел интерьер ещё до ремонта.',
+        'Дальше компания сама ведёт ремонт любой сложности — в квартирах, частных домах и коммерческих помещениях — и изготавливает встроенную и корпусную мебель по размерам проекта. Работают в Тбилиси и пригородах, выезд в регионы обсуждается отдельно.',
+        'Офис — в бизнес-центре King David на улице Мераба Алексидзе, 12. На странице компании в Facebook 23 оценки, и 96% из них — рекомендации.',
+      ],
+      en: [
+        'Rinox is a full-cycle renovation company in Tbilisi, on the market since 2016. Work starts with a design project: layout, choice of materials and 3D visualisation, so the client sees the interior before the renovation begins.',
+        'The company then carries out renovation of any complexity itself — in apartments, private houses and commercial premises — and makes built-in and cabinet furniture to the project’s dimensions. It works in Tbilisi and the suburbs; trips to the regions are agreed separately.',
+        'The office is in the King David business centre at 12 Merab Aleksidze Street. The company’s Facebook page has 23 ratings, and 96% of them are recommendations.',
+      ],
+    },
+    directions: [
+      { ka: 'ინტერიერის დიზაინი', ru: 'Дизайн интерьера', en: 'Interior design' },
+      { ka: 'დაგეგმარება და 3D ვიზუალიზაცია', ru: 'Планировка и 3D-визуализация', en: 'Layout and 3D visualisation' },
+      { ka: 'ბინის რემონტი გასაღებამდე', ru: 'Ремонт квартир под ключ', en: 'Turnkey apartment renovation' },
+      { ka: 'კერძო სახლის რემონტი', ru: 'Ремонт частных домов', en: 'House renovation' },
+      { ka: 'კომერციული ფართის რემონტი', ru: 'Ремонт коммерческих помещений', en: 'Commercial renovation' },
+      { ka: 'ჩაშენებული და კორპუსული ავეჯი შეკვეთით', ru: 'Встроенная и корпусная мебель на заказ', en: 'Built-in and cabinet furniture to order' },
+    ],
+    videos: [
+      { url: 'https://www.facebook.com/reel/1541276357296003/', ka: 'ბინა Rinox-ის დიზაინ-პროექტით', ru: 'Квартира по дизайн-проекту Rinox', en: 'An apartment built to a Rinox design' },
+      { url: 'https://www.facebook.com/reel/2225812128332480/', ka: 'მასალების შერჩევა ინტერიერისთვის', ru: 'Подбор материалов для интерьера', en: 'Choosing materials for an interior' },
+      { url: 'https://www.facebook.com/reel/667759839680565/', ka: 'ინტერიერის დიზაინი', ru: 'Дизайн интерьера', en: 'Interior design' },
+      { url: 'https://www.facebook.com/reel/2700934687017503/', ka: 'როგორ ითვლება დიზაინ-პროექტი', ru: 'Как считают дизайн-проект', en: 'How a design project is priced' },
+    ],
+  },
+
+  // Loft Style Georgia: facebook.com/profile.php?id=61587916652861 (12 тыс. подписчиков), сайта нет, разобрано 2026-12-05.
+  'loft-style-georgia': {
+    facebook: 'https://www.facebook.com/profile.php?id=61587916652861',
+    messenger: 'https://m.me/61587916652861',
+    label: { ka: 'ბეტონის ჭერი და კედლები', ru: 'бетонные потолки и стены', en: 'concrete ceilings and walls' },
+    lead: {
+      ka: 'ლოფტის სტილის ინტერიერი თბილისში: ბეტონის ჭერისა და კედლების დამუშავება, დიზაინ-კონცეფცია, რემონტი და დეკორატიული მოპირკეთება.',
+      ru: 'Интерьеры в стиле лофт в Тбилиси: обработка бетонных потолков и стен, дизайн-концепция, ремонт и декоративная отделка под ключ.',
+      en: 'Loft-style interiors in Tbilisi: exposed concrete ceilings and walls, design concept, renovation and decorative finishing.',
+    },
+    about: {
+      ka: [
+        'Loft Style Georgia ქმნის ინტერიერს ინდუსტრიულ, ლოფტის სტილში. კომპანიის მთავარი მიმართულებაა ბეტონის ჭერისა და კედლების დამუშავება: ბეტონი ღიად რჩება და სუფთა ზედაპირამდე მიჰყავთ, რომელიც კარგად უხდება ხეს, ლითონსა და მუქ დეტალებს.',
+        'კომპანიის თქმით, ასეთი მოპირკეთება პრაქტიკულია და დიდხანს ინარჩუნებს იერს. მუშაობენ ბინებთან, ოფისებთან, კაფეებთან და კომერციულ ფართებთან — დიზაინ-კონცეფციიდან რემონტამდე და დეკორატიულ მოპირკეთებამდე.',
+        'კომპანიის Facebook-გვერდს დაახლოებით 12 ათასი გამომწერი ჰყავს, ბეტონის ჭერზე გადაღებულმა ვიდეოებმა კი ასობით ათასი ნახვა დააგროვა.',
+      ],
+      ru: [
+        'Loft Style Georgia делает интерьеры в индустриальном стиле лофт. Главное направление — обработка бетонных потолков и стен: бетон оставляют открытым и доводят до аккуратной поверхности, которая хорошо сочетается с деревом, металлом и тёмными деталями.',
+        'По словам компании, такая отделка практична и долго сохраняет вид. Работают с квартирами, офисами, кафе и коммерческими помещениями — от дизайн-концепции до ремонта и декоративной отделки под ключ.',
+        'У страницы компании в Facebook около 12 тыс. подписчиков, а ролики о бетонных потолках и стенах набрали сотни тысяч просмотров.',
+      ],
+      en: [
+        'Loft Style Georgia creates interiors in the industrial loft style. Its main line is treating concrete ceilings and walls: the concrete is left exposed and brought to a neat finish that goes well with wood, metal and dark details.',
+        'According to the company, this finish is practical and keeps its look for a long time. It works with apartments, offices, cafés and commercial premises — from the design concept to renovation and decorative finishing.',
+        'The company’s Facebook page has about 12 thousand followers, and its videos about concrete ceilings have gathered hundreds of thousands of views.',
+      ],
+    },
+    directions: [
+      { ka: 'ბეტონის ჭერის დამუშავება', ru: 'Обработка бетонных потолков', en: 'Exposed concrete ceilings' },
+      { ka: 'ბეტონის კედლების მოპირკეთება', ru: 'Бетонная отделка стен', en: 'Concrete wall finishes' },
+      { ka: 'ლოფტის სტილის დიზაინი', ru: 'Дизайн интерьера в стиле лофт', en: 'Loft-style interior design' },
+      { ka: 'რემონტი გასაღებამდე', ru: 'Ремонт под ключ', en: 'Turnkey renovation' },
+      { ka: 'დეკორატიული მოპირკეთება', ru: 'Декоративная отделка', en: 'Decorative finishing' },
+      { ka: 'ოფისებისა და კაფეების ინტერიერი', ru: 'Интерьеры офисов и кафе', en: 'Office and café interiors' },
+    ],
+    videos: [
+      { url: 'https://www.facebook.com/reel/1115493367737627/', ka: 'ბეტონის ჭერის დამუშავება', ru: 'Обработка бетонного потолка', en: 'Treating a concrete ceiling' },
+      { url: 'https://www.facebook.com/reel/1429831712534584/', ka: 'ბეტონის ჭერი და კედლები', ru: 'Бетонный потолок и стены', en: 'Concrete ceiling and walls' },
+      { url: 'https://www.facebook.com/reel/2223964588168644/', ka: 'ლოფტის სტილის ინტერიერი', ru: 'Интерьер в стиле лофт', en: 'A loft-style interior' },
+      { url: 'https://www.facebook.com/reel/1420539656617277/', ka: 'Loft Style Georgia-ს ნამუშევარი', ru: 'Работы Loft Style Georgia', en: 'Loft Style Georgia’s work' },
+    ],
+  },
+
+  // Samsheneblo Masalebi: facebook.com/profile.php?id=61554880050425 (≈43 тыс. подписчиков), сайта нет; ассортимент —
+  // по подписям самых просматриваемых роликов, разобрано 2026-12-05.
+  'samsheneblo-masalebi': {
+    facebook: 'https://www.facebook.com/profile.php?id=61554880050425',
+    messenger: 'https://m.me/61554880050425',
+    address: { ka: 'პოლიციის ქ. 5ზ, თბილისი', ru: 'ул. Полиции, 5з, Тбилиси', en: '5z Politsia St, Tbilisi' },
+    streetAddress: '5z Politsia St',
+    label: { ka: 'სენდვიჩ და თერმოპანელები', ru: 'сэндвич-панели и термопанели', en: 'sandwich and thermal panels' },
+    lead: {
+      ka: 'სამშენებლო მასალები თბილისში: სენდვიჩ-პანელები დათბუნებით, ფასადის თერმოპანელები ტრავერტინის იერით EPS-ით, დეკორატიული პენოპლასტის პანელები.',
+      ru: 'Стройматериалы в Тбилиси: сэндвич-панели с утеплителем, фасадные термопанели под травертин с EPS, декоративные панели из пенопласта.',
+      en: 'Building materials in Tbilisi: insulated sandwich panels, travertine-look facade thermal panels with EPS, decorative foam panels.',
+    },
+    about: {
+      ka: [
+        'Samsheneblo Masalebi („სამშენებლო მასალები“) — სამშენებლო მასალების მაღაზია თბილისში, პოლიციის ქუჩა 5ზ-ზე. კომპანია აქცენტს ქართული წარმოების მასალებზე აკეთებს და პროდუქციას აქტიურად აჩვენებს Facebook-ზე, სადაც დაახლოებით 43 ათასი გამომწერი ჰყავს.',
+        'ვიდეოებიდან ჩანს ასორტიმენტის მთავარი ნაწილი: სენდვიჩ-პანელები, მათ შორის დათბუნებული, ფასადის თერმოპანელები ტრავერტინის იერით და EPS დათბუნებით, ასევე დეკორატიული პენოპლასტის პანელები მოსაპირკეთებლად. სენდვიჩ-პანელების ვიდეომ 300 ათასზე მეტი ნახვა მოაგროვა.',
+      ],
+      ru: [
+        'Samsheneblo Masalebi («Строительные материалы») — магазин стройматериалов в Тбилиси на улице Полиции, 5з. Компания делает упор на материалы грузинского производства и активно показывает товар в Facebook, где у неё около 43 тыс. подписчиков.',
+        'По роликам видна основа ассортимента: сэндвич-панели, в том числе с утеплителем, фасадные термопанели под травертин с утеплением EPS и декоративные панели из пенопласта для отделки. Ролик о сэндвич-панелях собрал больше 300 тыс. просмотров.',
+      ],
+      en: [
+        'Samsheneblo Masalebi (“Building Materials”) is a building-materials shop in Tbilisi at 5z Politsia Street. The company focuses on Georgian-made materials and actively shows its products on Facebook, where it has about 43 thousand followers.',
+        'Its videos show the core of the range: sandwich panels, including insulated ones, travertine-look facade thermal panels with EPS insulation, and decorative foam panels for finishing. The video about sandwich panels has passed 300 thousand views.',
+      ],
+    },
+    directions: [
+      { ka: 'სენდვიჩ-პანელები', ru: 'Сэндвич-панели', en: 'Sandwich panels' },
+      { ka: 'დათბუნებული სენდვიჩ-პანელები', ru: 'Сэндвич-панели с утеплителем', en: 'Insulated sandwich panels' },
+      { ka: 'ფასადის თერმოპანელები ტრავერტინის იერით, EPS', ru: 'Фасадные термопанели под травертин с EPS', en: 'Travertine-look facade thermal panels with EPS' },
+      { ka: 'დეკორატიული პენოპლასტის პანელები', ru: 'Декоративные панели из пенопласта', en: 'Decorative foam panels' },
+      { ka: 'ქართული წარმოების სამშენებლო მასალები', ru: 'Стройматериалы грузинского производства', en: 'Georgian-made building materials' },
+    ],
+    videos: [
+      { url: 'https://www.facebook.com/reel/1120307774229669/', ka: 'სენდვიჩ-პანელები', ru: 'Сэндвич-панели', en: 'Sandwich panels' },
+      { url: 'https://www.facebook.com/reel/1948679209433838/', ka: 'დათბუნებული სენდვიჩ-პანელები', ru: 'Сэндвич-панели с утеплителем', en: 'Insulated sandwich panels' },
+      { url: 'https://www.facebook.com/reel/2074497076571210/', ka: 'თერმო ტრავერტინი EPS-ით', ru: 'Термопанели «травертин» с EPS', en: 'Travertine thermal panels with EPS' },
+      { url: 'https://www.facebook.com/reel/1834677517544543/', ka: 'დეკორატიული პენოპლასტის პანელები', ru: 'Декоративные панели из пенопласта', en: 'Decorative foam panels' },
+    ],
+  },
+
+  // Tabo Group: facebook.com/tabogroupp и tabogroup.ge, разобрано 2026-12-05. Город в адресе на сайте не указан — без него.
+  tabogroup: {
+    facebook: 'https://www.facebook.com/tabogroupp',
+    messenger: 'https://m.me/tabogroupp',
+    address: { ka: 'თორნიკე ერისთავის ქ. 32', ru: 'ул. Торнике Эристави, 32', en: '32 Tornike Eristavi St' },
+    label: { ka: 'ხარაჩოები, ყალიბი, ლაზერული ჭრა', ru: 'леса, опалубка, лазерная резка', en: 'scaffolding, formwork, laser cutting' },
+    lead: {
+      ka: 'სამშენებლო ხარაჩოებისა და ყალიბის მწარმოებელი საქართველოში 2009 წლიდან: დამცავი ღობეები, მიმღები მოედნები, ლითონის ლაზერული ჭრა.',
+      ru: 'Производитель строительных лесов и опалубки в Грузии с 2009 года: защитные ограждения, приёмные площадки, лазерная резка металла.',
+      en: 'Maker of scaffolding and formwork in Georgia since 2009: safety barriers, loading platforms and laser cutting of metal.',
+    },
+    priceNote: {
+      ka: 'ფასები გამოქვეყნებულია კომპანიის საიტზე; ზუსტი ღირებულება და მიწოდება დააზუსტეთ ზარისას.',
+      ru: 'Цены опубликованы на сайте компании; точную стоимость и доставку уточните при звонке.',
+      en: 'Prices are published on the company’s website; check the exact cost and delivery when you call.',
+    },
+    about: {
+      ka: [
+        'Tabo Group 2009 წლიდან აწარმოებს საქართველოში სამშენებლო ხარაჩოებსა და ლითონის კონსტრუქციებს მშენებლობისთვის. კატალოგშია საყალიბე სისტემები, გარე და შიდა სამუშაო ხარაჩოები, ტვირთის მიმღები მოედნები და ხარაჩოები შახტების მონტაჟისთვის.',
+        'ობიექტის უსაფრთხოებისთვის ამზადებენ რეგულირებად და სტაციონარულ დამცავ ღობეებს, უშვებენ სანიაღვრე ცხაურებს. ცალკე სერვისია ლითონის ლაზერული ჭრა. პროდუქცია სერტიფიცირებულია ქართული და ევროპული ნორმებით, ფასები საიტზეა, მიწოდება უფასოა.',
+      ],
+      ru: [
+        'Tabo Group с 2009 года производит в Грузии строительные леса и металлоконструкции для стройки. В каталоге — опалубочные системы, наружные и внутренние рабочие леса, приёмные площадки для грузов и леса для монтажа шахт.',
+        'Для безопасности объекта делают регулируемые и стационарные защитные ограждения, выпускают ливневые решётки. Отдельная услуга — лазерная резка металла. Продукция сертифицирована по грузинским и европейским нормам, цены опубликованы на сайте, доставка бесплатная.',
+      ],
+      en: [
+        'Since 2009 Tabo Group has been making scaffolding and metal structures for construction in Georgia. The range includes formwork systems, external and internal working scaffolds, loading platforms and scaffolds for shaft installation.',
+        'For site safety it makes adjustable and fixed safety barriers and produces storm-drain grates. Laser cutting of metal is a separate service. Products are certified to Georgian and European standards, prices are on the website, and delivery is free.',
+      ],
+    },
+    directions: [
+      { ka: 'სამშენებლო ხარაჩოები', ru: 'Строительные леса', en: 'Scaffolding' },
+      { ka: 'საყალიბე სისტემები', ru: 'Опалубочные системы', en: 'Formwork systems' },
+      { ka: 'ტვირთის მიმღები მოედნები', ru: 'Приёмные площадки для грузов', en: 'Loading platforms' },
+      { ka: 'ხარაჩოები შახტების მონტაჟისთვის', ru: 'Леса для монтажа шахт', en: 'Scaffolds for shaft installation' },
+      { ka: 'დამცავი ღობეები', ru: 'Защитные ограждения', en: 'Safety barriers' },
+      { ka: 'სანიაღვრე ცხაურები', ru: 'Ливневые решётки', en: 'Storm-drain grates' },
+      { ka: 'ლითონის ლაზერული ჭრა', ru: 'Лазерная резка металла', en: 'Laser cutting of metal' },
+    ],
+    videos: [
+      { url: 'https://www.facebook.com/reel/2295424460944511/', ka: 'ლითონის ლაზერული ჭრა', ru: 'Лазерная резка металла', en: 'Laser cutting of metal' },
+      { url: 'https://www.facebook.com/reel/1663729401177127/', ka: 'ლაზერული ჭრა წარმოებაში', ru: 'Лазерная резка на производстве', en: 'Laser cutting at the plant' },
+    ],
+  },
+
+  // WELT: facebook.com/weltmep и welt.ge, разобрано 2026-12-05.
+  welt: {
+    facebook: 'https://www.facebook.com/weltmep',
+    messenger: 'https://m.me/weltmep',
+    address: {
+      ka: 'კონსტანტინე სტანისლავსკის ქ. 1 (შოურუმი), თბილისი',
+      ru: 'ул. Константина Станиславского, 1 (шоурум), Тбилиси',
+      en: '1 Konstantin Stanislavsky St (showroom), Tbilisi',
+    },
+    streetAddress: '1 Konstantin Stanislavsky St',
+    label: { ka: 'გათბობა, კონდიცირება, ვენტილაცია', ru: 'отопление, кондиционирование, вентиляция', en: 'heating, air conditioning, ventilation' },
+    lead: {
+      ka: 'საინჟინრო აღჭურვილობის იმპორტიორი თბილისში: გათბობა, VRF და სპლიტ-კონდიციონერები, ვენტილაცია, ტუმბოები. Danfoss, Halcor, Testo.',
+      ru: 'Импортёр инженерного оборудования в Тбилиси: отопление, кондиционеры VRF и сплит, вентиляция, насосы. Danfoss, Halcor, Testo. Шоурум.',
+      en: 'Importer of building services equipment in Tbilisi: heating, VRF and split air conditioning, ventilation, pumps. Danfoss, Halcor, Testo.',
+    },
+    about: {
+      ka: [
+        'WELT — საინჟინრო აღჭურვილობის ოფიციალური იმპორტიორი და დისტრიბუტორი საქართველოში. კომპანია ყიდის ყველაფერს შენობის გათბობის, კონდიცირებისა და ვენტილაციისთვის — როგორც სამშენებლო კომპანიებისთვის, ისე კერძო კლიენტებისთვის; შოურუმი სტანისლავსკის ქუჩა 1-ზეა.',
+        'ასორტიმენტშია თბილი იატაკი, საბალანსო და ორ-სამსვლიანი სარქველები, VRF/VRV, მულტი- და სპლიტ-სისტემები, ვენტილატორები, თბოიზოლაცია, სპილენძის მილები და ფიტინგები, ტუმბოები, HEPA-ფილტრები და სავენტილაციო ცხაურები, ასევე ელექტროობა, სუსტი დენის და სახანძრო სისტემები. ბრენდებს შორისაა Danfoss, Halcor და Testo.',
+        'WELT დარგობრივ გამოფენებში მონაწილეობს: 2026 წელს კომპანიამ აღჭურვილობა Caucasus Build-ზე აჩვენა, უძრავი ქონების გამოფენაზე კი მისმა სტენდმა საუკეთესო კონცეფციის ჯილდო მიიღო.',
+      ],
+      ru: [
+        'WELT — официальный импортёр и дистрибьютор инженерного оборудования в Грузии. Компания продаёт всё для отопления, кондиционирования и вентиляции зданий — и строительным компаниям, и частным клиентам; шоурум находится на улице Станиславского, 1.',
+        'В ассортименте — тёплые полы, балансировочные и двух-трёхходовые клапаны, системы VRF/VRV, мульти- и сплит-системы, вентиляторы, теплоизоляция, медные трубы и фитинги, насосы, HEPA-фильтры и вентиляционные решётки, а также электрика, слаботочные и противопожарные системы. Среди брендов — Danfoss, Halcor и Testo.',
+        'WELT участвует в отраслевых выставках: в 2026 году компания показывала оборудование на Caucasus Build, а её стенд на выставке недвижимости получил награду за лучшую концепцию.',
+      ],
+      en: [
+        'WELT is an official importer and distributor of building services equipment in Georgia. It sells everything for heating, air conditioning and ventilation of buildings — to construction companies and private clients alike; the showroom is at 1 Stanislavsky Street.',
+        'The range covers underfloor heating, balancing and two- and three-way valves, VRF/VRV, multi- and split systems, fans, thermal insulation, copper pipes and fittings, pumps, HEPA filters and ventilation grilles, as well as electrical, low-voltage and fire-safety systems. Brands include Danfoss, Halcor and Testo.',
+        'WELT takes part in trade shows: in 2026 it showed equipment at Caucasus Build, and its stand at a real-estate fair won the award for best concept.',
+      ],
+    },
+    directions: [
+      { ka: 'გათბობა და თბილი იატაკი', ru: 'Отопление и тёплые полы', en: 'Heating and underfloor heating' },
+      { ka: 'VRF/VRV, მულტი- და სპლიტ-კონდიციონერები', ru: 'Кондиционеры VRF/VRV, мульти- и сплит-системы', en: 'VRF/VRV, multi- and split air conditioning' },
+      { ka: 'ვენტილაცია და ვენტილატორები', ru: 'Вентиляция и вентиляторы', en: 'Ventilation and fans' },
+      { ka: 'ტუმბოები', ru: 'Насосы', en: 'Pumps' },
+      { ka: 'სპილენძის მილები, ფიტინგები, თბოიზოლაცია', ru: 'Медные трубы, фитинги, теплоизоляция', en: 'Copper pipes, fittings, insulation' },
+      { ka: 'ფილტრები და სავენტილაციო ცხაურები', ru: 'Фильтры и вентиляционные решётки', en: 'Filters and ventilation grilles' },
+      { ka: 'ელექტროობა და სუსტი დენის სისტემები', ru: 'Электрика и слаботочные системы', en: 'Electrical and low-voltage systems' },
+      { ka: 'სახანძრო აღჭურვილობა', ru: 'Противопожарное оборудование', en: 'Fire-safety equipment' },
+    ],
+    videos: [
+      { url: 'https://www.facebook.com/reel/941680365109928/', ka: 'ვენტილაცია: სუფთა ჰაერი სახლში', ru: 'Вентиляция: свежий воздух в доме', en: 'Ventilation: fresh air at home' },
+      { url: 'https://www.facebook.com/reel/1007348532147939/', ka: 'WELT Caucasus Build 2026-ზე', ru: 'WELT на Caucasus Build 2026', en: 'WELT at Caucasus Build 2026' },
+      { url: 'https://www.facebook.com/reel/2022907842424265/', ka: 'ჯილდო საუკეთესო სტენდისთვის', ru: 'Награда за лучший стенд', en: 'Award for the best stand' },
+      { url: 'https://www.facebook.com/reel/1678352237232679/', ka: 'BMG-ის სიუჟეტი WELT-ზე', ru: 'Сюжет BMG о WELT', en: 'BMG news story about WELT' },
+    ],
+  },
 };
 
 const LANGS = ['ka', 'ru', 'en'];
@@ -121,6 +351,8 @@ function profileOf(slug, lang) {
     address: (p.address && p.address[lang]) || '',
     label: (p.label && p.label[lang]) || '',
     lead: (p.lead && p.lead[lang]) || '',
+    // Свой ответ о ценах (например, «цены на сайте компании»); нет — «прайс не публикует».
+    priceNote: (p.priceNote && p.priceNote[lang]) || '',
     streetAddress: p.streetAddress || '',
     facebook: FB_RE.test(p.facebook || '') ? p.facebook : null,
     messenger: FB_RE.test(p.messenger || '') ? p.messenger : null,
@@ -134,7 +366,7 @@ function pageFields(profile, { name, checked, hasPrices, faq }) {
   if (profile.label) out.title = c.title(name, profile.label);
   if (profile.lead) { out.metaDescription = profile.lead.slice(0, 160); out.summary = profile.lead; }
   // Есть цены — берём из общих вопросов ответ о ценах (он второй в listing-copy.faq), свой «прайса нет» не нужен.
-  if (profile.directions.length) out.faq = [...c.faq({ name, directions: profile.directions, address: profile.address, messenger: profile.messenger, hasPrices }),
+  if (profile.directions.length) out.faq = [...c.faq({ name, directions: profile.directions, address: profile.address, messenger: profile.messenger, hasPrices, priceNote: profile.priceNote }),
     ...(hasPrices && faq[1] ? [faq[1]] : [])];
   return out;
 }

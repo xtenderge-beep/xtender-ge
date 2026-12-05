@@ -6,7 +6,8 @@ const seed = require('../src/config/company-listings-seed');
 const { EXTRA } = require('../src/config/catalog-terms');
 const { PAGES } = require('../src/config/catalog-pages');
 
-const slugOf = item => (item.website ? new URL(item.website).hostname.replace(/^www\./, '').split('.')[0] : '');
+// Как companyPage.baseSlug: первая часть домена, без сайта — название латиницей.
+const slugOf = item => (item.website ? new URL(item.website).hostname.replace(/^www\./, '').split('.')[0] : item.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 for (const [slug, p] of Object.entries(PROFILES)) {
   const item = seed.find(s => slugOf(s) === slug);
   assert.ok(item, `${slug}: компании нет в company-listings-seed.js (или slug не совпал с доменом сайта)`);
