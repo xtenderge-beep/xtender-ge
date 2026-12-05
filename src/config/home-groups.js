@@ -13,7 +13,7 @@ const GROUPS = [
   { key: 'shops', icon: 'fa-store', codes: [] },
 ];
 // Страница компаний того же вида, что раздел мастеров (одноимённые разделы — одна строка, без повторов).
-const COMPANY_OF = { electric: 'eleqtrikosebi', plumbing: 'santeqnikosebi', heating: 'gatboba', floors: 'iataki', windows: 'kar-fanjara', renovation: 'saremonto-kompaniebi' };
+const COMPANY_OF = { electric: 'eleqtrikosebi', plumbing: 'santeqnikosebi', heating: 'gatboba', floors: 'iataki', windows: 'kar-fanjara', renovation: 'saremonto-kompaniebi', aircon: 'ventilacia' };
 const SHOPS = ['samsheneblo-masalebi', 'saghebavebi', 'eleqtrosaqoneli', 'khelsatskoebi', 'litoni', 'santeqnika-maghazia', 'kafel-metlakhi'];
 // Популярное: что люди ищут чаще всего; кнопка вписывает слово в строку поиска и сразу показывает людей с телефонами.
 const POPULAR = ['movers', 'van', 'junk', 'plumbing', 'electric', 'handyman', 'cleaning', 'aircon'];

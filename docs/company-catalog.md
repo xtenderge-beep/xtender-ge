@@ -96,5 +96,10 @@ facts_source, facts_checked, listed }] }`. Компания ищется в сп
 - Раздел: доп. услуга карточки (`facts.extras`) ведёт в раздел каталога (`config/catalog-pages.js`, например
   `doors_windows` → `/catalog/kar-fanjara`) — туда же «хлебные крошки» всех карточек магазинов (раньше — на главную).
   Новый раздел заводим, когда в нём набирается от трёх компаний (`MIN`).
+- Профиль может задать `extras` — доп. услуги и их порядок для карточки, которая уже открыта (загрузка из списка её
+  больше не трогает): `listing.service.ensureProfileExtras` при запуске, повтор ничего не меняет.
+- Раздел «Вентиляция и кондиционеры» (`/catalog/ventilacia`, доп. услуга `ventilation`) заведён 2026-12-05 по решению
+  владельца под компании из Facebook: WELT, MagiFan, Coldmetal. С главной — ссылка «компании» у раздела мастеров
+  «Кондиционеры и вентиляция». `aircon` в раздел не входит: его указывают и перевозчики (Davitiani).
 - Проверка заполнения — `tests/company-profiles.test.js` (три языка, длины, видео только с Facebook, карточка в списке).
 - Первая компания — Megobroba Factory (`/company/factorymegobroba`). Тест — в `tests/company-listings-seed.test.js`.

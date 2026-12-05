@@ -282,6 +282,8 @@ const PROFILES = {
 
   // WELT: facebook.com/weltmep и welt.ge, разобрано 2026-12-05.
   welt: {
+    // Карточка открыта 05.12 с «Магазинами сантехники»; с разделом «Вентиляция и кондиционеры» — туда (ensureProfileExtras).
+    extras: ['ventilation', 'aircon', 'heating', 'plumbing_goods', 'electrical_goods'],
     facebook: 'https://www.facebook.com/weltmep',
     messenger: 'https://m.me/weltmep',
     address: {
@@ -328,6 +330,95 @@ const PROFILES = {
       { url: 'https://www.facebook.com/reel/1007348532147939/', ka: 'WELT Caucasus Build 2026-ზე', ru: 'WELT на Caucasus Build 2026', en: 'WELT at Caucasus Build 2026' },
       { url: 'https://www.facebook.com/reel/2022907842424265/', ka: 'ჯილდო საუკეთესო სტენდისთვის', ru: 'Награда за лучший стенд', en: 'Award for the best stand' },
       { url: 'https://www.facebook.com/reel/1678352237232679/', ka: 'BMG-ის სიუჟეტი WELT-ზე', ru: 'Сюжет BMG о WELT', en: 'BMG news story about WELT' },
+    ],
+  },
+
+  // MagiFan: facebook.com/magifan.llc и magifan.ge, разобрано 2026-12-05.
+  magifan: {
+    facebook: 'https://www.facebook.com/magifan.llc',
+    messenger: 'https://m.me/magifan.llc',
+    address: { ka: 'კ. სტანისლავსკის ქ. 1, თბილისი', ru: 'ул. К. Станиславского, 1, Тбилиси', en: '1 K. Stanislavsky St, Tbilisi' },
+    streetAddress: '1 K. Stanislavsky St',
+    label: { ka: 'სახანძრო ვენტილატორები და სარქველები', ru: 'противопожарные вентиляторы и клапаны', en: 'fire-safety fans and dampers' },
+    lead: {
+      ka: 'სახანძრო ვენტილაციის ქართული მწარმოებელი: კვამლის გამწოვი ვენტილატორები F300/F400, ჰაერის მიწოდება, პარკინგის ვენტილატორები, სარქველები.',
+      ru: 'Грузинский производитель противопожарной вентиляции: дымоудаляющие вентиляторы F300/F400, подпор воздуха, вентиляторы для паркингов, клапаны.',
+      en: 'Georgian maker of fire-safety ventilation: F300/F400 smoke-extract fans, pressurisation fans, car-park jet fans and fire dampers.',
+    },
+    about: {
+      ka: [
+        'MagiFan — სახანძრო ვენტილაციის ქართული მწარმოებელი. კომპანია უშვებს F300 და F400 კლასის კვამლის გამწოვ ვენტილატორებს — ისინი ორ საათს მუშაობენ 300–400 °C ტემპერატურაზე, — ჰაერის მიწოდების ღერძულ ვენტილატორებს, პარკინგის ჭავლურ ვენტილატორებს და სახანძრო სარქველებს.',
+        'წარმოება, აწყობა და გამოცდა საკუთარ საწარმოში ხდება. ობიექტებს შორისაა K3 Tower, Didi Digomi Inn, Gori Inn და Garden Mall Gori. კომპანია მუშაობს დეველოპერებთან და სამონტაჟო ორგანიზაციებთან და მონაწილეობს დარგობრივ გამოფენებში, 2026 წელს — Batumi Build-ში.',
+      ],
+      ru: [
+        'MagiFan — грузинский производитель противопожарной вентиляции. Компания выпускает дымоудаляющие вентиляторы классов F300 и F400 — они работают два часа при 300–400 °C, — осевые вентиляторы подпора воздуха, струйные вентиляторы для паркингов и противопожарные клапаны.',
+        'Производство, сборка и испытания проходят на собственной площадке. Среди объектов — K3 Tower, Didi Digomi Inn, Gori Inn и Garden Mall Gori. Компания работает с застройщиками и монтажными организациями и участвует в отраслевых выставках, в 2026 году — в Batumi Build.',
+      ],
+      en: [
+        'MagiFan is a Georgian manufacturer of fire-safety ventilation. It makes F300 and F400 smoke-extract fans — rated for two hours at 300–400 °C — axial pressurisation fans, car-park jet fans and fire dampers.',
+        'Production, assembly and testing take place at its own plant. Projects include K3 Tower, Didi Digomi Inn, Gori Inn and Garden Mall Gori. The company works with developers and installation contractors and takes part in trade shows, in 2026 at Batumi Build.',
+      ],
+    },
+    directions: [
+      { ka: 'კვამლის გამწოვი ვენტილატორები F300/F400', ru: 'Дымоудаляющие вентиляторы F300/F400', en: 'F300/F400 smoke-extract fans' },
+      { ka: 'ჰაერის მიწოდების ღერძული ვენტილატორები', ru: 'Осевые вентиляторы подпора воздуха', en: 'Axial pressurisation fans' },
+      { ka: 'პარკინგის ჭავლური ვენტილატორები', ru: 'Струйные вентиляторы для паркингов', en: 'Car-park jet fans' },
+      { ka: 'სახანძრო სარქველები', ru: 'Противопожарные клапаны', en: 'Fire dampers' },
+      { ka: 'სახანძრო ვენტილაცია ობიექტებისთვის', ru: 'Противопожарная вентиляция для объектов', en: 'Fire-safety ventilation for buildings' },
+    ],
+    videos: [
+      { url: 'https://www.facebook.com/reel/1079424014422245/', ka: 'სახანძრო უსაფრთხოების სისტემები', ru: 'Системы противопожарной безопасности', en: 'Fire-safety systems' },
+      { url: 'https://www.facebook.com/reel/780974501648330/', ka: 'ვენტილატორები სახანძრო სისტემისთვის', ru: 'Вентиляторы для противопожарной системы', en: 'Fans for a fire-safety system' },
+      { url: 'https://www.facebook.com/reel/2316635305742059/', ka: 'სახანძრო სარქველები', ru: 'Противопожарные клапаны', en: 'Fire dampers' },
+      { url: 'https://www.facebook.com/reel/1133895456109603/', ka: 'MagiFan Batumi Build 2026-ზე', ru: 'MagiFan на Batumi Build 2026', en: 'MagiFan at Batumi Build 2026' },
+    ],
+  },
+
+  // Coldmetal: facebook.com/cold.metal1 и coldmetal.ge, разобрано 2026-12-05.
+  coldmetal: {
+    facebook: 'https://www.facebook.com/cold.metal1',
+    messenger: 'https://m.me/cold.metal1',
+    address: { ka: 'სტანისლავსკის ქ. 1, თბილისი', ru: 'ул. Станиславского, 1, Тбилиси', en: '1 Stanislavsky St, Tbilisi' },
+    streetAddress: '1 Stanislavsky St',
+    label: { ka: 'ჰაერსატარები და სახანძრო სარქველები', ru: 'воздуховоды и противопожарные клапаны', en: 'air ducts and fire dampers' },
+    lead: {
+      ka: 'ჰაერსატარების წარმოება თბილისში 2023 წლიდან: მართკუთხა და სპირალური ჰაერსატარები, ფასონური ელემენტები, სახანძრო სარქველები, ნახაზით.',
+      ru: 'Производство воздуховодов в Тбилиси с 2023 года: прямоугольные и спиральные, фасонные элементы, противопожарные клапаны, по чертежам.',
+      en: 'Air-duct manufacturing in Tbilisi since 2023: rectangular and spiral ducts, fittings and fire dampers, made to drawings.',
+    },
+    priceNote: {
+      ka: 'ფასსა და ვადას კომპანია სპეციფიკაციით ან პროექტის ნახაზით ასახელებს.',
+      ru: 'Цену и срок компания называет по спецификации или чертежам проекта.',
+      en: 'The company quotes the price and lead time from a specification or the project drawings.',
+    },
+    about: {
+      ka: [
+        'Coldmetal 2023 წლიდან თბილისში ამზადებს ჰაერსატარებს და ვენტილაციის კომპლექტაციას: მართკუთხა და სპირალურ ჰაერსატარებს, ფასონურ ელემენტებს, სახანძრო სარქველებს (მათ შორის ელექტროამძრავით), ცეცხლგამძლე ჰაერსატარებს, ფილტრებსა და ხმაურის ჩამხშობებს.',
+        'დეტალებს შემკვეთის ნახაზით ამზადებენ SENTE-ს დანადგარებზე. წესი მარტივია: სპეციფიკაცია, შემდეგ ფასი და ვადა, წარმოება და მიწოდება ობიექტზე მთელ საქართველოში, რეგიონების ჩათვლით. კომპანიამ მონაწილეობა მიიღო K3 კოშკის საინჟინრო პროექტში.',
+      ],
+      ru: [
+        'Coldmetal с 2023 года изготавливает в Тбилиси воздуховоды и комплектующие для вентиляции: прямоугольные и спирально-навивные воздуховоды, фасонные элементы, противопожарные клапаны (в том числе с электроприводом), огнестойкие воздуховоды, фильтры и шумоглушители.',
+        'Детали делают по чертежам заказчика на оборудовании SENTE. Порядок простой: спецификация, затем цена и срок, производство и доставка на объект по всей Грузии, включая регионы. Компания участвовала в инженерном проекте башни K3.',
+      ],
+      en: [
+        'Since 2023 Coldmetal has been making air ducts and ventilation components in Tbilisi: rectangular and spiral-wound ducts, fittings, fire dampers (including motorised ones), fire-rated ducts, filters and silencers.',
+        'Parts are made to the client’s drawings on SENTE machinery. The process is simple: a specification, then price and lead time, production and delivery to the site anywhere in Georgia, including the regions. The company worked on the engineering of the K3 tower.',
+      ],
+    },
+    directions: [
+      { ka: 'მართკუთხა ჰაერსატარები', ru: 'Прямоугольные воздуховоды', en: 'Rectangular ducts' },
+      { ka: 'სპირალური ჰაერსატარები', ru: 'Спирально-навивные воздуховоды', en: 'Spiral-wound ducts' },
+      { ka: 'ფასონური ელემენტები', ru: 'Фасонные элементы', en: 'Duct fittings' },
+      { ka: 'სახანძრო სარქველები, მათ შორის ელექტროამძრავით', ru: 'Противопожарные клапаны, в том числе с электроприводом', en: 'Fire dampers, including motorised' },
+      { ka: 'ცეცხლგამძლე ჰაერსატარები', ru: 'Огнестойкие воздуховоды', en: 'Fire-rated ducts' },
+      { ka: 'ფილტრები და ხმაურის ჩამხშობები', ru: 'Фильтры и шумоглушители', en: 'Filters and silencers' },
+      { ka: 'დამზადება ნახაზით და მიწოდება საქართველოში', ru: 'Изготовление по чертежам и доставка по Грузии', en: 'Made to drawings, delivered across Georgia' },
+    ],
+    videos: [
+      { url: 'https://www.facebook.com/reel/976149945485451/', ka: 'სავენტილაციო ჰაერსატარები', ru: 'Вентиляционные воздуховоды', en: 'Ventilation ducts' },
+      { url: 'https://www.facebook.com/reel/908201388639468/', ka: 'სახანძრო სარქველები', ru: 'Противопожарные клапаны', en: 'Fire dampers' },
+      { url: 'https://www.facebook.com/reel/1524597078903534/', ka: 'ვენტილაცია ობიექტისთვის', ru: 'Вентиляция для объекта', en: 'Ventilation for a building' },
+      { url: 'https://www.facebook.com/reel/1793808665256310/', ka: 'პროექტი K3', ru: 'Проект K3', en: 'The K3 project' },
     ],
   },
 };

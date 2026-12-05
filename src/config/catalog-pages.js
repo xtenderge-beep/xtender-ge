@@ -580,6 +580,50 @@ const PAGES = [
     "Put stages, deadlines and payment by stage into the contract."
    ]
   }
+ },
+ {
+  "slug": "ventilacia",
+  "extras": [
+   "ventilation"
+  ],
+  "cats": [
+   "van"
+  ],
+  "related": [
+   "gatboba",
+   "santeqnika-maghazia"
+  ],
+  "words": "ვენტილაცია კონდიციონერი ჰაერსატარი вентиляция кондиционер воздуховод ventilation air conditioning duct",
+  "ka": {
+   "name": "ვენტილაცია და კონდიციონერები",
+   "h1": "ვენტილაცია და კონდიციონერები თბილისში",
+   "intro": "კომპანიები, რომლებიც აწარმოებენ და ყიდიან ვენტილაციას, ჰაერსატარებს, სახანძრო ვენტილატორებს და კონდიციონერებს.",
+   "tips": [
+    "მოითხოვეთ სპეციფიკაცია: სიმძლავრე, ჰაერის ხარჯი და ხმაურის დონე.",
+    "სახანძრო ვენტილაციისთვის ჰკითხეთ კლასი (F300, F400) და სერტიფიკატი.",
+    "დააზუსტეთ, შედის თუ არა ფასში მიწოდება და მონტაჟი."
+   ]
+  },
+  "ru": {
+   "name": "Вентиляция и кондиционеры",
+   "h1": "Вентиляция и кондиционеры в Тбилиси",
+   "intro": "Компании, которые производят и продают вентиляцию, воздуховоды, противопожарные вентиляторы и кондиционеры.",
+   "tips": [
+    "Просите спецификацию: мощность, расход воздуха и уровень шума.",
+    "Для противопожарной вентиляции уточните класс (F300, F400) и сертификат.",
+    "Уточните, входят ли в цену доставка и монтаж."
+   ]
+  },
+  "en": {
+   "name": "Ventilation and air conditioning",
+   "h1": "Ventilation and air conditioning in Tbilisi",
+   "intro": "Companies that make and sell ventilation, air ducts, fire-safety fans and air conditioners.",
+   "tips": [
+    "Ask for a specification: capacity, airflow and noise level.",
+    "For fire-safety ventilation, check the class (F300, F400) and the certificate.",
+    "Check whether delivery and installation are included in the price."
+   ]
+  }
  }
 ];
 module.exports = { MIN, PAGES };

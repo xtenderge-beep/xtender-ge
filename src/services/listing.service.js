@@ -455,6 +455,24 @@ async function catalogCards(lang) {
   });
 }
 
+// Доп. услуги из профиля (config/company-profiles.js, поле extras) — для карточки, которая уже открыта: загрузка из
+// списка её больше не трогает. Порядок профиля идёт первым (первая услуга — раздел в крошках), остальные сохраняются.
+// Повтор ничего не меняет.
+async function ensureProfileExtras() {
+  const { PROFILES } = require('../config/company-profiles');
+  let n = 0;
+  for (const r of await visibleRows()) {
+    const want = ((PROFILES[r.slug] || {}).extras || []).filter(code => EXTRA[code]);
+    if (!want.length) continue;
+    const facts = json(r.facts, {}), now = facts.extras || [];
+    const next = [...want, ...now.filter(code => !want.includes(code))];
+    if (next.join() === now.join()) continue;
+    await pool.query('UPDATE outreach_prospects SET facts = $2::jsonb WHERE id = $1', [r.id, JSON.stringify(cleanFacts({ ...facts, extras: next }))]);
+    n++;
+  }
+  return n;
+}
+
 // Первая загрузка карточек из кода (config/company-listings-seed.js, решение владельца 2026-12-01): создаёт недостающие
 // компании и открывает карточки, которые ещё не открывали. Удалённые владельцем и отказавшиеся от звонков не трогает.
 async function ensureSeed() {
@@ -478,6 +496,7 @@ async function ensureSeed() {
     result.opened += done.updated;
   }
   result.abilities = await ensureAbilities();
+  result.profileExtras = await ensureProfileExtras();
   result.hours = await ensureHours();
   return result;
 }

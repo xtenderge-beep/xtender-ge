@@ -70,6 +70,7 @@ const EXTRA = {
   plumbing: { ka: 'სანტექნიკა', ru: 'сантехника', en: 'plumbing' },
   electrical: { ka: 'ელექტრიკა', ru: 'электрика', en: 'electrical' },
   aircon: { ka: 'კონდიციონერები', ru: 'кондиционеры', en: 'air conditioners' },
+  ventilation: { ka: 'ვენტილაცია', ru: 'вентиляция', en: 'ventilation' },
   packing: { ka: 'შეფუთვა', ru: 'упаковка', en: 'packing' },
   assembly: { ka: 'ავეჯის დაშლა-აწყობა', ru: 'разборка и сборка мебели', en: 'furniture disassembly and assembly' },
   storage: { ka: 'ნივთების შენახვა', ru: 'хранение вещей', en: 'storage' },
@@ -127,7 +128,7 @@ const UNIT = {
 
 // Группы карточек по услугам: мастера и ремонт, магазины (владелец 2026-12-02).
 const GROUPS = {
-  repair: ['electrical', 'plumbing', 'heating', 'renovation', 'finishing', 'aircon', 'demolition'],
+  repair: ['electrical', 'plumbing', 'heating', 'renovation', 'finishing', 'aircon', 'ventilation', 'demolition'],
   shop: ['building_materials', 'paints', 'plumbing_goods', 'electrical_goods', 'tools', 'doors_windows', 'tiles_goods', 'flooring', 'timber', 'metal'],
   clean: ['cleaning', 'cleaning_repair', 'dry_cleaning'],
 };

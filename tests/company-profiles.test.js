@@ -28,6 +28,7 @@ for (const [slug, p] of Object.entries(PROFILES)) {
     assert.ok(v.videos.every(x => x.title), `${slug}/${lang}: у видео нет подписи`);
   }
   assert.ok((p.videos || []).every(x => REEL_RE.test(x.url)), `${slug}: видео не с Facebook`);
+  assert.ok((p.extras || []).every(c => EXTRA[c]), `${slug}: в extras профиля неизвестный код`);
   assert.ok(!p.facebook || profileOf(slug, 'ka').facebook, `${slug}: ссылка Facebook не прошла проверку`);
 }
 console.log('company-profiles: ok', Object.keys(PROFILES).length);

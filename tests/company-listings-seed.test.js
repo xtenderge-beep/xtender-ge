@@ -34,7 +34,12 @@ function site(port) {
 
   const first = await listings.ensureSeed();
   assert.equal(first.opened, seed.length - 2, JSON.stringify(first));
+  // Профиль переставляет доп. услуги уже открытой карточки (WELT: из «сантехники» в «вентиляцию»), повтор ничего не меняет.
+  await pool.query(`UPDATE outreach_prospects SET facts = '{"extras":["plumbing_goods","heating","electrical_goods","aircon"]}'::jsonb WHERE slug = 'welt'`);
   const again = await listings.ensureSeed();
+  assert.equal(again.profileExtras, 1, 'WELT переставлен');
+  assert.deepEqual((await pool.query("SELECT facts FROM outreach_prospects WHERE slug = 'welt'")).rows[0].facts.extras.slice(0, 2), ['ventilation', 'aircon']);
+  assert.equal((await listings.ensureSeed()).profileExtras, 0, 'повтор не переставляет');
   assert.deepEqual([again.created, again.opened], [0, 0], 'повтор ничего не меняет');
   const rows = (await pool.query('SELECT * FROM outreach_prospects')).rows;
   assert.ok(!rows.find(r => /litex/.test(r.website || '')).listed_at, 'удалённая не открыта');
@@ -67,6 +72,9 @@ function site(port) {
   assert.ok(fb.includes('"item":"http://xtender.test/ru/catalog/kar-fanjara"') || fb.includes('/ru/catalog/kar-fanjara"'), 'крошки ведут в раздел «Двери и окна»');
   assert.ok(fb.includes('Где находится Megobroba Factory?') && !fb.includes('Также: двери и окна'), 'свои вопросы-ответы');
   assert.ok((await get('/ru/catalog/kar-fanjara')).html.includes('/ru/company/factorymegobroba'), 'карточка в разделе каталога');
+  const vent = (await get('/ru/catalog/ventilacia')).html;
+  assert.ok(['welt', 'magifan', 'coldmetal'].every(x => vent.includes('/ru/company/' + x)) && !vent.includes('noindex'), 'раздел «Вентиляция» с тремя компаниями открыт поиску');
+  assert.ok((await get('/ru/company/welt')).html.includes('"item":"http://xtender.test/ru/catalog/ventilacia"') || (await get('/ru/company/welt')).html.includes('/ru/catalog/ventilacia"'), 'WELT — крошки в «Вентиляцию»');
   const fbKa = (await get('/company/factorymegobroba')).html;
   assert.ok(fbKa.includes('კომპანიის შესახებ') && !fbKa.includes('О компании'), 'один язык на странице');
   assert.ok(!(await get('/ru/company/gorgia')).html.includes('data-profile-about'), 'без профиля блоков нет');

@@ -2033,10 +2033,11 @@ module.exports = [
   "services": [],
   "facts": {
    "extras": [
-    "plumbing_goods",
+    "ventilation",
+    "aircon",
     "heating",
-    "electrical_goods",
-    "aircon"
+    "plumbing_goods",
+    "electrical_goods"
    ],
    "hours": [
     {
@@ -2050,6 +2051,43 @@ module.exports = [
    ]
   },
   "source": "facebook.com/weltmep, welt.ge",
+  "checked": "2026-12-05"
+ },
+ {
+  "name": "MagiFan",
+  "website": "https://magifan.ge",
+  "phone": "591992502",
+  "services": [],
+  "facts": {
+   "extras": [
+    "ventilation"
+   ]
+  },
+  "source": "facebook.com/magifan.llc, magifan.ge",
+  "checked": "2026-12-05"
+ },
+ {
+  "name": "Coldmetal",
+  "website": "https://coldmetal.ge",
+  "phone": "555110255",
+  "services": [],
+  "facts": {
+   "extras": [
+    "ventilation"
+   ],
+   "since": 2023,
+   "hours": [
+    {
+     "d": "mon-sat",
+     "f": "09:00",
+     "t": "18:00"
+    }
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "facebook.com/cold.metal1, coldmetal.ge",
   "checked": "2026-12-05"
  }
 ];
