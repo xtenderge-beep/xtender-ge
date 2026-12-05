@@ -1204,7 +1204,8 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .hv-links summary { font-size:15px; font-weight:800; color:#1c1917; cursor:pointer; }
 .hv-links nav { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; font-size:13px; }
 .hv-links nav a { color:var(--home-green); text-decoration:underline; text-underline-offset:3px; }
-.hv-join { display:block; margin:28px 0 8px; padding:14px; border-radius:14px; background:#1c1917; color:#fff; font-weight:700; text-align:center; }
+.hv-join:hover { background:#0b3d80; }
+.hv-join { display:block; margin:28px 0 8px; padding:14px; border-radius:14px; background:#0f4c9c; color:#fff; font-weight:700; text-align:center; }
 .hv-about { margin-top:6px; font-size:14px; color:#44403c; line-height:1.5; }
 
 /* Главная по образцу Яндекс Исполнителей (2026-12-04): баннер заявки, блок поиска, значки, плитки задач */
@@ -1212,7 +1213,7 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .hv-banner-text { flex:1; min-width:0; position:relative; z-index:1; }
 .hv-banner b { display:block; font-size:20px; line-height:1.2; font-weight:800; }
 .hv-banner-text > span { display:block; margin-top:6px; font-size:13px; line-height:1.35; color:#44403c; max-width:240px; }
-.hv-banner em { display:inline-block; margin-top:12px; padding:10px 16px; border-radius:999px; background:#1c1917; color:#fff; font-style:normal; font-weight:700; font-size:14px; }
+.hv-banner em { display:inline-block; margin-top:12px; padding:10px 16px; border-radius:999px; background:#0f4c9c; color:#fff; font-style:normal; font-weight:700; font-size:14px; }
 .hv-banner > i { position:absolute; right:-8px; bottom:-6px; font-size:92px; color:rgba(120,53,15,.18); }
 .hv-search { margin-top:12px; padding:18px 16px 14px; border-radius:24px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.05); }
 .hv-search h1 { font-size:20px; line-height:1.25; font-weight:800; color:#1c1917; }
@@ -1571,3 +1572,6 @@ body.fb-lock { overflow:hidden; }
   .xya .pcy-btns .pc-rv { grid-column:1 / -1; justify-content:flex-start; min-height:32px; }
 }
 .ppy-own [data-own-ask] > div { flex:1 1 220px; }
+/* Блок мастеров раздела на странице услуги: заголовки колонки — как в разделе, не как крупные h2 главной */
+.xm-on-s h2 { font-size:15px !important; line-height:1.35 !important; letter-spacing:0 !important; margin:0 0 6px !important; }
+.xm-on-s { margin-top:8px; }

@@ -80,7 +80,7 @@
       // У страницы услуги со своим текстом (config/service-pages-article.js) — свои вопросы, и в разметке, и внизу.
       const faqItems = autoPage && autoPage.faq.length ? autoPage.faq
         : topic && topic.faq && topic.faq.length ? topic.faq
-        : [1, 2, 3, 4, 5].map((n) => ({ q: t('faq_q' + n), a: t(n === 2 ? 'home_faq_response' : 'faq_a' + n) }));
+        : [1, 2, 3, 4, 5, 6].map((n) => ({ q: t('faq_q' + n), a: t('faq_a' + n) }));
       const faqJsonLd = {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
@@ -238,7 +238,8 @@
           <div class="simple-page-head">
             <% if (autoPage) { %>
             <h1 id="simple-seo-title"><%= autoPage.h1 %></h1>
-            <p class="simple-seo-lead"><%= t('seo_auto_lead') %></p>
+            <% const xmLead = { ka: 'ხელოსნებისა და კომპანიების ტელეფონები, შეფასებები და ფასები — დაურეკეთ პირდაპირ. დამკვეთისთვის უფასოა.', ru: 'Телефоны мастеров и компаний, отзывы и цены — звоните напрямую. Для заказчика бесплатно.', en: 'Phone numbers, reviews and prices of tradespeople and companies — call them directly. Free for customers.' }; %>
+            <p class="simple-seo-lead"><%= typeof xm !== 'undefined' && xm && !xm.tender ? xmLead[lang] || xmLead.ka : t('seo_auto_lead') %></p>
             <% } else { %>
             <h1 id="simple-seo-title"><%= topic.title %><% if (topic.accent) { %> <%= topic.accent %><% } %><% if (topic.queryWords) { %> <span class="simple-seo-query"><%= topic.queryWords %></span><% } %></h1>
             <p class="simple-seo-lead"><%= topic.post[0] %><% if (topic.post.length > 1) { %><b><%= topic.post[1] %></b><%= topic.post[2] %><% } %> <%= topic.choose %></p>
@@ -246,7 +247,7 @@
           </div>
           <% } %>
           <% if (v2) { %><%- include('partials/home-v2-top', { homeV2 }) %><% } %>
-                    <section id="post-section" class="home-request scroll-mt-20<%= v2 ? ' hv-ask hv-ask-closed' : '' %>" <% if (simple) { %>aria-label="<%= t('simple_publish') %>"<% } else { %>aria-labelledby="home-form-title"<% } %>>
+                    <section id="post-section"<%- typeof xm !== 'undefined' && xm && !xm.tender ? ' hidden' : '' %> class="home-request scroll-mt-20<%= v2 ? ' hv-ask hv-ask-closed' : '' %>" <% if (simple) { %>aria-label="<%= t('simple_publish') %>"<% } else { %>aria-labelledby="home-form-title"<% } %>>
                         <div class="composer-card">
 
                             <div id="detailsStep" class="p-3.5 sm:p-5">
@@ -518,7 +519,8 @@
                     <section id="masters-section" class="home-catalog space-y-5 scroll-mt-24">
                         <% if (v2) { %><%- include('partials/home-v2', { homeV2, faqItems }) %><% } %>
                         <% if (!v2 && typeof sectors !== 'undefined' && sectors) { %><%- include('partials/home-sectors', { sectors }) %><% } %>
-                        <% if (simple && !v2) { %>
+                        <% if (simple && !v2 && typeof xm !== 'undefined' && xm) { %><div class="xya xm-on-s"><%- include('partials/xm-list', { lang, l: xm.l, askHref: '#post-section' }) %></div><% } %>
+                        <% if (simple && !v2 && !(typeof xm !== 'undefined' && xm)) { %>
                         <%# Выбор исполнителя сам — второстепенный путь. Поле задачи — оно же поиск: пока человек пишет,
                             здесь остаются подходящие исполнители (словарь service-search-words.js), подходящие хэштеги
                             подсвечиваются. Хэштег в ряду или на карточке показывает всех с ним. Ряд — карусель: пальцем на
@@ -544,7 +546,7 @@
                         </div>
                         <% } %>
                         <% const reviewLocale = lang === 'ka' ? 'ka-GE' : (lang === 'en' ? 'en-US' : 'ru-RU'); const groups = focus ? catalogGroups.slice().sort((a, b) => Number(focus.services.includes(b.key)) - Number(focus.services.includes(a.key))) : catalogGroups; %>
-                        <% if (!v2) { %><%# Новая главная: каталог карточек и фильтры — на страницах разделов, не здесь. %>
+                        <% if (!v2 && !(simple && typeof xm !== 'undefined' && xm)) { %><%# Новая главная: каталог карточек и фильтры — на страницах разделов, не здесь. %>
 
                         <div class="border-b border-stone-200 pb-4">
                             <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1"><%= t('catalog_choice_label') %></p>
@@ -727,7 +729,7 @@
                     <button type="button" class="home-more" id="catalogMore" data-label="<%= lang === 'ka' ? 'ყველას ჩვენება' : lang === 'en' ? 'Show all' : 'Показать всех' %>" hidden></button>
 
                         <% } %>
-                    <% if (!v2 && typeof moreMasters !== 'undefined' && moreMasters) { %><a class="home-sectors-join" href="<%= moreMasters.href %>"><%= lang === 'ka' ? 'ყველა შემსრულებელი' : lang === 'en' ? 'All providers' : 'Все исполнители' %> (<%= moreMasters.count %>) →</a><% } %>
+                    <% if (!v2 && !(typeof xm !== 'undefined' && xm) && typeof moreMasters !== 'undefined' && moreMasters) { %><a class="home-sectors-join" href="<%= moreMasters.href %>"><%= lang === 'ka' ? 'ყველა შემსრულებელი' : lang === 'en' ? 'All providers' : 'Все исполнители' %> (<%= moreMasters.count %>) →</a><% } %>
                     </section>
 
                     <% if (v2) { %>

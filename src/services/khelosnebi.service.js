@@ -467,4 +467,14 @@ const listHref = (code, lang, city = 'tbilisi') => { const c = catBy.code(code);
 // id исполнителей xtender, у которых есть карточка /khelosani/m<id> (для ссылки с их карточки на главной).
 async function registeredPages() { return new Set((await all()).filter(m => m.registered).map(m => m.masterId)); }
 
-module.exports = { ownerOf, readFilters, parsePath, listPath, catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
+// Страница услуги (/s/…) → раздел мастеров: тот же список, карточки и фильтр, что в разделе (Артур 05.12: «везде один вид»).
+// tender — заявку по этому разделу рассылаем исполнителям; в остальных человек звонит сам.
+async function forService(types, city, lang) {
+  const code = (types || []).map(x => FROM_SERVICE[x] || (catBy.code(x) ? x : null)).find(Boolean);
+  const cat = code && catBy.code(code);
+  if (!cat) return null;
+  const l = await list(cat.slug, city, lang, {});
+  return l ? { l, tender: TENDER.includes(cat.code) } : null;
+}
+
+module.exports = { forService, ownerOf, readFilters, parsePath, listPath, catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };

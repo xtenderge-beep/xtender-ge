@@ -309,7 +309,14 @@ async function renderHome(req, res, locale, page, options = {}) {
     } catch (err) { console.error('homeV2:', err.message); }
   }
 
+  // Страницы услуг и задач: мастера — тем же блоком, что в разделе мастеров (карточки, переход на карточку, фильтр, подразделы).
+  let xm = null;
+  if (options.simple && focusServices && focusServices.length) {
+    try { xm = await require('../services/khelosnebi.service').forService(focusServices, catalogCity?.slug || 'tbilisi', locale); }
+    catch (err) { console.error('xm list:', err.message); }
+  }
   res.render('index', {
+    xm,
     homeV2,
     sectors,
     kindCopy: options.simple ? require('../config/home-sectors-copy')[locale] : null,

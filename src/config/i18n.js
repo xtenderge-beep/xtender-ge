@@ -535,17 +535,30 @@ const dictionaries = {
     coverage_title: 'მომსახურების ზონა',
     coverage_body: 'ვმუშაობთ მთელი თბილისის მასშტაბით.',
 
-    faq_title: 'ხშირად დასმული კითხვები',
-    faq_q1: 'განაცხადის გამოქვეყნება ნამდვილად უფასოა?',
-    faq_a1: 'დიახ, დამკვეთისთვის სრულიად უფასოა.',
-    faq_q2: "რამდენ ხანში დაგიკავშირდებიან?",
-    faq_a2: 'ჩვეულებრივ რამდენიმე წუთში, ზოგჯერ მეტ ხანს — შემსრულებლების დატვირთვის მიხედვით.',
-    faq_q3: 'როგორ ირჩევენ შემსრულებლებს ჩემი განაცხადისთვის?',
-    faq_a3: 'მოდერატორი ხელით ანაწილებს კატეგორიების მიხედვით. შეტყობინებას იღებენ მხოლოდ საჭირო კატეგორიის შემსრულებლები.',
-    faq_q4: 'სავალდებულოა შეთავაზებაზე დათანხმება?',
-    faq_a4: 'არა. ადარებთ და ირჩევთ — ან პირდაპირ ურეკავთ ნებისმიერ შემსრულებელს კატალოგიდან.',
-    faq_q5: 'რომელ რაიონებში მუშაობთ?',
-    faq_a5: 'ჩვენ ვმუშაობთ მთელი თბილისის მასშტაბით.',
+
+    faq_q1: 'რა არის xtender?',
+
+    faq_a1: 'თბილისის ხელოსნებისა და კომპანიების კატალოგი: ტელეფონები, მომსახურებები, შეფასებები. იპოვეთ საჭირო სპეციალისტი ზედა საძიებო ველში და დაურეკეთ პირდაპირ — უფასოდ, შუამავლის გარეშე.',
+
+    faq_q2: 'რა სამუშაოებზე შემიძლია ერთი განაცხადის დატოვება?',
+
+    faq_a2: 'ამჟამად — გადაზიდვა, მტვირთავები, ტვირთის გადატანა და ნაგვის გატანა: განაცხადს იღებენ შესაბამისი გადამზიდები და მტვირთავები და თავად გთავაზობენ ფასს. სხვა სამუშაოებს ეტაპობრივად ვამატებთ; მანამდე დაურეკეთ ხელოსნებს კატალოგიდან.',
+
+    faq_q3: 'რა ღირს?',
+
+    faq_a3: 'დამკვეთისთვის უფასოა — როგორც კატალოგში ძებნა, ისე განაცხადის დატოვება. სამუშაოს ფასს შემსრულებელი ასახელებს.',
+
+    faq_q4: 'რამდენ ხანში მიპასუხებენ განაცხადზე?',
+
+    faq_a4: 'განაცხადს იღებენ xtender-ზე დარეგისტრირებული გადამზიდები და მტვირთავები. დაინტერესებული შემსრულებლები თავად დაგირეკავენ ან მოგწერენ; დრო მათ დატვირთვაზეა დამოკიდებული.',
+
+    faq_q5: 'სავალდებულოა შეთავაზებაზე დათანხმება?',
+
+    faq_a5: 'არა. ადარებთ შეთავაზებებს და ირჩევთ — ან პირდაპირ ურეკავთ ნებისმიერ შემსრულებელს კატალოგიდან.',
+
+    faq_q6: 'როგორ მოვხვდე კატალოგში, თუ ხელოსანი ან კომპანია ვარ?',
+
+    faq_a6: 'დარეგისტრირდით უფასოდ ღილაკით „შემსრულებლებისთვის“. განაცხადებს ჯერ იღებენ გადაზიდვის, მტვირთავებისა და ნაგვის გატანის შემსრულებლები; სხვა კატეგორიებს მოთხოვნის ზრდასთან ერთად ჩავრთავთ.',
 
     review_page_title: 'xtender.ge — შეაფასეთ შემსრულებელი',
     review_headline: 'შეაფასეთ შემსრულებელი',
@@ -1107,17 +1120,30 @@ const dictionaries = {
     coverage_title: 'Зона обслуживания',
     coverage_body: 'Работаем по всему Тбилиси.',
 
-    faq_title: 'Частые вопросы',
-    faq_q1: 'Публикация заявки правда бесплатна?',
-    faq_a1: 'Да, для заказчика полностью бесплатно.',
-    faq_q2: "Как быстро со мной свяжутся?",
-    faq_a2: 'Обычно за несколько минут, иногда дольше — зависит от загруженности исполнителей.',
-    faq_q3: 'Как выбираются исполнители для моей заявки?',
-    faq_a3: 'Модератор распределяет заявку по категориям вручную. Уведомление получают только исполнители нужной категории.',
-    faq_q4: 'Обязательно ли соглашаться на предложение?',
-    faq_a4: 'Нет. Сравниваете и выбираете — или звоните любому исполнителю из каталога напрямую.',
-    faq_q5: 'Какие районы вы обслуживаете?',
-    faq_a5: 'Мы работаем по всему Тбилиси.',
+
+    faq_q1: 'Что такое xtender?',
+
+    faq_a1: 'Каталог мастеров и компаний Тбилиси: телефоны, услуги, отзывы. Найдите нужного специалиста в строке поиска сверху и позвоните напрямую — бесплатно, без посредников.',
+
+    faq_q2: 'Для каких работ можно оставить одну заявку?',
+
+    faq_a2: 'Сейчас — переезд, грузчики, перевозка грузов и вывоз мусора: заявку получают подходящие перевозчики и грузчики и сами предлагают цену. Другие виды работ подключаем постепенно; пока по ним звоните мастерам из каталога напрямую.',
+
+    faq_q3: 'Сколько это стоит?',
+
+    faq_a3: 'Для заказчика бесплатно — и поиск в каталоге, и заявка. Цену работы называет исполнитель.',
+
+    faq_q4: 'Как быстро ответят на заявку?',
+
+    faq_a4: 'Заявку получают перевозчики и грузчики, подключённые к xtender. Заинтересованные сами позвонят или напишут вам; срок зависит от их занятости.',
+
+    faq_q5: 'Обязательно ли соглашаться на предложение?',
+
+    faq_a5: 'Нет. Сравниваете предложения и выбираете — или звоните любому исполнителю из каталога напрямую.',
+
+    faq_q6: 'Как попасть в каталог мастеру или компании?',
+
+    faq_a6: 'Зарегистрируйтесь бесплатно через кнопку «Для исполнителей». Заявки сейчас получают исполнители по переездам, грузчикам и вывозу мусора; другие категории подключим по мере роста спроса.',
 
     review_page_title: 'xtender.ge — Оцените исполнителя',
     review_headline: 'Оцените исполнителя',
@@ -1679,17 +1705,30 @@ const dictionaries = {
     coverage_title: 'Coverage area',
     coverage_body: 'We operate across all of Tbilisi.',
 
-    faq_title: 'Frequently asked questions',
-    faq_q1: 'Is posting a request really free?',
-    faq_a1: 'Yes, completely free for the customer.',
-    faq_q2: "How soon will providers contact me?",
-    faq_a2: 'Usually within minutes, sometimes longer — depends on how busy providers are.',
-    faq_q3: 'How are providers chosen for my request?',
-    faq_a3: 'A moderator routes the request by category by hand. Only providers in the matching category are notified.',
-    faq_q4: 'Am I obligated to accept an offer?',
-    faq_a4: 'No. Compare and choose — or call any provider from the catalog directly.',
-    faq_q5: 'Which areas do you cover?',
-    faq_a5: 'We operate across all of Tbilisi.',
+
+    faq_q1: 'What is xtender?',
+
+    faq_a1: 'A directory of tradespeople and companies in Tbilisi: phone numbers, services, reviews. Find the right specialist in the search bar at the top and call them directly — free, no middleman.',
+
+    faq_q2: 'Which jobs can I post a single request for?',
+
+    faq_a2: 'Right now — moving, movers, cargo transport and junk removal: matching movers and carriers receive your request and quote their own price. Other kinds of work are added step by step; for those, call tradespeople from the directory directly.',
+
+    faq_q3: 'How much does it cost?',
+
+    faq_a3: 'Free for customers — both searching the directory and posting a request. The provider names the price for the job.',
+
+    faq_q4: 'How soon will someone answer my request?',
+
+    faq_a4: 'Movers and carriers connected to xtender receive your request. Those interested call or message you themselves; timing depends on how busy they are.',
+
+    faq_q5: 'Am I obligated to accept an offer?',
+
+    faq_a5: 'No. Compare offers and choose — or call any provider from the directory directly.',
+
+    faq_q6: 'How do I get listed as a tradesperson or company?',
+
+    faq_a6: 'Sign up free with the “For service providers” button. Requests currently go to providers in moving, movers and junk removal; other categories will be switched on as demand grows.',
 
     review_page_title: 'xtender.ge — Rate the provider',
     review_headline: 'Rate the provider',
