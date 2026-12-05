@@ -242,7 +242,8 @@
             <p class="simple-seo-lead"><%= typeof xm !== 'undefined' && xm && !xm.tender ? xmLead[lang] || xmLead.ka : t('seo_auto_lead') %></p>
             <% } else { %>
             <h1 id="simple-seo-title"><%= topic.title %><% if (topic.accent) { %> <%= topic.accent %><% } %><% if (topic.queryWords) { %> <span class="simple-seo-query"><%= topic.queryWords %></span><% } %></h1>
-            <p class="simple-seo-lead"><%= topic.post[0] %><% if (topic.post.length > 1) { %><b><%= topic.post[1] %></b><%= topic.post[2] %><% } %> <%= topic.choose %></p>
+            <% if (typeof xm !== 'undefined' && xm && !xm.tender) { const xmLead2 = { ka: 'ხელოსნებისა და კომპანიების ტელეფონები, შეფასებები და ფასები — დაურეკეთ პირდაპირ. დამკვეთისთვის უფასოა.', ru: 'Телефоны мастеров и компаний, отзывы и цены — звоните напрямую. Для заказчика бесплатно.', en: 'Phone numbers, reviews and prices of tradespeople and companies — call them directly. Free for customers.' }; %><p class="simple-seo-lead"><%= xmLead2[lang] || xmLead2.ka %></p><% } else { %>
+            <p class="simple-seo-lead"><%= topic.post[0] %><% if (topic.post.length > 1) { %><b><%= topic.post[1] %></b><%= topic.post[2] %><% } %> <%= topic.choose %></p><% } %>
             <% } %>
           </div>
           <% } %>
