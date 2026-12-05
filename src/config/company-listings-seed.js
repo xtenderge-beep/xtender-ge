@@ -1967,5 +1967,19 @@ module.exports = [
   },
   "source": "vgroup.ge",
   "checked": "2026-12-02"
+ },
+ {
+  "name": "Megobroba Factory",
+  "website": "https://factorymegobroba.ge",
+  "phone": "322152040",
+  "services": [],
+  "facts": {
+   "extras": [
+    "doors_windows"
+   ],
+   "since": 2005
+  },
+  "source": "facebook.com/factorymegobroba, factorymegobroba.ge",
+  "checked": "2026-12-05"
  }
 ];

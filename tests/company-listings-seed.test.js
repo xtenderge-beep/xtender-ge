@@ -57,6 +57,15 @@ function site(port) {
   assert.ok((await get('/ru/company/gorgia')).html.includes('стройматериалы') && (await get('/ru/company/elwork')).html.includes('электрика'));
   assert.ok((await get('/ru/company/smartplumber')).html.includes('Вызов сантехника') && (await get('/ru/company/gorgia')).html.includes('09:00'), 'цены и часы');
   assert.ok(!(await get('/ru/company/gadaitane')).html.includes('evakuatori-tbilisi'), 'нет ссылки на пустую страницу');
+  // Профиль из Facebook (config/company-profiles.js): своё описание, направления, видео плеером Facebook, Facebook и Messenger.
+  const fb = (await get('/ru/company/factorymegobroba')).html;
+  assert.ok(fb.includes('data-profile-about') && fb.includes('Salamander') && fb.includes('Противопожарные двери'), 'описание и направления');
+  assert.equal((fb.match(/facebook\.com\/plugins\/video\.php\?href=/g) || []).length, 4, 'четыре видео плеером Facebook');
+  assert.ok(fb.includes('https://m.me/factorymegobroba') && fb.includes('"sameAs":["https://www.facebook.com/factorymegobroba"]') && fb.includes('Гурамишвили'), 'Messenger, Facebook, адрес');
+  assert.ok(fb.includes('страница в Facebook') && !fb.includes('noindex'), 'источник — Facebook, страница открыта поиску');
+  const fbKa = (await get('/company/factorymegobroba')).html;
+  assert.ok(fbKa.includes('კომპანიის შესახებ') && !fbKa.includes('О компании'), 'один язык на странице');
+  assert.ok(!(await get('/ru/company/gorgia')).html.includes('data-profile-about'), 'без профиля блоков нет');
   // Каталог: 12 категорий на трёх языках, поиск закрыт от Google, слой для ИИ без номеров.
   const { PAGES } = require('../src/config/catalog-pages');
   const map = (await get('/sitemap.xml')).html;

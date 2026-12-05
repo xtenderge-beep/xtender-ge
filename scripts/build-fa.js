@@ -32,7 +32,7 @@ const ICONS = {
     'user-check', 'user-pen', 'camera', 'image',
   ],
   regular: ['copy', 'image'],
-  brands: ['telegram', 'viber', 'whatsapp'],
+  brands: ['telegram', 'viber', 'whatsapp', 'facebook', 'facebook-messenger'],
 };
 
 const FONT_FILE = {

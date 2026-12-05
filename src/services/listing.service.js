@@ -248,6 +248,9 @@ async function bySlug(slug, lang, { visitor = null, now = new Date() } = {}) {
   card.botUsername = process.env.TELEGRAM_BOT_USERNAME || 'xtendergebot';
   card.extraCodes = json(row.facts, {}).extras || [];
   card.contactCopy = require('../config/company-contact-copy')[lang];
+  // Профиль из Facebook (config/company-profiles.js): своё описание, направления, видео, адрес, Facebook и Messenger.
+  card.profile = require('../config/company-profiles').profileOf(row.slug, lang);
+  if (card.profile) card.unconfirmed = card.profile.copy.unconfirmed.replace('{date}', card.checked);
   return card;
 }
 

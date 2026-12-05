@@ -14,7 +14,9 @@
     <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@graph': [
       { '@type': 'BreadcrumbList', itemListElement: l.crumbs.map((b, n) => ({ '@type': 'ListItem', position: n + 1, name: b.name, item: origin + b.href })) },
       { '@type': l.items.some(i => ['movers', 'van'].includes(i.code)) ? 'MovingCompany' : 'LocalBusiness',
-        name: l.name, description: l.summary, url: seo.canonical,
+        name: l.name, description: l.profile && l.profile.about.length ? l.profile.about[0] : l.summary, url: seo.canonical,
+        ...(l.profile && l.profile.streetAddress ? { address: { '@type': 'PostalAddress', streetAddress: l.profile.streetAddress, addressLocality: 'Tbilisi', addressCountry: 'GE' } } : {}),
+        ...(l.profile && l.profile.facebook ? { sameAs: [l.profile.facebook] } : {}),
         areaServed: [l.copy.area, ...l.areas],
         ...(l.from ? { priceRange: l.from } : {}),
         makesOffer: l.prices.map(p => ({ '@type': 'Offer', name: p.label, description: p.value, priceCurrency: 'GEL' })),
@@ -109,6 +111,13 @@
                 </div>
                 <p class="text-xs text-stone-500 mt-2"><%= k.contactNote %></p>
                 <% } %>
+                <% if (l.profile && (l.profile.facebook || l.profile.messenger)) { %>
+                <div class="grid grid-cols-2 gap-2 mt-3" data-profile-links>
+                    <% if (l.profile.facebook) { %><a href="<%= l.profile.facebook %>" rel="nofollow noopener" target="_blank" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-bold text-stone-800"><i class="fa-brands fa-facebook" aria-hidden="true"></i><%= l.profile.copy.facebook %></a><% } %>
+                    <% if (l.profile.messenger) { %><a href="<%= l.profile.messenger %>" rel="nofollow noopener" target="_blank" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-bold text-stone-800"><i class="fa-brands fa-facebook-messenger" aria-hidden="true"></i><%= l.profile.copy.messenger %></a><% } %>
+                </div>
+                <% } %>
+                <% if (l.profile && l.profile.address) { %><p class="text-sm text-stone-700 mt-3"><i class="fa-solid fa-location-dot w-4 text-stone-400" aria-hidden="true"></i> <%= l.profile.address %></p><% } %>
                 <p class="pp-summary" data-summary><%= l.summary %></p>
                 <% if (l.contacts) { %><p class="text-xs text-emerald-800 mt-3"><i class="fa-solid fa-phone w-4" aria-hidden="true"></i> <%= l.contacts %></p><% } %>
             </aside>
@@ -118,6 +127,35 @@
                 <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
                     <h2 class="text-base font-black text-stone-900 mb-3"><%= k.servicesTitle %></h2>
                     <div class="flex flex-wrap gap-2"><% l.items.forEach(i => { %><a href="<%= i.href %>" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 text-sm font-bold hover:bg-emerald-100"><%= i.title %></a><% }); %></div>
+                </section>
+                <% } %>
+
+                <%# Профиль из Facebook (config/company-profiles.js): наш текст о компании, направления и видео через
+                    официальный плеер Facebook — файлы видео к себе не копируем. %>
+                <% if (l.profile && l.profile.about.length) { %>
+                <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5" data-profile-about>
+                    <h2 class="text-base font-black text-stone-900 mb-2"><%= l.profile.copy.aboutTitle %></h2>
+                    <div class="space-y-2 text-sm text-stone-700 leading-relaxed"><% l.profile.about.forEach(p => { %><p><%= p %></p><% }); %></div>
+                </section>
+                <% } %>
+                <% if (l.profile && l.profile.directions.length) { %>
+                <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
+                    <h2 class="text-base font-black text-stone-900 mb-3"><%= l.profile.copy.directionsTitle %></h2>
+                    <ul class="grid gap-2 sm:grid-cols-2 text-sm text-stone-800"><% l.profile.directions.forEach(d => { %><li class="flex gap-2"><i class="fa-solid fa-check text-emerald-600 mt-1" aria-hidden="true"></i><span><%= d %></span></li><% }); %></ul>
+                </section>
+                <% } %>
+                <% if (l.profile && l.profile.videos.length) { %>
+                <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5" data-profile-videos>
+                    <h2 class="text-base font-black text-stone-900 mb-3"><%= l.profile.copy.videosTitle %></h2>
+                    <div class="grid gap-3 grid-cols-2">
+                        <% l.profile.videos.forEach(v => { %>
+                        <figure class="min-w-0">
+                            <div class="rounded-xl overflow-hidden bg-stone-100" style="aspect-ratio:9/16"><iframe src="<%= v.embed %>" title="<%= v.title %>" loading="lazy" style="width:100%;height:100%;border:0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>
+                            <figcaption class="text-xs text-stone-700 mt-1 font-bold"><%= v.title %> · <a href="<%= v.url %>" rel="nofollow noopener" target="_blank" class="font-normal text-stone-500 underline decoration-stone-300"><%= l.profile.copy.watch %></a></figcaption>
+                        </figure>
+                        <% }); %>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-2"><%= l.profile.copy.videosNote %></p>
                 </section>
                 <% } %>
 
