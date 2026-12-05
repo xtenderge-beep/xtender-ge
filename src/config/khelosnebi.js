@@ -223,17 +223,19 @@ module.exports.SERVICES = SERVICES;
 // ── Как у Яндекс Исполнителей, 05.12 (Артур: «один в один» по устройству; вид и тексты свои) ──
 // Районы Тбилиси — те же 10, что в таблице districts (schema.sql), адрес фильтра ?d=<slug>. Район мастера: из источника
 // объявления (поле districts), из заголовков объявления (название района в тексте) и у подключённых — master_districts.
+// Слово целиком: перед ним не буква (грузинское «ვაკეთებ» — «делаю», не Ваке). Корни без окончаний: საბურთალოზე, Сабуртало.
+const W = src => new RegExp('(?<!\\p{L})(?:' + src + ')', 'iu');
 const DISTRICTS = [
-  ['vake', 'ვაკე', 'Ваке', 'Vake', /ვაკე|ваке|\bvake/i],
-  ['saburtalo', 'საბურთალო', 'Сабуртало', 'Saburtalo', /საბურთალ|сабуртал|saburtal/i],
-  ['mtatsminda', 'მთაწმინდა', 'Мтацминда', 'Mtatsminda', /მთაწმინდ|мтацминд|mtatsmind/i],
-  ['old-tbilisi', 'ძველი თბილისი', 'Старый Тбилиси', 'Old Tbilisi', /ძველი თბილის|стар(ый|ого) (город|тбилиси)|old (town|tbilisi)/i],
-  ['isani', 'ისანი', 'Исани', 'Isani', /ისან|исани|\bisani/i],
-  ['samgori', 'სამგორი', 'Самгори', 'Samgori', /სამგორ|самгори|samgori/i],
-  ['chughureti', 'ჩუღურეთი', 'Чугурети', 'Chughureti', /ჩუღურეთ|чугурет|chughuret/i],
-  ['didube', 'დიდუბე', 'Дидубе', 'Didube', /დიდუბ|дидубе|didube/i],
-  ['nadzaladevi', 'ნაძალადევი', 'Надзаладеви', 'Nadzaladevi', /ნაძალადევ|надзаладев|nadzaladev/i],
-  ['gldani', 'გლდანი', 'Глдани', 'Gldani', /გლდან|глдани|gldani/i],
+  ['vake', 'ვაკე', 'Ваке', 'Vake', W('ვაკ(?:ე(?!თ)|ის(?!\\p{L})|იდან)|ваке(?!\\p{L})|vake(?!\\p{L})')],
+  ['saburtalo', 'საბურთალო', 'Сабуртало', 'Saburtalo', W('საბურთალ|сабуртал|saburtal')],
+  ['mtatsminda', 'მთაწმინდა', 'Мтацминда', 'Mtatsminda', W('მთაწმინდ|мтацминд|mtatsmind')],
+  ['old-tbilisi', 'ძველი თბილისი', 'Старый Тбилиси', 'Old Tbilisi', W('ძველ(ი|ს) თბილის|стар(ый|ом|ого) (город|тбилиси)|old (town|tbilisi)')],
+  ['isani', 'ისანი', 'Исани', 'Isani', W('ისან(ი|ში|ზე|იდან|ის)(?!\\p{L})|исани|isani')],
+  ['samgori', 'სამგორი', 'Самгори', 'Samgori', W('სამგორ|самгори|samgori')],
+  ['chughureti', 'ჩუღურეთი', 'Чугурети', 'Chughureti', W('ჩუღურეთ|чугурет|chughuret')],
+  ['didube', 'დიდუბე', 'Дидубе', 'Didube', W('დიდუბ|дидубе|didube')],
+  ['nadzaladevi', 'ნაძალადევი', 'Надзаладеви', 'Nadzaladevi', W('ნაძალადევ|надзаладев|nadzaladev')],
+  ['gldani', 'გლდანი', 'Глдани', 'Gldani', W('გლდან|глдан|gldan')],
 ].map(([slug, ka, ru, en, re]) => ({ slug, ka, ru, en, re }));
 // Районы из текста (строка источника или заголовок объявления) → slug-и по порядку списка.
 const districtsIn = (...texts) => { const s = texts.filter(Boolean).join(' '); return DISTRICTS.filter(d => d.re.test(s)).map(d => d.slug); };

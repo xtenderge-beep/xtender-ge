@@ -88,6 +88,9 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.equal(lasha.order, null, 'у электриков заявки не разбираем — кнопки нет');
   assert.equal((await k.list('gadazidva', null, 'ru')).rows[0].order, '/ru#post-section');
   assert.deepEqual((await k.list('gadazidva', null, 'ru')).rows[0].areas, [], 'неизвестный район не берём');
+  // Район — слово целиком: грузинское «ვაკეთებ» («делаю») — не Ваке.
+  const { districtsIn } = require('../src/config/khelosnebi');
+  assert.deepEqual([districtsIn('ვაკეთებთ ყველაფერს'), districtsIn('ვაკიდან საბურთალომდე'), districtsIn('Диваке'), districtsIn('Gldanj')], [[], ['vake', 'saburtalo'], [], ['gldani']]);
   assert.deepEqual(k.readFilters({ d: 'nowhere', visit: '1', checked: ['1'] }), { visit: true, checked: true, price: false, d: '' });
   const fl = await k.list('eleqtrikosi', null, 'ru', { filters: k.readFilters({ d: 'vake', price: '1' }) });
   assert.deepEqual(fl.rows.map(r => r.id), ['abcdef0123']);
