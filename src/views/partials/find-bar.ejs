@@ -12,9 +12,11 @@
 }[lang] || {}; const home = lang === 'ka' ? '/' : '/' + lang;
 // big — большое поле в блоке поиска на главной (2026-12-04, по образцу Яндекс Исполнителей): на телефоне при касании
 // открывается на весь экран, пока поле пустое — «Часто ищут» готовыми задачами.
-const big = Boolean(locals.big); %>
-<div class="<%= big ? 'fb-big relative' : 'relative max-w-5xl mx-auto px-4 pb-2' %>" data-find>
-    <form role="search" action="<%= lang === 'ka' ? '' : '/' + lang %>/catalog" method="get" class="flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 focus-within:border-emerald-600" onsubmit="return false">
+const big = Boolean(locals.big);
+// inline — поле в одной строке с логотипом (шапка разделов и профилей, 05.12, как у Яндекс Исполнителей): серая «таблетка».
+const inline = Boolean(locals.inline); %>
+<div class="<%= big ? 'fb-big relative' : inline ? 'fb-inline relative' : 'relative max-w-5xl mx-auto px-4 pb-2' %>" data-find>
+    <form role="search" action="<%= lang === 'ka' ? '' : '/' + lang %>/catalog" method="get" class="<%= inline ? 'fb-pill' : 'flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 focus-within:border-emerald-600' %>" onsubmit="return false">
         <% if (big) { %><button type="button" data-find-back class="fb-back" aria-label="<%= F.back %>"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><% } %>
         <i class="fa-solid fa-magnifying-glass text-stone-400" aria-hidden="true"></i>
         <input name="q" type="search" autocomplete="off" maxlength="80" placeholder="<%= big ? F.phBig : F.ph %>" aria-label="<%= big ? F.phBig : F.ph %>" class="w-full py-2.5 text-base outline-none bg-transparent" data-find-input>
@@ -122,8 +124,10 @@ const big = Boolean(locals.big); %>
             var list = called().filter(function (c) { return c.ref !== ref; });
             list.unshift({ ref: ref, name: p ? p.name : ref, href: p ? p.href : HOME, ts: Date.now() });
             saveCalled(list);
-            if (kind === 'wa') {
-                var text = 'გამარჯობა! თქვენი ნომერი ვიპოვე xtender.ge-ზე.' + (p && p.wa ? ' მჭირდება: ' + p.wa + '.' : '');
+            // order — «Предложить заказ» в WhatsApp мастера (разделы без формы заявки), та же фраза, что в профиле (UI.waOrder).
+            if (kind === 'wa' || kind === 'order') {
+                var text = kind === 'order' ? 'გამარჯობა! თქვენი ნომერი ვიპოვე xtender.ge-ზე. მინდა შემოგთავაზოთ შეკვეთა' + (p && p.wa ? ' (' + p.wa + ')' : '') + ': '
+                    : 'გამარჯობა! თქვენი ნომერი ვიპოვე xtender.ge-ზე.' + (p && p.wa ? ' მჭირდება: ' + p.wa + '.' : '');
                 location.href = 'https://wa.me/995' + r.digits + '?text=' + encodeURIComponent(text);
             } else location.href = 'tel:+995' + r.digits;
         }).catch(function () { alert(F.err); });

@@ -8,6 +8,7 @@
 const fs = require('fs');
 const titleTr = require('./titleTranslation.service');
 const masterReview = require('./masterReview.service');
+const masterMedia = require('./masterMedia.service');
 const pool = require('../config/db');
 const { CATS, CITIES, MIN, COPY, splitMachinery, GROUP_SLUG, SERVICES, DISTRICTS, districtsIn, VISIT_CATS, VISIT_RE, ORDER_CATS, UI } = require('../config/khelosnebi');
 const { localizedPath } = require('../config/seo');
@@ -47,7 +48,11 @@ async function all() {
   } catch (_) { /* таблиц может не быть в тестовой базе */ }
   await titleTr.load();
   await masterReview.load();
-  cache = [...await registered(), ...masters.filter(m => m && m.phone && !taken.has(m.phone) && !taken.has('id:' + m.id)).map(splitMachinery)].map(enrich);
+  await masterMedia.load(true);
+  // Страницы, которые мастер подтвердил кодом из SMS на свой номер (ownerOf).
+  const claimed = new Set();
+  try { for (const r of (await pool.query("SELECT DISTINCT master_id FROM khelosani_events WHERE kind = 'claimed'")).rows) claimed.add(r.master_id); } catch (_) { /* нет таблицы */ }
+  cache = [...await registered(), ...masters.filter(m => m && m.phone && !taken.has(m.phone) && !taken.has('id:' + m.id)).map(splitMachinery)].map(m => enrich({ ...m, claimed: claimed.has(m.id) }));
   cacheAt = Date.now();
   return cache;
 }
@@ -126,7 +131,10 @@ async function registered() {
 function enrich(m) {
   const text = [...m.titles.map(t => t.text), m.about ? m.about.src : ''].join(' ');
   const districts = m.city !== 'tbilisi' ? [] : DISTRICTS.map(d => d.slug).filter(s => (m.districts || []).includes(s) || districtsIn(...m.titles.map(t => t.text)).includes(s));
-  return { ...m, districts, visit: VISIT_RE.test(text), checked: Boolean(m.registered), photo: m.photo || null, works: Array.isArray(m.works) ? m.works : [] };
+  // Фото и примеры работ, загруженные самим мастером и одобренные модератором (masterMedia.service).
+  const media = masterMedia.of(m.id);
+  return { ...m, districts, visit: VISIT_RE.test(text), checked: Boolean(m.registered), claimed: Boolean(m.claimed),
+    photo: (media && media.photo) || m.photo || null, works: media ? media.works.map(w => ({ photo: w.photo, text: w.caption, from: w.price })) : [] };
 }
 const districtName = (slug, lang) => { const d = DISTRICTS.find(x => x.slug === slug); return d ? d[lang] : null; };
 const orderHref = (lang, cat) => (cat && ORDER_CATS.includes(cat.code) ? (lang === 'ka' ? '/' : '/' + lang) + '#post-section' : null);
@@ -134,7 +142,7 @@ const aboutIn = (m, lang) => { const t = m.about && (m.about[lang] || m.about.sr
 
 const catBy = { slug: s => CATS.find(c => c.slug === s), code: c => CATS.find(x => x.code === c) };
 const own = m => Math.min(m.titles.length, 3) + (m.titles.some(t => t.from) ? 1 : 0) + (m.years ? 1 : 0);
-const isIndexable = m => (m.registered ? String(m.about && m.about.src || '').trim().length >= OWN_TEXT || m.reviews > 0 : own(m) >= OWN);
+const isIndexable = m => (m.registered ? String(m.about && m.about.src || '').trim().length >= OWN_TEXT || m.reviews > 0 : own(m) >= OWN || (m.works || []).length > 0);
 // Адрес как у Яндекса: /khelosnebi[/<город>]/<большой раздел>/<раздел>[/<услуга>] (config/khelosnebi.js, GROUP_SLUG).
 const groupOf = cat => { const g = require('../config/home-groups').GROUPS.find(x => x.codes.includes(cat.code)); return g ? g.key : 'other'; };
 const listPath = (cat, city, svc) => '/khelosnebi' + (city && city !== 'tbilisi' ? '/' + city : '') + '/' + GROUP_SLUG[groupOf(cat)] + '/' + cat.slug + (svc ? '/' + svc.slug : '');
@@ -183,8 +191,8 @@ function row(m, lang, cat) {
     // отметки «проверен» и «выезд на дом» (последняя — где фильтр по ней имеет смысл, VISIT_CATS), «Предложить заказ».
     lines: m.registered ? [] : own.slice(0, 2).map(t => ({ text: titleTr.tr(t.text, lang).replace(/[.\s]+$/, ''), price: t.from ? k.from(t.from) : k.byAgreement })),
     more: Math.max(0, m.titles.length - (m.registered ? 0 : Math.min(own.length, 2))),
-    areas: (m.districts || []).map(d => districtName(d, lang)).filter(Boolean), checked: Boolean(m.checked),
-    visit: Boolean(cat && VISIT_CATS.includes(cat.code) && m.visit), photo: m.photo || null, order: orderHref(lang, cat),
+    areas: (m.districts || []).map(d => districtName(d, lang)).filter(Boolean), checked: Boolean(m.checked), claimed: Boolean(m.claimed),
+    visit: Boolean(cat && VISIT_CATS.includes(cat.code) && m.visit), photo: m.photo || null, order: orderHref(lang, cat), works: (m.works || []).slice(0, 5).map(w => w.photo),
   };
 }
 
@@ -347,7 +355,7 @@ async function card(id, lang) {
     areas: (m.districts || []).map(d => districtName(d, lang)).filter(Boolean), checked: Boolean(m.checked), photo: m.photo || null,
     // Примеры работ — когда появятся данные (фото, что сделано, цена); пока пусто и блок не показывается.
     works: (m.works || []).filter(w => w && w.photo).map(w => ({ photo: w.photo, text: String(w.text || ''), from: w.from ? k.from(w.from) : '' })),
-    order: orderHref(lang, cats.find(c => ORDER_CATS.includes(c.code)) || null),
+    order: orderHref(lang, cats.find(c => ORDER_CATS.includes(c.code)) || null), claimed: Boolean(m.claimed), canClaim: !m.registered, waCat: cats[0].ka,
     visit: Boolean(cats.some(c => VISIT_CATS.includes(c.code)) && m.visit),
     lang, k, pc: require('../config/person-card'), id: m.id, name, named: Boolean(m.name), tender: cats.some(c => TENDER.includes(c.code)), registered: Boolean(m.registered), masterId: m.masterId || null,
     about: m.registered ? aboutIn(m, lang) : '', languages: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), cats: cats.map(c => ({ name: c[lang], href: localizedPath(lang, listPath(c, m.city)) })),
@@ -372,6 +380,18 @@ async function contact(id, visitor = null) {
   if (!m) return null;
   await pool.query('INSERT INTO khelosani_events (master_id, kind, visitor) VALUES ($1, $2, $3)', [m.id, 'contact', visitor]);
   return { href: 'tel:+995' + m.phone, phone: '+995 ' + m.phone.slice(0, 3) + ' ' + m.phone.slice(3, 5) + ' ' + m.phone.slice(5, 7) + ' ' + m.phone.slice(7) };
+}
+
+// Хозяин страницы: номер, подтверждённый кодом из SMS, совпадает с номером карточки. Первый вход — отметка 'claimed'
+// («страница подтверждена мастером»). Только частники: у подключённых к xtender свой кабинет.
+async function ownerOf(id, sessionPhone) {
+  const m = ID_RE.test(String(id || '')) && (await all()).find(x => x.id === id);
+  if (!m || !masterMedia.isOwner(sessionPhone, m.phone)) return null;
+  if (!m.claimed) {
+    try { await pool.query("INSERT INTO khelosani_events (master_id, kind) VALUES ($1, 'claimed')", [m.id]); } catch (err) { console.error('khelosnebi claim:', err.message); }
+    cache = null;
+  }
+  return m;
 }
 
 // «Это я — удалить / исправить»: модератору; удаление — после проверки звонком на номер мастера.
@@ -447,4 +467,4 @@ const listHref = (code, lang, city = 'tbilisi') => { const c = catBy.code(code);
 // id исполнителей xtender, у которых есть карточка /khelosani/m<id> (для ссылки с их карточки на главной).
 async function registeredPages() { return new Set((await all()).filter(m => m.registered).map(m => m.masterId)); }
 
-module.exports = { readFilters, parsePath, listPath, catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
+module.exports = { ownerOf, readFilters, parsePath, listPath, catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };

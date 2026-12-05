@@ -11,12 +11,15 @@
 <article class="pc pc--ya">
   <div class="pcy-side">
     <a class="pcy-ava" href="<%= p.href %>" tabindex="-1" aria-hidden="true"<% if (!p.photo) { %> style="--h:<%= PC.hue(p.name) %>"<% } %>><% if (p.photo) { %><img src="<%= p.photo %>" alt="" width="88" height="88" loading="lazy"><% } else { %><%= PC.initial(p.name) %><% } %></a>
+    <div class="pcy-meta">
     <% if (p.avg) { %><p class="pcy-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= p.avg %></b></p><a class="pcy-n" href="<%= p.href %>#review"><%= t.reviews(p.n) %></a><% } %>
     <ul class="pcy-marks">
       <% if (p.checked) { %><li class="is-ok"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><%= u.checked %></li><% } %>
-      <% if (b && !p.checked) { %><li><i class="fa-solid <%= b[1] %>" aria-hidden="true"></i><%= b[2] %></li><% } %>
+      <% if (p.claimed && !p.checked) { %><li class="is-ok"><i class="fa-solid fa-user-check" aria-hidden="true"></i><%= u.claimed %></li><% } %>
+      <% if (b && !p.checked && !p.claimed) { %><li><i class="fa-solid <%= b[1] %>" aria-hidden="true"></i><%= b[2] %></li><% } %>
       <% if (p.visit) { %><li class="is-ok"><i class="fa-solid fa-house-circle-check" aria-hidden="true"></i><%= u.visit %></li><% } %>
     </ul>
+    </div>
   </div>
   <div class="pcy-main">
     <a class="pc-name" href="<%= p.href %>"><%= p.name %></a>
@@ -25,11 +28,15 @@
     <% if (p.lines && p.lines.length) { %><ul class="pcy-svc"><% p.lines.forEach(x => { %><li><a href="<%= p.href %>"><%= x.text %></a><i aria-hidden="true"></i><b<%- x.price === p.soft ? ' class="is-soft"' : '' %>><%= x.price %></b></li><% }); %></ul>
     <% } else if (p.from) { %><ul class="pcy-svc"><li><a href="<%= p.href %>"><%= p.what || '' %></a><i aria-hidden="true"></i><b><%= p.from %></b></li></ul><% } %>
     <% if (p.more) { %><a class="pc-more" href="<%= p.href %>"><%= t.more(p.more) %></a><% } %>
+    <%# Примеры работ полоской, как у Яндекса (загружает сам мастер, после модератора). %>
+    <% if (p.works && p.works.length) { %><a class="pcy-works" href="<%= p.href %>" tabindex="-1"><% p.works.forEach(w => { %><img src="<%= w %>" alt="" loading="lazy" width="72" height="72"><% }); %></a><% } %>
     <% if (p.areas && p.areas.length) { %><p class="pcy-areas"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><%= p.areas.slice(0, 4).join(', ') %><%= p.areas.length > 4 ? ' +' + (p.areas.length - 4) : '' %></p><% } %>
     <div class="pcy-btns">
       <% if (p.ref) { %>
       <button type="button" data-home-act="call" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= t.call %></button>
-      <button type="button" data-home-act="wa" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= t.wa %></button>
+      <%# «Предложить заказ»: в переездах и мусоре — форма заявки, в остальных разделах — WhatsApp мастера (Артур 05.12). %>
+      <% if (p.order) { %><button type="button" data-home-act="wa" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= t.wa %></button>
+      <% } else { %><button type="button" data-home-act="order" data-order class="is-wa" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= u.order %></button><% } %>
       <% } %>
       <% if (p.order) { %><a href="<%= p.order %>" data-order><i class="fa-solid fa-file-pen" aria-hidden="true"></i><%= u.order %></a><% } %>
       <a class="pc-rv" href="<%= p.href %>#review" rel="nofollow"><i class="fa-solid fa-star" aria-hidden="true"></i><%= t.leave %></a>

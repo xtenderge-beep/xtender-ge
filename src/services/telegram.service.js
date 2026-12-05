@@ -59,6 +59,15 @@ async function notifyModeratorText(text, replyMarkup) {
     try { await sendToChat(chatId, text, replyMarkup); } catch (err) { console.error('notifyModeratorText:', err.message); }
   }
 }
+// Фото на проверку модератору (фото и примеры работ мастера, services/masterMedia.service.js): Telegram берёт картинку по
+// ссылке; не вышло — уходит текст со ссылкой. Сбой не роняет запрос.
+async function notifyModeratorPhoto(url, caption, replyMarkup) {
+  if (!isEnabled()) { console.log('[TELEGRAM DEV MODE] moderator photo: ' + url + ' ' + caption); return; }
+  for (const chatId of await getModeratorChatIds()) {
+    try { await axios.post(apiUrl('sendPhoto'), { chat_id: chatId, photo: url, caption: String(caption).slice(0, 1000), reply_markup: replyMarkup }); }
+    catch (err) { try { await sendToChat(chatId, caption + '\n' + url, replyMarkup); } catch (e) { console.error('notifyModeratorPhoto:', e.message); } }
+  }
+}
 
 function apiUrl(method) {
   return `${API_BASE}${process.env.TELEGRAM_BOT_TOKEN}/${method}`;
@@ -654,6 +663,7 @@ module.exports = {
   copyToModerators,
   isEnabled,
   notifyModeratorText,
+  notifyModeratorPhoto,
   buildKeyboardWithCounts,
   buildLanguageKeyboard,
   showLanguagePicker,

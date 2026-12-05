@@ -1,14 +1,16 @@
 <% const W = typeof wide !== 'undefined' && wide ? 'max-w-6xl' : 'max-w-5xl'; %>
-<header class="sticky top-0 z-40 bg-white/95 border-b border-stone-200 shadow-sm">
-    <div class="<%= W %> mx-auto px-4 flex items-center justify-between h-14">
-        <a href="<%= lang === 'ka' ? '/' : '/' + lang %>" class="flex items-center gap-2"><%- include('brand') %></a>
-        <nav class="flex gap-1 text-sm font-bold" aria-label="Language">
+<%# Шапка как у Яндекс Исполнителей (05.12): логотип, широкое серое поле поиска и языки — в одну строку; на телефоне
+    поиск — второй строкой. %>
+<header class="xh sticky top-0 z-40">
+    <div class="<%= W %> mx-auto px-4 xh-row">
+        <a href="<%= lang === 'ka' ? '/' : '/' + lang %>" class="xh-logo"><%- include('brand') %></a>
+        <div class="xh-find"><%- include('find-bar', { lang, inline: true }) %></div>
+        <nav class="xh-lang flex gap-1 text-sm font-bold" aria-label="Language">
             <% [['ka','ქარ'],['ru','Рус'],['en','Eng']].forEach(([code, label]) => { %>
             <a href="<%= langHref(code) %>" class="px-2 py-1 rounded-lg <%= code === lang ? 'bg-emerald-50 text-emerald-700' : 'text-stone-500' %>" <%- code === lang ? 'aria-current="true"' : '' %>><%= label %></a>
             <% }); %>
         </nav>
     </div>
-    <%- include('find-bar', { lang }) %>
 </header>
 <% if (crumbs) { %>
 <nav aria-label="breadcrumb" class="<%= W %> mx-auto px-4 pt-4 text-xs text-stone-500 flex flex-wrap gap-1">

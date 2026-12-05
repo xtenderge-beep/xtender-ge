@@ -18,7 +18,7 @@
     <% } %>
 </head>
 <%# Частные мастера (services/khelosnebi.service.js): указатель разделов и список «раздел × город». Номеров на странице нет. %>
-<body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
+<body class="xya font-sans text-stone-800 bg-white min-h-screen antialiased">
     <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: l ? l.crumbs : null, wide: true }) %>
     <% const ui = l ? l.ui : cat.ui; %>
     <div class="lg:hidden max-w-6xl mx-auto px-4 pt-3"><%- include('partials/xm-nav', { lang, ui, row: true }) %></div>
@@ -61,7 +61,7 @@
                 к xtender стоят первыми и под неё не попадают. %>
             <% if (!r.registered && (n === 0 || l.rows[n - 1].registered)) { %><li data-unconfirmed-note><p class="<%= n ? 'mt-3 ' : '' %>px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs leading-snug text-amber-900"><%= k.unconfirmed %></p></li><% } %>
             <li>
-                <%- include('partials/pcard', { lang, pc: l.pc, p: { wide: true, ui: l.ui, soft: k.byAgreement, name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.registered ? r.title : '', lines: r.lines, what: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa, avg: r.avg, n: r.n, areas: r.areas, checked: r.checked, visit: r.visit, photo: r.photo, order: r.order } }) %>
+                <%- include('partials/pcard', { lang, pc: l.pc, p: { wide: true, ui: l.ui, soft: k.byAgreement, name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.registered ? r.title : '', lines: r.lines, what: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa, avg: r.avg, n: r.n, areas: r.areas, checked: r.checked, visit: r.visit, photo: r.photo, order: r.order, works: r.works, claimed: r.claimed } }) %>
             </li>
             <% }); %>
         </ol>
@@ -81,13 +81,16 @@
                 <h2 class="font-bold text-stone-900 mb-1.5"><a class="hover:underline" href="<%= l.catHref %>"><%= l.cat.name %></a></h2>
                 <ul class="space-y-1">
                     <li><a href="<%= l.catHref %>" class="<%= l.svc ? 'text-emerald-700 hover:underline' : 'font-semibold text-stone-900' %>"><%= k.side.all %></a> <span class="text-stone-400"><%= l.catN %></span></li>
-                    <% l.services.forEach(x => { %><li><a href="<%= x.href %>" class="<%= x.on ? 'font-semibold text-stone-900' : 'text-emerald-700 hover:underline' %>"><%= x.name %></a> <span class="text-stone-400"><%= x.n %></span></li><% }); %>
+                    <%# Как у Яндекса: первые 6 подразделов, остальные — по кнопке «Ещё N» (ссылки остаются в странице). %>
+                    <% l.services.forEach((x, i) => { %><li<%- i >= 6 && !x.on ? ' data-more-item hidden' : '' %>><a href="<%= x.href %>" class="<%= x.on ? 'font-semibold text-stone-900' : 'text-emerald-700 hover:underline' %>"><%= x.name %></a> <span class="text-stone-400"><%= x.n %></span></li><% }); %>
                 </ul>
+                <% const hiddenN = l.services.filter((x, i) => i >= 6 && !x.on).length; %>
+                <% if (hiddenN) { %><button type="button" class="xs-more" data-more-btn><%= l.ui.moreN(hiddenN) %> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><% } %>
             </section>
             <%# Фильтр как у Яндекса — на сервере, по всем мастерам раздела (services/khelosnebi.service.js, readFilters).
                 Без скрипта — кнопка «Показать»; со скриптом форма уходит сама при выборе. %>
             <% const F = l.filter, U = l.ui.f; %>
-            <form method="get" action="<%= F.action %>" data-side-filter class="space-y-3">
+            <form method="get" action="<%= F.action %>" data-side-filter class="xs-filter space-y-3">
                 <% if (F.q) { %><input type="hidden" name="q" value="<%= F.q %>"><% } %>
                 <h2 class="font-bold text-stone-900"><%= U.title %></h2>
                 <% if (F.visit) { %><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="visit" value="1" class="w-4 h-4 accent-emerald-600"<%= F.visit.on ? ' checked' : '' %>> <%= U.visit %> <span class="text-stone-400"><%= F.visit.n %></span></label><% } %>
@@ -125,6 +128,8 @@
         </div>
         <script>
         (function () {
+          var mb = document.querySelector('[data-more-btn]');
+          if (mb) mb.addEventListener('click', function () { document.querySelectorAll('[data-more-item]').forEach(function (x) { x.hidden = false; }); mb.remove(); });
           // Фильтр уходит сам при выборе; пустые поля не попадают в адрес.
           var f = document.querySelector('[data-side-filter]');
           if (!f) return;

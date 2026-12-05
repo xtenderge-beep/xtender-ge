@@ -1277,6 +1277,7 @@ body.fb-lock { overflow:hidden; }
 @media (min-width:640px) { .pc--ya { grid-template-columns:96px minmax(0,1fr); gap:18px; padding:18px; } }
 .pc--ya > * + * { margin-top:0; padding-top:0; border-top:0; }
 .pcy-side { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.pcy-meta { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
 .pcy-ava { --h:150; width:56px; height:56px; border-radius:14px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:800; color:hsl(var(--h) 45% 32%); background:hsl(var(--h) 55% 92%); }
 @media (min-width:640px) { .pcy-ava { width:96px; height:96px; font-size:38px; } }
 .pcy-ava img { width:100%; height:100%; object-fit:cover; }
@@ -1307,6 +1308,8 @@ body.fb-lock { overflow:hidden; }
 .pcy-btns .fa-phone { color:#059669; }
 .pcy-btns .fa-whatsapp { color:#16a34a; font-size:16px; }
 .pcy-btns .fa-file-pen { color:#b45309; }
+.pcy-btns .is-wa { background:#dcfce7; color:#14532d; }
+.pcy-btns .is-wa:hover { background:#bbf7d0; }
 .pcy-btns .pc-rv { background:transparent; color:#78716c; font-weight:600; padding:0 6px; }
 .pcy-btns .pc-rv i { color:#f59e0b; }
 @media (max-width:639px) {
@@ -1355,6 +1358,32 @@ body.fb-lock { overflow:hidden; }
 .ppy-works { margin-top:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
 .ppy-works img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; }
 .ppy-works p { margin-top:4px; font-size:13px; color:#44403c; }
+/* «Предложить заказ» через WhatsApp мастера (не переезды/мусор). */
+.ppy-btns .is-wa, .pp-btns .is-wa { background:#dcfce7; color:#14532d; }
+.ppy-btns .is-wa:hover { background:#bbf7d0; }
+.pp-btns--bar .is-wa .fa-whatsapp { color:#16a34a; }
+/* Хозяин страницы: подтверждение кодом и свои фото (05.12). */
+.ppy-own { margin-top:12px; background:#fff; border:1px dashed #a8a29e; border-radius:20px; padding:14px 16px; font-size:14px; color:#44403c; }
+.ppy-own [hidden] { display:none !important; }
+.ppy-own > div > .fa-user-pen { font-size:20px; color:#059669; }
+.ppy-own button, .ppy-own .ppy-file { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:999px; background:#f1f3f2; font-weight:700; cursor:pointer; }
+.ppy-own [data-own-open], .ppy-own-add button { background:#059669; color:#fff; }
+.ppy-own h2 { font-size:18px; font-weight:800; color:#1c1917; margin-bottom:10px; }
+.ppy-own h3 { margin-top:14px; font-size:15px; font-weight:800; color:#1c1917; }
+.ppy-own-row { display:flex; gap:14px; align-items:center; }
+.ppy-own-row > div:last-child { display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+.ppy-ava.ppy-ava--sm { width:72px; height:72px; font-size:28px; }
+.ppy-st { font-size:12px; color:#b45309; }
+.ppy-st.is-approved { color:#059669; }
+.ppy-own-works { margin-top:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+.ppy-own-works img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; }
+.ppy-own-works p { margin-top:4px; font-size:13px; }
+.ppy-own-works div { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; }
+.ppy-own-works button { min-height:28px; padding:0 10px; font-size:12px; }
+.ppy-own-add { margin-top:10px; display:grid; gap:8px; grid-template-columns:minmax(0,1fr); }
+@media (min-width:640px) { .ppy-own-add { grid-template-columns:auto minmax(0,1fr) 150px auto; align-items:center; } }
+.ppy-own-add input:not([type=file]) { min-height:40px; border:1px solid #d6d3d1; border-radius:12px; padding:0 12px; }
+.ppy-works li { position:relative; }
 .ppy-side { background:#fff; border:1px solid #e7e5e4; border-radius:20px; padding:16px; font-size:14px; }
 .ppy-side h2 { font-size:16px; font-weight:800; color:#1c1917; margin-bottom:6px; }
 /* Главная: большие карточки разделов, как «Поручите дела специалистам». */
@@ -1443,3 +1472,102 @@ body.fb-lock { overflow:hidden; }
 .pp-btns--co > .pp-rv { flex:1 1 100%; }
 /* Одна кнопка связи + «Оставить отзыв»: кнопка связи тоже во всю ширину. */
 .pp-btns > button:only-of-type, .pc-btns > button:only-of-type, .pc-btns > a:first-child:nth-last-child(2) { grid-column:1 / -1; }
+
+/* ===== «Один в один» с Яндекс Исполнителями (Артур 05.12): белая страница, шапка в одну строку с серым полем поиска,
+   карточки с мягкой тенью вместо рамки, фото 120, имя 24, кнопки-«таблетки» 44. Цвета — свои (зелёный xtender). ===== */
+.xh { background:#fff; box-shadow:0 1px 0 rgba(13,35,67,.07); }
+.xh-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; padding-top:10px; padding-bottom:10px; }
+.xh-logo { flex-shrink:0; display:flex; align-items:center; gap:8px; }
+.xh-find { order:3; flex:1 0 100%; min-width:0; }
+.xh-lang { margin-left:auto; }
+@media (min-width:768px) { .xh-row { flex-wrap:nowrap; padding-top:12px; padding-bottom:12px; } .xh-find { order:0; flex:1 1 auto; } .xh-lang { margin-left:0; } }
+.fb-pill { display:flex; align-items:center; gap:12px; height:48px; padding:0 10px 0 18px; border-radius:999px; background:#eff4f2; transition:box-shadow .15s, background .15s; }
+@media (min-width:768px) { .fb-pill { height:56px; padding-left:22px; } }
+.fb-pill:focus-within { background:#fff; box-shadow:0 0 0 2px #059669; }
+.fb-pill .fa-magnifying-glass { color:#78716c; font-size:17px; }
+.fb-pill input { padding:0 !important; font-size:16px; }
+.fb-inline [data-find-panel] { left:0; right:0; margin-top:6px; }
+.xya .pc { border:0; border-radius:12px; box-shadow:0 0 0 1px rgba(13,35,67,.07), 0 5px 15px -8px rgba(13,35,67,.4); }
+.xya .pc-list { gap:16px; }
+@media (min-width:640px) {
+  .xya .pc--ya { grid-template-columns:120px minmax(0,1fr); gap:24px; padding:25px; }
+  .xya .pcy-ava { width:120px; height:120px; font-size:48px; border-radius:12px; }
+}
+.xya .pc--ya .pc-name { font-size:20px; font-weight:800; line-height:1.15; color:#047857; }
+@media (min-width:640px) { .xya .pc--ya .pc-name { font-size:24px; } }
+.xya .pc--ya .pc-sub { margin-top:4px; font-size:13px; }
+.xya .pcy-about { margin-top:8px; font-size:14px; }
+.xya .pcy-svc { margin-top:12px; font-size:15px; gap:8px; }
+.xya .pcy-svc a { font-weight:700; color:#047857; }
+.xya .pc--ya .pc-more { margin-top:8px; font-size:15px; font-weight:700; color:#047857; }
+.xya .pcy-rate { font-size:20px; }
+.xya .pcy-n { font-size:13px; color:#047857; }
+.xya .pcy-marks { font-size:12px; }
+.pcy-works { margin-top:12px; display:flex; gap:8px; overflow:hidden; }
+.pcy-works img { flex:0 0 auto; width:72px; height:72px; object-fit:cover; border-radius:8px; }
+@media (min-width:640px) { .pcy-works img { width:88px; height:88px; } }
+.xya .pcy-btns { margin-top:16px; gap:8px; }
+.xya .pcy-btns > * { min-height:44px; padding:0 18px; font-size:15px; font-weight:500; background:#eff4f2; }
+.xya .pcy-btns > *:hover { background:#e2ebe7; }
+.xya .pcy-btns .is-wa { background:#dcfce7; }
+.xya .pcy-btns .pc-rv { background:transparent; font-size:14px; padding:0 6px; }
+@media (max-width:639px) { .xya .pcy-btns > * { padding:0 8px; font-size:14px; } }
+/* Профиль: те же карточки с тенью. */
+.xya .ppy, .xya .ppy-acc, .xya .pp-block, .xya .ppy-side { border:0; border-radius:12px; box-shadow:0 0 0 1px rgba(13,35,67,.07), 0 5px 15px -8px rgba(13,35,67,.4); }
+.xya .ppy { padding:25px; }
+.xya .pp-block { padding:22px 25px; }
+.xya .ppy-side { padding:20px; }
+.xya .ppy-name { font-size:26px; color:#047857; }
+@media (min-width:640px) { .xya .ppy-name { font-size:30px; } }
+.xya .ppy-ava { border-radius:12px; }
+.xya .ppy-btns > * { font-weight:500; background:#eff4f2; }
+.xya .ppy-btns .pp-call { background:#059669; color:#fff; font-weight:700; }
+.xya .ppy-btns .is-wa { background:#dcfce7; }
+.xya .ppy-works { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; }
+.xya .ppy-works img { border-radius:10px; }
+/* Правая колонка раздела: подразделы с «Ещё N», фильтр с крупными флажками. */
+.xs-more { margin-top:6px; display:inline-flex; align-items:center; gap:6px; font-weight:700; color:#047857; }
+.xs-more i { font-size:11px; }
+.xya aside { font-size:15px; }
+.xya aside h2 { font-size:16px; }
+.xs-filter input[type=checkbox], .xs-filter input[type=radio] { width:20px; height:20px; }
+.xs-filter label, .xs-filter p { line-height:1.5; }
+.xs-filter select { min-height:44px; border-radius:12px; background:#eff4f2; border-color:transparent; }
+.xs-filter [data-f-apply] { border-radius:999px; min-height:44px; padding:0 22px; }
+.xya .xm-nav a { font-size:15px; padding:10px 10px; }
+.xya .xm-nav a.is-on { background:#eff4f2; box-shadow:none; }
+/* Главная «один в один» (05.12): одна светлая подложка (поиск, значки, большие карточки), белое поле поиска 56,
+   спокойные заголовки. */
+.hv-panel { margin-top:14px; background:#eff4f2; border-radius:24px; padding:20px 16px 24px; }
+@media (min-width:768px) { .hv-panel { border-radius:36px; padding:32px 48px 40px; } }
+.hv-panel .hv-search { margin-top:0; padding:0; background:transparent; box-shadow:none; border-radius:0; }
+.hv-panel .hv-search h1 { font-size:22px; font-weight:700; }
+@media (min-width:768px) { .hv-panel .hv-search h1 { font-size:28px; } }
+.hv-panel .fb-big form { background:#fff !important; min-height:56px; border-radius:999px !important; padding:4px 6px 4px 20px !important; }
+.hv-panel .hv-icons { margin-left:0; margin-right:0; padding-left:0; padding-right:0; margin-top:18px; }
+.hv-panel .hv-icons a > span { background:#fff; width:64px; height:64px; }
+.hv-panel .hv-block { margin-top:28px; }
+.hv-panel .hv-block h2 { font-size:22px; font-weight:700; }
+@media (min-width:768px) { .hv-panel .hv-block h2 { font-size:26px; } }
+.hv-panel .hv-big { margin-top:16px; gap:12px; }
+.hv-panel .hv-big a { box-shadow:none; border-radius:24px; }
+.hv-panel .hv-big a:hover { box-shadow:0 5px 15px -8px rgba(13,35,67,.4); }
+.hv-panel .hv-big b { font-weight:700; }
+/* Телефон (05.12): фото и имя сверху, кнопки и примеры работ — на всю ширину карточки, как у Яндекса. */
+@media (max-width:639px) {
+  .xya .pc--ya { grid-template-columns:64px minmax(0,1fr); gap:12px; padding:16px; }
+  .xya .pcy-ava { width:64px; height:64px; font-size:28px; }
+  .xya .pcy-marks li { overflow-wrap:normal; hyphens:none; font-size:11px; }
+  .xya .pc--ya { gap:2px 12px; }
+  .xya .pcy-side, .xya .pcy-main { display:contents; }
+  .xya .pcy-ava { grid-column:1; grid-row:1 / span 3; align-self:start; }
+  .xya .pc--ya .pc-name { grid-column:2; grid-row:1; }
+  .xya .pc--ya .pc-sub { grid-column:2; grid-row:2; margin-top:0; }
+  .xya .pcy-meta { grid-column:2; grid-row:3; flex-direction:row; flex-wrap:wrap; align-items:center; gap:2px 10px; }
+  .xya .pcy-meta .pcy-rate { margin-top:0; font-size:16px; }
+  .xya .pcy-meta .pcy-marks { margin-top:0; flex-direction:row; flex-wrap:wrap; gap:2px 10px; }
+  .xya .pcy-main > :not(.pc-name):not(.pc-sub) { grid-column:1 / -1; }
+  .xya .pcy-btns > * { font-size:13px; gap:5px; padding:0 6px; line-height:1.15; text-align:center; }
+  .xya .pcy-btns .pc-rv { grid-column:1 / -1; justify-content:flex-start; min-height:32px; }
+}
+.ppy-own [data-own-ask] > div { flex:1 1 220px; }

@@ -710,6 +710,17 @@ async function telegramWebhook(req, res) {
       return res.sendStatus(200);
     }
 
+    // Фото мастера и примеры работ, загруженные им самим (services/masterMedia.service.js): опубликовать или скрыть.
+    if (callback.data.startsWith('mm:')) {
+      const chat = String(callback.message?.chat?.id || '');
+      const allowed = chat === String(process.env.TELEGRAM_MODERATOR_CHAT_ID) || await managerService.isActiveModerator(callback.from?.id);
+      if (!allowed) { await telegramService.answerCallback(callback.id, 'Нет доступа'); return res.sendStatus(200); }
+      const [, action, id] = callback.data.split(':');
+      const done = await require('../services/masterMedia.service').moderate(id, action);
+      await telegramService.answerCallback(callback.id, done === 'approved' ? 'Опубликовано' : done === 'hidden' ? 'Скрыто' : 'Не найдено');
+      return res.sendStatus(200);
+    }
+
     // Владелец карточки: его кнопки и «Ответить» у модератора.
     if (callback.data.startsWith('ow:reply:')) {
       const chat = String(callback.message.chat.id);

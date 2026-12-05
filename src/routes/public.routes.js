@@ -638,6 +638,48 @@ router.post('/khelosani/:id/request', asyncHandler(async (req, res) => {
   if (!result) return res.status(404).json({ success: false });
   res.status(result.error ? 400 : 200).json(result.error ? { success: false, error: result.error } : { success: true });
 }));
+// Фото и примеры работ мастера (services/masterMedia.service.js). Хозяин страницы — тот, кто подтвердил кодом из SMS
+// номер этой карточки; загруженное публикуется после модератора (Telegram). Картинки — из базы, по адресу с ключом.
+const masterMedia = require('../services/masterMedia.service');
+const mediaUpload = require('multer')({ storage: require('multer').memoryStorage(), limits: { fileSize: masterMedia.MAX_BYTES, files: 1, fields: 6 } }).single('file');
+router.get(/^\/media\/(\d{1,9})-([a-f0-9]{16})\.(?:jpg|png|webp)$/, asyncHandler(async (req, res, next) => {
+  if (req.params.locale) return next();
+  const f = await masterMedia.file(req.params[0], req.params[1]);
+  if (!f) return next();
+  res.set({ 'Content-Type': f.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': f.approved ? 'public, max-age=604800' : 'private, no-store', 'X-Robots-Tag': f.approved ? 'all' : 'noindex' });
+  res.send(f.data);
+}));
+router.get('/khelosani/:id/own', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const phone = await require('../services/catalogSession.service').getPhone(req);
+  if (!phone) return res.json({ success: false, needsVerification: true });
+  const m = await khelosnebi.ownerOf(req.params.id, phone);
+  if (!m) return res.status(403).json({ success: false, error: 'not_owner' });
+  res.json({ success: true, items: await masterMedia.mine(m.id), maxWorks: masterMedia.MAX_WORKS });
+}));
+router.post('/khelosani/:id/media', (req, res, next) => mediaUpload(req, res, err => (err ? res.status(400).json({ success: false, error: 'file' }) : next())),
+  asyncHandler(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const phone = await require('../services/catalogSession.service').getPhone(req);
+    if (!phone) return res.status(401).json({ success: false, needsVerification: true });
+    const m = await khelosnebi.ownerOf(req.params.id, phone);
+    if (!m) return res.status(403).json({ success: false, error: 'not_owner' });
+    const redis = require('../config/redis'), key = `master_media_limit:${m.id}`, count = await redis.incr(key);
+    if (count === 1) await redis.expire(key, 3600);
+    if (count > 30) return res.status(429).json({ success: false, error: 'limit' });
+    const result = await masterMedia.add(m.id, m.name || m.id, '/khelosani/' + m.id, { kind: req.body?.kind, file: req.file, caption: req.body?.caption, price: req.body?.price });
+    if (result.error) return res.status(400).json({ success: false, error: result.error });
+    res.json({ success: true, items: await masterMedia.mine(m.id) });
+  }));
+router.post('/khelosani/:id/media/:mid/delete', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const phone = await require('../services/catalogSession.service').getPhone(req);
+  const m = phone && await khelosnebi.ownerOf(req.params.id, phone);
+  if (!m) return res.status(403).json({ success: false, error: 'not_owner' });
+  const ok = await masterMedia.remove(m.id, req.params.mid);
+  if (ok) khelosnebi.reset();
+  res.json({ success: ok, items: await masterMedia.mine(m.id) });
+}));
 // Поиск в шапке (services/find.service.js): разделы и люди по мере ввода; номера — отдельно, кнопкой после кода.
 router.get('/find', asyncHandler(async (req, res, next) => {
   if (req.params.locale) return next();

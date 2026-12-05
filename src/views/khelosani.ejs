@@ -15,7 +15,7 @@
 </head>
 <%# Карточка частного мастера (services/khelosnebi.service.js). Бережно к частному человеку: имя без фамилии, без фото и
     ссылки на профиль; номер скрыт и открывается клиенту после кода из SMS; «это я — удалить / исправить». %>
-<body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
+<body class="xya font-sans text-stone-800 bg-white min-h-screen antialiased">
     <% const k = m.k, lang = m.lang; %>
     <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: m.crumbs, wide: true }) %>
     <%# Профиль по раскладке Яндекс Исполнителей (Артур 05.12, «один в один» по устройству): меню слева; в середине шапка —
@@ -23,7 +23,7 @@
         (когда появятся), услуги по разделам с ценами, отзывы, похожие исполнители, услуги других специалистов; справа —
         оценка и «оставить отзыв», где работает. Номер скрыт и открывается после кода из SMS. %>
     <% const PC = m.pc, t = PC.COPY[lang] || PC.COPY.ka, U = m.ui;
-       const marks = [m.checked ? ['fa-shield-halved', U.checked, true] : m.registered ? ['fa-circle-check', t.onXtender, true] : ['fa-tag', t.fromAd], m.visit ? ['fa-house-circle-check', U.visit, true] : null, m.years ? ['fa-briefcase', m.years] : null, m.languages.length ? ['fa-language', m.languages.join(', ')] : null, m.reached ? ['fa-phone-volume', k.reached(m.reached), true] : null].filter(Boolean); %>
+       const marks = [m.checked ? ['fa-shield-halved', U.checked, true] : m.registered ? ['fa-circle-check', t.onXtender, true] : m.claimed ? ['fa-user-check', U.claimed, true] : ['fa-tag', t.fromAd], m.visit ? ['fa-house-circle-check', U.visit, true] : null, m.years ? ['fa-briefcase', m.years] : null, m.languages.length ? ['fa-language', m.languages.join(', ')] : null, m.reached ? ['fa-phone-volume', k.reached(m.reached), true] : null].filter(Boolean); %>
     <div class="lg:hidden max-w-6xl mx-auto px-4 pt-3"><%- include('partials/xm-nav', { lang, ui: U, row: true }) %></div>
     <div class="max-w-6xl mx-auto px-4 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-6">
     <aside class="hidden lg:block pt-5"><div class="sticky top-28"><%- include('partials/xm-nav', { lang, ui: U }) %></div></aside>
@@ -42,8 +42,11 @@
             </div>
             <div class="ppy-btns">
                 <button type="button" data-contact="call" class="pp-call"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
-                <button type="button" data-contact="wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= t.wa %></button>
-                <% if (m.order) { %><a href="<%= m.order %>" data-order><i class="fa-solid fa-file-pen" aria-hidden="true"></i><%= U.order %></a><% } %>
+                <%# «Предложить заказ»: в переездах и вывозе мусора — форма заявки; в остальных разделах — WhatsApp мастера
+                    (Артур 05.12) с первой фразой «хочу предложить заказ», номер открывается тем же кодом из SMS. %>
+                <% if (m.order) { %><button type="button" data-contact="wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= t.wa %></button>
+                <a href="<%= m.order %>" data-order><i class="fa-solid fa-file-pen" aria-hidden="true"></i><%= U.order %></a>
+                <% } else { %><button type="button" data-contact="order" data-order class="is-wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= U.order %></button><% } %>
             </div>
             <p class="pp-phone" data-phone><%= m.phone %></p>
             <div id="unlock" hidden class="mt-3 space-y-2 rounded-xl border border-stone-200 p-3 text-left">
@@ -60,8 +63,36 @@
                 <% if (m.about) { %><p class="mt-2 whitespace-pre-line break-words"><%= m.about %></p><% } %>
             </div>
         </section>
-        <p class="pp-note <%= m.registered ? 'is-ok' : '' %>"><% if (m.registered) { %><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= k.verified %><% } else { %><%= k.unconfirmed %><% } %></p>
-        <%# Примеры работ (фото, что сделано, цена) — блок появится, когда будут данные. %>
+        <p class="pp-note <%= m.registered || m.claimed ? 'is-ok' : '' %>"><% if (m.registered) { %><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= k.verified %><% } else if (m.claimed) { %><i class="fa-solid fa-user-check" aria-hidden="true"></i> <%= U.claimed %><% } else { %><%= k.unconfirmed %><% } %></p>
+        <%# Хозяин страницы (частник из объявлений): подтверждает номер кодом из SMS и сам добавляет фото и примеры работ;
+            публикуются после модератора (services/masterMedia.service.js). %>
+        <% if (m.canClaim) { const O = U.own; %>
+        <section class="ppy-own" data-own>
+            <div data-own-ask class="flex flex-wrap items-center gap-3">
+                <i class="fa-solid fa-user-pen" aria-hidden="true"></i>
+                <div class="min-w-0 flex-1"><b><%= O.ask %></b><p><%= O.askText %></p></div>
+                <button type="button" data-own-open><%= O.open %></button>
+            </div>
+            <p data-own-msg class="text-sm text-red-700" role="status"></p>
+            <div data-own-panel hidden>
+                <h2><%= O.title %></h2>
+                <div class="ppy-own-row">
+                    <div class="ppy-ava ppy-ava--sm" data-own-ava<% if (!m.photo) { %> style="--h:<%= PC.hue(m.name) %>"<% } %>><% if (m.photo) { %><img src="<%= m.photo %>" alt=""><% } else { %><%= PC.initial(m.name) %><% } %></div>
+                    <div><b><%= O.photo %></b><span data-own-pstatus class="ppy-st"></span><label class="ppy-file"><input type="file" accept="image/jpeg,image/png,image/webp" data-own-photo hidden><i class="fa-solid fa-camera" aria-hidden="true"></i><%= O.photoBtn %></label></div>
+                </div>
+                <h3><%= O.works %> <span class="text-stone-400 font-normal" data-own-count></span></h3>
+                <ul class="ppy-own-works" data-own-works></ul>
+                <form data-own-add class="ppy-own-add">
+                    <label class="ppy-file"><input type="file" name="file" accept="image/jpeg,image/png,image/webp" hidden required><i class="fa-solid fa-image" aria-hidden="true"></i><span data-own-fname><%= U.works %></span></label>
+                    <input name="caption" maxlength="200" placeholder="<%= O.caption %>">
+                    <input name="price" type="number" min="1" inputmode="numeric" placeholder="<%= O.price %>">
+                    <button type="submit"><%= O.add %></button>
+                </form>
+                <p class="text-xs text-stone-500 mt-2"><%= O.rule %></p>
+            </div>
+        </section>
+        <% } %>
+        <%# Примеры работ (фото, что сделано, цена) — загружает сам мастер, видны после модератора. %>
         <% if (m.works.length) { %>
         <section class="pp-block">
             <h2><%= U.works %></h2>
@@ -98,7 +129,7 @@
         <% if (m.others.length) { %>
         <section class="mt-5">
             <h2 class="text-lg font-bold mb-2"><%= U.similar %> <span class="text-stone-400 font-normal">· <%= m.others.length %></span></h2>
-            <ul class="pc-list"><% m.others.forEach(r => { %><li><%- include('partials/pcard', { lang, pc: m.pc, p: { wide: true, ui: U, soft: k.byAgreement, name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.registered ? r.title : '', lines: r.lines, what: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa, avg: r.avg, n: r.n, areas: r.areas, checked: r.checked, visit: r.visit, photo: r.photo, order: r.order } }) %></li><% }); %></ul>
+            <ul class="pc-list"><% m.others.forEach(r => { %><li><%- include('partials/pcard', { lang, pc: m.pc, p: { wide: true, ui: U, soft: k.byAgreement, name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.registered ? r.title : '', lines: r.lines, what: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa, avg: r.avg, n: r.n, areas: r.areas, checked: r.checked, visit: r.visit, photo: r.photo, order: r.order, works: r.works, claimed: r.claimed } }) %></li><% }); %></ul>
             <a href="<%= m.more.href %>" class="inline-block mt-3 text-sm font-semibold text-emerald-800"><%= U.allPeople %> →</a>
         </section>
         <% } %>
@@ -140,13 +171,13 @@
     </div>
     <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3 pp-btns pp-btns--bar">
         <button type="button" data-contact="call" class="pp-call"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
-        <button type="button" data-contact="wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= (m.pc.COPY[lang] || m.pc.COPY.ka).wa %></button>
+        <% if (!m.order) { %><button type="button" data-contact="order" class="is-wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= m.ui.order %></button><% } else { %><button type="button" data-contact="wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= (m.pc.COPY[lang] || m.pc.COPY.ka).wa %></button><% } %>
         <% if (m.order) { %><a href="<%= m.order %>" class="col-span-2 flex items-center justify-center gap-2 min-h-11 rounded-2xl bg-amber-50 font-bold text-sm"><i class="fa-solid fa-file-pen text-amber-700" aria-hidden="true"></i><%= m.ui.order %></a><% } %>
     </div>
     <script>
     (function () {
         var ERR = <%- JSON.stringify(k.error) %>, DONE = <%- JSON.stringify(k.done) %>, box = document.getElementById('unlock'), out = box.querySelector('[data-cresult]'), then = null;
-        var base = location.pathname.replace(/\/$/, ''), REG = <%- JSON.stringify(m.registered ? m.masterId : null) %>;
+        var base = location.pathname.replace(/\/$/, ''), REG = <%- JSON.stringify(m.registered ? m.masterId : null) %>, WA_ORDER = <%- JSON.stringify(m.ui.waOrder(m.waCat)).replace(/</g, '\u003c') %>;
         function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
         function phone(v) { var d = v.replace(/\D/g, ''); return d.length === 9 ? '+995' + d : d.length === 12 && d.indexOf('995') === 0 ? '+' + d : v; }
         // call — звонок; wa — WhatsApp с первой фразой по-грузински (как в поиске, partials/find-bar.ejs).
@@ -157,7 +188,7 @@
                 if (!d.success && !d.href) { box.hidden = false; out.textContent = ERR; return; }
                 box.hidden = true; document.querySelector('[data-phone]').textContent = d.phone;
                 var digits = String(d.href || d.phone).replace(/\D/g, '').slice(-9);
-                location.href = kind === 'wa' ? 'https://wa.me/995' + digits + '?text=' + encodeURIComponent('გამარჯობა! თქვენი ნომერი ვიპოვე xtender.ge-ზე.') : 'tel:+995' + digits;
+                location.href = kind === 'call' ? 'tel:+995' + digits : 'https://wa.me/995' + digits + '?text=' + encodeURIComponent(kind === 'order' ? WA_ORDER : 'გამარჯობა! თქვენი ნომერი ვიპოვე xtender.ge-ზე.');
             }).catch(function () { box.hidden = false; out.textContent = ERR; });
         }
         document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', function () { reveal(b.getAttribute('data-contact')); }); });
@@ -181,6 +212,68 @@
             }).catch(function () { out2.textContent = RV.errors.send; });
         }
         rv.addEventListener('submit', function (e) { e.preventDefault(); sendReview(); });
+        // Хозяин страницы: код из SMS на номер карточки → свои фото и примеры работ (на проверке / опубликовано, удалить).
+        var own = document.querySelector('[data-own]');
+        if (own) (function () {
+            var O = <%- JSON.stringify(m.canClaim ? m.ui.own : null).replace(/</g, '\u003c') %>, msg = own.querySelector('[data-own-msg]'), panel = own.querySelector('[data-own-panel]'), max = 12;
+            function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+            function draw(items) {
+                var works = items.filter(function (x) { return x.kind === 'work'; }), photo = items.filter(function (x) { return x.kind === 'photo'; })[0];
+                own.querySelector('[data-own-count]').textContent = works.length + ' / ' + max;
+                own.querySelector('[data-own-pstatus]').textContent = photo ? ' · ' + O[photo.status] : '';
+                if (photo) own.querySelector('[data-own-ava]').innerHTML = '<img src="' + esc(photo.url) + '" alt="">';
+                own.querySelector('[data-own-works]').innerHTML = works.map(function (w) {
+                    return '<li><img src="' + esc(w.url) + '" alt=""><div><p>' + esc(w.caption) + (w.price ? ' · <b>' + esc(w.price) + ' ₾</b>' : '') + '</p><span class="ppy-st is-' + w.status + '">' + O[w.status] + '</span>'
+                        + '<button type="button" data-del="' + w.id + '">' + O.del + '</button></div></li>';
+                }).join('');
+                own.querySelector('[data-own-add]').hidden = works.length >= max;
+            }
+            function load() {
+                fetch(base + '/own', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+                    if (d.needsVerification) { then = load; box.hidden = false; box.scrollIntoView({ block: 'center' }); box.querySelector('[name=cphone]').focus(); return; }
+                    if (!d.success) { msg.textContent = d.error === 'not_owner' ? O.notOwner : O.errors.send; return; }
+                    box.hidden = true; msg.textContent = ''; max = d.maxWorks || 12; own.querySelector('[data-own-ask]').hidden = true; panel.hidden = false; draw(d.items);
+                }).catch(function () { msg.textContent = O.errors.send; });
+            }
+            // Фото с телефона бывают по 5–10 МБ: уменьшаем до 1600 пикселей по большой стороне (JPEG) перед отправкой.
+            function shrink(file) {
+                return new Promise(function (ok) {
+                    if (!window.createImageBitmap || !/^image\//.test(file.type)) return ok(file);
+                    createImageBitmap(file).then(function (img) {
+                        var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+                        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                        c.toBlob(function (b) { ok(b && b.size < file.size ? b : file); }, 'image/jpeg', 0.85);
+                    }).catch(function () { ok(file); });
+                });
+            }
+            function send(kind, file, caption, price) {
+                msg.className = 'text-sm text-stone-600'; msg.textContent = O.sending;
+                return shrink(file).then(function (b) {
+                    var fd = new FormData(); fd.append('kind', kind); fd.append('caption', caption || ''); fd.append('price', price || ''); fd.append('file', b, 'photo.jpg');
+                    return fetch(base + '/media', { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); });
+                }).then(function (d) {
+                    msg.className = 'text-sm ' + (d.success ? 'text-emerald-700' : 'text-red-700');
+                    msg.textContent = d.success ? O.sent : (O.errors[d.error] || O.errors.send);
+                    if (d.items) draw(d.items);
+                    return d.success;
+                }).catch(function () { msg.className = 'text-sm text-red-700'; msg.textContent = O.errors.send; return false; });
+            }
+            own.querySelector('[data-own-open]').addEventListener('click', load);
+            own.querySelector('[data-own-photo]').addEventListener('change', function (e) { if (e.target.files[0]) send('photo', e.target.files[0]); e.target.value = ''; });
+            var add = own.querySelector('[data-own-add]');
+            add.file.addEventListener('change', function () { own.querySelector('[data-own-fname]').textContent = add.file.files[0] ? add.file.files[0].name.slice(0, 30) : ''; });
+            add.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!add.file.files[0]) { msg.textContent = O.errors.file; return; }
+                send('work', add.file.files[0], add.caption.value, add.price.value).then(function (ok) { if (ok) { add.reset(); own.querySelector('[data-own-fname]').textContent = <%- JSON.stringify(U.works) %>; } });
+            });
+            own.querySelector('[data-own-works]').addEventListener('click', function (e) {
+                var id = e.target.getAttribute && e.target.getAttribute('data-del');
+                if (id) post(base + '/media/' + id + '/delete', {}).then(function (d) { if (d.items) draw(d.items); });
+            });
+            if (location.hash === '#own') load();
+        })();
         var form = document.querySelector('[data-me]'), res = form && form.querySelector('[data-me-result]');
         if (form) form.addEventListener('submit', function (e) {
             e.preventDefault();

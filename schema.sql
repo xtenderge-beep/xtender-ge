@@ -1235,6 +1235,24 @@ CREATE TABLE IF NOT EXISTS khelosani_title_tr (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Фото мастера и примеры работ (services/masterMedia.service.js, 05.12): загружает сам мастер, подтвердивший страницу
+-- кодом из SMS на номер с карточки; публикует модератор (mm:ok / mm:hide в Telegram). Картинки — в базе (диск
+-- контейнера Railway при выкладке очищается). key — случайная часть адреса /media/<id>-<key>.jpg.
+CREATE TABLE IF NOT EXISTS master_media (
+    id SERIAL PRIMARY KEY,
+    master_ref VARCHAR(20) NOT NULL,
+    kind VARCHAR(8) NOT NULL,
+    mime VARCHAR(20) NOT NULL,
+    data BYTEA NOT NULL,
+    key VARCHAR(16) NOT NULL,
+    caption VARCHAR(200) NOT NULL DEFAULT '',
+    price INTEGER,
+    status VARCHAR(10) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    moderated_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_master_media_ref ON master_media(master_ref, status);
+
 -- Multiple provider services and immutable dispatch context.
 ALTER TABLE master_services ADD COLUMN IF NOT EXISTS requires_own_transport BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS requirements JSONB NOT NULL DEFAULT '{}';
@@ -1258,4 +1276,3 @@ ALTER TABLE dispatch_deliveries ADD COLUMN IF NOT EXISTS matched_categories JSON
 ALTER TABLE dispatch_deliveries ADD COLUMN IF NOT EXISTS service_snapshot JSONB NOT NULL DEFAULT '[]';
 ALTER TABLE dispatch_runs ADD COLUMN IF NOT EXISTS retry_of INTEGER;
 ALTER TABLE dispatch_deliveries ADD COLUMN IF NOT EXISTS retry_run_id INTEGER;
-
