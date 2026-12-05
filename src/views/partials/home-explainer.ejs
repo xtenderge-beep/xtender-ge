@@ -42,13 +42,13 @@
     <div class="hx-canvas" aria-hidden="true">
       <svg class="hx-crowd" viewBox="0 0 480 420">
         <% const people = [
-             { x: 75, y: 268, at: 5.55, shirt: '#c9774e', neck: '#b07a50', skin: '#c68c5f', hair: 'cap', hairColor: '#173f32', visor: '#12352a', icon: 'movers' },
+             { x: 75, y: 268, at: 5.55, shirt: '#c9774e', neck: '#b07a50', skin: '#c68c5f', hair: 'cap', hairColor: '#162840', visor: '#112136', icon: 'movers' },
              { x: 185, y: 268, at: 5.65, shirt: '#2f6f8f', neck: '#e5b68b', skin: '#f2c9a0', hair: 'short', hairColor: '#3a2a20', icon: 'truck' },
              { x: 295, y: 268, at: 5.75, shirt: '#b5673f', neck: '#e0a982', skin: '#e8b98e', hair: 'curly', hairColor: '#7a4b2a', icon: 'movers' },
-             { x: 405, y: 268, at: 5.85, shirt: '#3e7d5f', neck: '#e5b68b', skin: '#f2c9a0', hair: 'short', hairColor: '#d9b27c', icon: 'truck' },
+             { x: 405, y: 268, at: 5.85, shirt: '#3c597f', neck: '#e5b68b', skin: '#f2c9a0', hair: 'short', hairColor: '#d9b27c', icon: 'truck' },
              { x: 130, y: 350, at: 5.95, shirt: '#d0844f', neck: '#a8714a', skin: '#b97a50', hair: 'short', hairColor: '#1f1a17', icon: 'movers' },
              { x: 240, y: 350, at: 6.05, shirt: '#285f7a', neck: '#e5b68b', skin: '#f2c9a0', hair: 'cap', hairColor: '#c9774e', visor: '#a85f39', icon: 'truck' },
-             { x: 350, y: 350, at: 6.15, shirt: '#356d52', neck: '#c9966b', skin: '#d9a77c', hair: 'curly', hairColor: '#2b211c', icon: 'truck' },
+             { x: 350, y: 350, at: 6.15, shirt: '#344d6e', neck: '#c9966b', skin: '#d9a77c', hair: 'curly', hairColor: '#2b211c', icon: 'truck' },
            ]; %>
         <% people.forEach(function (p) { %>
         <g transform="translate(<%= p.x %>,<%= p.y %>) scale(.9)">
@@ -63,13 +63,13 @@
             <% } else { %>
             <path d="M-24 -2 A24 24 0 0 1 24 -2 Q12 -14 0 -11 Q-12 -14 -24 -2 Z" fill="<%= p.hairColor %>"/>
             <% } %>
-            <g class="hx-eyes"><circle cx="-8" cy="2" r="2.6" fill="#152e29"/><circle cx="8" cy="2" r="2.6" fill="#152e29"/></g>
-            <path d="M-8 11 Q0 17 8 11" fill="none" stroke="#152e29" stroke-width="2.4" stroke-linecap="round"/>
+            <g class="hx-eyes"><circle cx="-8" cy="2" r="2.6" fill="#14202f"/><circle cx="8" cy="2" r="2.6" fill="#14202f"/></g>
+            <path d="M-8 11 Q0 17 8 11" fill="none" stroke="#14202f" stroke-width="2.4" stroke-linecap="round"/>
             <circle cx="0" cy="64" r="15" fill="#fff"/>
             <use href="#hx-i-<%= p.icon %>" x="-10" y="54" width="20" height="20" class="hx-u" style="color:<%= p.shirt %>"/>
           </g></g>
           <g class="hx-pop" data-at="<%= (p.at + 0.05).toFixed(2) %>" data-off="13.4">
-            <circle cx="26" cy="-30" r="14" fill="#087e61"/>
+            <circle cx="26" cy="-30" r="14" fill="#053b81"/>
             <use href="#hx-i-doc" x="18" y="-38" width="16" height="16" class="hx-u" style="color:#fff"/>
           </g>
         </g>
@@ -90,7 +90,7 @@
       <% [
            { top: 54, fx: -55, fy: 135, states: '0:hide 9.2:head 9.9:stack 14.4:picked', icon: 'truck', color: '#2f6f8f', price: '130 ₾', terms: 'explainer_offer1_terms' },
            { top: 100, fx: -110, fy: 171, states: '0:hide 10:head 10.7:stack', icon: 'movers', color: '#d0844f', price: '80 ₾', terms: 'explainer_offer2_terms' },
-           { top: 146, fx: 155, fy: 43, states: '0:hide 10.8:head 11.5:stack', icon: 'truck', color: '#3e7d5f', price: '140 ₾', terms: 'explainer_offer3_terms' },
+           { top: 146, fx: 155, fy: 43, states: '0:hide 10.8:head 11.5:stack', icon: 'truck', color: '#3c597f', price: '140 ₾', terms: 'explainer_offer3_terms' },
          ].forEach(function (o) { %>
       <div class="hx-offer" data-state="hide" data-states="<%= o.states %>" style="top:<%= o.top %>px;--fx:<%= o.fx %>px;--fy:<%= o.fy %>px">
         <span class="hx-oi" style="background:<%= o.color %>"><svg class="hx-i"><use href="#hx-i-<%= o.icon %>"/></svg></span>

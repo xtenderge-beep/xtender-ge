@@ -16,8 +16,8 @@ function generate(topup,lang='ka') {
   }
   function height(value,w,size){return Math.max(...['NotoSans-Regular.ttf','NotoSansGeorgian-Regular.ttf'].map(f=>doc.font(path.join(fonts,f)).fontSize(size).heightOfString(String(value),{width:w,lineGap:2})))+4;}
   function logo(x,y){
-   doc.save().translate(x,y).scale(.625);doc.roundedRect(0,0,64,64,17).fill(brand.ink);brand.paths.forEach(p=>doc.path(p.d).fill(p.fill));doc.restore();
-   text('xtender',x+51,y+6,135,22,brand.ink,true);const w=doc.font(font('xtender',true)).fontSize(22).widthOfString('xtender');text('.ge',x+51+w,y+6,45,22,'#488153',true);
+   doc.save().translate(x,y).scale(.625);doc.roundedRect(0,0,64,64,15).fill(brand.ink);brand.strokes.forEach(s=>doc.path(s.d).lineWidth(s.width).lineCap('round').stroke(s.stroke));const b=brand.badge;doc.circle(b.cx,b.cy,b.r).lineWidth(3).fillAndStroke(b.fill,'#ffffff');doc.path(b.check).lineWidth(3.2).lineCap('round').lineJoin('round').stroke('#ffffff');doc.restore();
+   text('xtender',x+51,y+6,135,22,brand.ink,true);const w=doc.font(font('xtender',true)).fontSize(22).widthOfString('xtender');text('.ge',x+51+w,y+6,45,22,'#5b8fd6',true);
   }
   logo(left,40);text('GEL / '+lang.toUpperCase(),453,54,100,9,'#68776d');
   text(t('pay_document'),left,108,width,19);text(t('pay_not_receipt'),left,143,width,8,'#6a776c');

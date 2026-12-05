@@ -1,1 +1,1 @@
-module.exports = { ink:'#173f32', accent:'#c9df91', paper:'#f7f9f2', paths:[{d:'M17 17 H28 L47 47 H36 Z',fill:'#f7f9f2'},{d:'M36 17 H47 L28 47 H17 Z',fill:'#c9df91'}] };
+module.exports = { ink:'#0f4c9c', accent:'#1aa260', paper:'#eff5fd', strokes:[{d:'M18 17L40 39M40 17L18 39',stroke:'#ffffff',width:9}], badge:{cx:49,cy:49,r:12,fill:'#1aa260',check:'M43.5 49.5l4 4 7-8'} };

@@ -1,4 +1,4 @@
 <%# Кнопки связи. Предпросмотр — вид без действия; на публичной странице data-contact обрабатывает company.ejs. %>
 <% const b = 'flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:13px 6px;border-radius:12px;font-weight:700;font-size:14px;'; const act = ch => c.preview ? 'disabled' : `data-contact="${ch}"`; %>
-<button type="button" <%- act('call') %> style="<%= b %>background:#065f46;color:#fff"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= c.contact.call %></button>
+<button type="button" <%- act('call') %> style="<%= b %>background:#042c61;color:#fff"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= c.contact.call %></button>
 <% if (c.contact.whatsapp) { %><button type="button" <%- act('whatsapp') %> style="<%= b %>background:#25d366;color:#05301a"><i class="fa-brands fa-whatsapp" style="font-size:18px" aria-hidden="true"></i>WhatsApp</button><% } %>

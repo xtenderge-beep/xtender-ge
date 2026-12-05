@@ -44,7 +44,7 @@
     </main>
     <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3">
         <% if (c.contact) { %><div style="display:flex;gap:8px"><%- include('partials/company-contact-buttons', { c }) %>
-            <a href="<%= c.ctaHref %>" style="flex:1;display:flex;align-items:center;justify-content:center;padding:13px 6px;border-radius:12px;font-weight:700;font-size:14px;background:#fff;color:#065f46;border:1px solid #065f46"><%= c.contact.price %></a></div>
+            <a href="<%= c.ctaHref %>" style="flex:1;display:flex;align-items:center;justify-content:center;padding:13px 6px;border-radius:12px;font-weight:700;font-size:14px;background:#fff;color:#042c61;border:1px solid #042c61"><%= c.contact.price %></a></div>
         <% } else { %>
         <a href="<%= c.ctaHref %>" class="flex justify-center px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm"><%= c.copy.cta %></a>
         <% } %>
