@@ -17,22 +17,33 @@
     ссылки на профиль; номер скрыт и открывается клиенту после кода из SMS; «это я — удалить / исправить». %>
 <body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
     <% const k = m.k, lang = m.lang; %>
-    <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: m.crumbs }) %>
-    <%# Вид по образцу профиля в Яндекс Услугах (владелец 2026-12-04): круг с буквой, имя, город, три отметки, «Позвонить»
-        и WhatsApp, ниже «О себе», услуги с ценами и похожие исполнители теми же карточками, что в списках. %>
-    <% const PC = m.pc, t = PC.COPY[lang] || PC.COPY.ka;
-       const facts = [m.registered ? ['fa-circle-check', t.onXtender, true] : ['fa-tag', t.fromAd], m.years ? ['fa-briefcase', m.years] : null, m.languages.length ? ['fa-language', m.languages.join(', ')] : null, m.reached ? ['fa-phone-volume', k.reached(m.reached), true] : null].filter(Boolean); %>
-    <main class="max-w-3xl mx-auto px-4 py-4 pb-24 md:pb-8">
-        <section class="pp">
-            <div class="pp-ava" style="--h:<%= PC.hue(m.name) %>" aria-hidden="true"><%= PC.initial(m.name) %></div>
-            <% if (m.reviews.n) { %><p class="pp-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= m.reviews.avg %></b><a href="#review"><%= t.reviews(m.reviews.n) %></a></p><% } %>
-            <h1 class="pp-name"><%= m.h1 || m.name %></h1>
-            <p class="pp-sub"><% m.cats.forEach((c, n) => { %><%= n ? ' · ' : '' %><a href="<%= c.href %>"><%= c.name %></a><% }); %> — <%= m.city %></p>
-            <ul class="pp-facts"><% facts.forEach(f => { %><li<%- f[2] ? ' class="is-ok"' : '' %>><i class="fa-solid <%= f[0] %>" aria-hidden="true"></i><span><%= f[1] %></span></li><% }); %></ul>
-            <div class="pp-btns">
+    <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: m.crumbs, wide: true }) %>
+    <%# Профиль по раскладке Яндекс Исполнителей (Артур 05.12, «один в один» по устройству): меню слева; в середине шапка —
+        фото (или круг с буквой), имя, разделы и город, отметки, Телефон · WhatsApp · Предложить заказ, о себе; примеры работ
+        (когда появятся), услуги по разделам с ценами, отзывы, похожие исполнители, услуги других специалистов; справа —
+        оценка и «оставить отзыв», где работает. Номер скрыт и открывается после кода из SMS. %>
+    <% const PC = m.pc, t = PC.COPY[lang] || PC.COPY.ka, U = m.ui;
+       const marks = [m.checked ? ['fa-shield-halved', U.checked, true] : m.registered ? ['fa-circle-check', t.onXtender, true] : ['fa-tag', t.fromAd], m.visit ? ['fa-house-circle-check', U.visit, true] : null, m.years ? ['fa-briefcase', m.years] : null, m.languages.length ? ['fa-language', m.languages.join(', ')] : null, m.reached ? ['fa-phone-volume', k.reached(m.reached), true] : null].filter(Boolean); %>
+    <div class="lg:hidden max-w-6xl mx-auto px-4 pt-3"><%- include('partials/xm-nav', { lang, ui: U, row: true }) %></div>
+    <div class="max-w-6xl mx-auto px-4 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-6">
+    <aside class="hidden lg:block pt-5"><div class="sticky top-28"><%- include('partials/xm-nav', { lang, ui: U }) %></div></aside>
+    <main class="min-w-0 py-4 pb-24 md:pb-8">
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-6 lg:items-start">
+      <div class="min-w-0">
+        <section class="ppy">
+            <div class="ppy-top">
+                <div class="ppy-ava"<% if (!m.photo) { %> style="--h:<%= PC.hue(m.name) %>"<% } %> aria-hidden="true"><% if (m.photo) { %><img src="<%= m.photo %>" alt="" width="120" height="120"><% } else { %><%= PC.initial(m.name) %><% } %></div>
+                <div class="min-w-0">
+                    <h1 class="ppy-name"><%= m.h1 || m.name %></h1>
+                    <p class="ppy-sub"><% m.cats.forEach((c, n) => { %><%= n ? ' · ' : '' %><a href="<%= c.href %>"><%= c.name %></a><% }); %> — <%= m.city %></p>
+                    <% if (m.reviews.n) { %><p class="pp-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= m.reviews.avg %></b><a href="#review"><%= t.reviews(m.reviews.n) %></a></p><% } %>
+                    <ul class="ppy-marks"><% marks.forEach(f => { %><li<%- f[2] ? ' class="is-ok"' : '' %>><i class="fa-solid <%= f[0] %>" aria-hidden="true"></i><span><%= f[1] %></span></li><% }); %></ul>
+                </div>
+            </div>
+            <div class="ppy-btns">
                 <button type="button" data-contact="call" class="pp-call"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
                 <button type="button" data-contact="wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= t.wa %></button>
-                <a class="pp-rv" href="#review"><i class="fa-solid fa-star" aria-hidden="true"></i><%= t.leave %></a>
+                <% if (m.order) { %><a href="<%= m.order %>" data-order><i class="fa-solid fa-file-pen" aria-hidden="true"></i><%= U.order %></a><% } %>
             </div>
             <p class="pp-phone" data-phone><%= m.phone %></p>
             <div id="unlock" hidden class="mt-3 space-y-2 rounded-xl border border-stone-200 p-3 text-left">
@@ -43,20 +54,31 @@
                 <p data-cresult class="text-sm text-red-700"></p>
             </div>
             <p class="pp-why"><%= k.why %></p>
+            <div class="ppy-about">
+                <h2 class="sr-only"><%= t.aboutTitle %></h2>
+                <p><%= m.summary %></p>
+                <% if (m.about) { %><p class="mt-2 whitespace-pre-line break-words"><%= m.about %></p><% } %>
+            </div>
         </section>
         <p class="pp-note <%= m.registered ? 'is-ok' : '' %>"><% if (m.registered) { %><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= k.verified %><% } else { %><%= k.unconfirmed %><% } %></p>
+        <%# Примеры работ (фото, что сделано, цена) — блок появится, когда будут данные. %>
+        <% if (m.works.length) { %>
         <section class="pp-block">
-            <h2><%= t.aboutTitle %></h2>
-            <p><%= m.summary %></p>
-            <% if (m.about) { %><p class="mt-2 whitespace-pre-line break-words"><%= m.about %></p><% } %>
+            <h2><%= U.works %></h2>
+            <ul class="ppy-works"><% m.works.forEach(w => { %><li><img src="<%= w.photo %>" alt="<%= w.text %>" loading="lazy"><p><%= w.text %><% if (w.from) { %> · <b><%= w.from %></b><% } %></p></li><% }); %></ul>
         </section>
-        <% if (m.titles.length) { %>
-        <section class="pp-block">
-            <h2><%= k.works %> <span class="pp-src">— <%= k.fromAd %></span></h2>
+        <% } %>
+        <% if (m.groups.length) { %>
+        <h2 class="mt-5 mb-1 text-lg font-bold"><%= U.services %><% if (!m.registered) { %> <span class="pp-src">— <%= k.fromAd %></span><% } %></h2>
+        <% m.groups.forEach(g => { %>
+        <details class="ppy-acc" open>
+            <summary><span><b><%= g.name %></b></span><i class="fa-solid fa-chevron-down hv-chev" aria-hidden="true"></i></summary>
             <ul class="pp-works">
-                <% m.titles.forEach(t => { %><li><span><%= t.text %></span><b<%- t.from ? '' : ' class="is-soft"' %>><%= t.from || k.byAgreement %></b></li><% }); %>
+                <% g.items.forEach(x => { %><li><span><%= x.text %></span><b<%- x.from ? '' : ' class="is-soft"' %>><%= x.from || k.byAgreement %></b></li><% }); %>
+                <% if (!g.items.length) { %><li><a href="<%= g.href %>" class="text-emerald-800"><%= g.name %></a><b class="is-soft"><%= k.byAgreement %></b></li><% } %>
             </ul>
-        </section>
+        </details>
+        <% }); %>
         <% } %>
         <%# Отзывы (services/masterReview.service.js): звёзды с карточек ведут сюда (?rate=N#review). %>
         <% const R = t.review; %>
@@ -75,9 +97,9 @@
         </section>
         <% if (m.others.length) { %>
         <section class="mt-5">
-            <h2 class="text-lg font-bold mb-2"><%= k.others %></h2>
-            <ul class="pc-list"><% m.others.forEach(r => { %><li><%- include('partials/pcard', { lang, pc: m.pc, p: { name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa } }) %></li><% }); %></ul>
-            <a href="<%= m.more.href %>" class="inline-block mt-3 text-sm font-semibold text-emerald-800"><%= m.more.name %> →</a>
+            <h2 class="text-lg font-bold mb-2"><%= U.similar %> <span class="text-stone-400 font-normal">· <%= m.others.length %></span></h2>
+            <ul class="pc-list"><% m.others.forEach(r => { %><li><%- include('partials/pcard', { lang, pc: m.pc, p: { wide: true, ui: U, soft: k.byAgreement, name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.registered ? r.title : '', lines: r.lines, what: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa, avg: r.avg, n: r.n, areas: r.areas, checked: r.checked, visit: r.visit, photo: r.photo, order: r.order } }) %></li><% }); %></ul>
+            <a href="<%= m.more.href %>" class="inline-block mt-3 text-sm font-semibold text-emerald-800"><%= U.allPeople %> →</a>
         </section>
         <% } %>
         <% if (m.relatedCats && m.relatedCats.length) { %>
@@ -99,10 +121,27 @@
             </form>
         </details>
         <% } %>
+      </div>
+      <aside class="mt-5 lg:mt-0 lg:sticky lg:top-28 space-y-3">
+        <div class="ppy-side">
+            <% if (m.reviews.n) { %><p class="pp-rate !m-0"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= m.reviews.avg %></b><a href="#review"><%= t.reviews(m.reviews.n) %></a></p><% } %>
+            <h2 class="<%= m.reviews.n ? 'mt-3' : '' %>"><%= U.rateBox %></h2>
+            <p class="text-stone-600 text-[13px] leading-snug"><%= U.rateText %></p>
+            <a href="#review" class="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-100 font-bold"><i class="fa-solid fa-star text-amber-500" aria-hidden="true"></i><%= t.leave %></a>
+        </div>
+        <div class="ppy-side">
+            <h2><%= U.areas %></h2>
+            <% if (m.areas.length) { %><ul class="space-y-1"><% m.areas.forEach(a => { %><li><i class="fa-solid fa-location-dot text-stone-400 mr-1.5" aria-hidden="true"></i><%= a %></li><% }); %></ul>
+            <% } else { %><p><%= m.city %><span class="block text-xs text-stone-500 mt-1"><%= U.areasNone %></span></p><% } %>
+        </div>
+      </aside>
+      </div>
     </main>
+    </div>
     <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3 pp-btns pp-btns--bar">
         <button type="button" data-contact="call" class="pp-call"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
         <button type="button" data-contact="wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= (m.pc.COPY[lang] || m.pc.COPY.ka).wa %></button>
+        <% if (m.order) { %><a href="<%= m.order %>" class="col-span-2 flex items-center justify-center gap-2 min-h-11 rounded-2xl bg-amber-50 font-bold text-sm"><i class="fa-solid fa-file-pen text-amber-700" aria-hidden="true"></i><%= m.ui.order %></a><% } %>
     </div>
     <script>
     (function () {

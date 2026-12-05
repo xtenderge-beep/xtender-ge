@@ -1,6 +1,6 @@
 <%# Верх главной по образцу Яндекс Исполнителей (владелец 2026-12-04): баннер заявки на переезд (по заявке сейчас
     подбираем только переезд, грузчиков и мусор), блок поиска — заголовок, большое поле (partials/find-bar big),
-    ряд значков популярного (вписывают слово в поле и сразу ищут), плитки частых задач с числом мастеров. %>
+    ряд значков популярного (вписывают слово в поле и сразу ищут), большие карточки разделов с числом мастеров. %>
 <% const k = homeV2.k; %>
 <div class="hv-top">
 <a class="hv-banner" href="#post-section" data-hv-ask>
@@ -15,10 +15,14 @@
     <% homeV2.popular.forEach(function (c) { %><li><a href="<%= c.href %>" data-hv-find="<%= c.label %>"><span><i class="fa-solid <%= c.icon %>" aria-hidden="true"></i></span><%= c.label %></a></li><% }); %>
   </ul>
 </section>
-<section class="hv-block" aria-labelledby="hv-tiles-title">
-  <h2 id="hv-tiles-title"><%= k.tilesTitle %></h2>
-  <ul class="hv-tiles">
-    <% homeV2.tiles.forEach(function (x) { %><li><a href="<%= x.href %>"><b><%= x.text %></b><% if (x.n) { %><span><%= k.masters(x.n) %></span><% } %><i class="fa-solid <%= x.icon %>" aria-hidden="true"></i></a></li><% }); %>
+<%# Большие карточки разделов под поиском — как «Поручите дела специалистам» у Яндекс Исполнителей (Артур 05.12):
+    название раздела, число мастеров, свой значок; на широком экране ряды 3 + 2 + 3. %>
+<% if (homeV2.cards && homeV2.cards.length) { %>
+<section class="hv-block" aria-labelledby="hv-cards-title">
+  <h2 id="hv-cards-title"><%= homeV2.cardsTitle %></h2>
+  <ul class="hv-big">
+    <% homeV2.cards.forEach(function (x) { %><li><a href="<%= x.href %>"><b><%= x.text %></b><span><%= k.masters(x.n) %></span><i class="fa-solid <%= x.icon %>" aria-hidden="true"></i></a></li><% }); %>
   </ul>
 </section>
+<% } %>
 </div>

@@ -1,5 +1,6 @@
+<% const W = typeof wide !== 'undefined' && wide ? 'max-w-6xl' : 'max-w-5xl'; %>
 <header class="sticky top-0 z-40 bg-white/95 border-b border-stone-200 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
+    <div class="<%= W %> mx-auto px-4 flex items-center justify-between h-14">
         <a href="<%= lang === 'ka' ? '/' : '/' + lang %>" class="flex items-center gap-2"><%- include('brand') %></a>
         <nav class="flex gap-1 text-sm font-bold" aria-label="Language">
             <% [['ka','ქარ'],['ru','Рус'],['en','Eng']].forEach(([code, label]) => { %>
@@ -10,7 +11,7 @@
     <%- include('find-bar', { lang }) %>
 </header>
 <% if (crumbs) { %>
-<nav aria-label="breadcrumb" class="max-w-5xl mx-auto px-4 pt-4 text-xs text-stone-500 flex flex-wrap gap-1">
+<nav aria-label="breadcrumb" class="<%= W %> mx-auto px-4 pt-4 text-xs text-stone-500 flex flex-wrap gap-1">
     <% crumbs.forEach((b, n) => { %><% if (n) { %><span aria-hidden="true">›</span><% } %><% if (b.href) { %><a href="<%= b.href %>" class="hover:text-stone-900 underline decoration-stone-300"><%= b.name %></a><% } else { %><span class="text-stone-700"><%= b.name %></span><% } %><% }); %>
 </nav>
 <% } %>

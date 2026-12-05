@@ -1,0 +1,8 @@
+<%# Левое меню как у Яндекс Исполнителей (05.12): «Найти специалиста» (каталог мастеров), «Мои заказы» (/my-orders —
+    один адрес на все языки), «Стать исполнителем» (/join). ui — UI[lang] из config/khelosnebi.js. row: true — строка под
+    шапкой на телефоне; иначе колонка слева на широком экране. %>
+<% const xp = s => (lang === 'ka' ? s : '/' + lang + s);
+   const items = [['find', xp('/khelosnebi'), 'fa-table-cells-large'], ['orders', '/my-orders', 'fa-clipboard-list'], ['join', xp('/join'), 'fa-screwdriver-wrench']]; %>
+<nav class="xm-nav<%= typeof row !== 'undefined' && row ? ' xm-row' : ' space-y-1' %>" aria-label="menu">
+  <% items.forEach(([key, href, icon]) => { %><a href="<%= href %>" class="<%= key === 'find' ? 'is-on' : '' %>"><i class="fa-solid <%= icon %>" aria-hidden="true"></i><%= ui.menu[key] %></a><% }); %>
+</nav>

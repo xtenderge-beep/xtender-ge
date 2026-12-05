@@ -18,8 +18,11 @@ const SHOPS = ['samsheneblo-masalebi', 'saghebavebi', 'eleqtrosaqoneli', 'khelsa
 // Популярное: что люди ищут чаще всего; кнопка вписывает слово в строку поиска и сразу показывает людей с телефонами.
 const POPULAR = ['movers', 'van', 'junk', 'plumbing', 'electric', 'handyman', 'cleaning', 'aircon'];
 const POPULAR_ICONS = { movers: 'fa-people-carry-box', van: 'fa-truck', junk: 'fa-trash-can', plumbing: 'fa-faucet-drip', electric: 'fa-plug', handyman: 'fa-screwdriver-wrench', cleaning: 'fa-broom', aircon: 'fa-fan' };
-// Плитки «Частые задачи»: фраза из config/find-tasks.js (по русскому тексту) и значок; ведут в раздел мастеров.
-const TILES = [['Течёт кран', 'fa-faucet-drip'], ['Повесить люстру', 'fa-lightbulb'], ['Мастер на час', 'fa-hammer'], ['Уборка после ремонта', 'fa-spray-can-sparkles'], ['Переезд квартиры', 'fa-truck-ramp-box'], ['Установить кондиционер', 'fa-snowflake']];
+// Большие карточки разделов под поиском, как «Поручите дела специалистам» у Яндекс Исполнителей (Артур 05.12): разделы
+// мастеров по порядку, показываем открытые (от 3 мастеров), до восьми; значок — свой (картинок Яндекса не берём).
+const CARDS = [['movers', 'fa-truck-ramp-box'], ['plumbing', 'fa-faucet-drip'], ['electric', 'fa-plug'], ['junk', 'fa-dumpster'],
+  ['handyman', 'fa-screwdriver-wrench'], ['cleaning', 'fa-spray-can-sparkles'], ['aircon', 'fa-snowflake'], ['renovation', 'fa-paint-roller'],
+  ['appliances', 'fa-blender'], ['furniture', 'fa-couch'], ['lifts', 'fa-truck-pickup'], ['tiles', 'fa-border-all']];
 
 const word = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && !(b >= 12 && b <= 14) ? few : many; };
 const COPY = {
@@ -28,7 +31,7 @@ const COPY = {
     lead: n => `${n}+ ხელოსანი და კომპანია. იპოვეთ და დაურეკეთ თავად.`,
     popular: 'ხშირად ეძებენ',
     banner: ['გადაზიდვა და მტვირთავები — განაცხადით', 'აღწერეთ ერთხელ — შემსრულებლები თავად დაგირეკავენ ფასით', 'განაცხადის დატოვება'],
-    tilesTitle: 'ხშირი დავალებები', masters: n => `${n} ხელოსანი`, catalog: 'ხელოსნების კატალოგი თბილისში',
+    masters: n => `${n} ხელოსანი`, catalog: 'ხელოსნების კატალოგი თბილისში',
     chips: { movers: 'მტვირთავები', van: 'გადაზიდვა', junk: 'ნარჩენების გატანა', plumbing: 'სანტექნიკოსი', electric: 'ელექტრიკოსი', handyman: 'ხელოსანი', cleaning: 'დასუფთავება', aircon: 'კონდიციონერი' },
     door1: ['იპოვეთ და დაურეკეთ თავად', 'ყველა კატეგორია: ხელოსნები, კომპანიები, მაღაზიები'],
     door2: ['გადაზიდვა, მტვირთავები, ნარჩენები — განაცხადით', 'აღწერეთ ერთხელ — შემსრულებლები თავად დაგირეკავენ ფასით'],
@@ -55,7 +58,7 @@ const COPY = {
     lead: n => `${n}+ мастеров и компаний. Найдите нужного и позвоните сами.`,
     popular: 'Часто ищут',
     banner: ['Переезд и грузчики — заявкой', 'Опишите один раз — исполнители сами позвонят и назовут цену', 'Оставить заявку'],
-    tilesTitle: 'Частые задачи', masters: n => `${n} ${word(n, 'мастер', 'мастера', 'мастеров')}`, catalog: 'Каталог мастеров в Тбилиси',
+    masters: n => `${n} ${word(n, 'мастер', 'мастера', 'мастеров')}`, catalog: 'Каталог мастеров в Тбилиси',
     chips: { movers: 'Грузчики', van: 'Переезд', junk: 'Вывоз мусора', plumbing: 'Сантехник', electric: 'Электрик', handyman: 'Мастер на час', cleaning: 'Уборка', aircon: 'Кондиционер' },
     door1: ['Найти и позвонить самому', 'Все разделы: мастера, компании, магазины'],
     door2: ['Переезд, грузчики, мусор — заявкой', 'Опишите один раз — исполнители сами позвонят и назовут цену'],
@@ -82,7 +85,7 @@ const COPY = {
     lead: n => `${n}+ tradespeople and companies. Find the right one and call directly.`,
     popular: 'Popular',
     banner: ['Moving and movers — by request', 'Describe it once — providers call you with a price', 'Post a request'],
-    tilesTitle: 'Common jobs', masters: n => `${n} ${n === 1 ? 'tradesperson' : 'tradespeople'}`, catalog: 'Tradespeople catalog in Tbilisi',
+    masters: n => `${n} ${n === 1 ? 'tradesperson' : 'tradespeople'}`, catalog: 'Tradespeople catalog in Tbilisi',
     chips: { movers: 'Movers', van: 'Moving', junk: 'Junk removal', plumbing: 'Plumber', electric: 'Electrician', handyman: 'Handyman', cleaning: 'Cleaning', aircon: 'Air conditioning' },
     door1: ['Find and call yourself', 'All categories: tradespeople, companies, shops'],
     door2: ['Moving, movers, junk — by request', 'Describe it once — providers call you with a price'],
@@ -109,4 +112,4 @@ COPY.ru.count = n => `${n} ${word(n, 'исполнитель', 'исполнит
 COPY.ka.count = n => `${n} შემსრულებელი`;
 COPY.en.count = n => `${n} ${n === 1 ? 'provider' : 'providers'}`;
 
-module.exports = { GROUPS, COMPANY_OF, SHOPS, POPULAR, POPULAR_ICONS, TILES, COPY };
+module.exports = { GROUPS, COMPANY_OF, SHOPS, POPULAR, POPULAR_ICONS, CARDS, COPY };

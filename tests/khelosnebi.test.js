@@ -73,5 +73,33 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.equal(await k.card(rich.id, 'ru'), null);
   const pub = await k.published();
   assert.ok(pub.includes('/khelosnebi/xelosani-saxlshi/eleqtrikosi') && !pub.some(p => p.startsWith('/khelosani/')));
+
+  // 05.12, как у Яндекс Исполнителей: районы из источника, звёзды в карточке списка, фильтры на сервере (страница с
+  // фильтром — noindex, canonical на раздел), «Предложить заказ» только там, где разбираем заявки, профиль по разделам.
+  await k.importMasters([
+    { id: 'abcdef0123', phone: '599100099', name: 'Lasha', cats: ['electric'], city: 'tbilisi', districts: ['Сабуртало', 'Ваке'], titles: [{ text: 'Электрик на дом', cats: ['electric'], from: 25 }] },
+    { id: 'abcdef0124', phone: '599100098', name: 'Koba', cats: ['movers'], city: 'tbilisi', districts: ['Марс'], titles: [{ text: 'Квартирный переезд', cats: ['movers'] }] },
+  ]);
+  await pool.query("INSERT INTO khelosani_reviews (master_ref, phone, rating, status) VALUES ('kabcdef0123', '+995500000001', 5, 'approved')");
+  await require('../src/services/masterReview.service').load(true); k.reset();
+  const el = await k.list('eleqtrikosi', null, 'ru'), lasha = el.rows.find(r => r.id === 'abcdef0123');
+  assert.deepEqual([lasha.avg, lasha.n, lasha.areas], [5, 1, ['Ваке', 'Сабуртало']], 'звёзды, отзывы и районы в карточке');
+  assert.deepEqual(lasha.lines, [{ text: 'Электрик на дом', price: 'от 25 ₾' }]);
+  assert.equal(lasha.order, null, 'у электриков заявки не разбираем — кнопки нет');
+  assert.equal((await k.list('gadazidva', null, 'ru')).rows[0].order, '/ru#post-section');
+  assert.deepEqual((await k.list('gadazidva', null, 'ru')).rows[0].areas, [], 'неизвестный район не берём');
+  assert.deepEqual(k.readFilters({ d: 'nowhere', visit: '1', checked: ['1'] }), { visit: true, checked: true, price: false, d: '' });
+  const fl = await k.list('eleqtrikosi', null, 'ru', { filters: k.readFilters({ d: 'vake', price: '1' }) });
+  assert.deepEqual(fl.rows.map(r => r.id), ['abcdef0123']);
+  assert.equal(fl.n, el.n, 'фильтр не меняет число мастеров раздела');
+  assert.equal(fl.indexable, false); assert.equal(fl.canonical, '/ru/khelosnebi/xelosani-saxlshi/eleqtrikosi');
+  assert.ok(fl.filter.on && fl.filter.districts.find(d => d.slug === 'vake').on && fl.filter.visit === null, 'выезд на дом — не для электриков');
+  const fseo = buildSeo('ru', fl.path); fseo.canonical = 'https://xtender.ge' + fl.canonical;
+  const fhtml = await render('khelosnebi.ejs', { lang: 'ru', k: fl.k, seo: fseo, cities: null, l: fl, langHref: () => '#' });
+  assert.ok(fhtml.includes('noindex') && fhtml.includes('rel="canonical" href="https://xtender.ge/ru/khelosnebi/xelosani-saxlshi/eleqtrikosi"') && fhtml.includes('name="d"') && fhtml.includes('/my-orders'));
+  const lc = await k.card('abcdef0123', 'ru');
+  assert.deepEqual([lc.areas, lc.groups[0].name, lc.groups[0].items[0].from, lc.works, lc.order], [['Ваке', 'Сабуртало'], 'Электрики', 'от 25 ₾', [], null]);
+  const lhtml = await render('khelosani.ejs', { m: lc, seo: buildSeo('ru', '/khelosani/' + lc.id), langHref: () => '#' });
+  assert.ok(lhtml.includes(lc.ui.areas) && lhtml.includes('Сабуртало') && !lhtml.includes(lc.ui.works) && !lhtml.includes('599100099'));
   console.log('khelosnebi ok');
 })().catch(e => { console.error(e); process.exit(1); });

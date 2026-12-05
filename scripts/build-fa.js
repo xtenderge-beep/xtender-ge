@@ -26,6 +26,8 @@ const ICONS = {
     'magnifying-glass', 'paper-plane', 'paperclip', 'pen', 'phone', 'right-to-bracket', 'screwdriver-wrench', 'shield-halved',
     'square-plus', 'star', 'tag', 'trash-can', 'triangle-exclamation',
     'truck', 'truck-pickup', 'xmark', 'paint-roller', 'couch', 'broom', 'store', 'faucet-drip', 'plug', 'fan', 'lightbulb', 'hammer', 'spray-can-sparkles', 'snowflake',
+    // Раздел и профиль мастера как у Яндекс Исполнителей (05.12): меню слева, «выезд на дом», «предложить заказ», карточки главной.
+    'table-cells-large', 'clipboard-list', 'house-circle-check', 'file-pen', 'dumpster', 'blender', 'border-all',
   ],
   regular: ['copy', 'image'],
   brands: ['telegram', 'viber', 'whatsapp'],

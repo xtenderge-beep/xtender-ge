@@ -4,6 +4,39 @@
 <% const PC = pc, t = PC.COPY[lang] || PC.COPY.ka;
    const badges = { xt: ['ok', 'fa-circle-check', t.onXtender], checked: ['ok', 'fa-shield-halved', t.checked], ad: ['muted', 'fa-tag', t.fromAd], firm: ['muted', 'fa-store', t.company] };
    const b = p.badge && badges[p.badge]; %>
+<% if (p.wide) { const u = p.ui || {}; %>
+<%# Раскладка карточки Яндекс Исполнителей (Артур 05.12): слева фото (или круг с буквой), оценка, число отзывов и отметки;
+    справа имя, что делает, о себе, до двух услуг с ценой через точки, «ещё N услуг», районы, кнопки Телефон · WhatsApp ·
+    Предложить заказ (если в разделе разбираем заявки) · отзыв. %>
+<article class="pc pc--ya">
+  <div class="pcy-side">
+    <a class="pcy-ava" href="<%= p.href %>" tabindex="-1" aria-hidden="true"<% if (!p.photo) { %> style="--h:<%= PC.hue(p.name) %>"<% } %>><% if (p.photo) { %><img src="<%= p.photo %>" alt="" width="88" height="88" loading="lazy"><% } else { %><%= PC.initial(p.name) %><% } %></a>
+    <% if (p.avg) { %><p class="pcy-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= p.avg %></b></p><a class="pcy-n" href="<%= p.href %>#review"><%= t.reviews(p.n) %></a><% } %>
+    <ul class="pcy-marks">
+      <% if (p.checked) { %><li class="is-ok"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><%= u.checked %></li><% } %>
+      <% if (b && !p.checked) { %><li><i class="fa-solid <%= b[1] %>" aria-hidden="true"></i><%= b[2] %></li><% } %>
+      <% if (p.visit) { %><li class="is-ok"><i class="fa-solid fa-house-circle-check" aria-hidden="true"></i><%= u.visit %></li><% } %>
+    </ul>
+  </div>
+  <div class="pcy-main">
+    <a class="pc-name" href="<%= p.href %>"><%= p.name %></a>
+    <% if (p.sub) { %><div class="pc-sub"><%= p.sub %></div><% } %>
+    <% if (p.line) { %><p class="pcy-about"><%= p.line %> <a href="<%= p.href %>"><%= u.more %></a></p><% } %>
+    <% if (p.lines && p.lines.length) { %><ul class="pcy-svc"><% p.lines.forEach(x => { %><li><a href="<%= p.href %>"><%= x.text %></a><i aria-hidden="true"></i><b<%- x.price === p.soft ? ' class="is-soft"' : '' %>><%= x.price %></b></li><% }); %></ul>
+    <% } else if (p.from) { %><ul class="pcy-svc"><li><a href="<%= p.href %>"><%= p.what || '' %></a><i aria-hidden="true"></i><b><%= p.from %></b></li></ul><% } %>
+    <% if (p.more) { %><a class="pc-more" href="<%= p.href %>"><%= t.more(p.more) %></a><% } %>
+    <% if (p.areas && p.areas.length) { %><p class="pcy-areas"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><%= p.areas.slice(0, 4).join(', ') %><%= p.areas.length > 4 ? ' +' + (p.areas.length - 4) : '' %></p><% } %>
+    <div class="pcy-btns">
+      <% if (p.ref) { %>
+      <button type="button" data-home-act="call" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= t.call %></button>
+      <button type="button" data-home-act="wa" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= t.wa %></button>
+      <% } %>
+      <% if (p.order) { %><a href="<%= p.order %>" data-order><i class="fa-solid fa-file-pen" aria-hidden="true"></i><%= u.order %></a><% } %>
+      <a class="pc-rv" href="<%= p.href %>#review" rel="nofollow"><i class="fa-solid fa-star" aria-hidden="true"></i><%= t.leave %></a>
+    </div>
+  </div>
+</article>
+<% } else { %>
 <article class="pc">
   <div class="pc-head">
     <a class="pc-ava<%= p.logo ? ' pc-ava--logo' + (p.logo.dark ? ' is-dark' : '') : '' %>" href="<%= p.href %>" tabindex="-1" aria-hidden="true"<% if (!p.logo) { %> style="--h:<%= PC.hue(p.name) %>"<% } %>><% if (p.logo) { %><img src="<%= p.logo.src %>" alt="" width="<%= p.logo.w %>" height="<%= p.logo.h %>" loading="lazy"><% } else { %><%= PC.initial(p.name) %><% } %></a>
@@ -25,3 +58,4 @@
     <a class="pc-rv" href="<%= p.href %><%= String(p.href).includes('/khelosani/') ? '#review' : '#reviews' %>" rel="nofollow"><i class="fa-solid fa-star" aria-hidden="true"></i><%= t.leave %></a>
   </div>
 </article>
+<% } %>

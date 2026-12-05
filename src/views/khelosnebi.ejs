@@ -3,6 +3,7 @@
 <head>
     <% const title = l ? l.title : (cat ? cat.h1 : k.masters) + ' | xtender.ge'; const indexable = l ? l.indexable : true; %>
     <%- include('partials/head', { title, metaDescription: l ? (l.description || l.intro) : (cat ? cat.description : k.masters), noindex: !indexable }) %>
+    <% if (!indexable && l && (l.q || l.filtered)) { %><link rel="canonical" href="<%= seo.canonical %>"><% } %>
     <% if (indexable) { const origin = seo.canonical.split('/').slice(0, 3).join('/'); %>
     <link rel="canonical" href="<%= seo.canonical %>">
     <% Object.entries(seo.alternates).forEach(([code, href]) => { %><link rel="alternate" hreflang="<%= code %>" href="<%= href %>">
@@ -18,8 +19,12 @@
 </head>
 <%# Частные мастера (services/khelosnebi.service.js): указатель разделов и список «раздел × город». Номеров на странице нет. %>
 <body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
-    <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: l ? l.crumbs : null }) %>
-    <main class="max-w-5xl mx-auto px-4 py-5 pb-16">
+    <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: l ? l.crumbs : null, wide: true }) %>
+    <% const ui = l ? l.ui : cat.ui; %>
+    <div class="lg:hidden max-w-6xl mx-auto px-4 pt-3"><%- include('partials/xm-nav', { lang, ui, row: true }) %></div>
+    <div class="max-w-6xl mx-auto px-4 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-6">
+    <aside class="hidden lg:block pt-5"><div class="sticky top-28"><%- include('partials/xm-nav', { lang, ui }) %></div></aside>
+    <main class="min-w-0 py-5 pb-16">
     <% if (!l) { %>
         <h1 class="text-2xl font-extrabold text-stone-900 mb-3"><%= cat.h1 %></h1>
         <nav class="mb-5 flex flex-wrap gap-2"><% cat.groups.forEach(g => { %><a href="#<%= g.key %>" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-sm font-semibold hover:border-emerald-500"><%= g.name %></a><% }); %></nav>
@@ -45,7 +50,7 @@
         <h1 class="text-2xl font-extrabold text-stone-900 leading-tight"><%= l.h1 %></h1>
         <p class="mt-2 text-sm text-stone-600 leading-snug"><%= l.intro %></p>
         <% if (l.services.length) { %><nav class="mt-3 flex flex-wrap gap-2 lg:hidden"><% l.services.forEach(x => { %><a href="<%= x.href %>" class="px-3 py-1.5 rounded-full border text-sm font-semibold <%= x.on ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-stone-200 hover:border-emerald-500' %>"><%= x.name %> <span class="text-stone-400 font-normal"><%= x.n %></span></a><% }); %></nav><% } %>
-        <% if (l.q) { %><p class="mt-2 text-sm"><b><%= l.q %></b> · <%= k.found(l.found) %> · <a class="underline" href="<%= l.pageHrefs[0].split('?')[0] %>"><%= k.reset %></a></p><% } %>
+        <% if (l.q) { %><p class="mt-2 text-sm"><b><%= l.q %></b> · <%= k.found(l.found) %> · <a class="underline" href="<%= l.pageHrefs[0].split('?')[0] %>"><%= k.reset %></a></p><% } else if (l.filtered) { %><p class="mt-2 text-sm"><%= l.ui.f.found(l.found) %> · <a class="underline" href="<%= l.filter.reset %>"><%= l.ui.f.reset %></a></p><% } %>
         <div class="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-6 lg:items-start">
         <div>
         <% if (l.tender) { %><a href="<%= lang === 'ka' ? '/' : '/' + lang %>#post-section" class="mb-3 block rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-sm"><span class="text-stone-800"><%= k.ask %></span> <b class="text-emerald-700 whitespace-nowrap"><%= k.askBtn %> →</b></a><% } %>
@@ -55,12 +60,12 @@
             <%# Пометка «профиль не подтверждён» — только над частниками из объявлений (владелец 2026-12-04): подключённые
                 к xtender стоят первыми и под неё не попадают. %>
             <% if (!r.registered && (n === 0 || l.rows[n - 1].registered)) { %><li data-unconfirmed-note><p class="<%= n ? 'mt-3 ' : '' %>px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs leading-snug text-amber-900"><%= k.unconfirmed %></p></li><% } %>
-            <li data-xt="<%= r.registered ? 1 : 0 %>" data-price="<%= r.from ? 1 : 0 %>">
-                <%- include('partials/pcard', { lang, pc: l.pc, p: { name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa } }) %>
+            <li>
+                <%- include('partials/pcard', { lang, pc: l.pc, p: { wide: true, ui: l.ui, soft: k.byAgreement, name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.registered ? r.title : '', lines: r.lines, what: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa, avg: r.avg, n: r.n, areas: r.areas, checked: r.checked, visit: r.visit, photo: r.photo, order: r.order } }) %>
             </li>
             <% }); %>
         </ol>
-        <p class="hidden mt-3 text-sm text-stone-500" data-side-none><%= k.side.none %></p>
+        <% if (!l.rows.length) { %><p class="mt-3 text-sm text-stone-500"><%= l.ui.f.none %> · <a class="underline" href="<%= l.filter.reset %>"><%= l.ui.f.reset %></a></p><% } %>
         <% if (l.pages > 1) { %>
         <nav class="mt-4 flex flex-wrap gap-1.5" aria-label="pages"><% l.pageHrefs.forEach((h, i) => { %><a href="<%= h %>" class="min-w-9 px-3 py-1.5 text-center rounded-lg border text-sm <%= i + 1 === l.page ? 'bg-emerald-600 border-emerald-600 text-white font-bold' : 'bg-white border-stone-200 hover:border-emerald-500' %>"><%= i + 1 %></a><% }); %></nav>
         <% } %>
@@ -71,7 +76,7 @@
         </section>
         <% } %>
         </div>
-        <aside class="mt-6 lg:mt-0 lg:sticky lg:top-4 space-y-5 text-sm">
+        <aside class="mt-6 lg:mt-0 lg:sticky lg:top-28 space-y-5 text-sm">
             <section>
                 <h2 class="font-bold text-stone-900 mb-1.5"><a class="hover:underline" href="<%= l.catHref %>"><%= l.cat.name %></a></h2>
                 <ul class="space-y-1">
@@ -79,11 +84,30 @@
                     <% l.services.forEach(x => { %><li><a href="<%= x.href %>" class="<%= x.on ? 'font-semibold text-stone-900' : 'text-emerald-700 hover:underline' %>"><%= x.name %></a> <span class="text-stone-400"><%= x.n %></span></li><% }); %>
                 </ul>
             </section>
-            <section data-side-filter>
-                <h2 class="font-bold text-stone-900 mb-1.5"><%= k.side.filter %></h2>
-                <label class="flex items-center gap-2 py-0.5 cursor-pointer"><input type="checkbox" class="w-4 h-4 accent-emerald-600" data-f="xt"> <%= k.side.xt %></label>
-                <label class="flex items-center gap-2 py-0.5 cursor-pointer"><input type="checkbox" class="w-4 h-4 accent-emerald-600" data-f="price"> <%= k.side.price %></label>
-            </section>
+            <%# Фильтр как у Яндекса — на сервере, по всем мастерам раздела (services/khelosnebi.service.js, readFilters).
+                Без скрипта — кнопка «Показать»; со скриптом форма уходит сама при выборе. %>
+            <% const F = l.filter, U = l.ui.f; %>
+            <form method="get" action="<%= F.action %>" data-side-filter class="space-y-3">
+                <% if (F.q) { %><input type="hidden" name="q" value="<%= F.q %>"><% } %>
+                <h2 class="font-bold text-stone-900"><%= U.title %></h2>
+                <% if (F.visit) { %><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="visit" value="1" class="w-4 h-4 accent-emerald-600"<%= F.visit.on ? ' checked' : '' %>> <%= U.visit %> <span class="text-stone-400"><%= F.visit.n %></span></label><% } %>
+                <div>
+                    <p class="font-semibold text-stone-700 mb-1"><%= U.type %></p>
+                    <p class="flex items-center gap-2"><input type="radio" checked disabled class="w-4 h-4 accent-emerald-600"> <%= U.person %> <span class="text-stone-400"><%= l.catN %></span></p>
+                    <% if (F.firms) { %><a href="<%= F.firms.href %>" class="flex items-center gap-2 text-emerald-700 hover:underline"><span class="w-4 h-4 rounded-full border border-stone-300 inline-block"></span> <%= U.company %> <span class="text-stone-400"><%= F.firms.n %></span></a><% } %>
+                </div>
+                <% if (F.districts.length) { %>
+                <label class="block"><span class="block font-semibold text-stone-700 mb-1"><%= U.place %></span>
+                    <select name="d" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2">
+                        <option value=""><%= U.anyPlace %></option>
+                        <% F.districts.forEach(d => { %><option value="<%= d.slug %>"<%= d.on ? ' selected' : '' %>><%= d.name %> (<%= d.n %>)</option><% }); %>
+                    </select>
+                </label>
+                <% } %>
+                <% if (F.checked) { %><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="checked" value="1" class="w-4 h-4 accent-emerald-600"<%= F.checked.on ? ' checked' : '' %>> <%= U.checked %> <span class="text-stone-400"><%= F.checked.n %></span></label><% } %>
+                <% if (F.price) { %><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="price" value="1" class="w-4 h-4 accent-emerald-600"<%= F.price.on ? ' checked' : '' %>> <%= U.price %> <span class="text-stone-400"><%= F.price.n %></span></label><% } %>
+                <div class="flex items-center gap-3"><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold" data-f-apply><%= U.apply %></button><% if (F.on) { %><a href="<%= F.reset %>" class="text-stone-500 underline"><%= U.reset %></a><% } %></div>
+            </form>
             <% if (l.cityList.length > 1) { %>
             <section>
                 <h2 class="font-bold text-stone-900 mb-1.5"><%= k.side.city %></h2>
@@ -101,18 +125,11 @@
         </div>
         <script>
         (function () {
-          var box = document.querySelector('[data-side-filter]'), list = document.querySelector('[data-list]'), none = document.querySelector('[data-side-none]');
-          if (!box || !list) return;
-          box.addEventListener('change', function () {
-            var on = {}; box.querySelectorAll('[data-f]').forEach(function (c) { on[c.dataset.f] = c.checked; });
-            var shown = 0;
-            list.querySelectorAll('li[data-xt]').forEach(function (li) {
-              var ok = (!on.xt || li.dataset.xt === '1') && (!on.price || li.dataset.price === '1');
-              li.hidden = !ok; if (ok) shown++;
-            });
-            list.querySelectorAll('[data-unconfirmed-note]').forEach(function (n) { n.hidden = on.xt; });
-            none.classList.toggle('hidden', shown > 0);
-          });
+          // Фильтр уходит сам при выборе; пустые поля не попадают в адрес.
+          var f = document.querySelector('[data-side-filter]');
+          if (!f) return;
+          var b = f.querySelector('[data-f-apply]'); if (b) b.hidden = true;
+          f.addEventListener('change', function () { f.querySelectorAll('select').forEach(function (s) { s.disabled = !s.value; }); f.submit(); });
         })();
         </script>
         <section class="mt-8">
@@ -121,5 +138,6 @@
         </section>
     <% } %>
     </main>
+    </div>
 </body>
 </html>

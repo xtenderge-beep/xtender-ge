@@ -219,3 +219,69 @@ const SERVICES = [
 
 module.exports.GROUP_SLUG = GROUP_SLUG;
 module.exports.SERVICES = SERVICES;
+
+// ── Как у Яндекс Исполнителей, 05.12 (Артур: «один в один» по устройству; вид и тексты свои) ──
+// Районы Тбилиси — те же 10, что в таблице districts (schema.sql), адрес фильтра ?d=<slug>. Район мастера: из источника
+// объявления (поле districts), из заголовков объявления (название района в тексте) и у подключённых — master_districts.
+const DISTRICTS = [
+  ['vake', 'ვაკე', 'Ваке', 'Vake', /ვაკე|ваке|\bvake/i],
+  ['saburtalo', 'საბურთალო', 'Сабуртало', 'Saburtalo', /საბურთალ|сабуртал|saburtal/i],
+  ['mtatsminda', 'მთაწმინდა', 'Мтацминда', 'Mtatsminda', /მთაწმინდ|мтацминд|mtatsmind/i],
+  ['old-tbilisi', 'ძველი თბილისი', 'Старый Тбилиси', 'Old Tbilisi', /ძველი თბილის|стар(ый|ого) (город|тбилиси)|old (town|tbilisi)/i],
+  ['isani', 'ისანი', 'Исани', 'Isani', /ისან|исани|\bisani/i],
+  ['samgori', 'სამგორი', 'Самгори', 'Samgori', /სამგორ|самгори|samgori/i],
+  ['chughureti', 'ჩუღურეთი', 'Чугурети', 'Chughureti', /ჩუღურეთ|чугурет|chughuret/i],
+  ['didube', 'დიდუბე', 'Дидубе', 'Didube', /დიდუბ|дидубе|didube/i],
+  ['nadzaladevi', 'ნაძალადევი', 'Надзаладеви', 'Nadzaladevi', /ნაძალადევ|надзаладев|nadzaladev/i],
+  ['gldani', 'გლდანი', 'Глдани', 'Gldani', /გლდან|глдани|gldani/i],
+].map(([slug, ka, ru, en, re]) => ({ slug, ka, ru, en, re }));
+// Районы из текста (строка источника или заголовок объявления) → slug-и по порядку списка.
+const districtsIn = (...texts) => { const s = texts.filter(Boolean).join(' '); return DISTRICTS.filter(d => d.re.test(s)).map(d => d.slug); };
+
+// «Выезд на дом» — фильтр там, где работают и у себя, и у клиента (мастерская, цех, химчистка, прокат). В остальных
+// разделах мастер и так приходит к клиенту — фильтр там не нужен и не показывается.
+const VISIT_CATS = ['appliances', 'furniture', 'drycleaning', 'welding', 'glass', 'locks', 'rental'];
+const VISIT_RE = /выезд|на дом|на мест|приед|გამოძახ|ადგილზე|მისვლ|მოვალ|ბინაზე|სახლში|call[- ]?out|home visit|on[- ]site/i;
+
+// «Предложить заказ» (кнопка у каждого мастера, как у Яндекса): ведёт в форму заявки. Заявки сейчас разбираем только по
+// переезду, грузчикам и мусору (решение 04.12), поэтому кнопка — только в этих разделах. Куда вести в остальных — решает
+// Артур (вопрос 05.12); до решения кнопки там нет, чтобы она не вела в никуда.
+const ORDER_CATS = ['movers', 'junk'];
+
+// Подписи нового (грузинский — вычитать Артуру).
+const UI = {
+  ka: {
+    order: 'შეკვეთის შეთავაზება', menu: { find: 'ხელოსნის პოვნა', orders: 'ჩემი შეკვეთები', join: 'გახდით შემსრულებელი' },
+    f: { title: 'ფილტრი', visit: 'მოდის სახლში', type: 'შემსრულებლის ტიპი', person: 'კერძო ხელოსანი', company: 'კომპანია', place: 'უბანი', anyPlace: 'ნებისმიერი უბანი',
+      checked: 'შემოწმებულია მოდერატორის მიერ', price: 'ფასით', apply: 'ჩვენება', reset: 'ფილტრის მოხსნა', none: 'ამ ფილტრით ხელოსანი ვერ მოიძებნა', found: n => `ფილტრით: ${n}` },
+    checked: 'შემოწმებულია', visit: 'მოდის სახლში', areas: 'სად მუშაობს', areasNone: 'უბნები არ არის მითითებული',
+    services: 'მომსახურება და ფასები', works: 'სამუშაოს მაგალითები', more: 'სრულად', similar: 'მსგავსი შემსრულებლები', allPeople: 'ყველა შემსრულებელი',
+    photoSoon: 'ფოტო', rateBox: 'იმუშავეთ ამ ხელოსანთან?', rateText: 'შეფასებას ტოვებს ის, ვინც xtender-ზე გახსნა ნომერი.',
+    homeCards: 'მიანდეთ საქმე ხელოსნებს',
+  },
+  ru: {
+    order: 'Предложить заказ', menu: { find: 'Найти специалиста', orders: 'Мои заказы', join: 'Стать исполнителем' },
+    f: { title: 'Фильтр', visit: 'Выезд на дом', type: 'Тип исполнителя', person: 'Частное лицо', company: 'Компания', place: 'Район', anyPlace: 'Любой район',
+      checked: 'Проверен модератором', price: 'С ценой', apply: 'Показать', reset: 'Сбросить фильтр', none: 'С таким фильтром мастеров нет', found: n => `По фильтру: ${n}` },
+    checked: 'Проверен', visit: 'Выезд на дом', areas: 'Где работает', areasNone: 'Районы не указаны',
+    services: 'Услуги и цены', works: 'Примеры работ', more: 'Читать ещё', similar: 'Похожие исполнители', allPeople: 'Все исполнители',
+    photoSoon: 'Фото', rateBox: 'Работали с этим мастером?', rateText: 'Отзыв оставляет тот, кто открыл номер на xtender.',
+    homeCards: 'Поручите дела мастерам',
+  },
+  en: {
+    order: 'Offer a job', menu: { find: 'Find a pro', orders: 'My orders', join: 'Become a pro' },
+    f: { title: 'Filter', visit: 'Comes to your home', type: 'Provider type', person: 'Individual', company: 'Company', place: 'District', anyPlace: 'Any district',
+      checked: 'Checked by a moderator', price: 'With price', apply: 'Show', reset: 'Clear filter', none: 'Nobody matches this filter', found: n => `Matching: ${n}` },
+    checked: 'Checked', visit: 'Comes to your home', areas: 'Where they work', areasNone: 'No districts given',
+    services: 'Services and prices', works: 'Work examples', more: 'Read more', similar: 'Similar pros', allPeople: 'All pros',
+    photoSoon: 'Photo', rateBox: 'Worked with this pro?', rateText: 'Only people who opened the number on xtender can leave a review.',
+    homeCards: 'Get things done by pros',
+  },
+};
+
+module.exports.DISTRICTS = DISTRICTS;
+module.exports.districtsIn = districtsIn;
+module.exports.VISIT_CATS = VISIT_CATS;
+module.exports.VISIT_RE = VISIT_RE;
+module.exports.ORDER_CATS = ORDER_CATS;
+module.exports.UI = UI;

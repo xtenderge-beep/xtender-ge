@@ -1232,12 +1232,6 @@ body.fb-lock { overflow:hidden; }
 .hv-icons li { flex:0 0 auto; }
 .hv-icons a { display:flex; flex-direction:column; align-items:center; gap:6px; width:96px; overflow-wrap:anywhere; hyphens:auto; font-size:12px; line-height:1.2; text-align:center; color:#292524; font-weight:600; }
 .hv-icons a > span { width:56px; height:56px; border-radius:999px; background:#ecfdf5; display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--home-green); }
-.hv-tiles { margin-top:10px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
-@media (min-width:768px) { .hv-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-.hv-tiles a { position:relative; display:block; min-height:104px; padding:12px; border-radius:18px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.05); overflow:hidden; }
-.hv-tiles b { display:block; font-size:15px; line-height:1.25; color:#1c1917; position:relative; z-index:1; }
-.hv-tiles span { display:block; margin-top:4px; font-size:12px; color:#78716c; position:relative; z-index:1; }
-.hv-tiles i { position:absolute; right:10px; bottom:8px; font-size:34px; color:var(--home-green); opacity:.85; }
 .hv-head-search { margin-left:auto; margin-right:8px; width:40px; height:40px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:18px; color:#292524; }
 .hv-about { margin-top:8px; padding:12px 14px; border-radius:16px; background:#fffbeb; border:1px solid #fde68a; font-size:13px; line-height:1.5; color:#44403c; }
 
@@ -1278,6 +1272,102 @@ body.fb-lock { overflow:hidden; }
 .pc-list { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
 @media (min-width:640px) { .pc-list--2 { grid-template-columns:1fr 1fr; } }
 @media (min-width:1024px) { .pc-list--3 { grid-template-columns:1fr 1fr 1fr; } }
+/* Карточка в разделе по раскладке Яндекс Исполнителей (05.12): колонка фото/оценки слева, услуги с ценой через точки. */
+.pc--ya { display:grid; grid-template-columns:72px minmax(0,1fr); gap:14px; padding:16px; }
+@media (min-width:640px) { .pc--ya { grid-template-columns:96px minmax(0,1fr); gap:18px; padding:18px; } }
+.pc--ya > * + * { margin-top:0; padding-top:0; border-top:0; }
+.pcy-side { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.pcy-ava { --h:150; width:56px; height:56px; border-radius:14px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:800; color:hsl(var(--h) 45% 32%); background:hsl(var(--h) 55% 92%); }
+@media (min-width:640px) { .pcy-ava { width:96px; height:96px; font-size:38px; } }
+.pcy-ava img { width:100%; height:100%; object-fit:cover; }
+.pcy-rate { margin-top:6px; display:flex; align-items:center; gap:5px; font-size:18px; }
+.pcy-rate i { color:#16a34a; font-size:15px; }
+.pcy-rate b { font-weight:800; color:#1c1917; }
+.pcy-n { font-size:12px; color:#065f46; font-weight:600; }
+.pcy-marks { margin-top:6px; display:flex; flex-direction:column; gap:6px; font-size:11px; line-height:1.25; color:#57534e; }
+.pcy-marks li { display:flex; gap:5px; align-items:flex-start; min-width:0; overflow-wrap:anywhere; hyphens:auto; }
+.pcy-marks i { margin-top:1px; color:#a8a29e; }
+.pcy-marks .is-ok i { color:#059669; }
+.pcy-main { min-width:0; }
+.pcy-about { margin-top:6px; font-size:13px; line-height:1.45; color:#44403c; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.pcy-about a { color:#065f46; font-weight:600; }
+.pcy-svc { margin-top:10px; display:flex; flex-direction:column; gap:6px; font-size:14px; }
+.pcy-svc li { display:flex; align-items:baseline; gap:6px; min-width:0; }
+.pcy-svc a { min-width:0; color:#065f46; font-weight:600; overflow-wrap:anywhere; }
+.pcy-svc a:hover { text-decoration:underline; }
+.pcy-svc i { flex:1 1 8px; min-width:8px; border-bottom:1px dotted #d6d3d1; transform:translateY(-3px); }
+.pcy-svc b { flex-shrink:0; font-weight:800; color:#1c1917; white-space:nowrap; }
+.pcy-svc b.is-soft { font-weight:500; color:#78716c; }
+.pc--ya .pc-more { margin-top:6px; font-size:13px; }
+.pcy-areas { margin-top:8px; font-size:12px; color:#78716c; display:flex; gap:6px; align-items:baseline; }
+.pcy-areas i { color:#a8a29e; }
+.pcy-btns { margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; }
+.pcy-btns > * { display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:0 14px; border-radius:999px; background:#f1f3f2; color:#1c1917; font-weight:700; font-size:14px; }
+.pcy-btns > *:hover { background:#e7eae8; }
+.pcy-btns .fa-phone { color:#059669; }
+.pcy-btns .fa-whatsapp { color:#16a34a; font-size:16px; }
+.pcy-btns .fa-file-pen { color:#b45309; }
+.pcy-btns .pc-rv { background:transparent; color:#78716c; font-weight:600; padding:0 6px; }
+.pcy-btns .pc-rv i { color:#f59e0b; }
+@media (max-width:639px) {
+  .pc--ya { grid-template-columns:56px minmax(0,1fr); gap:12px; padding:14px; }
+  .pcy-ava { width:56px; height:56px; font-size:24px; border-radius:12px; }
+  .pcy-btns { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .pcy-btns > * { justify-content:center; padding:0 8px; font-size:13px; min-height:40px; }
+}
+/* Левое меню как у Яндекса: «Найти специалиста», «Мои заказы», «Стать исполнителем». */
+.xm-nav a { display:flex; align-items:center; gap:10px; padding:8px 10px; white-space:nowrap; border-radius:10px; font-size:14px; font-weight:700; color:#44403c; }
+.xm-nav a:hover { background:#f5f5f4; }
+.xm-nav a.is-on { color:#1c1917; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.xm-nav i { width:18px; text-align:center; color:#78716c; }
+.xm-nav a.is-on i { color:#059669; }
+.xm-row { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+.xm-row::-webkit-scrollbar { display:none; }
+.xm-row a { flex:0 0 auto; padding:6px 12px; font-size:13px; }
+/* Профиль мастера по раскладке Яндекса (05.12): шапка слева фото, справа имя, город, кнопки. */
+.ppy { background:#fff; border:1px solid #e7e5e4; border-radius:20px; padding:18px; }
+.ppy-top { display:grid; grid-template-columns:88px minmax(0,1fr); gap:16px; align-items:start; }
+@media (min-width:640px) { .ppy-top { grid-template-columns:120px minmax(0,1fr); gap:20px; } }
+.ppy-ava { --h:150; width:88px; height:88px; border-radius:16px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:36px; font-weight:800; color:hsl(var(--h) 45% 32%); background:hsl(var(--h) 55% 92%); }
+@media (min-width:640px) { .ppy-ava { width:120px; height:120px; font-size:48px; } }
+.ppy-ava img { width:100%; height:100%; object-fit:cover; }
+.ppy-name { font-size:24px; line-height:1.15; font-weight:800; color:#1c1917; overflow-wrap:anywhere; }
+.ppy-sub { margin-top:4px; font-size:14px; color:#78716c; }
+.ppy-sub a { color:#78716c; text-decoration:underline; text-decoration-color:#d6d3d1; }
+.ppy-marks { margin-top:8px; display:flex; flex-wrap:wrap; gap:6px 12px; font-size:13px; color:#44403c; }
+.ppy-marks li { display:flex; gap:5px; align-items:center; }
+.ppy-marks i { color:#a8a29e; }
+.ppy-marks .is-ok i { color:#059669; }
+.ppy-btns { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
+.ppy-btns > * { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border-radius:999px; background:#f1f3f2; color:#1c1917; font-weight:700; font-size:15px; }
+.ppy-btns .pp-call { background:#059669; color:#fff; }
+.ppy-btns .pp-call:hover { background:#047857; }
+.ppy-btns .fa-whatsapp { color:#16a34a; font-size:18px; }
+.ppy-btns .fa-file-pen { color:#b45309; }
+.ppy-about { margin-top:14px; font-size:15px; line-height:1.5; color:#292524; }
+.ppy-acc { margin-top:12px; background:#fff; border:1px solid #e7e5e4; border-radius:20px; }
+.ppy-acc > summary { list-style:none; cursor:pointer; padding:16px 18px; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.ppy-acc > summary::-webkit-details-marker { display:none; }
+.ppy-acc > summary b { display:block; font-size:18px; font-weight:800; color:#1c1917; }
+.ppy-acc > summary span { display:block; font-size:12px; color:#78716c; }
+.ppy-acc[open] .hv-chev { transform:rotate(180deg); }
+.ppy-acc ul { padding:0 18px 14px; }
+.ppy-works { margin-top:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+.ppy-works img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; }
+.ppy-works p { margin-top:4px; font-size:13px; color:#44403c; }
+.ppy-side { background:#fff; border:1px solid #e7e5e4; border-radius:20px; padding:16px; font-size:14px; }
+.ppy-side h2 { font-size:16px; font-weight:800; color:#1c1917; margin-bottom:6px; }
+/* Главная: большие карточки разделов, как «Поручите дела специалистам». */
+.hv-big { margin-top:10px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+@media (min-width:768px) { .hv-big { grid-template-columns:repeat(6,minmax(0,1fr)); } .hv-big li { grid-column:span 2; } .hv-big li:nth-child(5n+4), .hv-big li:nth-child(5n+5) { grid-column:span 3; } }
+.hv-big a { position:relative; display:block; min-height:132px; padding:16px; border-radius:20px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.05); overflow:hidden; }
+@media (min-width:768px) { .hv-big a { min-height:170px; padding:18px 20px; } }
+.hv-big a:hover { box-shadow:0 4px 14px rgba(0,0,0,.08); }
+.hv-big b { display:block; font-size:17px; line-height:1.2; font-weight:800; color:#1c1917; position:relative; z-index:1; max-width:85%; }
+@media (min-width:768px) { .hv-big b { font-size:21px; } }
+.hv-big span { display:block; margin-top:4px; font-size:13px; color:#78716c; position:relative; z-index:1; }
+.hv-big i { position:absolute; right:-6px; bottom:-10px; font-size:64px; color:var(--home-green); opacity:.18; }
+@media (min-width:768px) { .hv-big i { font-size:92px; right:6px; bottom:-8px; } }
 
 /* Страница мастера по образцу профиля Яндекс Услуг (khelosani.ejs). */
 .pp { background:#fff; border:1px solid #e7e5e4; border-radius:20px; padding:22px 16px 16px; text-align:center; }

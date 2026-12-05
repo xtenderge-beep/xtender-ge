@@ -301,8 +301,10 @@ async function renderHome(req, res, locale, page, options = {}) {
       const people = [...masters.filter(m => m.companyHref && confirmed.has(m.companyHref)), ...masters.filter(m => !m.isCompany && m.pageHref)].slice(0, 6).map(m => ({ id: m.id, name: m.display_name || m.name, what: [...new Set([m.service_type, ...(m.services || []).map(x => x.service_type)])].map(key => (cg.find(g => g.key === key) || {}).label).filter(Boolean).slice(0, 2).join(', '), href: m.pageHref || m.companyHref, company: !m.pageHref && Boolean(m.companyHref) }));
       homeV2 = { k, pc: require('../config/person-card'), groups, total: (total >= 100 ? Math.floor(total / 100) * 100 : total).toLocaleString('ru-RU'), people, peopleN: sectors.people, peopleHref: localizedPath(locale, '/khelosnebi'),
         popular: HG.POPULAR.map(code => ({ label: k.chips[code], icon: HG.POPULAR_ICONS[code], href: kh.listHref(code === 'van' ? 'movers' : code, locale) })),
-        tiles: await Promise.all(HG.TILES.map(async ([ru, icon]) => { const t = require('../config/find-tasks').find(x => x.ru === ru); const n = await kh.countIn(t.code);
-          return { text: t[locale] || t.ru, icon, n, href: kh.listHref(t.code, locale) }; })),
+        cardsTitle: (require('../config/khelosnebi').UI[locale] || require('../config/khelosnebi').UI.ka).homeCards,
+        // Под поиском — большие карточки разделов (как «Поручите дела специалистам» у Яндекса), до восьми открытых.
+        cards: (await Promise.all(HG.CARDS.map(async ([code, icon]) => { const c = CATS.find(x => x.code === code), n = await kh.countIn(code), href = kh.listHref(code, locale);
+          return c && n >= 3 && open.has(href) ? { text: c[locale] || c.ka, icon, n, href } : null; }))).filter(Boolean).slice(0, 8),
         prices: sectors.prices, joinHref: sectors.joinHref };
     } catch (err) { console.error('homeV2:', err.message); }
   }
@@ -590,11 +592,12 @@ router.get(/^\/khelosnebi\/(.+)$/, asyncHandler(async (req, res, next) => {
   if (!r) return next();
   const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
   if (r.old) return res.redirect(301, localizedPath(lang, khelosnebi.listPath(r.cat, r.city)) + qs);
-  const l = await khelosnebi.list(r.cat.slug, r.city, lang, { page: req.query.p, q: typeof req.query.q === 'string' ? req.query.q : '', svc: r.svc });
+  const l = await khelosnebi.list(r.cat.slug, r.city, lang, { page: req.query.p, q: typeof req.query.q === 'string' ? req.query.q : '', svc: r.svc, filters: khelosnebi.readFilters(req.query) });
   if (!l) return next();
   const seo = buildSeo(lang, l.path);
-  // Страница 2, 3… — своя каноническая (как у Яндекс Исполнителей), поиск внутри раздела (?q) закрыт от поиска.
-  if (l.page > 1) seo.canonical = seo.canonical.split('/').slice(0, 3).join('/') + l.canonical;
+  // Страница 2, 3… — своя каноническая (как у Яндекс Исполнителей); поиск внутри раздела (?q) и фильтры закрыты от поиска,
+  // canonical — на сам раздел.
+  seo.canonical = seo.canonical.split('/').slice(0, 3).join('/') + l.canonical;
   l.prices = r.svc || r.city !== 'tbilisi' ? [] : require('../config/prices').PAGES.filter(p => p.cat === r.cat.code).map(p => ({ name: p[lang].h1, href: localizedPath(lang, '/fasebi/' + p.slug) }));
   res.render('khelosnebi', { lang, k: l.k, seo, cities: null, cat: null, l, langHref: code => seo.alternates[code] });
 }));
