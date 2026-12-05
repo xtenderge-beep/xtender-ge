@@ -12,6 +12,8 @@ const { groupsOf, PRICE, AREA, EXTRA, VEHICLE, DAYS, UNIT } = require('../config
 const { localizedPath } = require('../config/seo');
 const { formattedPhone } = require('../config/catalogContacts');
 const { BUILT_IN } = require('./servicePages.service');
+// Раздел каталога по доп. услуге (doors_windows → /catalog/kar-fanjara): туда ведут крошки и услуги карточки магазина.
+const CATALOG_OF = Object.fromEntries(require('../config/catalog-pages').PAGES.flatMap(p => (p.extras || []).map(code => [code, p])));
 
 const LANGS = ['ka', 'ru', 'en'];
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -167,7 +169,8 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
   const services = json(row.services, []).filter(code => pageCopy.services[code]);
   const items = services.map(code => ({ code, title: pageCopy.services[code][0], text: pageCopy.services[code][1], href: serviceHref(code, lang) }));
   // Магазин или мастер без раздела каталога: услуги — из его карточки.
-  if (!items.length) (facts.extras || []).filter(code => EXTRA[code]).slice(0, 4).forEach(code => items.push({ code, title: EXTRA[code][lang], text: '', href: localizedPath(lang, '/') + '#home-companies' }));
+  if (!items.length) (facts.extras || []).filter(code => EXTRA[code]).slice(0, 4).forEach(code => items.push({ code, title: EXTRA[code][lang], text: '',
+    href: CATALOG_OF[code] ? localizedPath(lang, '/catalog/' + CATALOG_OF[code].slug) : localizedPath(lang, '/') + '#home-companies', crumb: CATALOG_OF[code] && CATALOG_OF[code][lang].h1 }));
   const label = items.slice(0, 3).map(i => i.title).join(', ') || pageCopy.services.movers[0];
   const prices = (facts.prices || []).map(p => ({ label: PRICE[p.item][lang], value: priceText(p, lang) }));
   const hours = hoursText(facts.hours, lang);
@@ -178,7 +181,7 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
   const from = lowest(facts, lang);
   const channels = ['call', ...(facts.channels || [])].map(channel => ({ channel, label: copy[channel], href: localizedPath(lang, `/go/${slug}/${channel}`) }));
   const crumbs = [{ name: copy.home, href: localizedPath(lang, '/') }];
-  if (items[0]) crumbs.push({ name: `${items[0].title} — ${copy.area}`, href: items[0].href });
+  if (items[0]) crumbs.push({ name: items[0].crumb || `${items[0].title} — ${copy.area}`, href: items[0].href });
   crumbs.push({ name, href: localizedPath(lang, '/company/' + slug) });
   const priceLine = prices.map(p => `${p.label} — ${p.value}`).join('; ');
   const review = reviewsModel(reviews, copy, lang);
@@ -199,7 +202,8 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
     priceNote: copy.priceNote.replace('{date}', checked),
     removeText: copy.removeText.replace('{source}', `${row.facts_source || row.website || '—'}${checked ? ', ' + checked : ''}`),
     summary: copy.summary({ name, label: label.toLowerCase(), price: from, hours, areas: areas.slice(0, 4).join(', ') }),
-    faq: copy.faq({ name, label, prices: priceLine, hours, areas: areas.join(', '), extras: extras.join(', ') }),
+    // Доп. услуги, которых нет в «что делает»: иначе ответ «двери и окна. Также: двери и окна».
+    faq: copy.faq({ name, label, prices: priceLine, hours, areas: areas.join(', '), extras: extras.filter(e => !items.some(i => i.title === e)).join(', ') }),
     title: copy.seoTitle(name, items.slice(0, 2).map(i => i.title).join(', ')),
     metaDescription: copy.seoDescription(name, label.toLowerCase(), from).slice(0, 160),
     compareHref: items[0] ? items[0].href + '#companies' : null,
@@ -250,7 +254,7 @@ async function bySlug(slug, lang, { visitor = null, now = new Date() } = {}) {
   card.contactCopy = require('../config/company-contact-copy')[lang];
   // Профиль из Facebook (config/company-profiles.js): своё описание, направления, видео, адрес, Facebook и Messenger.
   card.profile = require('../config/company-profiles').profileOf(row.slug, lang);
-  if (card.profile) card.unconfirmed = card.profile.copy.unconfirmed.replace('{date}', card.checked);
+  if (card.profile) Object.assign(card, require('../config/company-profiles').pageFields(card.profile, { name: card.name, checked: card.checked, hasPrices: card.prices.length > 0, faq: card.faq }));
   return card;
 }
 

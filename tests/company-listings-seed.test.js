@@ -63,6 +63,10 @@ function site(port) {
   assert.equal((fb.match(/facebook\.com\/plugins\/video\.php\?href=/g) || []).length, 4, 'четыре видео плеером Facebook');
   assert.ok(fb.includes('https://m.me/factorymegobroba') && fb.includes('"sameAs":["https://www.facebook.com/factorymegobroba"]') && fb.includes('Гурамишвили'), 'Messenger, Facebook, адрес');
   assert.ok(fb.includes('страница в Facebook') && !fb.includes('noindex'), 'источник — Facebook, страница открыта поиску');
+  assert.ok(fb.includes('<title>Megobroba Factory — окна, двери, стекло, перголы в Тбилиси | xtender.ge</title>') && !fb.includes('Часы работы, транспорт'), 'свой заголовок и описание');
+  assert.ok(fb.includes('"item":"http://xtender.test/ru/catalog/kar-fanjara"') || fb.includes('/ru/catalog/kar-fanjara"'), 'крошки ведут в раздел «Двери и окна»');
+  assert.ok(fb.includes('Где находится Megobroba Factory?') && !fb.includes('Также: двери и окна'), 'свои вопросы-ответы');
+  assert.ok((await get('/ru/catalog/kar-fanjara')).html.includes('/ru/company/factorymegobroba'), 'карточка в разделе каталога');
   const fbKa = (await get('/company/factorymegobroba')).html;
   assert.ok(fbKa.includes('კომპანიის შესახებ') && !fbKa.includes('О компании'), 'один язык на странице');
   assert.ok(!(await get('/ru/company/gorgia')).html.includes('data-profile-about'), 'без профиля блоков нет');
