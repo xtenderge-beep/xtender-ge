@@ -40,11 +40,14 @@
         </section>
         <% }); %>
     <% } else { %>
+        <%# Раскладка как у Яндекс Исполнителей (Артур 05.12): слева список, справа колонка — подразделы раздела, фильтр,
+            город, другие разделы, «стать исполнителем». На телефоне подразделы — строкой под заголовком. %>
         <h1 class="text-2xl font-extrabold text-stone-900 leading-tight"><%= l.h1 %></h1>
         <p class="mt-2 text-sm text-stone-600 leading-snug"><%= l.intro %></p>
-        <% if (l.services && l.services.length) { %><nav class="mt-3 flex flex-wrap gap-2"><% l.services.forEach(x => { %><a href="<%= x.href %>" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-sm font-semibold hover:border-emerald-500"><%= x.name %> <span class="text-stone-400 font-normal"><%= x.n %></span></a><% }); %></nav><% } %>
+        <% if (l.services.length) { %><nav class="mt-3 flex flex-wrap gap-2 lg:hidden"><% l.services.forEach(x => { %><a href="<%= x.href %>" class="px-3 py-1.5 rounded-full border text-sm font-semibold <%= x.on ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-stone-200 hover:border-emerald-500' %>"><%= x.name %> <span class="text-stone-400 font-normal"><%= x.n %></span></a><% }); %></nav><% } %>
         <% if (l.q) { %><p class="mt-2 text-sm"><b><%= l.q %></b> · <%= k.found(l.found) %> · <a class="underline" href="<%= l.pageHrefs[0].split('?')[0] %>"><%= k.reset %></a></p><% } %>
-        <div class="mb-4"></div>
+        <div class="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-6 lg:items-start">
+        <div>
         <% if (l.tender) { %><a href="<%= lang === 'ka' ? '/' : '/' + lang %>#post-section" class="mb-3 block rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-sm"><span class="text-stone-800"><%= k.ask %></span> <b class="text-emerald-700 whitespace-nowrap"><%= k.askBtn %> →</b></a><% } %>
         <% if (l.prices && l.prices.length) { %><p class="mb-3 flex flex-wrap gap-2 text-sm"><% l.prices.forEach(x => { %><a href="<%= x.href %>" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 hover:border-emerald-500">₾ <%= x.name %>?</a><% }); %></p><% } %>
         <ol class="pc-list" data-list>
@@ -52,11 +55,12 @@
             <%# Пометка «профиль не подтверждён» — только над частниками из объявлений (владелец 2026-12-04): подключённые
                 к xtender стоят первыми и под неё не попадают. %>
             <% if (!r.registered && (n === 0 || l.rows[n - 1].registered)) { %><li data-unconfirmed-note><p class="<%= n ? 'mt-3 ' : '' %>px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs leading-snug text-amber-900"><%= k.unconfirmed %></p></li><% } %>
-            <li>
+            <li data-xt="<%= r.registered ? 1 : 0 %>" data-price="<%= r.from ? 1 : 0 %>">
                 <%- include('partials/pcard', { lang, pc: l.pc, p: { name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa } }) %>
             </li>
             <% }); %>
         </ol>
+        <p class="hidden mt-3 text-sm text-stone-500" data-side-none><%= k.side.none %></p>
         <% if (l.pages > 1) { %>
         <nav class="mt-4 flex flex-wrap gap-1.5" aria-label="pages"><% l.pageHrefs.forEach((h, i) => { %><a href="<%= h %>" class="min-w-9 px-3 py-1.5 text-center rounded-lg border text-sm <%= i + 1 === l.page ? 'bg-emerald-600 border-emerald-600 text-white font-bold' : 'bg-white border-stone-200 hover:border-emerald-500' %>"><%= i + 1 %></a><% }); %></nav>
         <% } %>
@@ -66,13 +70,51 @@
             <div class="flex flex-wrap gap-2"><% l.searched.forEach(x => { %><a href="<%= x.href %>" rel="nofollow" class="px-3 py-1.5 rounded-full border text-sm <%= x.on ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-stone-200 hover:border-emerald-500' %>"><%= x.text %></a><% }); %></div>
         </section>
         <% } %>
-        <% if (l.cities.length) { %><p class="mt-6 text-sm"><% l.cities.forEach((c, n) => { %><%= n ? ' · ' : '' %><a class="underline" href="<%= c.href %>"><%= l.cat.name %> — <%= c.name %></a><% }); %></p><% } %>
-        <% if (l.related.length) { %>
-        <section class="mt-6">
-            <h2 class="text-base font-bold mb-2"><%= k.others %></h2>
-            <div class="flex flex-wrap gap-2"><% l.related.forEach(x => { %><a href="<%= x.href %>" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-sm hover:border-emerald-500"><%= x.name %> <span class="text-stone-400"><%= x.n %></span></a><% }); %></div>
-        </section>
-        <% } %>
+        </div>
+        <aside class="mt-6 lg:mt-0 lg:sticky lg:top-4 space-y-5 text-sm">
+            <section>
+                <h2 class="font-bold text-stone-900 mb-1.5"><a class="hover:underline" href="<%= l.catHref %>"><%= l.cat.name %></a></h2>
+                <ul class="space-y-1">
+                    <li><a href="<%= l.catHref %>" class="<%= l.svc ? 'text-emerald-700 hover:underline' : 'font-semibold text-stone-900' %>"><%= k.side.all %></a> <span class="text-stone-400"><%= l.catN %></span></li>
+                    <% l.services.forEach(x => { %><li><a href="<%= x.href %>" class="<%= x.on ? 'font-semibold text-stone-900' : 'text-emerald-700 hover:underline' %>"><%= x.name %></a> <span class="text-stone-400"><%= x.n %></span></li><% }); %>
+                </ul>
+            </section>
+            <section data-side-filter>
+                <h2 class="font-bold text-stone-900 mb-1.5"><%= k.side.filter %></h2>
+                <label class="flex items-center gap-2 py-0.5 cursor-pointer"><input type="checkbox" class="w-4 h-4 accent-emerald-600" data-f="xt"> <%= k.side.xt %></label>
+                <label class="flex items-center gap-2 py-0.5 cursor-pointer"><input type="checkbox" class="w-4 h-4 accent-emerald-600" data-f="price"> <%= k.side.price %></label>
+            </section>
+            <% if (l.cityList.length > 1) { %>
+            <section>
+                <h2 class="font-bold text-stone-900 mb-1.5"><%= k.side.city %></h2>
+                <ul class="space-y-1"><% l.cityList.forEach(c => { %><li><a href="<%= c.href %>" class="<%= c.on ? 'font-semibold text-stone-900' : 'text-emerald-700 hover:underline' %>"><%= c.name %></a></li><% }); %></ul>
+            </section>
+            <% } %>
+            <% if (l.related.length) { %>
+            <section>
+                <h2 class="font-bold text-stone-900 mb-1.5"><%= k.others %></h2>
+                <ul class="space-y-1"><% l.related.forEach(x => { %><li><a href="<%= x.href %>" class="text-emerald-700 hover:underline"><%= x.name %></a> <span class="text-stone-400"><%= x.n %></span></li><% }); %></ul>
+            </section>
+            <% } %>
+            <a href="<%= l.joinHref %>" class="block rounded-xl bg-white border border-stone-200 px-3 py-2.5 font-semibold hover:border-emerald-500"><%= k.side.join %> →</a>
+        </aside>
+        </div>
+        <script>
+        (function () {
+          var box = document.querySelector('[data-side-filter]'), list = document.querySelector('[data-list]'), none = document.querySelector('[data-side-none]');
+          if (!box || !list) return;
+          box.addEventListener('change', function () {
+            var on = {}; box.querySelectorAll('[data-f]').forEach(function (c) { on[c.dataset.f] = c.checked; });
+            var shown = 0;
+            list.querySelectorAll('li[data-xt]').forEach(function (li) {
+              var ok = (!on.xt || li.dataset.xt === '1') && (!on.price || li.dataset.price === '1');
+              li.hidden = !ok; if (ok) shown++;
+            });
+            list.querySelectorAll('[data-unconfirmed-note]').forEach(function (n) { n.hidden = on.xt; });
+            none.classList.toggle('hidden', shown > 0);
+          });
+        })();
+        </script>
         <section class="mt-8">
             <h2 class="text-base font-bold mb-2"><%= k.faqTitle %></h2>
             <% l.faq.forEach(([q, a]) => { %><details class="mb-2 rounded-xl bg-white border border-stone-200 px-4 py-3"><summary class="font-semibold text-sm cursor-pointer"><%= q %></summary><p class="mt-2 text-sm text-stone-600 leading-snug"><%= a %></p></details><% }); %>

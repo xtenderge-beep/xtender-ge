@@ -204,7 +204,10 @@ async function list(catSlug, city, lang, { page = 1, q = '', svc = null } = {}) 
   const cities = Object.keys(CITIES).filter(c => c !== city && (counts[cat.code + '|' + c] || 0) >= MIN).map(c => ({ name: CITIES[c][lang], href: localizedPath(lang, listPath(cat, c)) }));
   return {
     lang, k, cat: { code: cat.code, slug: cat.slug, name: cat[lang] }, svc: svc ? { slug: svc.slug, name: svc[lang] } : null, city, path: listPath(cat, city, svc), n: all_.length, found: masters.length, q,
-    services: svc ? [] : services.map(({ x, n }) => ({ name: x[lang], n, href: localizedPath(lang, listPath(cat, city, x)) })),
+    // Подразделы как в правой колонке Яндекса: на странице услуги — соседние услуги, текущая отмечена.
+    services: services.map(({ x, n }) => ({ name: x[lang], n, href: localizedPath(lang, listPath(cat, city, x)), on: Boolean(svc && x.slug === svc.slug) })),
+    catHref: localizedPath(lang, listPath(cat, city)), catN: inCat.length, joinHref: localizedPath(lang, '/join'),
+    cityList: Object.keys(CITIES).filter(c => c === city || (counts[cat.code + '|' + c] || 0) >= MIN).map(c => ({ name: CITIES[c][lang], href: localizedPath(lang, listPath(cat, c)), on: c === city })),
     h1: k.h1(name, where), intro: k.intro(name, where, all_.length),
     title: k.seoTitle(name, where, all_.length, avg).replace(' | xtender.ge', (page > 1 ? ' — ' + k.page(page) : '') + ' | xtender.ge'),
     description: k.seoDescription(name, where, all_.length, priceFrom ? k.from(priceFrom) : '', reviews, avg),

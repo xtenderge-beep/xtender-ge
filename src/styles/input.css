@@ -1230,7 +1230,7 @@ body.fb-lock { overflow:hidden; }
 .hv-icons { display:flex; gap:4px; margin:14px -16px 0; padding:0 12px 4px; overflow-x:auto; scrollbar-width:none; }
 .hv-icons::-webkit-scrollbar { display:none; }
 .hv-icons li { flex:0 0 auto; }
-.hv-icons a { display:flex; flex-direction:column; align-items:center; gap:6px; width:76px; font-size:12px; line-height:1.2; text-align:center; color:#292524; font-weight:600; }
+.hv-icons a { display:flex; flex-direction:column; align-items:center; gap:6px; width:96px; overflow-wrap:anywhere; hyphens:auto; font-size:12px; line-height:1.2; text-align:center; color:#292524; font-weight:600; }
 .hv-icons a > span { width:56px; height:56px; border-radius:999px; background:#ecfdf5; display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--home-green); }
 .hv-tiles { margin-top:10px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
 @media (min-width:768px) { .hv-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); } }
