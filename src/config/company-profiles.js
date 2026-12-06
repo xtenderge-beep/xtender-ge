@@ -598,6 +598,8 @@ const LANGS = ['ka', 'ru', 'en'];
 const REEL_RE = /^https:\/\/www\.facebook\.com\/(reel\/\d+|[A-Za-z0-9.]+\/videos\/\d+)\/?$/;
 const FB_RE = /^https:\/\/(www\.facebook\.com|m\.me)\/[A-Za-z0-9.?=_-]+$/;
 // Официальный плеер Facebook для видео и рилсов.
+const RATIOS = require('./video-ratios');
+const reelRatio = url => RATIOS[(String(url).match(/(?:reel|videos)\/(\d+)/) || [])[1]] || 0.5625;
 const embedSrc = url => 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(url) + '&show_text=false&width=320';
 
 // Профиль на языке страницы; нет профиля — null. Ссылки и видео — только адреса Facebook.
@@ -610,7 +612,7 @@ function profileOf(slug, lang) {
     about: (p.about && p.about[lang]) || [],
     directions: (p.directions || []).map(d => d[lang]).filter(Boolean),
     goods: (p.goods || []).map(code => GOODS[code] && GOODS[code][lang]).filter(Boolean),
-    videos: (p.videos || []).filter(v => REEL_RE.test(v.url)).map(v => ({ url: v.url, embed: embedSrc(v.url), title: v[lang] || '' })),
+    videos: (p.videos || []).filter(v => REEL_RE.test(v.url)).map(v => ({ url: v.url, embed: embedSrc(v.url), ratio: reelRatio(v.url), title: v[lang] || '' })),
     address: (p.address && p.address[lang]) || '',
     label: (p.label && p.label[lang]) || '',
     lead: (p.lead && p.lead[lang]) || '',

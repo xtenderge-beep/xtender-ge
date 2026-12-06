@@ -1,12 +1,16 @@
 /* Рилсы на главной (макет 2026-12-06): плитки в рядах «Предложения по категориям» открывают окно просмотра на весь экран.
    Очередь = все ролики компаний одного ряда; из окна — кнопка «Страница компании». Плеер — наш адрес
-   /company/<slug>/video/<n>?autoplay=1 (Facebook в коде страницы не виден). Адрес Facebook закрыт нашей шапкой сверху
-   и «заглушкой» в правом нижнем углу: нажатие на них ведёт на страницу компании, а не на Facebook. */
+   /company/<slug>/video/<n>?autoplay=1 (Facebook в коде страницы не виден). Адрес Facebook закрыт нашей шапкой и «заглушками»:
+   нажатие на них ведёт на страницу компании, а не на Facebook.
+   Листание как в Facebook: свайп вверх — следующий ролик, вниз — прошлый (на телефоне и колёсиком мыши). Плеер сидит в другом
+   домене и жесты забирает себе, поэтому поверх ролика лежит прозрачный слой, который ловит свайп; в его середине — «окно»,
+   чтобы нажатие на кнопку «пуск» доходило до плеера. Формат ролика (вертикальный, горизонтальный) приходит с карточкой (r =
+   ширина ÷ высота): ролик ставится по центру экрана своего размера, без чёрной пустоты с одного края. */
 (function () {
   var box = document.getElementById('hv-reels');
   if (!box) return;
-  var L = { page: box.dataset.lPage, close: box.dataset.lClose, prev: box.dataset.lPrev, next: box.dataset.lNext, of: box.dataset.lOf };
-  var queue = [], at = 0, built = false, lastFocus = null, el = {};
+  var L = { page: box.dataset.lPage, close: box.dataset.lClose, prev: box.dataset.lPrev, next: box.dataset.lNext, of: box.dataset.lOf, swipe: box.dataset.lSwipe };
+  var queue = [], at = 0, built = false, lastFocus = null, el = {}, hinted = false, lastWheel = 0;
 
   function node(tag, cls, text) {
     var n = document.createElement(tag);
@@ -25,13 +29,20 @@
     var bg = node('div', 'hv-reels-bg'); bg.setAttribute('data-reels-close', '');
     var frame = node('div', 'hv-reels-frame');
     var stage = node('div', 'hv-reels-stage');
+    el.stage = stage;
+    // Ролик своего формата по центру: внутри плеер, «шапка» поверх верхней полосы Facebook и заглушка в правом нижнем углу.
+    el.vid = node('div', 'hv-reels-vid');
     el.iframe = node('iframe', 'hv-reels-iframe');
     el.iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
     el.iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
     el.iframe.setAttribute('allowfullscreen', '');
     el.iframe.setAttribute('scrolling', 'no');
     el.iframe.title = '';
-    // Шапка закрывает верх плеера Facebook (название и ссылка на страницу Facebook), вместо него — наша компания.
+    el.cover = node('a', 'hv-reels-cover'); el.cover.setAttribute('aria-hidden', 'true'); el.cover.tabIndex = -1;
+    el.corner = node('a', 'hv-reels-corner'); el.corner.setAttribute('aria-hidden', 'true'); el.corner.tabIndex = -1;
+    el.vid.appendChild(el.iframe); el.vid.appendChild(el.cover); el.vid.appendChild(el.corner);
+    // Слой для свайпа: по всему окну, кроме середины (там «пуск» плеера).
+    el.swipe = node('div', 'hv-reels-swipe');
     var head = node('div', 'hv-reels-head');
     el.co = node('a', 'hv-reels-co');
     el.ava = node('span', 'hv-reels-ava');
@@ -40,8 +51,7 @@
     el.count = node('span', 'hv-reels-count');
     el.x = button('hv-reels-x', L.close, 'xmark'); el.x.setAttribute('data-reels-close', '');
     head.appendChild(el.co); head.appendChild(el.count); head.appendChild(el.x);
-    el.corner = node('a', 'hv-reels-corner'); el.corner.setAttribute('aria-hidden', 'true'); el.corner.tabIndex = -1;
-    stage.appendChild(el.iframe); stage.appendChild(head); stage.appendChild(el.corner);
+    stage.appendChild(el.vid); stage.appendChild(el.swipe); stage.appendChild(head);
     var foot = node('div', 'hv-reels-foot');
     el.cap = node('p', 'hv-reels-cap');
     var act = node('div', 'hv-reels-act');
@@ -51,7 +61,7 @@
     act.appendChild(el.prev); act.appendChild(el.page); act.appendChild(el.next);
     foot.appendChild(el.cap); foot.appendChild(act);
     frame.appendChild(stage); frame.appendChild(foot);
-    // На компьютере стрелки стоят сбоку от окна (как в Facebook), на телефоне — в нижней строке.
+    // На компьютере стрелки стоят сбоку от окна (как в Facebook), на телефоне листают свайпом.
     var side = node('div', 'hv-reels-side');
     var sp = button('hv-reels-step', L.prev, 'chevron-up'); sp.setAttribute('data-reels-step', '-1');
     var sn = button('hv-reels-step', L.next, 'chevron-down'); sn.setAttribute('data-reels-step', '1');
@@ -60,7 +70,20 @@
     box.appendChild(bg); box.appendChild(frame); box.appendChild(side);
   }
 
-  function show() {
+  // Ролик по центру своего формата: вертикальный занимает всю высоту окна, горизонтальный — полосу посередине.
+  function fit() {
+    var q = queue[at];
+    if (!q || !el.stage) return;
+    var r = q.r > 0 ? q.r : 0.5625, W = el.stage.clientWidth, H = el.stage.clientHeight;
+    if (!W || !H) return;
+    var w = Math.min(W, H * r);
+    el.vid.style.width = Math.round(w) + 'px';
+    el.vid.style.height = Math.round(w / r) + 'px';
+    // Верхняя полоса Facebook (название, «Поделиться») закрыта: у вертикального ролика она ниже и выше, у горизонтального — тоньше.
+    el.cover.style.height = Math.round(Math.min(78, Math.max(52, (w / r) * 0.2))) + 'px';
+  }
+
+  function show(dir) {
     var q = queue[at];
     if (!q) return;
     el.iframe.title = q.title;
@@ -68,17 +91,31 @@
     el.name.textContent = q.name;
     el.ava.textContent = '';
     if (q.logo) { var im = node('img'); im.src = q.logo; im.alt = ''; el.ava.appendChild(im); } else el.ava.textContent = q.initials;
-    el.co.href = q.href; el.corner.href = q.href; el.page.href = q.href;
+    el.co.href = q.href; el.cover.href = q.href; el.corner.href = q.href; el.page.href = q.href;
     el.cap.textContent = q.title;
     el.count.textContent = (at + 1) + L.of + queue.length;
     [el.prev, el.sp].forEach(function (b) { b.disabled = at === 0; });
     [el.next, el.sn].forEach(function (b) { b.disabled = at === queue.length - 1; });
+    fit();
+    // Короткая «подача» нового ролика: снизу вверх при листании вперёд, сверху вниз — назад.
+    el.vid.classList.remove('is-next', 'is-prev');
+    if (dir) { void el.vid.offsetWidth; el.vid.classList.add(dir > 0 ? 'is-next' : 'is-prev'); }
   }
 
   function step(d) {
     var n = at + d;
     if (n < 0 || n >= queue.length) return;
-    at = n; show();
+    at = n; show(d);
+  }
+
+  // Подсказка про свайп: один раз за посещение, только на сенсорном экране и если роликов больше одного.
+  function hint() {
+    if (hinted || queue.length < 2 || !L.swipe || !window.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
+    hinted = true;
+    var h = node('div', 'hv-reels-hint');
+    h.appendChild(icon('chevron-up')); h.appendChild(node('span', '', L.swipe));
+    h.addEventListener('animationend', function () { if (h.parentNode) h.parentNode.removeChild(h); });
+    el.stage.appendChild(h);
   }
 
   function open(row, card) {
@@ -89,7 +126,7 @@
       try { vids = JSON.parse(c.dataset.videos || '[]'); } catch (e) { vids = []; }
       if (c === card) start = queue.length;
       vids.forEach(function (v) {
-        queue.push({ slug: c.dataset.slug, name: c.dataset.name, href: c.dataset.href, initials: c.dataset.initials, logo: c.dataset.logo || '', n: v.n, title: v.t });
+        queue.push({ slug: c.dataset.slug, name: c.dataset.name, href: c.dataset.href, initials: c.dataset.initials, logo: c.dataset.logo || '', n: v.n, title: v.t, r: v.r });
       });
     });
     if (!queue.length) return;
@@ -98,7 +135,8 @@
     lastFocus = document.activeElement;
     box.hidden = false;
     document.documentElement.classList.add('hv-reels-open');
-    show();
+    show(0);
+    hint();
     try { history.pushState({ hvReels: 1 }, ''); } catch (e) { /* без истории окно просто закрывается кнопкой */ }
     el.x.focus();
   }
@@ -134,15 +172,24 @@
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
   });
   window.addEventListener('popstate', function () { close(true); });
+  window.addEventListener('resize', function () { if (!box.hidden) fit(); });
 
-  // Свайп вверх/вниз по шапке и нижней панели (по самому плееру жесты забирает Facebook).
+  // Свайп вверх/вниз по слою над роликом, шапке и нижней панели (сам плеер жесты забирает Facebook).
   var y0 = null;
   box.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; }, { passive: true });
   box.addEventListener('touchend', function (e) {
     if (y0 === null) return;
     var d = e.changedTouches[0].clientY - y0; y0 = null;
-    if (Math.abs(d) > 60 && !e.target.closest('.hv-reels-iframe')) step(d < 0 ? 1 : -1);
+    if (Math.abs(d) > 50 && !e.target.closest('.hv-reels-iframe')) step(d < 0 ? 1 : -1);
   }, { passive: true });
+  // Колёсико мыши над слоем — тоже листает (не чаще раза в полсекунды).
+  box.addEventListener('wheel', function (e) {
+    if (box.hidden || !e.target.closest('.hv-reels-swipe, .hv-reels-bg')) return;
+    e.preventDefault();
+    var now = Date.now();
+    if (now - lastWheel < 500 || Math.abs(e.deltaY) < 10) return;
+    lastWheel = now; step(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
 
   // Стрелки ряда: гасим на краях.
   function sync(ul) {

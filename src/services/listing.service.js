@@ -502,7 +502,7 @@ async function offers(lang, perRow = 10) {
         initials: name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
         goods: mine.slice(0, 3).map(code => GOODS[code][lang]), more: Math.max(0, mine.length - 3),
         // Ролики компании для ряда-рилсов на главной: номер = место в profileOf(...).videos, плеер — /company/<slug>/video/<n>.
-        videos: profileOf(r.slug, lang).videos.map((v, n) => ({ n, t: v.title })) };
+        videos: profileOf(r.slug, lang).videos.map((v, n) => ({ n, t: v.title, r: v.ratio })) };
     }).filter(Boolean).sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
     if (cards.length < 2) continue;
     const inSection = all.filter(r => (json(r.facts, {}).extras || []).some(code => (page.extras || []).includes(code))).length;

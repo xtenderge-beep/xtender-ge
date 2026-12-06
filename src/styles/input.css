@@ -1264,12 +1264,17 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .hv-reel[data-tone="2"] { background:linear-gradient(160deg,#6b4430,#2a1a12); }
 .hv-reel[data-tone="3"] { background:linear-gradient(160deg,#3b4a6b,#1b2234); }
 .hv-reel[data-tone="4"] { background:linear-gradient(160deg,#57534e,#1c1917); }
-.hv-reel-top { display:flex; align-items:center; gap:8px; min-width:0; }
+.hv-reel-top { display:flex; align-items:flex-start; gap:8px; min-width:0; min-height:36px; }
 .hv-reel-top b { min-width:0; font-size:13px; line-height:1.2; font-weight:800; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; text-shadow:0 1px 2px rgba(0,0,0,.4); }
 .hv-reel .hv-offer-ava { width:34px; height:34px; border-color:rgba(255,255,255,.5); font-size:12px; }
-.hv-reel-play { align-self:center; display:flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:999px; background:rgba(255,255,255,.22); border:1.5px solid rgba(255,255,255,.7); font-size:16px; padding-left:3px; }
+.hv-reel-play { position:absolute; left:50%; top:50%; margin:-23px 0 0 -23px; display:flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:999px; background:rgba(255,255,255,.22); border:1.5px solid rgba(255,255,255,.7); font-size:16px; padding-left:3px; }
 .hv-reel:hover .hv-reel-play { background:rgba(255,255,255,.36); }
 .hv-reel-bottom { display:block; }
+/* Телефон: два ролика в ряд ровно по ширине (в ряду из двух карточек — без пустоты справа), в длинном ряду третий выглядывает. */
+@media (max-width:767px) {
+  .hv-offers li.hv-reel-li { width:calc((100vw - 40px) / 2.4); }
+  .hv-offers--few li.hv-reel-li { width:calc((100vw - 44px) / 2); }
+}
 .hv-reel-title { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:13px; line-height:1.3; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.45); }
 .hv-reel-bottom small { display:block; margin-top:6px; font-size:11px; opacity:.8; }
 
@@ -1280,8 +1285,21 @@ html.hv-reels-open, html.hv-reels-open body { overflow:hidden; }
 .hv-reels-frame { position:relative; width:var(--rw); display:flex; flex-direction:column; }
 .hv-reels-stage { position:relative; width:100%; aspect-ratio:9/16; background:#0c0a09; overflow:hidden; border-radius:0; }
 @media (min-width:600px) { .hv-reels-stage { border-radius:18px 18px 0 0; } }
+.hv-reels-vid { position:absolute; inset:0; margin:auto; width:100%; height:100%; background:#0c0a09; }
+.hv-reels-vid.is-next { animation:hv-reel-next .26s ease-out; }
+.hv-reels-vid.is-prev { animation:hv-reel-prev .26s ease-out; }
+@keyframes hv-reel-next { from { transform:translateY(56px); opacity:0; } to { transform:none; opacity:1; } }
+@keyframes hv-reel-prev { from { transform:translateY(-56px); opacity:0; } to { transform:none; opacity:1; } }
 .hv-reels-iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#0c0a09; }
-.hv-reels-head { position:absolute; left:0; right:0; top:0; height:88px; z-index:2; display:flex; align-items:flex-start; gap:8px; padding:10px 8px 0 12px; background:linear-gradient(#0c0a09 66%, rgba(12,10,9,0)); }
+/* Верхняя полоса плеера Facebook (название и «Поделиться») закрыта нашей — нажатие ведёт на страницу компании. */
+.hv-reels-cover { position:absolute; left:0; right:0; top:0; height:64px; z-index:2; background:linear-gradient(#0c0a09 88%, rgba(12,10,9,0)); }
+/* Слой для свайпа поверх плеера; в середине «окно», чтобы «пуск» плеера нажимался. */
+.hv-reels-swipe { position:absolute; inset:0; z-index:3; touch-action:none; clip-path:polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 22% 36%, 78% 36%, 78% 64%, 22% 64%, 22% 36%); }
+@media (pointer:fine) { .hv-reels-swipe { display:none; } }
+.hv-reels-hint { position:absolute; left:50%; top:96px; z-index:5; transform:translateX(-50%); display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:rgba(12,10,9,.72); color:#fff; font-size:13px; font-weight:700; white-space:nowrap; pointer-events:none; animation:hv-reel-hint 3.4s ease forwards; }
+@keyframes hv-reel-hint { 0% { opacity:0; } 12%, 78% { opacity:1; } 100% { opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .hv-reels-vid.is-next, .hv-reels-vid.is-prev { animation:none; } }
+.hv-reels-head { position:absolute; left:0; right:0; top:0; height:88px; z-index:4; display:flex; align-items:flex-start; gap:8px; padding:10px 8px 0 12px; background:linear-gradient(rgba(12,10,9,.88) 40%, rgba(12,10,9,0)); }
 .hv-reels-co { flex:1; min-width:0; display:flex; align-items:center; gap:10px; color:#fff; }
 .hv-reels-ava { flex:none; display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:999px; background:#f5f5f4; color:#57534e; font-weight:800; font-size:12px; overflow:hidden; }
 .hv-reels-ava img { width:100%; height:100%; object-fit:cover; }
@@ -1291,7 +1309,6 @@ html.hv-reels-open, html.hv-reels-open body { overflow:hidden; }
 .hv-reels-x:hover { background:rgba(255,255,255,.26); }
 .hv-reels-corner { position:absolute; right:0; bottom:0; width:56px; height:44px; z-index:2; background:transparent; }
 .hv-reels-foot { padding:10px 12px 12px; background:#fff; border-radius:0 0 18px 18px; }
-@media (max-width:599px) { .hv-reels-foot { border-radius:0; } }
 .hv-reels-cap { margin:0 0 8px; font-size:13px; line-height:1.3; font-weight:700; color:#1c1917; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .hv-reels-act { display:flex; gap:8px; align-items:center; }
 .hv-reels-page { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; height:44px; border-radius:999px; background:var(--home-green); color:#fff; font-weight:800; font-size:15px; }
@@ -1299,6 +1316,17 @@ html.hv-reels-open, html.hv-reels-open body { overflow:hidden; }
 .hv-reels-step { width:44px; height:44px; flex:none; border-radius:999px; border:1px solid #d6d3d1; background:#fff; color:#44403c; font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
 .hv-reels-step:disabled { opacity:.35; cursor:default; }
 .hv-reels-step:hover:not(:disabled) { background:#f5f5f4; }
+@media (max-width:599px) {
+  /* Телефон: окно на весь экран, подпись и «Страница компании» — поверх низа ролика, листаем свайпом. */
+  .hv-reels-bg { background:#0c0a09; }
+  .hv-reels-frame { position:absolute; inset:0; width:100%; height:100%; }
+  .hv-reels-stage { flex:1; min-height:0; aspect-ratio:auto; }
+  .hv-reels-head { padding-top:max(10px, env(safe-area-inset-top)); height:calc(88px + env(safe-area-inset-top, 0px)); }
+  .hv-reels-foot { position:absolute; left:0; right:0; bottom:0; z-index:4; border-radius:0; padding:44px 14px calc(14px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(rgba(12,10,9,0), rgba(12,10,9,.9) 46%); }
+  .hv-reels-cap { color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.5); font-size:14px; }
+  .hv-reels-act .hv-reels-step { display:none; }
+}
+
 .hv-reels-side { display:none; }
 @media (min-width:900px) {
   .hv-reels-act .hv-reels-step { display:none; }

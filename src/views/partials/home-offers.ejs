@@ -10,7 +10,7 @@
     <div class="hv-offers-head"><h3><%= row.title %></h3>
       <span class="hv-offers-ctl"><button type="button" class="hv-offers-arr" data-offers-scroll="-1" aria-label="←"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><button type="button" class="hv-offers-arr" data-offers-scroll="1" aria-label="→"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></span>
       <% if (row.href) { %><a href="<%= row.href %>"><%= k.storiesAll %> →</a><% } %></div>
-    <ul class="hv-offers">
+    <ul class="hv-offers<%= row.cards.length <= 2 ? ' hv-offers--few' : '' %>">
       <%# Компании с видео — плитка-рилс (9:16): нажатие открывает окно просмотра (js/home-reels.js), из него — страница компании. Без видео — прежняя карточка. %>
       <% row.cards.filter(function (c) { return c.videos && c.videos.length; }).forEach(function (c, i) { %><li class="hv-reel-li"><button type="button" class="hv-reel" data-reel data-slug="<%= c.slug %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-initials="<%= c.initials %>"<% if (c.logo) { %> data-logo="<%= c.logo.src %>"<% } %> data-videos="<%= JSON.stringify(c.videos) %>" data-tone="<%= (c.slug.length + i) % 5 %>">
         <span class="hv-reel-top"><span class="hv-offer-ava"><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= c.initials %><% } %></span><b><%= c.name %></b></span>
@@ -27,6 +27,6 @@
 </section>
 <%# Окно просмотра рилсов: одно на страницу, наполняется js/home-reels.js. Адрес плеера — наш (/company/<slug>/video/<n>), Facebook в коде страницы не виден. %>
 <div id="hv-reels" class="hv-reels" role="region" aria-label="<%= k.offers %>" hidden
-  data-l-page="<%= k.storyPage %>" data-l-close="<%= k.close %>" data-l-prev="<%= k.reelPrev %>" data-l-next="<%= k.reelNext %>" data-l-of="<%= k.reelOf %>"></div>
+  data-l-page="<%= k.storyPage %>" data-l-close="<%= k.close %>" data-l-prev="<%= k.reelPrev %>" data-l-next="<%= k.reelNext %>" data-l-of="<%= k.reelOf %>" data-l-swipe="<%= k.reelSwipe %>"></div>
 <script src="/js/home-reels.js" defer></script>
 <% } %>
