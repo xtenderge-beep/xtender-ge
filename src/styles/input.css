@@ -1720,3 +1720,28 @@ body:has(.hv-ask:not(.hv-ask-closed)) .hv3-sticky, html.hv-reels-open .hv3-stick
 .hv3-firms a { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; background:#fff; border:1px solid #e7e5e4; font-size:14px; font-weight:700; color:#1c1917; }
 .hv3-firms a:hover { border-color:#a8a29e; }
 .hv3-firms em { font-style:normal; font-size:12px; font-weight:700; color:#78716c; }
+
+/* Шторка подтверждения номера при открытии контакта компании (макет 2026-12-06): снизу на телефоне, по центру на компьютере */
+.lsheet { position:fixed; inset:0; z-index:95; display:flex; align-items:flex-end; justify-content:center; }
+.lsheet[hidden] { display:none; }
+.lsheet-bg { position:absolute; inset:0; background:rgba(12,10,9,.55); }
+.lsheet-card { position:relative; width:100%; max-width:480px; padding:22px 18px calc(22px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; background:#fff; box-shadow:0 -8px 32px rgba(0,0,0,.25); animation:lsheet-up .22s ease-out; }
+@keyframes lsheet-up { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
+@media (min-width:600px) { .lsheet { align-items:center; } .lsheet-card { border-radius:24px; padding-bottom:22px; } }
+.lsheet-x { position:absolute; right:14px; top:14px; width:36px; height:36px; border-radius:999px; border:0; background:#f5f5f4; color:#57534e; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.lsheet-card h2 { margin:0 44px 0 0; font-size:22px; line-height:1.2; font-weight:800; color:#1c1917; }
+.lsheet-sub { margin-top:8px; font-size:14px; line-height:1.4; color:#57534e; }
+.lsheet-field { display:block; margin-top:16px; padding:10px 14px; border-radius:16px; background:#f5f5f4; border:2px solid transparent; }
+.lsheet-field:focus-within { border-color:var(--home-green, #053b81); background:#fff; }
+.lsheet-field span { display:block; font-size:12px; color:#78716c; }
+.lsheet-field input { width:100%; border:0; background:transparent; padding:2px 0 0; font-size:20px; font-weight:700; color:#1c1917; outline:none; }
+.lsheet-field input::placeholder { color:#c4c0bb; font-weight:600; }
+.lsheet-main { width:100%; height:52px; margin-top:12px; border:0; border-radius:16px; background:var(--home-green, #053b81); color:#fff; font-size:17px; font-weight:800; cursor:pointer; }
+.lsheet-main:hover { filter:brightness(1.1); }
+.lsheet-main:disabled { opacity:.6; cursor:default; }
+.lsheet-link { display:block; margin:12px auto 0; border:0; background:none; color:var(--home-green, #053b81); font-size:14px; font-weight:700; cursor:pointer; }
+.lsheet-legal { margin-top:12px; font-size:12px; line-height:1.4; color:#78716c; }
+.lsheet-legal a { color:#57534e; text-decoration:underline; text-underline-offset:2px; }
+.lsheet [data-cresult] { margin-top:8px; font-size:14px; color:#b91c1c; }
+body:has(.lsheet:not([hidden])) { overflow:hidden; }
+.lsheet-code input { letter-spacing:.4em; text-align:left; }
