@@ -80,4 +80,11 @@ module.exports = {
   'rinox': { src: '/img/companies/rinox.png', w: 280, h: 280 },
   'remontali': { src: '/img/companies/remontali.png', w: 200, h: 137 },
   'vgroup': { src: '/img/companies/vgroup.png', w: 171, h: 280 },
+  // Компании из Facebook (05.12.2026): квадратный значок сайта или аватар страницы, 160×160.
+  'factorymegobroba': { src: '/img/companies/factorymegobroba.png', w: 160, h: 160 },
+  'loft-style-georgia': { src: '/img/companies/loft-style-georgia.png', w: 160, h: 160 },
+  'tabogroup': { src: '/img/companies/tabogroup.png', w: 160, h: 160 },
+  'welt': { src: '/img/companies/welt.png', w: 160, h: 160 },
+  'magifan': { src: '/img/companies/magifan.png', w: 160, h: 160 },
+  'coldmetal': { src: '/img/companies/coldmetal.png', w: 160, h: 160 },
 };

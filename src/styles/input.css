@@ -1208,6 +1208,29 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .hv-join { display:block; margin:28px 0 8px; padding:14px; border-radius:14px; background:#0f4c9c; color:#fff; font-weight:700; text-align:center; }
 .hv-about { margin-top:6px; font-size:14px; color:#44403c; line-height:1.5; }
 
+/* Новые компании кружками, как сторис (partials/home-v2.ejs, 2026-12-05) */
+.hv-stories-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.hv-stories-head a { font-size:14px; font-weight:700; color:var(--home-green); white-space:nowrap; }
+.hv-stories { display:flex; gap:12px; margin:10px -16px 0; padding:2px 16px 6px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; }
+.hv-stories::-webkit-scrollbar { display:none; }
+.hv-stories li { flex:none; width:76px; scroll-snap-align:start; }
+.hv-story { display:block; text-align:center; }
+.hv-story-ring { display:block; width:68px; height:68px; margin:0 auto; padding:2px; border-radius:999px; background:conic-gradient(#f59e0b,#ef4444,#0f4c9c,#10b981,#f59e0b); }
+.hv-story-ring.is-plain { background:#d6d3d1; }
+.hv-story-ava { display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:999px; border:2px solid #fff; background:#f5f5f4; overflow:hidden; font-weight:800; font-size:18px; color:#57534e; }
+.hv-story-ava img { width:100%; height:100%; object-fit:cover; }
+.hv-story b { display:block; margin-top:5px; font-size:12px; line-height:1.2; color:#1c1917; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hv-story small { display:block; font-size:11px; line-height:1.2; color:#78716c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hv-story-view { padding:0; border:0; background:transparent; max-width:none; max-height:none; }
+.hv-story-view::backdrop { background:rgba(12,10,9,.8); }
+.hv-story-box { position:relative; width:min(320px,92vw); margin-top:44px; background:#fff; border-radius:18px; }
+.hv-story-frame { aspect-ratio:9/16; max-height:68vh; background:#0c0a09; border-radius:18px 18px 0 0; overflow:hidden; }
+.hv-story-frame iframe { width:100%; height:100%; border:0; }
+.hv-story-close { position:absolute; top:-42px; right:0; width:34px; height:34px; border-radius:999px; background:rgba(255,255,255,.18); color:#fff; font-size:16px; }
+.hv-story-box p { padding:10px 14px 0; font-size:14px; color:#1c1917; }
+.hv-story-box p span { display:block; font-size:12px; color:#78716c; }
+.hv-story-go { display:block; margin:10px 14px 14px; padding:11px; border-radius:12px; background:var(--home-green); color:#fff; font-weight:700; text-align:center; }
+
 /* Главная по образцу Яндекс Исполнителей (2026-12-04): баннер заявки, блок поиска, значки, плитки задач */
 .hv-banner { display:flex; align-items:center; gap:12px; padding:18px 18px 18px 20px; border-radius:24px; background:linear-gradient(135deg,#fde68a,#fcd34d); color:#1c1917; overflow:hidden; position:relative; }
 .hv-banner-text { flex:1; min-width:0; position:relative; z-index:1; }

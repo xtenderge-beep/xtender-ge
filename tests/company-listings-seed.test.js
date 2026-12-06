@@ -50,7 +50,7 @@ function site(port) {
   const get = async p => { const r = await fetch(base + p); return { status: r.status, html: await r.text() }; };
   // Новая главная (2026-12-04): компании — в разделах каталога и в поиске, не каруселью; номеров на главной нет.
   const home = (await get('/ru')).html, block = home.slice(home.indexOf('class="hv-top"'), home.indexOf('class="hv-join"'));
-  assert.ok(block.includes('id="home-groups"') && !/5\d{2}[ -]?\d{2}[ -]?\d{2}[ -]?\d{2}/.test(block), 'разделы есть, номеров на главной нет');
+  assert.ok(block.includes('id="home-groups"') && !/5\d{2}[ -]?\d{2}[ -]?\d{2}[ -]?\d{2}/.test(block.replace(/data-story="[^"]*"/g, '')), 'разделы есть, номеров на главной нет');
   for (const r of rows.filter(r => r.slug && !/litex/.test(r.slug) && r.phone !== '+995' + stop.phone)) for (const p of ['', '/ru', '/en']) {
     const page = await get(p + '/company/' + r.slug);
     assert.equal(page.status, 200, p + '/company/' + r.slug);
@@ -75,6 +75,10 @@ function site(port) {
   const vent = (await get('/ru/catalog/ventilacia')).html;
   assert.ok(['welt', 'magifan', 'coldmetal'].every(x => vent.includes('/ru/company/' + x)) && !vent.includes('noindex'), 'раздел «Вентиляция» с тремя компаниями открыт поиску');
   assert.ok((await get('/ru/company/welt')).html.includes('"item":"http://xtender.test/ru/catalog/ventilacia"') || (await get('/ru/company/welt')).html.includes('/ru/catalog/ventilacia"'), 'WELT — крошки в «Вентиляцию»');
+  // Главная: новые компании кружками, с логотипом и видео по нажатию (плеера в разметке нет до нажатия).
+  const homeRu = (await get('/ru')).html;
+  assert.ok(homeRu.includes('data-hv-stories') && homeRu.includes('/img/companies/welt.png') && homeRu.includes('data-story="https://www.facebook.com/plugins/video.php'), 'сторис на главной');
+  assert.ok(!/<iframe[^>]+plugins\/video/.test(homeRu), 'на главной плеер не грузится сам');
   const fbKa = (await get('/company/factorymegobroba')).html;
   assert.ok(fbKa.includes('კომპანიის შესახებ') && !fbKa.includes('О компании'), 'один язык на странице');
   assert.ok(!(await get('/ru/company/gorgia')).html.includes('data-profile-about'), 'без профиля блоков нет');

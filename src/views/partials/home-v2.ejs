@@ -17,6 +17,50 @@
   </div>
 </section>
 
+<% if (homeV2.stories && homeV2.stories.length) { %>
+<%# Новые компании кружками, как сторис: ряд листается вбок; нажатие открывает первое видео компании (плеер Facebook
+    создаётся только по нажатию), без видео или без JS — переход на страницу компании. %>
+<section class="hv-block" aria-labelledby="hv-stories-title" data-hv-stories>
+  <div class="hv-stories-head"><h2 id="hv-stories-title"><%= k.stories %></h2><a href="<%= homeV2.storiesHref %>"><%= k.storiesAll %> →</a></div>
+  <ul class="hv-stories">
+    <% homeV2.stories.forEach(function (s) { %><li><a class="hv-story" href="<%= s.href %>"<% if (s.video) { %> data-story="<%= s.video %>"<% } %> data-name="<%= s.name %>" data-section="<%= s.section %>">
+      <span class="hv-story-ring<%= s.video ? '' : ' is-plain' %>"><span class="hv-story-ava"><% if (s.logo) { %><img src="<%= s.logo.src %>" alt="" width="<%= s.logo.w %>" height="<%= s.logo.h %>" loading="lazy"><% } else { %><%= s.initials %><% } %></span></span>
+      <b><%= s.name %></b><small><%= s.section %></small></a></li><% }); %>
+  </ul>
+  <dialog class="hv-story-view" id="hvStoryView" aria-labelledby="hvStoryName">
+    <div class="hv-story-box">
+      <button type="button" class="hv-story-close" data-story-close aria-label="<%= k.close %>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <div class="hv-story-frame"></div>
+      <p><b id="hvStoryName"></b><span></span></p>
+      <a class="hv-story-go" href="#"><%= k.storyPage %> →</a>
+    </div>
+  </dialog>
+</section>
+<script>
+(function () {
+  var view = document.getElementById('hvStoryView');
+  if (!view || typeof view.showModal !== 'function') return;
+  var frame = view.querySelector('.hv-story-frame');
+  function close() { view.close(); }
+  view.addEventListener('close', function () { frame.innerHTML = ''; });
+  view.addEventListener('click', function (e) { if (e.target === view || e.target.closest('[data-story-close]')) close(); });
+  document.querySelectorAll('.hv-story[data-story]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.src = a.getAttribute('data-story'); f.title = a.getAttribute('data-name'); f.setAttribute('scrolling', 'no');
+      f.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share'); f.allowFullscreen = true;
+      frame.innerHTML = ''; frame.appendChild(f);
+      view.querySelector('#hvStoryName').textContent = a.getAttribute('data-name');
+      view.querySelector('p span').textContent = a.getAttribute('data-section');
+      view.querySelector('.hv-story-go').href = a.href;
+      view.showModal();
+    });
+  });
+})();
+</script>
+<% } %>
+
 <% if (homeV2.prices && homeV2.prices.length) { %>
 <section class="hv-block" aria-labelledby="hv-prices-title">
   <h2 id="hv-prices-title"><%= k.prices %></h2>

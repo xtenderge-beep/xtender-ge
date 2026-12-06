@@ -445,6 +445,23 @@ async function homeCards(lang, limit = 200) {
     .sort((a, b) => Number(!!b.logo) - Number(!!a.logo) || b.rank - a.rank || a.name.localeCompare(b.name)).slice(0, limit);
 }
 
+// «Сторис» на главной: компании с профилем из Facebook (config/company-profiles.js), новые первыми. Кружок — логотип
+// или буквы, подпись — раздел каталога; первое видео открывается по нажатию, без нажатия плеер не грузится.
+async function stories(lang, limit = 12) {
+  lang = LANGS.includes(lang) ? lang : 'ka';
+  const { PROFILES, profileOf } = require('../config/company-profiles');
+  const order = Object.keys(PROFILES);
+  return (await visibleRows()).filter(r => PROFILES[r.slug])
+    .sort((a, b) => new Date(b.listed_at) - new Date(a.listed_at) || order.indexOf(b.slug) - order.indexOf(a.slug))
+    .slice(0, limit).map(r => {
+      const p = profileOf(r.slug, lang), name = nameOf(r), extras = json(r.facts, {}).extras || [];
+      const page = extras.map(code => CATALOG_OF[code]).find(Boolean), svc = json(r.services, []).find(c => PAGE[lang].services[c]);
+      return { name, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null,
+        initials: name.split(/s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
+        section: page ? page[lang].name : svc ? PAGE[lang].services[svc][0] : '', video: p.videos[0] ? p.videos[0].embed : null, videos: p.videos.length };
+    });
+}
+
 // Карточки для каталога и ИИ: услуги, цена «от», часы, районы.
 async function catalogCards(lang) {
   lang = LANGS.includes(lang) ? lang : 'ka';
@@ -501,4 +518,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { ensureHours, catalogCards, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { ensureHours, catalogCards, stories, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
