@@ -30,7 +30,7 @@
     страницы из словаря, пометка «владелец не подтвердил», кнопки связи со счётчиком, «это моя компания» и «удалить». %>
 <body class="<%= typeof ai !== 'undefined' && ai ? 'has-contact-bar ' : '' %>font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
     <% const k = l.copy; const initials = String(l.name || '?').split(/[\s.\-_]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; %>
-    <header class="sticky top-0 z-40 bg-white/95 border-b border-stone-200 shadow-sm">
+    <header class="sticky top-0 z-40 bg-stone-50">
         <div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
             <a href="<%= l.lang === 'ka' ? '/' : '/' + l.lang %>" class="flex items-center gap-2"><%- include('partials/brand') %></a>
             <nav class="flex gap-1 text-sm font-bold" aria-label="Language">
