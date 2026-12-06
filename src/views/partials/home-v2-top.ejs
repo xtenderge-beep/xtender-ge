@@ -17,6 +17,7 @@
     <% homeV2.popular.forEach(function (c) { %><li><a href="<%= c.href %>" data-hv-find="<%= c.label %>"><span><i class="fa-solid <%= c.icon %>" aria-hidden="true"></i></span><%= c.label %></a></li><% }); %>
   </ul>
 </section>
+<%- include('home-v2-stories', { homeV2, k }) %>
 <%# Большие карточки разделов под поиском — как «Поручите дела специалистам» у Яндекс Исполнителей (Артур 05.12):
     название раздела, число мастеров, свой значок; на широком экране ряды 3 + 2 + 3. %>
 <% if (homeV2.cards && homeV2.cards.length) { %>
