@@ -12,8 +12,8 @@
       <% if (row.href) { %><a href="<%= row.href %>"><%= k.storiesAll %> →</a><% } %></div>
     <ul class="hv-offers<%= row.cards.length <= 2 ? ' hv-offers--few' : '' %>">
       <%# Компании с видео — плитка-рилс (9:16): нажатие открывает окно просмотра (js/home-reels.js), из него — страница компании. Без видео — прежняя карточка. %>
-      <% row.cards.filter(function (c) { return c.videos && c.videos.length; }).forEach(function (c, i) { %><li class="hv-reel-li"><button type="button" class="hv-reel" data-reel data-slug="<%= c.slug %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-initials="<%= c.initials %>"<% if (c.logo) { %> data-logo="<%= c.logo.src %>"<% } %> data-videos="<%= JSON.stringify(c.videos) %>" data-tone="<%= (c.slug.length + i) % 5 %>">
-        <span class="hv-reel-top"><span class="hv-offer-ava"><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= c.initials %><% } %></span><b><%= c.name %></b></span>
+      <% row.cards.filter(function (c) { return c.videos && c.videos.length; }).forEach(function (c, i) { %><li class="hv-reel-li"><button type="button" class="hv-reel" data-reel data-slug="<%= c.slug %>" aria-label="<%= c.name %>: <%= c.videos[0].t %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-initials="<%= c.initials %>"<% if (c.logo) { %> data-logo="<%= c.logo.src %>"<% } %> data-videos="<%= JSON.stringify(c.videos) %>" data-tone="<%= (c.slug.length + i) % 5 %>">
+        <% if (c.videos[0].p) { %><img class="hv-reel-img" src="<%= c.videos[0].p %>" alt="" width="180" height="320" loading="lazy"><% } %>
         <span class="hv-reel-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
         <span class="hv-reel-bottom"><span class="hv-reel-title"><%= c.videos[0].t %></span><small><%= c.videos.length %> <%= k.reelVideos %></small></span>
       </button></li><% }); %>

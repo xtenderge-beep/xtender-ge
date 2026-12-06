@@ -26,7 +26,7 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
     assert.ok(rows.length >= 1, lang + ': есть хотя бы один ряд');
     for (const row of rows) for (const card of row.cards) {
       const own = profileOf(card.slug, lang).videos;
-      assert.deepEqual(card.videos, own.map((v, n) => ({ n, t: v.title, r: v.ratio })), lang + ' ' + card.slug + ': ролики карточки = ролики профиля');
+      assert.deepEqual(card.videos, own.map((v, n) => ({ n, t: v.title, r: v.ratio, p: v.thumb })), lang + ' ' + card.slug + ': ролики карточки = ролики профиля');
       for (const v of card.videos) { assert.ok(v.t, lang + ' ' + card.slug + ': у ролика есть название'); assert.ok(v.r > 0.4 && v.r < 2, lang + ' ' + card.slug + ': у ролика есть формат'); }
     }
   }

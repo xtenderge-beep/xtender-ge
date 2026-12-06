@@ -599,6 +599,12 @@ const REEL_RE = /^https:\/\/www\.facebook\.com\/(reel\/\d+|[A-Za-z0-9.]+\/videos
 const FB_RE = /^https:\/\/(www\.facebook\.com|m\.me)\/[A-Za-z0-9.?=_-]+$/;
 // Официальный плеер Facebook для видео и рилсов.
 const RATIOS = require('./video-ratios');
+// Кадры-превью роликов (scripts/fetch-reel-thumbs.js кладёт их в public/img/reels/<номер>.jpg); нет файла — плитка без картинки.
+const THUMBS = new Set((() => { try { return require('fs').readdirSync(require('path').join(__dirname, '../../public/img/reels')); } catch (e) { return []; } })());
+const reelId = url => (String(url).match(/(?:reel|videos)\/(\d+)/) || [])[1];
+// Имя файла — номер ролика в 36-ричной записи: длинный десятичный номер в адресе похож на телефон, и главная «светила» бы номерами.
+const thumbName = id => 'r' + BigInt(id).toString(36) + '.jpg';
+const reelThumb = url => { const id = reelId(url); return id && THUMBS.has(thumbName(id)) ? '/img/reels/' + thumbName(id) : ''; };
 const reelRatio = url => RATIOS[(String(url).match(/(?:reel|videos)\/(\d+)/) || [])[1]] || 0.5625;
 const embedSrc = url => 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(url) + '&show_text=false&width=320';
 
@@ -612,7 +618,7 @@ function profileOf(slug, lang) {
     about: (p.about && p.about[lang]) || [],
     directions: (p.directions || []).map(d => d[lang]).filter(Boolean),
     goods: (p.goods || []).map(code => GOODS[code] && GOODS[code][lang]).filter(Boolean),
-    videos: (p.videos || []).filter(v => REEL_RE.test(v.url)).map(v => ({ url: v.url, embed: embedSrc(v.url), ratio: reelRatio(v.url), title: v[lang] || '' })),
+    videos: (p.videos || []).filter(v => REEL_RE.test(v.url)).map(v => ({ url: v.url, embed: embedSrc(v.url), ratio: reelRatio(v.url), thumb: reelThumb(v.url), title: v[lang] || '' })),
     address: (p.address && p.address[lang]) || '',
     label: (p.label && p.label[lang]) || '',
     lead: (p.lead && p.lead[lang]) || '',
@@ -637,4 +643,4 @@ function pageFields(profile, { name, checked, hasPrices, faq }) {
   return out;
 }
 
-module.exports = { PROFILES, COPY, profileOf, pageFields, embedSrc, REEL_RE, LANGS };
+module.exports = { thumbName, PROFILES, COPY, profileOf, pageFields, embedSrc, REEL_RE, LANGS };

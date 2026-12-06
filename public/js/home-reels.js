@@ -1,6 +1,6 @@
 /* Рилсы на главной (макет 2026-12-06): плитки в рядах «Предложения по категориям» открывают окно просмотра на весь экран.
    Очередь = все ролики компаний одного ряда; из окна — кнопка «Страница компании». Плеер — наш адрес
-   /company/<slug>/video/<n>?autoplay=1 (Facebook в коде страницы не виден). Адрес Facebook закрыт нашей шапкой и «заглушками»:
+   /company/<slug>/video/<n> (Facebook в коде страницы не виден). Адрес Facebook закрыт нашей шапкой и «заглушками»:
    нажатие на них ведёт на страницу компании, а не на Facebook.
    Листание как в Facebook: свайп вверх — следующий ролик, вниз — прошлый (на телефоне и колёсиком мыши). Плеер сидит в другом
    домене и жесты забирает себе, поэтому поверх ролика лежит прозрачный слой, который ловит свайп; в его середине — «окно»,
@@ -87,7 +87,7 @@
     var q = queue[at];
     if (!q) return;
     el.iframe.title = q.title;
-    el.iframe.src = '/company/' + encodeURIComponent(q.slug) + '/video/' + q.n + '?autoplay=1';
+    el.iframe.src = '/company/' + encodeURIComponent(q.slug) + '/video/' + q.n;   // без autoplay: плеер Facebook при autoplay стартует без звука
     el.name.textContent = q.name;
     el.ava.textContent = '';
     if (q.logo) { var im = node('img'); im.src = q.logo; im.alt = ''; el.ava.appendChild(im); } else el.ava.textContent = q.initials;
