@@ -25,7 +25,7 @@ const ICONS = {
     'headset', 'helmet-safety', 'key', 'list-check', 'lock', 'mobile-screen',
     'magnifying-glass', 'paper-plane', 'paperclip', 'pen', 'phone', 'right-to-bracket', 'screwdriver-wrench', 'shield-halved',
     'square-plus', 'star', 'tag', 'trash-can', 'triangle-exclamation',
-    'truck', 'truck-pickup', 'xmark', 'paint-roller', 'couch', 'broom', 'store', 'faucet-drip', 'plug', 'fan', 'lightbulb', 'hammer', 'spray-can-sparkles', 'snowflake',
+    'truck', 'truck-pickup', 'xmark', 'route', 'paint-roller', 'couch', 'broom', 'store', 'faucet-drip', 'plug', 'fan', 'lightbulb', 'hammer', 'spray-can-sparkles', 'snowflake',
     // Раздел и профиль мастера как у Яндекс Исполнителей (05.12): меню слева, «выезд на дом», «предложить заказ», карточки главной.
     'table-cells-large', 'clipboard-list', 'house-circle-check', 'file-pen', 'dumpster', 'blender', 'border-all',
     // Фото и примеры работ, загруженные мастером (05.12).

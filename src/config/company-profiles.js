@@ -10,6 +10,7 @@ const COPY = {
     aboutTitle: 'კომპანიის შესახებ', directionsTitle: 'მიმართულებები', videosTitle: 'ვიდეო', address: 'მისამართი',
     facebook: 'Facebook', messenger: 'Messenger', watch: 'ნახვა Facebook-ზე',
     gate: 'Facebook — ნომრის დადასტურების შემდეგ', gateNote: 'Facebook და Messenger იხსნება SMS-ით ნომრის დადასტურების შემდეგ.',
+    route: 'მარშრუტის აგება', mapGoogle: 'Google Maps', mapYandex: 'Yandex Maps',
     videosNote: 'ვიდეოები კომპანიის Facebook-გვერდიდან.',
     title: (name, label) => `${name} — ${label} თბილისში | xtender.ge`,
     faq: ({ name, directions, address, messenger, hasPrices, priceNote }) => [
@@ -24,6 +25,7 @@ const COPY = {
     aboutTitle: 'О компании', directionsTitle: 'Направления', videosTitle: 'Видео', address: 'Адрес',
     facebook: 'Facebook', messenger: 'Messenger', watch: 'Смотреть в Facebook',
     gate: 'Facebook — после подтверждения номера', gateNote: 'Facebook и Messenger открываются после подтверждения номера по SMS.',
+    route: 'Построить маршрут', mapGoogle: 'Google Карты', mapYandex: 'Яндекс Карты',
     videosNote: 'Видео со страницы компании в Facebook.',
     title: (name, label) => `${name} — ${label} в Тбилиси | xtender.ge`,
     faq: ({ name, directions, address, messenger, hasPrices, priceNote }) => [
@@ -38,6 +40,7 @@ const COPY = {
     aboutTitle: 'About the company', directionsTitle: 'What they make', videosTitle: 'Videos', address: 'Address',
     facebook: 'Facebook', messenger: 'Messenger', watch: 'Watch on Facebook',
     gate: 'Facebook — after you confirm your number', gateNote: 'Facebook and Messenger open after you confirm your number by SMS.',
+    route: 'Get directions', mapGoogle: 'Google Maps', mapYandex: 'Yandex Maps',
     videosNote: 'Videos from the company’s Facebook page.',
     title: (name, label) => `${name} — ${label} in Tbilisi | xtender.ge`,
     faq: ({ name, directions, address, messenger, hasPrices, priceNote }) => [

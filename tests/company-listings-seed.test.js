@@ -92,6 +92,8 @@ function site(port) {
   const player = await fetch(base + '/ru/company/factorymegobroba/video/0', { redirect: 'manual' });
   assert.ok(player.status === 302 && player.headers.get('location').startsWith('https://www.facebook.com/plugins/video.php?href='), 'плеер — переадресацией с нашего адреса');
   assert.equal((await fetch(base + '/ru/company/factorymegobroba/video/7', { redirect: 'manual' })).status, 404, 'нет такого ролика — 404');
+  // Адрес — с маршрутом в Google и Яндекс Картах (адрес в ссылке закодирован).
+  assert.ok(fb.includes('data-route') && fb.includes('https://www.google.com/maps/dir/?api=1&destination=') && fb.includes('https://yandex.com/maps/?rtext=~') && fb.includes('Построить маршрут'), 'у адреса — маршрут в Google и Яндекс Картах');
   const fbKa = (await get('/company/factorymegobroba')).html;
   assert.ok(fbKa.includes('კომპანიის შესახებ') && !fbKa.includes('О компании'), 'один язык на странице');
   assert.ok(!(await get('/ru/company/gorgia')).html.includes('data-profile-about'), 'без профиля блоков нет');

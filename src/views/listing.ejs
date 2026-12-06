@@ -118,7 +118,15 @@
                 </div>
                 <% } %>
                 <% if (l.profile && (l.profile.facebook || l.profile.messenger)) { %><p class="text-xs text-stone-500 mt-1.5"><%= l.profile.copy.gateNote %></p><% } %>
-                <% if (l.profile && l.profile.address) { %><p class="text-sm text-stone-700 mt-3"><i class="fa-solid fa-location-dot w-4 text-stone-400" aria-hidden="true"></i> <%= l.profile.address %></p><% } %>
+                <% if (l.profile && l.profile.address) { %><p class="text-sm text-stone-700 mt-3"><i class="fa-solid fa-location-dot w-4 text-stone-400" aria-hidden="true"></i> <%= l.profile.address %></p>
+                <% const mapQ = encodeURIComponent(l.profile.address); %>
+                <div class="mt-2" data-route>
+                    <p class="text-xs font-bold text-stone-600 mb-1.5"><i class="fa-solid fa-route text-stone-400" aria-hidden="true"></i> <%= l.profile.copy.route %></p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=<%= mapQ %>" target="_blank" rel="nofollow noopener" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-bold text-stone-800"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><clipPath id="pinG"><path d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.6 7.5 13.5 7.5 13.5S19.5 14.6 19.5 9c0-4.14-3.36-7.5-7.5-7.5z"/></clipPath></defs><g clip-path="url(#pinG)"><rect x="0" y="0" width="12" height="12" fill="#4285F4"/><rect x="12" y="0" width="12" height="12" fill="#EA4335"/><rect x="0" y="12" width="12" height="12" fill="#34A853"/><rect x="12" y="12" width="12" height="12" fill="#FBBC04"/></g><circle cx="12" cy="9" r="3" fill="#fff"/></svg><span><%= l.profile.copy.mapGoogle %></span></a>
+                        <a href="https://yandex.com/maps/?rtext=~<%= mapQ %>&rtt=auto" target="_blank" rel="nofollow noopener" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-bold text-stone-800"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.6 7.5 13.5 7.5 13.5S19.5 14.6 19.5 9c0-4.14-3.36-7.5-7.5-7.5z" fill="#FC3F1D"/><circle cx="12" cy="9" r="3" fill="#fff"/></svg><span><%= l.profile.copy.mapYandex %></span></a>
+                    </div>
+                </div><% } %>
                 <p class="pp-summary" data-summary><%= l.summary %></p>
                 <% if (l.contacts) { %><p class="text-xs text-emerald-800 mt-3"><i class="fa-solid fa-phone w-4" aria-hidden="true"></i> <%= l.contacts %></p><% } %>
             </aside>
