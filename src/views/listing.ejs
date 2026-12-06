@@ -89,15 +89,14 @@
                 <% if (l.open) { %><p class="pp-open <%= l.open.open ? 'is-ok' : '' %>" data-open><i class="fa-solid fa-clock" aria-hidden="true"></i> <%= l.open.text %></p><% } %>
                 <% if (l.phone) { %>
                 <div id="contact" class="scroll-mt-20">
-                <div class="pp-btns">
+                <div class="pp-btns" data-cbtns>
                     <% l.channels.forEach(ch => { %>
                     <button type="button" data-contact="<%= ch.channel %>" class="<%= ch.channel === 'call' ? 'pp-call' : '' %>">
-                        <i class="<%= ch.channel === 'call' ? 'fa-solid fa-phone' : ch.channel === 'whatsapp' ? 'fa-brands fa-whatsapp' : 'fa-brands fa-viber' %>" aria-hidden="true"></i><%= ch.label %>
+                        <i class="<%= ch.channel === 'call' ? 'fa-solid fa-phone' : ch.channel === 'whatsapp' ? 'fa-brands fa-whatsapp' : 'fa-brands fa-viber' %>" aria-hidden="true"></i><% if (ch.channel === 'call') { %><span><b><%= ch.label %></b><small data-phone><%= l.phone %></small></span><% } else { %><%= ch.label %><% } %>
                     </button>
                     <% }); %>
                     <% const LV = { ka: 'შეფასების დატოვება', ru: 'Оставить отзыв', en: 'Leave a review' }[l.lang] || 'შეფასების დატოვება'; %><a class="pp-rv" href="#reviews"><i class="fa-solid fa-star" aria-hidden="true"></i><%= LV %></a>
                 </div>
-                <p class="pp-phone" data-phone><%= l.phone %></p>
                 <p class="pp-why"><%= l.contactCopy.kind %></p>
                 <%# Шторка подтверждения номера (макет 2026-12-06, как вход в Яндекс Маркете): снизу на телефоне, по центру на компьютере.
                     Те же поля и кнопки, что были (cphone, ccode, data-ccode, data-cverify), логика кода — в скрипте ниже. %>
@@ -293,7 +292,8 @@
         </div>
     </main>
     <% if (l.phone) { %>
-    <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3 pp-btns pp-btns--bar">
+    <%# Нижняя полоса только когда кнопки карточки ушли с экрана (06.12). %>
+    <div class="md:hidden fixed bottom-0 inset-x-0 border-t border-stone-200 p-3 pp-btns pp-btns--bar" data-cbar>
         <% l.channels.filter(ch => ch.channel === 'call' || ch.channel === 'whatsapp').forEach(ch => { %><button type="button" data-contact="<%= ch.channel %>" class="<%= ch.channel === 'call' ? 'pp-call' : '' %>"><i class="<%= ch.channel === 'call' ? 'fa-solid fa-phone' : 'fa-brands fa-whatsapp' %>" aria-hidden="true"></i><%= ch.label %></button><% }); %>
     </div>
     <% } %>
@@ -321,6 +321,9 @@
                 if (/^(facebook|messenger|video)/.test(channel)) { var w = window.open(d.href, '_blank', 'noopener'); if (!w) location.href = d.href; } else location.href = d.href;
             }).catch(function () { box.hidden = false; out.textContent = ERR; });
         }
+        var bar = document.querySelector('[data-cbar]'), cb = document.querySelector('[data-cbtns]');
+        if (bar && cb && 'IntersectionObserver' in window) new IntersectionObserver(function (e) { bar.classList.toggle('is-on', !e[0].isIntersecting); }).observe(cb);
+        else if (bar) bar.classList.add('is-on');
         document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', function () { reveal(b.getAttribute('data-contact')); }); });
         // Шторка: первый шаг — телефон, второй — код (4 цифры, отправляется сам), «Изменить номер» возвращает к первому.
         var step1 = box.querySelector('[data-lstep1]'), step2 = box.querySelector('[data-crow]'), ccode = box.querySelector('[name=ccode]'), busy = false;

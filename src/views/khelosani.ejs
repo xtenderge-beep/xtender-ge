@@ -40,15 +40,14 @@
                     <ul class="ppy-marks"><% marks.forEach(f => { %><li<%- f[2] ? ' class="is-ok"' : '' %>><i class="fa-solid <%= f[0] %>" aria-hidden="true"></i><span><%= f[1] %></span></li><% }); %></ul>
                 </div>
             </div>
-            <div class="ppy-btns">
-                <button type="button" data-contact="call" class="pp-call"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
+            <div class="ppy-btns" data-cbtns>
+                <button type="button" data-contact="call" class="pp-call"><i class="fa-solid fa-phone" aria-hidden="true"></i><span><b><%= k.call %></b><small data-phone><%= m.phone %></small></span></button>
                 <%# «Предложить заказ»: в переездах и вывозе мусора — форма заявки; в остальных разделах — WhatsApp мастера
                     (Артур 05.12) с первой фразой «хочу предложить заказ», номер открывается тем же кодом из SMS. %>
                 <% if (m.order) { %><button type="button" data-contact="wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= t.wa %></button>
-                <a href="<%= m.order %>" data-order><i class="fa-solid fa-file-pen" aria-hidden="true"></i><%= U.order %></a>
+                <a href="<%= m.order %>" data-order class="is-order"><i class="fa-solid fa-file-pen" aria-hidden="true"></i><%= U.order %></a>
                 <% } else { %><button type="button" data-contact="order" data-order class="is-wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= U.order %></button><% } %>
             </div>
-            <p class="pp-phone" data-phone><%= m.phone %></p>
             <div id="unlock" hidden class="mt-3 space-y-2 rounded-xl border border-stone-200 p-3 text-left">
                 <label class="block"><span class="font-bold text-stone-800"><%= k.phone %></span><input name="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></label>
                 <button type="button" data-ccode class="px-4 py-2 rounded-xl border border-stone-300 font-bold"><%= k.getCode %></button>
@@ -129,7 +128,7 @@
         <% if (m.others.length) { %>
         <section class="mt-5">
             <h2 class="text-lg font-bold mb-2"><%= U.similar %> <span class="text-stone-400 font-normal">· <%= m.others.length %></span></h2>
-            <ul class="pc-list"><% m.others.forEach(r => { %><li><%- include('partials/pcard', { lang, pc: m.pc, p: { wide: true, ui: U, soft: k.byAgreement, name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.registered ? r.title : '', lines: r.lines, what: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa, avg: r.avg, n: r.n, areas: r.areas, checked: r.checked, visit: r.visit, photo: r.photo, order: r.order, works: r.works, claimed: r.claimed } }) %></li><% }); %></ul>
+            <ul class="pc-list"><% m.others.forEach(r => { %><li><%- include('partials/pcard', { lang, pc: m.pc, p: { wide: true, compact: true, ui: U, soft: k.byAgreement, name: r.name, href: r.href, sub: r.what + (r.years ? ' · ' + r.years : ''), badge: r.registered ? 'xt' : 'ad', line: r.registered ? r.title : '', lines: r.lines, what: r.title, from: r.from, more: r.more, ref: r.ref, wa: r.wa, avg: r.avg, n: r.n, areas: r.areas, checked: r.checked, visit: r.visit, photo: r.photo, order: r.order, works: r.works, claimed: r.claimed } }) %></li><% }); %></ul>
             <a href="<%= m.more.href %>" class="inline-block mt-3 text-sm font-semibold text-emerald-800"><%= U.allPeople %> →</a>
         </section>
         <% } %>
@@ -169,10 +168,11 @@
       </div>
     </main>
     </div>
-    <div class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 border-t border-stone-200 p-3 pp-btns pp-btns--bar">
+    <%# Нижняя полоса: одна строка и только когда кнопки карточки ушли с экрана (не дублирует их, 06.12). %>
+    <div class="md:hidden fixed bottom-0 inset-x-0 border-t border-stone-200 p-3 pp-btns pp-btns--bar" data-cbar>
         <button type="button" data-contact="call" class="pp-call"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= k.call %></button>
-        <% if (!m.order) { %><button type="button" data-contact="order" class="is-wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= m.ui.order %></button><% } else { %><button type="button" data-contact="wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= (m.pc.COPY[lang] || m.pc.COPY.ka).wa %></button><% } %>
-        <% if (m.order) { %><a href="<%= m.order %>" class="col-span-2 flex items-center justify-center gap-2 min-h-11 rounded-2xl bg-amber-50 font-bold text-sm"><i class="fa-solid fa-file-pen text-amber-700" aria-hidden="true"></i><%= m.ui.order %></a><% } %>
+        <% if (m.order) { %><a href="<%= m.order %>" class="is-wa"><i class="fa-solid fa-file-pen" aria-hidden="true"></i><%= U.order %></a>
+        <% } else { %><button type="button" data-contact="order" class="is-wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= U.order %></button><% } %>
     </div>
     <script>
     (function () {
@@ -191,6 +191,9 @@
                 location.href = kind === 'call' ? 'tel:+995' + digits : 'https://wa.me/995' + digits + '?text=' + encodeURIComponent(kind === 'order' ? WA_ORDER : 'გამარჯობა! თქვენი ნომერი ვიპოვე xtender.ge-ზე.');
             }).catch(function () { box.hidden = false; out.textContent = ERR; });
         }
+        var bar = document.querySelector('[data-cbar]'), cb = document.querySelector('[data-cbtns]');
+        if (bar && cb && 'IntersectionObserver' in window) new IntersectionObserver(function (e) { bar.classList.toggle('is-on', !e[0].isIntersecting); }).observe(cb);
+        else if (bar) bar.classList.add('is-on');
         document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', function () { reveal(b.getAttribute('data-contact')); }); });
         box.querySelector('[data-ccode]').addEventListener('click', function () {
             post('/api/catalog/otp/send', { phone: phone(box.querySelector('[name=cphone]').value) }).then(function (d) { if (d.success) { box.querySelector('[data-crow]').hidden = false; box.querySelector('[name=ccode]').focus(); out.textContent = ''; } else out.textContent = d.message || ERR; }).catch(function () { out.textContent = ERR; });

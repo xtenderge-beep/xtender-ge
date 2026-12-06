@@ -60,6 +60,8 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.equal((await k.card(thin.id, 'ru')).indexable, false, 'без своего текста — только в списке');
   const cardHtml = await render('khelosani.ejs', { m: card, seo: buildSeo('ru', '/khelosani/' + card.id), langHref: () => '#' });
   assert.ok(!cardHtml.includes('599100006') && !cardHtml.includes('facebook') && cardHtml.includes(card.k.unconfirmed) && cardHtml.includes(card.k.me));
+  // 06.12: номер — внутри кнопки «Позвонить», отдельной строки нет; нижняя полоса — одна строка и скрыта, пока кнопки карточки на экране.
+  assert.ok(/<small data-phone>/.test(cardHtml) && !cardHtml.includes('pp-phone') && cardHtml.includes('data-cbar') && cardHtml.includes('data-cbtns'), 'один блок связи без дублей');
   assert.deepEqual(await k.contact(rich.id, null), { href: 'tel:+995599100006', phone: '+995 599 10 00 06' });
   assert.equal((await pool.query("SELECT COUNT(*)::int AS n FROM khelosani_events WHERE kind = 'contact'")).rows[0].n, 1, 'открытие номера записано');
   assert.deepEqual(await k.request(rich.id, 'remove', { contact: '12' }), { error: 'contact' });
