@@ -65,8 +65,10 @@ function site(port) {
   // Профиль из Facebook (config/company-profiles.js): своё описание, направления, видео плеером Facebook, Facebook и Messenger.
   const fb = (await get('/ru/company/factorymegobroba')).html;
   assert.ok(fb.includes('data-profile-about') && fb.includes('Salamander') && fb.includes('Противопожарные двери'), 'описание и направления');
-  assert.equal((fb.match(/facebook\.com\/plugins\/video\.php\?href=/g) || []).length, 4, 'четыре видео плеером Facebook');
-  assert.ok(fb.includes('https://m.me/factorymegobroba') && fb.includes('"sameAs":["https://www.facebook.com/factorymegobroba"]') && fb.includes('Гурамишвили'), 'Messenger, Facebook, адрес');
+  assert.equal((fb.match(/<iframe data-video="\d"/g) || []).length, 4, 'четыре плеера, адреса Facebook в коде страницы нет');
+  assert.ok(!/facebook\.com\/(plugins|reel)|m\.me\//.test(fb.replace(/"sameAs":\[[^\]]*\]/, '')), 'ссылок на Facebook, Messenger и ролики в разметке нет — только после кода из SMS');
+  assert.ok(fb.includes('data-contact="facebook"') && fb.includes('data-contact="messenger"') && fb.includes('data-contact="video:3"') && fb.includes('sandbox="allow-scripts'), 'кнопки через код из SMS, плеер в песочнице');
+  assert.ok(fb.includes('"sameAs":["https://www.facebook.com/factorymegobroba"]') && fb.includes('Гурамишвили'), 'Facebook в разметке для поиска, адрес');
   assert.ok(fb.includes('страница в Facebook') && !fb.includes('noindex'), 'источник — Facebook, страница открыта поиску');
   assert.ok(fb.includes('<title>Megobroba Factory — окна, двери, стекло, перголы в Тбилиси | xtender.ge</title>') && !fb.includes('Часы работы, транспорт'), 'свой заголовок и описание');
   assert.ok(fb.includes('"item":"http://xtender.test/ru/catalog/kar-fanjara"') || fb.includes('/ru/catalog/kar-fanjara"'), 'крошки ведут в раздел «Двери и окна»');
@@ -77,8 +79,18 @@ function site(port) {
   assert.ok((await get('/ru/company/welt')).html.includes('"item":"http://xtender.test/ru/catalog/ventilacia"') || (await get('/ru/company/welt')).html.includes('/ru/catalog/ventilacia"'), 'WELT — крошки в «Вентиляцию»');
   // Главная: новые компании кружками, с логотипом и видео по нажатию (плеера в разметке нет до нажатия).
   const homeRu = (await get('/ru')).html;
-  assert.ok(homeRu.includes('data-hv-stories') && homeRu.includes('/img/companies/welt.png') && homeRu.includes('data-story="https://www.facebook.com/plugins/video.php'), 'сторис на главной');
+  assert.ok(homeRu.includes('data-hv-stories') && homeRu.includes('/img/companies/welt.png') && homeRu.includes('data-story="/ru/company/'), 'сторис на главной');
   assert.ok(!/<iframe[^>]+plugins\/video/.test(homeRu), 'на главной плеер не грузится сам');
+  // Переход на Facebook — только после кода из SMS: без сессии каталога сервер просит код; плеер приходит переадресацией.
+  const noCode = await (await fetch(base + '/ru/company/factorymegobroba/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: 'messenger' }) })).json();
+  assert.ok(noCode.needsVerification && !noCode.href, 'без кода адрес Messenger не отдаётся');
+  const listingSvc = require('../src/services/listing.service');
+  assert.equal((await listingSvc.contact('factorymegobroba', 'messenger', 'ru', null)).href, 'https://m.me/factorymegobroba', 'после кода — адрес Messenger');
+  assert.ok((await listingSvc.contact('factorymegobroba', 'video:2', 'ru', null)).href.startsWith('https://www.facebook.com/reel/'), 'после кода — адрес ролика');
+  assert.equal(await listingSvc.contact('factorymegobroba', 'video:9', 'ru', null), null, 'нет такого ролика');
+  const player = await fetch(base + '/ru/company/factorymegobroba/video/0', { redirect: 'manual' });
+  assert.ok(player.status === 302 && player.headers.get('location').startsWith('https://www.facebook.com/plugins/video.php?href='), 'плеер — переадресацией с нашего адреса');
+  assert.equal((await fetch(base + '/ru/company/factorymegobroba/video/7', { redirect: 'manual' })).status, 404, 'нет такого ролика — 404');
   const fbKa = (await get('/company/factorymegobroba')).html;
   assert.ok(fbKa.includes('კომპანიის შესახებ') && !fbKa.includes('О компании'), 'один язык на странице');
   assert.ok(!(await get('/ru/company/gorgia')).html.includes('data-profile-about'), 'без профиля блоков нет');

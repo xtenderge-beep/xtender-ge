@@ -1229,6 +1229,10 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .hv-story-close { position:absolute; top:-42px; right:0; width:34px; height:34px; border-radius:999px; background:rgba(255,255,255,.18); color:#fff; font-size:16px; }
 .hv-story-box p { padding:10px 14px 0; font-size:14px; color:#1c1917; }
 .hv-story-box p span { display:block; font-size:12px; color:#78716c; }
+.hv-story-frame { position:relative; }
+.hv-story-guard-b { position:absolute; right:0; bottom:0; width:38px; height:40px; z-index:2; background:transparent; cursor:pointer; }
+.hv-story-guard { position:absolute; left:0; right:0; top:0; height:64px; z-index:2; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 40px 0 10px; background:linear-gradient(#0c0a09 88%, rgba(12,10,9,0)); color:#fff; font-size:12px; font-weight:700; text-align:center; cursor:pointer; }
+.hv-story-gate { padding:8px 14px 0; font-size:13px; font-weight:700; color:#b45309; }
 .hv-story-go { display:block; margin:10px 14px 14px; padding:11px; border-radius:12px; background:var(--home-green); color:#fff; font-weight:700; text-align:center; }
 
 /* Главная по образцу Яндекс Исполнителей (2026-12-04): баннер заявки, блок поиска, значки, плитки задач */
@@ -1457,6 +1461,12 @@ body.fb-lock { overflow:hidden; }
 .pp-logo { width:120px; height:96px; margin:0 auto; padding:12px; border-radius:20px; border:1px solid #e7e5e4; background:#fff; display:flex; align-items:center; justify-content:center; }
 .pp-logo.is-dark { background:#1c2a39; }
 .pp-logo img { max-width:100%; max-height:100%; object-fit:contain; }
+/* Страница компании цельная (2026-12-06): логотип без рамки и подложки, прямо на карточке; светлый логотип на тёмной подложке остаётся. */
+.pp--side .pp-logo:not(.is-dark) { border:0; background:transparent; padding:0; width:132px; height:110px; }
+/* Кнопка в виде ссылки и плашка поверх плеера Facebook (ссылки на Facebook — после кода из SMS). */
+.pp-vguard { position:absolute; left:0; right:0; top:0; height:max(22%,44px); z-index:2; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 8px; background:linear-gradient(#0c0a09 72%, rgba(12,10,9,0)); color:#fff; font-size:11px; font-weight:700; line-height:1.2; text-align:center; cursor:pointer; }
+.pp-vguard-b { position:absolute; right:0; bottom:0; width:38px; height:40px; z-index:2; background:transparent; cursor:pointer; }
+.pp-linkbtn { background:none; border:0; padding:0; font:inherit; text-align:left; cursor:pointer; }
 .pp-rate { margin:10px auto 0; display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; background:#fff; box-shadow:0 1px 6px rgba(0,0,0,.08); font-size:14px; }
 .pp-rate i { color:#1253a7; }
 .pp-rate b { font-weight:800; color:#1c1917; }

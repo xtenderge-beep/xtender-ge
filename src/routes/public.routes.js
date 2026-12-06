@@ -498,6 +498,13 @@ router.get('/go/:slug/:channel', (req, res, next) => {
   res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
   res.redirect(302, localizedPath(normalizeLang(req.params.locale), '/company/' + req.params.slug) + '#contact');
 });
+// Плеер ролика компании: адрес Facebook в коде страницы не светится, плеер приходит переадресацией отсюда.
+router.get('/company/:slug/video/:n([0-9])', asyncHandler(async (req, res, next) => {
+  const embed = await listings.videoEmbed(req.params.slug, req.params.n);
+  if (!embed) return next();
+  res.set({ 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex, nofollow' });
+  res.redirect(302, embed);
+}));
 const LISTING_CONTACTS_PER_HOUR = 20;
 router.post('/company/:slug/contact', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');

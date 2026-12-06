@@ -354,8 +354,27 @@ async function click(slug, channel, lang, visitor = null) {
 // Номер компании после кода из SMS (сессия каталога): записывает обращение и отдаёт номер и ссылку для звонка.
 async function contact(slug, channel, lang, visitor) {
   const row = await rowBySlug(slug);
-  const href = row && await click(slug, channel, lang, visitor);
+  if (!row) return null;
+  // Facebook, Messenger и ролики (профиль из Facebook): ссылок в разметке страницы нет, адрес отдаём после кода из SMS.
+  const social = /^(facebook|messenger|video):?([0-3])?$/.exec(String(channel || ''));
+  if (social) {
+    const p = require('../config/company-profiles').profileOf(row.slug, LANGS.includes(lang) ? lang : 'ka');
+    const kind = social[1];
+    const href = !p ? null : kind === 'facebook' ? p.facebook : kind === 'messenger' ? p.messenger : (p.videos[Number(social[2])] || {}).url;
+    if (!href) return null;
+    await pool.query('INSERT INTO listing_clicks (prospect_id, channel, page, visitor) VALUES ($1, $2, $3, $4)', [row.id, kind, 'company', visitor && VISITOR_RE.test(visitor) ? visitor : null]);
+    return { href, phone: formattedPhone(row.phone) };
+  }
+  const href = await click(slug, channel, lang, visitor);
   return href ? { href, phone: formattedPhone(row.phone) } : null;
+}
+
+// Плеер ролика: на странице стоит наш адрес /company/<slug>/video/<n>, а адрес Facebook виден только при загрузке плеера.
+async function videoEmbed(slug, n) {
+  const row = await rowBySlug(slug);
+  const p = row && require('../config/company-profiles').profileOf(row.slug, 'ka');
+  const v = p && p.videos[Number(n)];
+  return v ? v.embed : null;
 }
 
 // Отзыв с карточки: только от того, кто связался с компанией кнопкой на ней (visitor) и подтвердил номер кодом (phone —
@@ -458,7 +477,7 @@ async function stories(lang, limit = 12) {
       const page = extras.map(code => CATALOG_OF[code]).find(Boolean), svc = json(r.services, []).find(c => PAGE[lang].services[c]);
       return { name, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null,
         initials: name.split(/s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
-        section: page ? page[lang].name : svc ? PAGE[lang].services[svc][0] : '', video: p.videos[0] ? p.videos[0].embed : null, videos: p.videos.length };
+        section: page ? page[lang].name : svc ? PAGE[lang].services[svc][0] : '', video: p.videos[0] ? localizedPath(lang, '/company/' + r.slug + '/video/0') : null, videos: p.videos.length };
     });
 }
 
@@ -518,4 +537,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { ensureHours, catalogCards, stories, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { ensureHours, catalogCards, stories, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

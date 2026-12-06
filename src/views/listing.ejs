@@ -113,10 +113,11 @@
                 <% } %>
                 <% if (l.profile && (l.profile.facebook || l.profile.messenger)) { %>
                 <div class="grid grid-cols-2 gap-2 mt-3" data-profile-links>
-                    <% if (l.profile.facebook) { %><a href="<%= l.profile.facebook %>" rel="nofollow noopener" target="_blank" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-bold text-stone-800"><i class="fa-brands fa-facebook" aria-hidden="true"></i><%= l.profile.copy.facebook %></a><% } %>
-                    <% if (l.profile.messenger) { %><a href="<%= l.profile.messenger %>" rel="nofollow noopener" target="_blank" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-bold text-stone-800"><i class="fa-brands fa-facebook-messenger" aria-hidden="true"></i><%= l.profile.copy.messenger %></a><% } %>
+                    <% if (l.profile.facebook) { %><button type="button" data-contact="facebook" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-bold text-stone-800"><i class="fa-brands fa-facebook" aria-hidden="true"></i><%= l.profile.copy.facebook %></button><% } %>
+                    <% if (l.profile.messenger) { %><button type="button" data-contact="messenger" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-bold text-stone-800"><i class="fa-brands fa-facebook-messenger" aria-hidden="true"></i><%= l.profile.copy.messenger %></button><% } %>
                 </div>
                 <% } %>
+                <% if (l.profile && (l.profile.facebook || l.profile.messenger)) { %><p class="text-xs text-stone-500 mt-1.5"><%= l.profile.copy.gateNote %></p><% } %>
                 <% if (l.profile && l.profile.address) { %><p class="text-sm text-stone-700 mt-3"><i class="fa-solid fa-location-dot w-4 text-stone-400" aria-hidden="true"></i> <%= l.profile.address %></p><% } %>
                 <p class="pp-summary" data-summary><%= l.summary %></p>
                 <% if (l.contacts) { %><p class="text-xs text-emerald-800 mt-3"><i class="fa-solid fa-phone w-4" aria-hidden="true"></i> <%= l.contacts %></p><% } %>
@@ -148,10 +149,10 @@
                 <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5" data-profile-videos>
                     <h2 class="text-base font-black text-stone-900 mb-3"><%= l.profile.copy.videosTitle %></h2>
                     <div class="grid gap-3 grid-cols-2">
-                        <% l.profile.videos.forEach(v => { %>
+                        <% l.profile.videos.forEach((v, i) => { %>
                         <figure class="min-w-0">
-                            <div class="rounded-xl overflow-hidden bg-stone-100" style="aspect-ratio:9/16"><iframe src="<%= v.embed %>" title="<%= v.title %>" loading="lazy" style="width:100%;height:100%;border:0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>
-                            <figcaption class="text-xs text-stone-700 mt-1 font-bold"><%= v.title %> · <a href="<%= v.url %>" rel="nofollow noopener" target="_blank" class="font-normal text-stone-500 underline decoration-stone-300"><%= l.profile.copy.watch %></a></figcaption>
+                            <div class="relative rounded-xl overflow-hidden bg-stone-100" style="aspect-ratio:9/16"><iframe data-video="<%= i %>" title="<%= v.title %>" sandbox="allow-scripts allow-same-origin allow-presentation" style="width:100%;height:100%;border:0" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><button type="button" class="pp-vguard" data-contact="video:<%= i %>"><i class="fa-solid fa-lock" aria-hidden="true"></i><span><%= l.profile.copy.gate %></span></button><button type="button" class="pp-vguard-b" data-contact="video:<%= i %>" aria-label="<%= l.profile.copy.gate %>"></button></div>
+                            <figcaption class="text-xs text-stone-700 mt-1 font-bold"><%= v.title %> · <button type="button" data-contact="video:<%= i %>" class="pp-linkbtn font-normal text-stone-500 underline decoration-stone-300"><%= l.profile.copy.watch %></button></figcaption>
                         </figure>
                         <% }); %>
                     </div>
@@ -268,6 +269,17 @@
         <% l.channels.filter(ch => ch.channel === 'call' || ch.channel === 'whatsapp').forEach(ch => { %><button type="button" data-contact="<%= ch.channel %>" class="<%= ch.channel === 'call' ? 'pp-call' : '' %>"><i class="<%= ch.channel === 'call' ? 'fa-solid fa-phone' : 'fa-brands fa-whatsapp' %>" aria-hidden="true"></i><%= ch.label %></button><% }); %>
     </div>
     <% } %>
+    <% if (l.profile && l.profile.videos.length) { %><script>
+    // Ролики грузятся, когда доходят до экрана; адрес плеера — наш (/company/<адрес>/video/<n>), Facebook в коде страницы не виден.
+    (function () {
+        var frames = document.querySelectorAll('iframe[data-video]'), base = location.pathname.replace(/\/$/, '');
+        function load(f) { if (!f.getAttribute('src')) f.setAttribute('src', base + '/video/' + f.getAttribute('data-video')); }
+        if (!('IntersectionObserver' in window)) { frames.forEach(load); return; }
+        var io = new IntersectionObserver(function (items) { items.forEach(function (it) { if (it.isIntersecting) { load(it.target); io.unobserve(it.target); } }); }, { rootMargin: '300px' });
+        frames.forEach(function (f) { io.observe(f); });
+        setTimeout(function () { frames.forEach(load); }, 4000);
+    })();
+    </script><% } %>
     <% if (l.phone) { %><script>
     (function () {
         var ERR = <%- JSON.stringify(l.contactCopy.error).replace(/</g, '\\u003c') %>, box = document.getElementById('unlock'), out = box.querySelector('[data-cresult]'), then = null;
@@ -277,7 +289,8 @@
             post(location.pathname.replace(/\/$/, '') + '/contact', { channel: channel }).then(function (d) {
                 if (d.needsVerification) { then = function () { reveal(channel); }; box.hidden = false; box.scrollIntoView({ block: 'center' }); box.querySelector('[name=cphone]').focus(); return; }
                 if (!d.success) { box.hidden = false; out.textContent = ERR; return; }
-                box.hidden = true; document.querySelector('[data-phone]').textContent = d.phone; location.href = d.href;
+                box.hidden = true; document.querySelector('[data-phone]').textContent = d.phone;
+                if (/^(facebook|messenger|video)/.test(channel)) { var w = window.open(d.href, '_blank', 'noopener'); if (!w) location.href = d.href; } else location.href = d.href;
             }).catch(function () { box.hidden = false; out.textContent = ERR; });
         }
         document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', function () { reveal(b.getAttribute('data-contact')); }); });

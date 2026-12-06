@@ -12,6 +12,7 @@
     <div class="hv-story-box">
       <button type="button" class="hv-story-close" data-story-close aria-label="<%= k.close %>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       <div class="hv-story-frame"></div>
+      <p class="hv-story-gate" hidden><i class="fa-solid fa-lock" aria-hidden="true"></i> <%= k.storyGate %></p>
       <p><b id="hvStoryName"></b><span></span></p>
       <a class="hv-story-go" href="#"><%= k.storyPage %> →</a>
     </div>
@@ -21,7 +22,7 @@
 (function () {
   var view = document.getElementById('hvStoryView');
   if (!view || typeof view.showModal !== 'function') return;
-  var frame = view.querySelector('.hv-story-frame');
+  var frame = view.querySelector('.hv-story-frame'), gate = view.querySelector('.hv-story-gate');
   function close() { view.close(); }
   view.addEventListener('close', function () { frame.innerHTML = ''; });
   view.addEventListener('click', function (e) { if (e.target === view || e.target.closest('[data-story-close]')) close(); });
@@ -30,8 +31,11 @@
       e.preventDefault();
       var f = document.createElement('iframe');
       f.src = a.getAttribute('data-story'); f.title = a.getAttribute('data-name'); f.setAttribute('scrolling', 'no');
-      f.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share'); f.allowFullscreen = true;
-      frame.innerHTML = ''; frame.appendChild(f);
+      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation'); f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen'); f.allowFullscreen = true;
+      var g = document.createElement('button'); g.type = 'button'; g.className = 'hv-story-guard'; g.innerHTML = '<i class="fa-solid fa-lock" aria-hidden="true"></i> ' + <%- JSON.stringify(k.storyGateShort).replace(/</g, '\u003c') %>;
+      g.addEventListener('click', function () { gate.hidden = false; });
+      gate.hidden = true; frame.innerHTML = ''; var gb = document.createElement('button'); gb.type = 'button'; gb.className = 'hv-story-guard-b'; gb.addEventListener('click', function () { gate.hidden = false; });
+      frame.appendChild(f); frame.appendChild(g); frame.appendChild(gb);
       view.querySelector('#hvStoryName').textContent = a.getAttribute('data-name');
       view.querySelector('p span').textContent = a.getAttribute('data-section');
       view.querySelector('.hv-story-go').href = a.href;
