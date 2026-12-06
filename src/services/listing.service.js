@@ -477,7 +477,7 @@ async function stories(lang, limit = 12) {
       const page = extras.map(code => CATALOG_OF[code]).find(Boolean), svc = json(r.services, []).find(c => PAGE[lang].services[c]);
       return { name, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null,
         initials: name.split(/s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
-        section: page ? page[lang].name : svc ? PAGE[lang].services[svc][0] : '', video: p.videos[0] ? localizedPath(lang, '/company/' + r.slug + '/video/0') : null, videos: p.videos.length };
+        section: page ? page[lang].name : svc ? PAGE[lang].services[svc][0] : '' };
     });
 }
 

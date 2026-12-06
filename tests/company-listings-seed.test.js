@@ -79,8 +79,9 @@ function site(port) {
   assert.ok((await get('/ru/company/welt')).html.includes('"item":"http://xtender.test/ru/catalog/ventilacia"') || (await get('/ru/company/welt')).html.includes('/ru/catalog/ventilacia"'), 'WELT — крошки в «Вентиляцию»');
   // Главная: новые компании кружками, с логотипом и видео по нажатию (плеера в разметке нет до нажатия).
   const homeRu = (await get('/ru')).html;
-  assert.ok(homeRu.includes('data-hv-stories') && homeRu.includes('/img/companies/welt.png') && homeRu.includes('data-story="/ru/company/'), 'сторис на главной');
-  assert.ok(!/<iframe[^>]+plugins\/video/.test(homeRu), 'на главной плеер не грузится сам');
+  assert.ok(homeRu.includes('data-hv-stories') && homeRu.includes('/img/companies/welt.png') && homeRu.includes('href="/ru/company/welt"'), 'сторис на главной: кружки со ссылками на страницы компаний');
+  assert.ok(homeRu.indexOf('data-hv-stories') < homeRu.indexOf('class="hv-banner"'), 'ряд новых компаний — первым, сразу под шапкой');
+  assert.ok(!/hvStoryView|data-story=|plugins\/video/.test(homeRu), 'на главной нет окна и плеера: кружок ведёт на страницу компании');
   // Переход на Facebook — только после кода из SMS: без сессии каталога сервер просит код; плеер приходит переадресацией.
   const noCode = await (await fetch(base + '/ru/company/factorymegobroba/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: 'messenger' }) })).json();
   assert.ok(noCode.needsVerification && !noCode.href, 'без кода адрес Messenger не отдаётся');

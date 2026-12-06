@@ -1,47 +1,12 @@
 <% if (homeV2.stories && homeV2.stories.length) { %>
-<%# Новые компании кружками, как сторис: ряд листается вбок; нажатие открывает первое видео компании (плеер Facebook
-    создаётся только по нажатию), без видео или без JS — переход на страницу компании. %>
-<section class="hv-block" aria-labelledby="hv-stories-title" data-hv-stories>
+<%# Новые компании кружками, как сторис, сразу под шапкой: ряд листается вбок, кружок — ссылка на страницу компании
+    (видео и переход на Facebook — уже на странице компании, после кода из SMS). %>
+<section class="hv-stories-block" aria-labelledby="hv-stories-title" data-hv-stories>
   <div class="hv-stories-head"><h2 id="hv-stories-title"><%= k.stories %></h2><a href="<%= homeV2.storiesHref %>"><%= k.storiesAll %> →</a></div>
   <ul class="hv-stories">
-    <% homeV2.stories.forEach(function (s, i) { %><li><a class="hv-story" href="<%= s.href %>"<% if (s.video) { %> data-story="<%= s.video %>"<% } %> data-name="<%= s.name %>" data-section="<%= s.section %>">
-      <span class="hv-story-ring<%= s.video ? '' : ' is-plain' %>"><span class="hv-story-ava"><% if (s.logo) { %><img src="<%= s.logo.src %>" alt="" width="<%= s.logo.w %>" height="<%= s.logo.h %>"<%- i >= 5 ? ' loading="lazy"' : '' %>><% } else { %><%= s.initials %><% } %></span></span>
+    <% homeV2.stories.forEach(function (s, i) { %><li><a class="hv-story" href="<%= s.href %>">
+      <span class="hv-story-ring"><span class="hv-story-ava"><% if (s.logo) { %><img src="<%= s.logo.src %>" alt="" width="<%= s.logo.w %>" height="<%= s.logo.h %>"<%- i >= 5 ? ' loading="lazy"' : '' %>><% } else { %><%= s.initials %><% } %></span></span>
       <b><%= s.name %></b><small><%= s.section %></small></a></li><% }); %>
   </ul>
-  <dialog class="hv-story-view" id="hvStoryView" aria-labelledby="hvStoryName">
-    <div class="hv-story-box">
-      <button type="button" class="hv-story-close" data-story-close aria-label="<%= k.close %>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-      <div class="hv-story-frame"></div>
-      <p class="hv-story-gate" hidden><i class="fa-solid fa-lock" aria-hidden="true"></i> <%= k.storyGate %></p>
-      <p><b id="hvStoryName"></b><span></span></p>
-      <a class="hv-story-go" href="#"><%= k.storyPage %> →</a>
-    </div>
-  </dialog>
 </section>
-<script>
-(function () {
-  var view = document.getElementById('hvStoryView');
-  if (!view || typeof view.showModal !== 'function') return;
-  var frame = view.querySelector('.hv-story-frame'), gate = view.querySelector('.hv-story-gate');
-  function close() { view.close(); }
-  view.addEventListener('close', function () { frame.innerHTML = ''; });
-  view.addEventListener('click', function (e) { if (e.target === view || e.target.closest('[data-story-close]')) close(); });
-  document.querySelectorAll('.hv-story[data-story]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      e.preventDefault();
-      var f = document.createElement('iframe');
-      f.src = a.getAttribute('data-story'); f.title = a.getAttribute('data-name'); f.setAttribute('scrolling', 'no');
-      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation'); f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen'); f.allowFullscreen = true;
-      var g = document.createElement('button'); g.type = 'button'; g.className = 'hv-story-guard'; g.innerHTML = '<i class="fa-solid fa-lock" aria-hidden="true"></i> ' + <%- JSON.stringify(k.storyGateShort).replace(/</g, '\u003c') %>;
-      g.addEventListener('click', function () { gate.hidden = false; });
-      gate.hidden = true; frame.innerHTML = ''; var gb = document.createElement('button'); gb.type = 'button'; gb.className = 'hv-story-guard-b'; gb.addEventListener('click', function () { gate.hidden = false; });
-      frame.appendChild(f); frame.appendChild(g); frame.appendChild(gb);
-      view.querySelector('#hvStoryName').textContent = a.getAttribute('data-name');
-      view.querySelector('p span').textContent = a.getAttribute('data-section');
-      view.querySelector('.hv-story-go').href = a.href;
-      view.showModal();
-    });
-  });
-})();
-</script>
 <% } %>
