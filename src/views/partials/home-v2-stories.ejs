@@ -4,8 +4,8 @@
 <section class="hv-block" aria-labelledby="hv-stories-title" data-hv-stories>
   <div class="hv-stories-head"><h2 id="hv-stories-title"><%= k.stories %></h2><a href="<%= homeV2.storiesHref %>"><%= k.storiesAll %> →</a></div>
   <ul class="hv-stories">
-    <% homeV2.stories.forEach(function (s) { %><li><a class="hv-story" href="<%= s.href %>"<% if (s.video) { %> data-story="<%= s.video %>"<% } %> data-name="<%= s.name %>" data-section="<%= s.section %>">
-      <span class="hv-story-ring<%= s.video ? '' : ' is-plain' %>"><span class="hv-story-ava"><% if (s.logo) { %><img src="<%= s.logo.src %>" alt="" width="<%= s.logo.w %>" height="<%= s.logo.h %>" loading="lazy"><% } else { %><%= s.initials %><% } %></span></span>
+    <% homeV2.stories.forEach(function (s, i) { %><li><a class="hv-story" href="<%= s.href %>"<% if (s.video) { %> data-story="<%= s.video %>"<% } %> data-name="<%= s.name %>" data-section="<%= s.section %>">
+      <span class="hv-story-ring<%= s.video ? '' : ' is-plain' %>"><span class="hv-story-ava"><% if (s.logo) { %><img src="<%= s.logo.src %>" alt="" width="<%= s.logo.w %>" height="<%= s.logo.h %>"<%- i >= 5 ? ' loading="lazy"' : '' %>><% } else { %><%= s.initials %><% } %></span></span>
       <b><%= s.name %></b><small><%= s.section %></small></a></li><% }); %>
   </ul>
   <dialog class="hv-story-view" id="hvStoryView" aria-labelledby="hvStoryName">
