@@ -476,9 +476,36 @@ async function stories(lang, limit = 12) {
       const p = profileOf(r.slug, lang), name = nameOf(r), extras = json(r.facts, {}).extras || [];
       const page = extras.map(code => CATALOG_OF[code]).find(Boolean), svc = json(r.services, []).find(c => PAGE[lang].services[c]);
       return { name, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null,
-        initials: name.split(/s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
+        initials: name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
         section: page ? page[lang].name : svc ? PAGE[lang].services[svc][0] : '' };
     });
+}
+
+// Витрина предложений для главной (решение владельца 2026-12-06): ряд на раздел каталога, в ряду — компании, у которых в профиле
+// есть товарные группы этого раздела (config/catalog-goods.js). Только названия групп, без цен и фото из Facebook; карточка — ссылка
+// на страницу компании. Ряд показываем, если в нём не меньше двух компаний; «Все» — если раздел уже открыт для поиска (от MIN компаний).
+async function offers(lang, perRow = 10) {
+  lang = LANGS.includes(lang) ? lang : 'ka';
+  const { PROFILES } = require('../config/company-profiles');
+  const { GOODS } = require('../config/catalog-goods');
+  const { PAGES, MIN } = require('../config/catalog-pages');
+  const all = await visibleRows(), rows = all.filter(r => PROFILES[r.slug] && (PROFILES[r.slug].goods || []).length);
+  const order = Object.keys(PROFILES);
+  const out = [];
+  for (const page of PAGES) {
+    const cards = rows.map(r => {
+      const mine = (PROFILES[r.slug].goods || []).filter(code => GOODS[code] && GOODS[code].group === page.slug);
+      if (!mine.length) return null;
+      const name = nameOf(r);
+      return { slug: r.slug, name, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null,
+        initials: name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
+        goods: mine.slice(0, 3).map(code => GOODS[code][lang]), more: Math.max(0, mine.length - 3) };
+    }).filter(Boolean).sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
+    if (cards.length < 2) continue;
+    const inSection = all.filter(r => (json(r.facts, {}).extras || []).some(code => (page.extras || []).includes(code))).length;
+    out.push({ slug: page.slug, title: page[lang].name, href: inSection >= MIN ? localizedPath(lang, '/catalog/' + page.slug) : '', cards: cards.slice(0, perRow) });
+  }
+  return out.sort((a, b) => b.cards.length - a.cards.length);
 }
 
 // Карточки для каталога и ИИ: услуги, цена «от», часы, районы.
@@ -537,4 +564,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { ensureHours, catalogCards, stories, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { ensureHours, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

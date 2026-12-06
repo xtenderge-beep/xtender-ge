@@ -21,5 +21,31 @@ const GOODS = {
   kitchen_facade: { group: 'avejis-damzadeba', ka: 'სამზარეულოს ფასადები', ru: 'Фасады для кухни', en: 'Kitchen facades' },
   kitchen_worktop: { group: 'avejis-damzadeba', ka: 'სამზარეულოს ზედაპირი', ru: 'Кухонная столешница', en: 'Kitchen worktop' },
   custom_furniture: { group: 'avejis-damzadeba', ka: 'ავეჯი ინდივიდუალური ზომებით', ru: 'Мебель по индивидуальным размерам', en: 'Furniture to individual measurements' },
+  // Окна, двери, стекло
+  aluminium_windows: { group: 'kar-fanjara', ka: 'ალუმინისა და მეტალოპლასტმასის ფანჯრები', ru: 'Алюминиевые и металлопластиковые окна', en: 'Aluminium and PVC windows' },
+  fire_doors: { group: 'kar-fanjara', ka: 'სახანძრო კარები', ru: 'Противопожарные двери', en: 'Fire-rated doors' },
+  steel_doors_gates: { group: 'kar-fanjara', ka: 'რკინის კარები და ჭიშკრები', ru: 'Металлические двери и ворота', en: 'Steel doors and gates' },
+  tempered_glass: { group: 'kar-fanjara', ka: 'ნაწრთობი და ლამინირებული მინა', ru: 'Закалённое и ламинированное стекло', en: 'Tempered and laminated glass' },
+  sliding_systems: { group: 'kar-fanjara', ka: 'გასაწევი სისტემები', ru: 'Раздвижные системы', en: 'Sliding systems' },
+  pergolas: { group: 'kar-fanjara', ka: 'პერგოლები და მანქანის ფარდულები', ru: 'Перголы и навесы для машин', en: 'Pergolas and carports' },
+  interior_doors: { group: 'kar-fanjara', ka: 'საინტერიერო კარები', ru: 'Межкомнатные двери', en: 'Interior doors' },
+  // Стройматериалы
+  sandwich_panels: { group: 'samsheneblo-masalebi', ka: 'სენდვიჩ-პანელები', ru: 'Сэндвич-панели', en: 'Sandwich panels' },
+  facade_thermopanels: { group: 'samsheneblo-masalebi', ka: 'ფასადის თერმოპანელები', ru: 'Фасадные термопанели', en: 'Facade thermal panels' },
+  foam_panels: { group: 'samsheneblo-masalebi', ka: 'დეკორატიული პენოპლასტის პანელები', ru: 'Декоративные панели из пенопласта', en: 'Decorative foam panels' },
+  scaffolding: { group: 'samsheneblo-masalebi', ka: 'სამშენებლო ხარაჩოები', ru: 'Строительные леса', en: 'Construction scaffolding' },
+  formwork: { group: 'samsheneblo-masalebi', ka: 'საყალიბე სისტემები', ru: 'Опалубочные системы', en: 'Formwork systems' },
+  safety_barriers: { group: 'samsheneblo-masalebi', ka: 'დამცავი ღობეები და სანიაღვრე ცხაურები', ru: 'Защитные ограждения и ливневые решётки', en: 'Safety barriers and storm-drain grates' },
+  // Вентиляция и климат
+  smoke_fans: { group: 'ventilacia', ka: 'კვამლის გამწოვი ვენტილატორები', ru: 'Дымоудаляющие вентиляторы', en: 'Smoke-extraction fans' },
+  ventilation_fans: { group: 'ventilacia', ka: 'ვენტილატორები', ru: 'Вентиляторы', en: 'Fans' },
+  air_ducts: { group: 'ventilacia', ka: 'ჰაერსატარები', ru: 'Воздуховоды', en: 'Air ducts' },
+  fire_dampers: { group: 'ventilacia', ka: 'სახანძრო სარქველები', ru: 'Противопожарные клапаны', en: 'Fire dampers' },
+  ventilation_filters: { group: 'ventilacia', ka: 'ფილტრები და ხმაურის ჩამხშობები', ru: 'Фильтры и шумоглушители', en: 'Filters and silencers' },
+  air_conditioners: { group: 'ventilacia', ka: 'კონდიციონერები', ru: 'Кондиционеры', en: 'Air conditioners' },
+  // Отопление
+  heating_equipment: { group: 'gatboba', ka: 'გათბობის მოწყობილობები', ru: 'Отопительное оборудование', en: 'Heating equipment' },
+  underfloor_heating: { group: 'gatboba', ka: 'თბილი იატაკი', ru: 'Тёплые полы', en: 'Underfloor heating' },
+  pumps: { group: 'gatboba', ka: 'ტუმბოები', ru: 'Насосы', en: 'Pumps' },
 };
 module.exports = { GOODS };

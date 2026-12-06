@@ -102,6 +102,7 @@ const PROFILES = {
       { ka: 'მანქანის ფარდულები', ru: 'Навесы для машин', en: 'Carports' },
       { ka: 'საინტერიერო და საავტოფარეხო კარები, დეკორატიული პანელები', ru: 'Межкомнатные и гаражные двери, декоративные панели', en: 'Interior and garage doors, decorative panels' },
     ],
+    goods: ['aluminium_windows', 'fire_doors', 'steel_doors_gates', 'tempered_glass', 'sliding_systems', 'pergolas', 'interior_doors'],
     // Самые просматриваемые рилсы страницы (просмотры на 2026-12-05).
     videos: [
       { url: 'https://www.facebook.com/reel/1612186447583793/', ka: 'რკინის კარები, მოაჯირები და ჭიშკრები', ru: 'Металлические двери, перила и ворота', en: 'Steel doors, railings and gates' },
@@ -152,6 +153,7 @@ const PROFILES = {
       { ka: 'კომერციული ფართის რემონტი', ru: 'Ремонт коммерческих помещений', en: 'Commercial renovation' },
       { ka: 'ჩაშენებული და კორპუსული ავეჯი შეკვეთით', ru: 'Встроенная и корпусная мебель на заказ', en: 'Built-in and cabinet furniture to order' },
     ],
+    goods: ['custom_furniture'],
     videos: [
       { url: 'https://www.facebook.com/reel/1541276357296003/', ka: 'ბინა Rinox-ის დიზაინ-პროექტით', ru: 'Квартира по дизайн-проекту Rinox', en: 'An apartment built to a Rinox design' },
       { url: 'https://www.facebook.com/reel/2225812128332480/', ka: 'მასალების შერჩევა ინტერიერისთვის', ru: 'Подбор материалов для интерьера', en: 'Choosing materials for an interior' },
@@ -237,6 +239,7 @@ const PROFILES = {
       { ka: 'დეკორატიული პენოპლასტის პანელები', ru: 'Декоративные панели из пенопласта', en: 'Decorative foam panels' },
       { ka: 'ქართული წარმოების სამშენებლო მასალები', ru: 'Стройматериалы грузинского производства', en: 'Georgian-made building materials' },
     ],
+    goods: ['sandwich_panels', 'facade_thermopanels', 'foam_panels'],
     videos: [
       { url: 'https://www.facebook.com/reel/1120307774229669/', ka: 'სენდვიჩ-პანელები', ru: 'Сэндвич-панели', en: 'Sandwich panels' },
       { url: 'https://www.facebook.com/reel/1948679209433838/', ka: 'დათბუნებული სენდვიჩ-პანელები', ru: 'Сэндвич-панели с утеплителем', en: 'Insulated sandwich panels' },
@@ -284,6 +287,7 @@ const PROFILES = {
       { ka: 'სანიაღვრე ცხაურები', ru: 'Ливневые решётки', en: 'Storm-drain grates' },
       { ka: 'ლითონის ლაზერული ჭრა', ru: 'Лазерная резка металла', en: 'Laser cutting of metal' },
     ],
+    goods: ['scaffolding', 'formwork', 'safety_barriers'],
     videos: [
       { url: 'https://www.facebook.com/reel/2295424460944511/', ka: 'ლითონის ლაზერული ჭრა', ru: 'Лазерная резка металла', en: 'Laser cutting of metal' },
       { url: 'https://www.facebook.com/reel/1663729401177127/', ka: 'ლაზერული ჭრა წარმოებაში', ru: 'Лазерная резка на производстве', en: 'Laser cutting at the plant' },
@@ -335,6 +339,7 @@ const PROFILES = {
       { ka: 'ელექტროობა და სუსტი დენის სისტემები', ru: 'Электрика и слаботочные системы', en: 'Electrical and low-voltage systems' },
       { ka: 'სახანძრო აღჭურვილობა', ru: 'Противопожарное оборудование', en: 'Fire-safety equipment' },
     ],
+    goods: ['air_conditioners', 'ventilation_fans', 'heating_equipment', 'underfloor_heating', 'pumps', 'ventilation_filters'],
     videos: [
       { url: 'https://www.facebook.com/reel/941680365109928/', ka: 'ვენტილაცია: სუფთა ჰაერი სახლში', ru: 'Вентиляция: свежий воздух в доме', en: 'Ventilation: fresh air at home' },
       { url: 'https://www.facebook.com/reel/1007348532147939/', ka: 'WELT Caucasus Build 2026-ზე', ru: 'WELT на Caucasus Build 2026', en: 'WELT at Caucasus Build 2026' },
@@ -376,6 +381,7 @@ const PROFILES = {
       { ka: 'სახანძრო სარქველები', ru: 'Противопожарные клапаны', en: 'Fire dampers' },
       { ka: 'სახანძრო ვენტილაცია ობიექტებისთვის', ru: 'Противопожарная вентиляция для объектов', en: 'Fire-safety ventilation for buildings' },
     ],
+    goods: ['smoke_fans', 'ventilation_fans', 'fire_dampers'],
     videos: [
       { url: 'https://www.facebook.com/reel/1079424014422245/', ka: 'სახანძრო უსაფრთხოების სისტემები', ru: 'Системы противопожарной безопасности', en: 'Fire-safety systems' },
       { url: 'https://www.facebook.com/reel/780974501648330/', ka: 'ვენტილატორები სახანძრო სისტემისთვის', ru: 'Вентиляторы для противопожарной системы', en: 'Fans for a fire-safety system' },
@@ -424,6 +430,7 @@ const PROFILES = {
       { ka: 'ფილტრები და ხმაურის ჩამხშობები', ru: 'Фильтры и шумоглушители', en: 'Filters and silencers' },
       { ka: 'დამზადება ნახაზით და მიწოდება საქართველოში', ru: 'Изготовление по чертежам и доставка по Грузии', en: 'Made to drawings, delivered across Georgia' },
     ],
+    goods: ['air_ducts', 'fire_dampers', 'ventilation_filters'],
     videos: [
       { url: 'https://www.facebook.com/reel/976149945485451/', ka: 'სავენტილაციო ჰაერსატარები', ru: 'Вентиляционные воздуховоды', en: 'Ventilation ducts' },
       { url: 'https://www.facebook.com/reel/908201388639468/', ka: 'სახანძრო სარქველები', ru: 'Противопожарные клапаны', en: 'Fire dampers' },

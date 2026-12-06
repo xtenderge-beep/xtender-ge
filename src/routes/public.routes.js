@@ -298,6 +298,9 @@ async function renderHome(req, res, locale, page, options = {}) {
       // Новые компании из Facebook — кружками, как сторис (listing.service.stories).
       let stories = [];
       try { stories = await require('../services/listing.service').stories(locale); } catch (err) { console.error('home stories:', err.message); }
+      // Ряды предложений по разделам каталога (listing.service.offers): товарные группы компаний, ссылка на страницу компании.
+      let offers = [];
+      try { offers = await require('../services/listing.service').offers(locale); } catch (err) { console.error('home offers:', err.message); }
       const total = sectors.masters + companiesTotal, cg = await categoryService.catalogGroups(locale);
       const confirmed = new Set(sectors.companies.filter(c => !c.unconfirmed).map(c => c.href));
       // Сначала компании с карточкой на главной (лого, описание), потом подключённые мастера со своей страницей.
@@ -308,7 +311,7 @@ async function renderHome(req, res, locale, page, options = {}) {
         // Под поиском — большие карточки разделов (как «Поручите дела специалистам» у Яндекса), до восьми открытых.
         cards: (await Promise.all(HG.CARDS.map(async ([code, icon]) => { const c = CATS.find(x => x.code === code), n = await kh.countIn(code), href = kh.listHref(code, locale);
           return c && n >= 3 && open.has(href) ? { text: c[locale] || c.ka, icon, n, href } : null; }))).filter(Boolean).slice(0, 8),
-        prices: sectors.prices, joinHref: sectors.joinHref, stories: stories.length >= 3 ? stories : [], storiesHref: sectors.catalogHref };
+        prices: sectors.prices, joinHref: sectors.joinHref, stories: stories.length >= 3 ? stories : [], storiesHref: sectors.catalogHref, offers };
     } catch (err) { console.error('homeV2:', err.message); }
   }
 
