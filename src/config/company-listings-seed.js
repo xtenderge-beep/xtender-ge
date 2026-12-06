@@ -2115,5 +2115,19 @@ module.exports = [
   },
   "source": "facebook.com/profile.php?id=61573648421194, instagram.com/sakhli_furniture, sakhli7.ge",
   "checked": "2026-12-06"
+ },
+ {
+  "name": "Thermolit",
+  "website": "https://thermolit.ge",
+  "phone": "555116222",
+  "services": [],
+  "facts": {
+   "extras": [
+    "paints",
+    "building_materials"
+   ]
+  },
+  "source": "facebook.com/profile.php?id=61556137507264, thermolit.ge",
+  "checked": "2026-12-06"
  }
 ];

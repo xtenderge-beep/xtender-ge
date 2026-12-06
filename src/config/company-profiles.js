@@ -528,6 +528,56 @@ const PROFILES = {
       { url: 'https://www.facebook.com/reel/2203936496730549/', ka: 'ხარისხიანი ავეჯის სამი საფუძველი', ru: 'Три основы качественной мебели', en: 'Three foundations of quality furniture' },
     ],
   },
+
+  // Thermolit: facebook.com/profile.php?id=61556137507264 (62 тыс. подписчиков, 25 млн просмотров рилсов) и thermolit.ge, разобрано 2026-12-06 (ссылка из бота, задание №1).
+  thermolit: {
+    facebook: 'https://www.facebook.com/profile.php?id=61556137507264',
+    messenger: 'https://m.me/61556137507264',
+    address: {
+      ka: 'რ. აგლაძის ქ. 32, მაღაზია №10 (მეტალობაზის მოპირდაპირედ), თბილისი',
+      ru: 'ул. Р. Агладзе, 32, магазин №10 (напротив Металлобазы), Тбилиси',
+      en: '32 R. Agladze St, shop No. 10 (opposite Metalobaza), Tbilisi',
+    },
+    streetAddress: '32 R. Agladze St',
+    label: { ka: 'თბოსაიზოლაციო ფითხ-საღებავები', ru: 'теплоизоляционные краски и шпатлёвки', en: 'insulating decorative paints' },
+    lead: {
+      ka: 'თბილისური კომპანია: თბო-, ხმის და ჰიდროსაიზოლაციო დეკორატიული ფითხ-საღებავები ფასადისა და ინტერიერისთვის, მაღაზია აგლაძის ქუჩაზე.',
+      ru: 'Тбилисская компания: тепло-, звуко- и гидроизоляционные декоративные шпатлёвки-краски для фасадов и интерьеров, магазин на ул. Агладзе.',
+      en: 'Tbilisi company: thermal, sound and waterproofing decorative putty-paints for facades and interiors, with a shop on Agladze Street.',
+    },
+    about: {
+      ka: [
+        'Thermolit — თბილისური კომპანიაა, რომელიც ფასადისა და ინტერიერისთვის თბო-, ხმის და ჰიდროსაიზოლაციო დეკორატიულ ფითხ-საღებავებს ყიდის. თავის საიტზე ის საქართველოში ასეთი მასალების წამყვან ორგანიზაციად მოიხსენიებს თავს. Facebook-ზე მას დაახლოებით 62 ათასი გამომწერი ჰყავს, ვიდეოებმა კი 25 მილიონი ნახვა დააგროვა.',
+        'საიტზე აღწერილია „ექსპერტის“ (Expert) ხაზი: აკრილის ბაზაზე, მიკროსფეროებითა და კერამიკის მინარევებით დამზადებული დეკორატიული ფითხ-საღებავი, რომელიც გალესილ კედლებზე პირდაპირ დაიდება. კომპანიის თქმით, ის წმენდადია, „სუნთქავს“ და ფასადისა და ინტერიერის ჰიდროსაიზოლაციოდ გამოიყენება. პოსტებში Thermolit გირჩევთ, ასეთი საღებავის ყიდვისას მწარმოებელსა და უსაფრთხოების სერტიფიკატს მიაქციოთ ყურადღება.',
+        'საიტზე არის უფასო ონლაინ კალკულატორი: კედლების ფართობის მიხედვით ის გიჩვენებთ მასალის საჭირო რაოდენობას და 1 კვადრატული მეტრის ღირებულებას ჩვეულებრივ ღებვასთან შედარებით. კომპანია ასახელებს 50-ზე მეტ შესრულებულ პროექტს და 5 წლის გამოცდილებას, პარტნიორებს შორის კი მედისონის სამედიცინო ჰოლდინგია. მაღაზია აგლაძის ქუჩაზეა.',
+      ],
+      ru: [
+        'Thermolit — тбилисская компания, которая продаёт тепло-, звуко- и гидроизоляционные декоративные шпатлёвки-краски для фасадов и интерьеров. На своём сайте она называет себя ведущей организацией в Грузии по таким материалам. В Facebook у неё около 62 тысяч подписчиков, а ролики набрали 25 миллионов просмотров.',
+        'На сайте описана линейка «Эксперт» (Expert): декоративная шпатлёвка-краска на акриловой основе с микросферами и керамическими добавками, которую можно наносить прямо на оштукатуренные стены. По словам компании, она моется, «дышит» и подходит для гидроизоляции фасадов и интерьеров. В постах Thermolit советует при покупке такой краски смотреть на производителя и сертификат безопасности.',
+        'На сайте есть бесплатный онлайн-калькулятор: по площади стен он показывает нужное количество материала и стоимость квадратного метра в сравнении с обычной покраской. Компания называет более 50 выполненных проектов и 5 лет опыта, среди партнёров — медицинский холдинг «Медисон». Магазин находится на ул. Агладзе.',
+      ],
+      en: [
+        'Thermolit is a Tbilisi company that sells thermal, sound and waterproofing decorative putty-paints for facades and interiors. Its website calls it the leading organisation in Georgia for such materials. It has about 62,000 followers on Facebook, and its videos have gathered 25 million views.',
+        'The website describes the Expert line: a decorative putty-paint on an acrylic base with microspheres and ceramic additives, applied straight onto plastered walls. The company says it is washable, breathable and suitable for waterproofing facades and interiors. In its posts Thermolit advises checking the manufacturer and the safety certificate when buying such paint.',
+        'The website has a free online calculator: from the wall area it shows the amount of material needed and the cost of a square metre compared with ordinary painting. The company cites more than 50 completed projects and 5 years of experience, and lists the Medison medical holding among its partners. The shop is on Agladze Street.',
+      ],
+    },
+    directions: [
+      { ka: 'თბოსაიზოლაციო დეკორატიული ფითხ-საღებავები', ru: 'Теплоизоляционные декоративные шпатлёвки-краски', en: 'Thermal-insulating decorative putty-paints' },
+      { ka: 'ჰიდროსაიზოლაციო საღებავები ფასადისა და ინტერიერისთვის', ru: 'Гидроизоляционные краски для фасадов и интерьеров', en: 'Waterproofing paints for facades and interiors' },
+      { ka: 'ხმისსაიზოლაციო მოსაპირკეთებელი მასალები', ru: 'Звукоизоляционные отделочные материалы', en: 'Sound-insulating finishing materials' },
+      { ka: 'ფერებისა და დეკორატიული ფაქტურების არჩევანი', ru: 'Выбор цветов и декоративных фактур', en: 'Choice of colours and decorative textures' },
+      { ka: '„ექსპერტის“ (Expert) ხაზი გალესილი კედლებისთვის', ru: 'Линейка «Эксперт» (Expert) для оштукатуренных стен', en: 'The Expert line for plastered walls' },
+      { ka: 'მასალის ხარჯისა და ღირებულების ონლაინ კალკულატორი', ru: 'Онлайн-калькулятор расхода и стоимости материала', en: 'Online calculator for material use and cost' },
+    ],
+    // Самые просматриваемые рилсы страницы и ролик из ссылки Артура (просмотры на 2026-12-06).
+    videos: [
+      { url: 'https://www.facebook.com/reel/1117651371054270/', ka: 'რას მიაქციოთ ყურადღება ყიდვისას: მწარმოებელი და სერტიფიკატი', ru: 'На что смотреть при покупке: производитель и сертификат', en: 'What to check when buying: the maker and the certificate' },
+      { url: 'https://www.facebook.com/reel/955056890748204/', ka: 'ფითხ-საღებავი „ექსპერტი“ პირდაპირ გალესილ კედლებზე', ru: 'Шпатлёвка-краска «Эксперт» прямо на оштукатуренные стены', en: 'Expert putty-paint straight onto plastered walls' },
+      { url: 'https://www.facebook.com/reel/1754684158946099/', ka: 'ეკოლოგიური, წმენდადი, სუნთქვადი ფითხ-საღებავი', ru: 'Экологичная, моющаяся, «дышащая» краска «Эксперт»', en: 'Eco-friendly, washable, breathable Expert paint' },
+      { url: 'https://www.facebook.com/reel/2085561999025917/', ka: 'კედლების გასწორების ხარჯები', ru: 'Затраты на идеальное выравнивание стен', en: 'The cost of perfectly levelling walls' },
+    ],
+  },
 };
 
 const LANGS = ['ka', 'ru', 'en'];
