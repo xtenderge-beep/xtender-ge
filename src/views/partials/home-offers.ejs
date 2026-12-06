@@ -1,0 +1,32 @@
+<%# Витрина предложений с рилсами (общий блок для главной v1 и «идеального» расклада ?v=2). %>
+<% const k = homeV2.k; %>
+<% if (homeV2.offers && homeV2.offers.length) { %>
+<%# Витрина предложений: ряд на раздел каталога, карточка = компания и её товарные группы (config/catalog-goods.js), ссылка на страницу компании. Без цен и фото. %>
+<section id="home-offers" class="hv-block scroll-mt-28" aria-labelledby="hv-offers-title" data-hv-offers>
+  <h2 id="hv-offers-title"><%= typeof offersTitle !== 'undefined' ? offersTitle : k.offers %></h2>
+  <p class="hv-offers-sub"><%= k.offersSub %></p>
+  <% homeV2.offers.forEach(function (row) { %>
+  <div class="hv-offers-row" data-offers-row="<%= row.slug %>">
+    <div class="hv-offers-head"><h3><%= row.title %></h3>
+      <span class="hv-offers-ctl"><button type="button" class="hv-offers-arr" data-offers-scroll="-1" aria-label="←"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><button type="button" class="hv-offers-arr" data-offers-scroll="1" aria-label="→"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></span>
+      <% if (row.href) { %><a href="<%= row.href %>"><%= k.storiesAll %> →</a><% } %></div>
+    <ul class="hv-offers">
+      <%# Компании с видео — плитка-рилс (9:16): нажатие открывает окно просмотра (js/home-reels.js), из него — страница компании. Без видео — прежняя карточка. %>
+      <% row.cards.filter(function (c) { return c.videos && c.videos.length; }).forEach(function (c, i) { %><li class="hv-reel-li"><button type="button" class="hv-reel" data-reel data-slug="<%= c.slug %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-initials="<%= c.initials %>"<% if (c.logo) { %> data-logo="<%= c.logo.src %>"<% } %> data-videos="<%= JSON.stringify(c.videos) %>" data-tone="<%= (c.slug.length + i) % 5 %>">
+        <span class="hv-reel-top"><span class="hv-offer-ava"><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= c.initials %><% } %></span><b><%= c.name %></b></span>
+        <span class="hv-reel-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+        <span class="hv-reel-bottom"><span class="hv-reel-title"><%= c.videos[0].t %></span><small><%= c.videos.length %> <%= k.reelVideos %></small></span>
+      </button></li><% }); %>
+      <% row.cards.filter(function (c) { return !(c.videos && c.videos.length); }).forEach(function (c) { %><li><a class="hv-offer" href="<%= c.href %>">
+        <span class="hv-offer-top"><span class="hv-offer-ava"><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= c.initials %><% } %></span><b><%= c.name %></b></span>
+        <span class="hv-offer-goods"><% c.goods.forEach(function (g) { %><span><%= g %></span><% }); %><% if (c.more) { %><em>+<%= c.more %> <%= k.offersMore %></em><% } %></span>
+      </a></li><% }); %>
+    </ul>
+  </div>
+  <% }); %>
+</section>
+<%# Окно просмотра рилсов: одно на страницу, наполняется js/home-reels.js. Адрес плеера — наш (/company/<slug>/video/<n>), Facebook в коде страницы не виден. %>
+<div id="hv-reels" class="hv-reels" role="region" aria-label="<%= k.offers %>" hidden
+  data-l-page="<%= k.storyPage %>" data-l-close="<%= k.close %>" data-l-prev="<%= k.reelPrev %>" data-l-next="<%= k.reelNext %>" data-l-of="<%= k.reelOf %>"></div>
+<script src="/js/home-reels.js" defer></script>
+<% } %>

@@ -29,7 +29,7 @@
     <%- include('partials/head', {
       title: pageTitle,
       metaDescription: pageDescription,
-      noindex: Boolean(draftPage || (autoPage && !autoPage.indexable)),
+      noindex: Boolean(draftPage || (autoPage && !autoPage.indexable) || (typeof homeLayout !== 'undefined' && homeLayout === 2)),
       viewport: 'width=device-width, initial-scale=1.0, interactive-widget=resizes-content',
     }) %>
 
@@ -247,7 +247,7 @@
             <% } %>
           </div>
           <% } %>
-          <% if (v2) { %><%- include('partials/home-v2-top', { homeV2 }) %><% } %>
+          <% if (v2) { %><%- include(homeLayout === 2 ? 'partials/home-v3-top' : 'partials/home-v2-top', { homeV2 }) %><% } %>
                     <section id="post-section"<%- typeof xm !== 'undefined' && xm && !xm.tender ? ' hidden' : '' %> class="home-request scroll-mt-20<%= v2 ? ' hv-ask hv-ask-closed' : '' %>" <% if (simple) { %>aria-label="<%= t('simple_publish') %>"<% } else { %>aria-labelledby="home-form-title"<% } %>>
                         <div class="composer-card">
 
@@ -518,7 +518,7 @@
         <% } %>
 
                     <section id="masters-section" class="home-catalog space-y-5 scroll-mt-24">
-                        <% if (v2) { %><%- include('partials/home-v2', { homeV2, faqItems }) %><% } %>
+                        <% if (v2) { %><%- include(homeLayout === 2 ? 'partials/home-v3' : 'partials/home-v2', { homeV2, faqItems }) %><% } %>
                         <% if (!v2 && typeof sectors !== 'undefined' && sectors) { %><%- include('partials/home-sectors', { sectors }) %><% } %>
                         <% if (simple && !v2 && typeof xm !== 'undefined' && xm) { %><div class="xya xm-on-s"><%- include('partials/xm-list', { lang, l: xm.l, askHref: '#post-section' }) %></div><% } %>
                         <% if (simple && !v2 && !(typeof xm !== 'undefined' && xm)) { %>

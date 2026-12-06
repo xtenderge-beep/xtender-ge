@@ -1,0 +1,16 @@
+<%# «Идеальный» расклад главной (?v=2, макет 2026-12-06): один вопрос, поле, три плитки — единственная лестница категорий.
+    Заявка — первая плитка и закреплённая кнопка на телефоне; жёлтого баннера, «Поручите дела», «Что вам нужно?» и значков нет. %>
+<% const k = homeV2.k, v = k.v3; %>
+<div class="hv-top hv3">
+<section class="hv3-hero" aria-labelledby="simple-seo-title">
+  <h1 id="simple-seo-title"><%= v.h1 %></h1>
+  <p class="hv-lead"><%= k.lead(homeV2.total) %></p>
+  <%- include('find-bar', { lang, big: true }) %>
+  <ul class="hv3-tiles">
+    <li><a class="hv3-tile hv3-tile--main" href="#post-section" data-hv-ask><i class="fa-solid fa-truck-ramp-box hv3-ic" aria-hidden="true"></i><span><b><%= v.tiles[0][0] %></b><small><%= v.tiles[0][1] %></small></span><i class="fa-solid fa-chevron-right hv3-go" aria-hidden="true"></i></a></li>
+    <li><a class="hv3-tile" href="<%= homeV2.peopleHref %>"><i class="fa-solid fa-screwdriver-wrench hv3-ic" aria-hidden="true"></i><span><b><%= v.tiles[1][0] %></b><small><%= v.tiles[1][1] %></small></span><i class="fa-solid fa-chevron-right hv3-go" aria-hidden="true"></i></a></li>
+    <li><a class="hv3-tile" href="<%= homeV2.offers && homeV2.offers.length ? '#home-offers' : homeV2.storiesHref %>"><i class="fa-solid fa-store hv3-ic" aria-hidden="true"></i><span><b><%= v.tiles[2][0] %></b><small><%= v.tiles[2][1] %></small></span><i class="fa-solid fa-chevron-right hv3-go" aria-hidden="true"></i></a></li>
+  </ul>
+</section>
+<a class="hv3-sticky" href="#post-section" data-hv-ask><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><%= k.banner[2] %></a>
+</div>

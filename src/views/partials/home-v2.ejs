@@ -38,24 +38,7 @@
 <% } %>
 </div>
 
-<% if (homeV2.offers && homeV2.offers.length) { %>
-<%# Витрина предложений: ряд на раздел каталога, карточка = компания и её товарные группы (config/catalog-goods.js), ссылка на страницу компании. Без цен и фото. %>
-<section id="home-offers" class="hv-block scroll-mt-28" aria-labelledby="hv-offers-title" data-hv-offers>
-  <h2 id="hv-offers-title"><%= k.offers %></h2>
-  <p class="hv-offers-sub"><%= k.offersSub %></p>
-  <% homeV2.offers.forEach(function (row) { %>
-  <div class="hv-offers-row" data-offers-row="<%= row.slug %>">
-    <div class="hv-offers-head"><h3><%= row.title %></h3><% if (row.href) { %><a href="<%= row.href %>"><%= k.storiesAll %> →</a><% } %></div>
-    <ul class="hv-offers">
-      <% row.cards.forEach(function (c) { %><li><a class="hv-offer" href="<%= c.href %>">
-        <span class="hv-offer-top"><span class="hv-offer-ava"><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= c.initials %><% } %></span><b><%= c.name %></b></span>
-        <span class="hv-offer-goods"><% c.goods.forEach(function (g) { %><span><%= g %></span><% }); %><% if (c.more) { %><em>+<%= c.more %> <%= k.offersMore %></em><% } %></span>
-      </a></li><% }); %>
-    </ul>
-  </div>
-  <% }); %>
-</section>
-<% } %>
+<%- include('home-offers', { homeV2 }) %>
 
 <div class="hv-block"><%- include('home-v2-stories', { homeV2, k }) %></div>
 

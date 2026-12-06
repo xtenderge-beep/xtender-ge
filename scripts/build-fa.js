@@ -30,6 +30,8 @@ const ICONS = {
     'table-cells-large', 'clipboard-list', 'house-circle-check', 'file-pen', 'dumpster', 'blender', 'border-all',
     // Фото и примеры работ, загруженные мастером (05.12).
     'user-check', 'user-pen', 'camera', 'image',
+    // Рилсы на главной (06.12): плитка, окно просмотра.
+    'play', 'chevron-up', 'chevron-left', 'chevron-right',
   ],
   regular: ['copy', 'image'],
   brands: ['telegram', 'viber', 'whatsapp', 'facebook', 'facebook-messenger'],

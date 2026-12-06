@@ -489,6 +489,7 @@ async function offers(lang, perRow = 10) {
   const { PROFILES } = require('../config/company-profiles');
   const { GOODS } = require('../config/catalog-goods');
   const { PAGES, MIN } = require('../config/catalog-pages');
+  const { profileOf } = require('../config/company-profiles');
   const all = await visibleRows(), rows = all.filter(r => PROFILES[r.slug] && (PROFILES[r.slug].goods || []).length);
   const order = Object.keys(PROFILES);
   const out = [];
@@ -499,7 +500,9 @@ async function offers(lang, perRow = 10) {
       const name = nameOf(r);
       return { slug: r.slug, name, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null,
         initials: name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
-        goods: mine.slice(0, 3).map(code => GOODS[code][lang]), more: Math.max(0, mine.length - 3) };
+        goods: mine.slice(0, 3).map(code => GOODS[code][lang]), more: Math.max(0, mine.length - 3),
+        // Ролики компании для ряда-рилсов на главной: номер = место в profileOf(...).videos, плеер — /company/<slug>/video/<n>.
+        videos: profileOf(r.slug, lang).videos.map((v, n) => ({ n, t: v.title })) };
     }).filter(Boolean).sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
     if (cards.length < 2) continue;
     const inSection = all.filter(r => (json(r.facts, {}).extras || []).some(code => (page.extras || []).includes(code))).length;

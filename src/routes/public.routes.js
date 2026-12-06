@@ -315,6 +315,7 @@ async function renderHome(req, res, locale, page, options = {}) {
         // Под поиском — большие карточки разделов (как «Поручите дела специалистам» у Яндекса), до восьми открытых.
         cards: (await Promise.all(HG.CARDS.map(async ([code, icon]) => { const c = CATS.find(x => x.code === code), n = await kh.countIn(code), href = kh.listHref(code, locale);
           return c && n >= 3 && open.has(href) ? { text: c[locale] || c.ka, icon, n, href } : null; }))).filter(Boolean).slice(0, 8),
+        firms: sectors.catalogList.filter(p => p.n >= 3).sort((a, b) => b.n - a.n).map(p => ({ name: p.name, n: p.n, href: p.href })),
         prices: sectors.prices, joinHref: sectors.joinHref, stories: stories.length >= 3 ? stories : [], storiesHref: sectors.catalogHref, offers };
     } catch (err) { console.error('homeV2:', err.message); }
   }
@@ -328,6 +329,7 @@ async function renderHome(req, res, locale, page, options = {}) {
   res.render('index', {
     xm,
     homeV2,
+    homeLayout: req.query.v === '2' ? 2 : 1,   // ?v=2 — «идеальный» расклад главной (макет, не для поиска)
     sectors,
     kindCopy: options.simple ? require('../config/home-sectors-copy')[locale] : null,
     consent: await consentService.bundle('client', locale),
@@ -510,7 +512,8 @@ router.get('/company/:slug/video/:n([0-9])', asyncHandler(async (req, res, next)
   const embed = await listings.videoEmbed(req.params.slug, req.params.n);
   if (!embed) return next();
   res.set({ 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex, nofollow' });
-  res.redirect(302, embed);
+  // ?autoplay=1 — из окна рилсов на главной: человек сам нажал, ролик стартует сразу.
+  res.redirect(302, req.query.autoplay === '1' ? embed + '&autoplay=true' : embed);
 }));
 const LISTING_CONTACTS_PER_HOUR = 20;
 router.post('/company/:slug/contact', asyncHandler(async (req, res) => {

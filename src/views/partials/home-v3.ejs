@@ -1,0 +1,58 @@
+<%# Низ «идеального» расклада (?v=2): витрина рилсов → как это работает → три исполнителя → вопросы → внизу абзац для поиска и ссылки. %>
+<% const k = homeV2.k, v = k.v3; %>
+<div id="home-work" class="scroll-mt-28 hv3-body">
+<%- include('home-offers', { homeV2, offersTitle: v.show }) %>
+
+<% if (homeV2.firms && homeV2.firms.length) { %>
+<%# Все компании каталога, в том числе без видео и своего профиля: страницы категорий с числом компаний. %>
+<section class="hv-block" aria-labelledby="hv3-firms-title">
+  <h2 id="hv3-firms-title"><%= v.allFirms %></h2>
+  <ul class="hv-chips hv3-firms"><% homeV2.firms.forEach(function (x) { %><li><a href="<%= x.href %>"><%= x.name %> <em><%= x.n %></em></a></li><% }); %></ul>
+</section>
+<% } %>
+
+<section class="hv-block" aria-labelledby="hv3-how-title">
+  <h2 id="hv3-how-title"><%= v.howTitle %></h2>
+  <ol class="hv3-steps"><% v.how.forEach(function (s, i) { %><li><b><%= i + 1 %></b><span><%= s %></span></li><% }); %></ol>
+</section>
+
+<% if (homeV2.people.length >= 3) { %>
+<section class="hv-block" aria-labelledby="hv3-people-title">
+  <h2 id="hv3-people-title"><%= v.peopleTitle %></h2>
+  <ul class="hv3-people"><% homeV2.people.slice(0, 3).forEach(function (p) { %><li><a href="<%= p.href %>"><span class="hv3-ava"><%= String(p.name || '').trim().charAt(0).toUpperCase() %></span><span class="hv3-pn"><b><%= p.name %></b><small><%= p.what %></small></span><em><%= v.open %> →</em></a></li><% }); %></ul>
+  <a class="hv-more" href="<%= homeV2.peopleHref %>"><%= v.allCats %> →</a>
+</section>
+<% } %>
+</div>
+
+<section id="faq" class="hv-block" aria-labelledby="hv-faq-title">
+  <h2 id="hv-faq-title"><%= k.faq %></h2>
+  <% faqItems.slice(0, 4).forEach(function (item) { %><details class="hv-faq"><summary><%= item.q %></summary><p><%= item.a %></p></details><% }); %>
+</section>
+
+<a class="hv-join" href="<%= homeV2.joinHref %>"><%= k.join %> →</a>
+
+<% const bottomLinks = [...(typeof serviceLinks !== 'undefined' ? serviceLinks : []), ...(typeof landingLinks !== 'undefined' ? landingLinks : [])]; %>
+<details class="hv-block hv-links"><summary><%= v.aboutSummary %></summary>
+  <p class="hv-about"><%= k.about %></p>
+  <% if (bottomLinks.length) { %><nav class="home-task-links" aria-label="<%= k.links %>"><% bottomLinks.forEach(function (link) { %><a href="<%= link.href %>"><%= link.title %><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><% }); %></nav><% } %>
+</details>
+
+<script>
+(function () {
+  // Заявка закрыта, пока человек сам не нажал «заявкой» (плитка, закреплённая кнопка, ссылка #post-section).
+  var ask = document.getElementById('post-section');
+  function openAsk() { if (ask) ask.classList.remove('hv-ask-closed'); }
+  document.addEventListener('click', function (e) { var a = e.target.closest('[data-hv-ask], a[href$="#post-section"]'); if (a) openAsk(); }, true);
+  if (location.hash === '#post-section') openAsk();
+  window.addEventListener('hashchange', function () { if (location.hash === '#post-section') openAsk(); });
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof window.openComposer !== 'function') return;
+    var o = window.openComposer;
+    window.openComposer = function () { openAsk(); return o.apply(this, arguments); };
+  });
+  document.querySelectorAll('[data-hv-find]').forEach(function (a) {
+    a.addEventListener('click', function (e) { if (!window.xtFind) return; e.preventDefault(); window.xtFind(a.getAttribute('data-hv-find')); });
+  });
+})();
+</script>
