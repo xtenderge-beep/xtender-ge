@@ -2102,5 +2102,18 @@ module.exports = [
   },
   "source": "facebook.com/Bonageorgia, instagram.com/bona.georgia, bona.com.ge",
   "checked": "2026-12-06"
+ },
+ {
+  "name": "Sakhli Furniture",
+  "website": "https://sakhli7.ge",
+  "phone": "596072200",
+  "services": [],
+  "facts": {
+   "extras": [
+    "furniture_made"
+   ]
+  },
+  "source": "facebook.com/profile.php?id=61573648421194, instagram.com/sakhli_furniture, sakhli7.ge",
+  "checked": "2026-12-06"
  }
 ];

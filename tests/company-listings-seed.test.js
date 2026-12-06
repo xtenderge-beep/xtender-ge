@@ -103,6 +103,8 @@ function site(port) {
   for (const pg of PAGES) for (const p of ['', '/ru', '/en']) {
     const r = await get(p + '/catalog/' + pg.slug);
     assert.equal(r.status, 200, p + '/catalog/' + pg.slug);
+    // Новый раздел, где компаний меньше порога MIN, открыт людям, но закрыт от поиска и не лежит в sitemap.
+    if (new Set(r.html.match(/\/company\/[a-z0-9-]+/g)).size < require('../src/config/catalog-pages').MIN) { assert.ok(/name="robots"[^>]*noindex/.test(r.html) && !map.includes(p + '/catalog/' + pg.slug + '<'), pg.slug + ': раздел меньше порога закрыт от поиска'); continue; }
     assert.ok((r.html.match(/<h1/g) || []).length === 1 && !/name="robots"[^>]*noindex/.test(r.html) && r.html.includes('ItemList') && r.html.includes('ai-dock'), pg.slug);
     assert.ok(new Set(r.html.match(/\/company\/[a-z0-9-]+/g)).size >= 3 && map.includes(p + '/catalog/' + pg.slug + '<'), pg.slug + ' компании и карта');
   }

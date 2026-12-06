@@ -63,6 +63,7 @@ const EXTRA = {
   flooring: { ka: "ლამინატი და პარკეტი", ru: "ламинат и паркет", en: "flooring" },
   timber: { ka: "ხის მასალა", ru: "пиломатериалы", en: "timber" },
   metal: { ka: "ლითონი და არმატურა", ru: "металл и арматура", en: "metal and rebar" },
+  furniture_made: { ka: "ავეჯი შეკვეთით", ru: "мебель на заказ", en: "custom furniture" },
   cleaning: { ka: 'დასუფთავება', ru: 'уборка', en: 'cleaning' },
   cleaning_repair: { ka: 'რემონტის შემდგომი დასუფთავება', ru: 'уборка после ремонта', en: 'cleaning after renovation' },
   dry_cleaning: { ka: 'ავეჯის ქიმწმენდა', ru: 'химчистка мебели', en: 'furniture dry cleaning' },
@@ -129,7 +130,7 @@ const UNIT = {
 // Группы карточек по услугам: мастера и ремонт, магазины (владелец 2026-12-02).
 const GROUPS = {
   repair: ['electrical', 'plumbing', 'heating', 'renovation', 'finishing', 'aircon', 'ventilation', 'demolition'],
-  shop: ['building_materials', 'paints', 'plumbing_goods', 'electrical_goods', 'tools', 'doors_windows', 'tiles_goods', 'flooring', 'timber', 'metal'],
+  shop: ['building_materials', 'paints', 'plumbing_goods', 'electrical_goods', 'tools', 'doors_windows', 'tiles_goods', 'flooring', 'timber', 'metal', 'furniture_made'],
   clean: ['cleaning', 'cleaning_repair', 'dry_cleaning'],
 };
 const groupsOf = extras => Object.keys(GROUPS).filter(g => (extras || []).some(code => GROUPS[g].includes(code)));

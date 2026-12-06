@@ -88,4 +88,5 @@ module.exports = {
   'magifan': { src: '/img/companies/magifan.png', w: 160, h: 160 },
   'coldmetal': { src: '/img/companies/coldmetal.png', w: 160, h: 160 },
   'bona': { src: '/img/companies/bona.png', w: 270, h: 270 },
+  'sakhli7': { src: '/img/companies/sakhli7.png', w: 300, h: 300 },
 };

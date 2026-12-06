@@ -624,6 +624,51 @@ const PAGES = [
     "Check whether delivery and installation are included in the price."
    ]
   }
+ },
+ {
+  "slug": "avejis-damzadeba",
+  "extras": [
+   "furniture_made"
+  ],
+  "cats": [
+   "van",
+   "movers"
+  ],
+  "related": [
+   "iataki",
+   "kar-fanjara"
+  ],
+  "words": "ავეჯი სამზარეულო კარადა შეკვეთით мебель кухня шкаф на заказ furniture kitchen cabinet custom made",
+  "ka": {
+   "name": "ავეჯი შეკვეთით",
+   "h1": "ავეჯი შეკვეთით თბილისში",
+   "intro": "კომპანიები, რომლებიც ავეჯს მომხმარებლის ზომებით აპროექტებენ და ამზადებენ: სამზარეულოები და კორპუსის ავეჯი.",
+   "tips": [
+    "მოითხოვეთ გაზომვა და პროექტი ხელშეკრულებამდე.",
+    "დააზუსტეთ საყრდენი მასალა, ფასადის დაფარვა და ფურნიტურა: მათზეა დამოკიდებული ავეჯის გამძლეობა.",
+    "ჰკითხეთ დამზადების ვადა და შედის თუ არა ფასში მიწოდება და მონტაჟი."
+   ]
+  },
+  "ru": {
+   "name": "Мебель на заказ",
+   "h1": "Мебель на заказ в Тбилиси",
+   "intro": "Компании, которые проектируют и делают мебель по размерам заказчика: кухни и корпусная мебель.",
+   "tips": [
+    "Просите замер и проект до подписания договора.",
+    "Уточните материал каркаса, покрытие фасадов и фурнитуру: от них зависит срок службы мебели.",
+    "Узнайте срок изготовления и входят ли в цену доставка и монтаж."
+   ]
+  },
+  "en": {
+   "name": "Custom furniture",
+   "h1": "Custom furniture in Tbilisi",
+   "intro": "Companies that design and make furniture to the customer’s measurements: kitchens and cabinet furniture.",
+   "tips": [
+    "Ask for measuring and a design before signing the contract.",
+    "Check the carcass material, facade finish and hardware: they decide how long the furniture lasts.",
+    "Ask about the lead time and whether delivery and installation are in the price."
+   ]
+  }
  }
 ];
 module.exports = { MIN, PAGES };

@@ -479,6 +479,55 @@ const PROFILES = {
       { url: 'https://www.facebook.com/reel/1381939050801154/', ka: 'პარკეტი თუ ლამინატი?', ru: 'Паркет или ламинат?', en: 'Parquet or laminate?' },
     ],
   },
+
+  // Sakhli Furniture: facebook.com/profile.php?id=61573648421194 (24 тыс. подписчиков, 12 млн просмотров рилсов), instagram.com/sakhli_furniture, разобрано 2026-12-06.
+  sakhli7: {
+    facebook: 'https://www.facebook.com/profile.php?id=61573648421194',
+    messenger: 'https://m.me/61573648421194',
+    address: {
+      ka: 'ბელიაშვილის ქ. 142 (ბალანჩინი პლაზა, მე-4 სართული), თბილისი',
+      ru: 'ул. Белиашвили, 142 (Balanchine Plaza, 4 этаж), Тбилиси',
+      en: '142 Beliashvili St (Balanchine Plaza, 4th floor), Tbilisi',
+    },
+    streetAddress: '142 Beliashvili St',
+    label: { ka: 'ავეჯი შეკვეთით: სამზარეულო', ru: 'мебель на заказ: кухни', en: 'custom kitchens and furniture' },
+    lead: {
+      ka: 'თბილისური ავეჯის კომპანია: სამზარეულო და ავეჯი შეკვეთით, ექსკლუზიური ფასადები და მექანიზმები; Facebook-ზე 24 ათასი გამომწერი.',
+      ru: 'Тбилисская мебельная компания: кухни и мебель на заказ, эксклюзивные фасады и фурнитура; 24 тыс. подписчиков в Facebook и 12 млн просмотров роликов.',
+      en: 'Tbilisi furniture maker: custom kitchens and furniture, exclusive facades and hardware; 24K followers on Facebook and 12M video views.',
+    },
+    about: {
+      ka: [
+        'Sakhli — თბილისური ავეჯის კომპანიაა, რომელიც, საკუთარი სიტყვებით, ავეჯს სწრაფი და მომხმარებელზე ორიენტირებული სერვისით ქმნის. Facebook-ზე მას დაახლოებით 24 ათასი გამომწერი ჰყავს, ვიდეოებმა 12 მილიონი ნახვა დააგროვა, 10 შეფასებიდან 92% კი რეკომენდაციაა.',
+        'მთავარი მიმართულებაა სამზარეულო: პოსტებში კომპანია საკუთარ სამზარეულოს პროექტებს აჩვენებს, მათ შორის ექსკლუზიური ფასადებით. ვიდეოებში Sakhli განმარტავს, რაზეა დამოკიდებული ხარისხი: საყრდენი მასალის მდგრადობაზე, ფასადის დაფარვასა და კარგ მექანიზმებზე. ცალკე ვიდეო სამზარეულოს ზედაპირს ეძღვნება, რომელიც გამძლე, მოსავლელად მარტივი და ლამაზი უნდა იყოს.',
+        'ღია წყაროებში ფასები არ არის მითითებული, ამიტომ თანხა დარეკვისას დააზუსტეთ. კომპანიას შეგიძლიათ დაუკავშირდეთ ტელეფონით ან Facebook-ის, Messenger-ისა და Instagram-ის (sakhli_furniture) გვერდის საშუალებით.',
+      ],
+      ru: [
+        'Sakhli — тбилисская мебельная компания: по её собственным словам, делает мебель быстро и с вниманием к клиенту. В Facebook у неё около 24 тысяч подписчиков, ролики набрали 12 миллионов просмотров, а 92% из 10 оценок — рекомендации.',
+        'Главное направление — кухни: в постах компания показывает свои проекты кухонь, в том числе с эксклюзивными фасадами. В роликах Sakhli объясняет, на чём держится качество: прочный материал корпуса, покрытие фасада и хорошая фурнитура. Отдельный ролик посвящён кухонным столешницам, которые должны быть прочными, простыми в уходе и красивыми.',
+        'Цены в открытых источниках не указаны, поэтому стоимость уточняйте при звонке. Связаться с компанией можно по телефону, через Facebook и Messenger или в Instagram (sakhli_furniture).',
+      ],
+      en: [
+        'Sakhli is a Tbilisi furniture company that, in its own words, makes furniture with fast, customer-focused service. It has about 24,000 followers on Facebook, its videos have gathered 12 million views, and 92% of 10 ratings are recommendations.',
+        'Kitchens are the main line: in its posts the company shows its own kitchen projects, including ones with exclusive facades. In its videos Sakhli explains what quality rests on: a durable carcass material, the facade finish and good hardware. One video is about kitchen worktops, which should be durable, easy to care for and good-looking.',
+        'Prices are not given in open sources, so ask for the cost when you call. You can reach the company by phone, through Facebook and Messenger, or on Instagram (sakhli_furniture).',
+      ],
+    },
+    directions: [
+      { ka: 'სამზარეულოები შეკვეთით', ru: 'Кухни на заказ', en: 'Custom kitchens' },
+      { ka: 'ექსკლუზიური ფასადები და მათი დაფარვა', ru: 'Эксклюзивные фасады и их покрытие', en: 'Exclusive facades and their finish' },
+      { ka: 'სამზარეულოს ზედაპირები', ru: 'Кухонные столешницы и рабочие поверхности', en: 'Kitchen worktops and surfaces' },
+      { ka: 'ავეჯის მექანიზმები და ფურნიტურა', ru: 'Механизмы и фурнитура для мебели', en: 'Furniture mechanisms and hardware' },
+      { ka: 'ავეჯი ინდივიდუალური ზომებით', ru: 'Мебель по индивидуальным размерам', en: 'Furniture to individual measurements' },
+    ],
+    // Самые просматриваемые рилсы страницы (просмотры на 2026-12-06).
+    videos: [
+      { url: 'https://www.facebook.com/reel/1008687481469303/', ka: 'ავეჯის დამზადება: სწრაფი და სასიამოვნო პროცესი', ru: 'Как мы делаем мебель: быстро и без лишних хлопот', en: 'Making furniture: a fast and pleasant process' },
+      { url: 'https://www.facebook.com/reel/717368521140658/', ka: 'სამზარეულოს ზედაპირი: გამძლე და ლამაზი', ru: 'Кухонная столешница: прочная и красивая', en: 'Kitchen worktop: durable and good-looking' },
+      { url: 'https://www.facebook.com/reel/824341839980416/', ka: 'ავეჯის მექანიზმები: რა იმალება შიგნით', ru: 'Механизмы мебели: что скрыто внутри', en: 'Furniture mechanisms: what is hidden inside' },
+      { url: 'https://www.facebook.com/reel/2203936496730549/', ka: 'ხარისხიანი ავეჯის სამი საფუძველი', ru: 'Три основы качественной мебели', en: 'Three foundations of quality furniture' },
+    ],
+  },
 };
 
 const LANGS = ['ka', 'ru', 'en'];
