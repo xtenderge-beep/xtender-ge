@@ -2089,5 +2089,18 @@ module.exports = [
   },
   "source": "facebook.com/cold.metal1, coldmetal.ge",
   "checked": "2026-12-05"
+ },
+ {
+  "name": "Bona Georgia",
+  "website": "https://bona.com.ge",
+  "phone": "599237099",
+  "services": [],
+  "facts": {
+   "extras": [
+    "flooring"
+   ]
+  },
+  "source": "facebook.com/Bonageorgia, instagram.com/bona.georgia, bona.com.ge",
+  "checked": "2026-12-06"
  }
 ];

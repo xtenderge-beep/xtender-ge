@@ -427,6 +427,58 @@ const PROFILES = {
       { url: 'https://www.facebook.com/reel/1793808665256310/', ka: 'პროექტი K3', ru: 'Проект K3', en: 'The K3 project' },
     ],
   },
+
+  // Bona Georgia: facebook.com/Bonageorgia (35 тыс. подписчиков), instagram.com/bona.georgia и bona.com.ge, разобрано 2026-12-06.
+  bona: {
+    facebook: 'https://www.facebook.com/Bonageorgia',
+    messenger: 'https://m.me/Bonageorgia',
+    address: {
+      ka: 'რევაზ თაბუკაშვილის ქ. 15/4, თბილისი',
+      ru: 'ул. Реваза Табукашвили, 15/4, Тбилиси',
+      en: '15/4 Revaz Tabukashvili St, Tbilisi',
+    },
+    streetAddress: '15/4 Revaz Tabukashvili St',
+    label: { ka: 'პარკეტი: ლაქი, მოხვეწა, დაგება', ru: 'паркет: лаки, циклёвка, укладка', en: 'parquet: lacquers, sanding, laying' },
+    lead: {
+      ka: 'შვედური ბრენდის Bona-ს ოფიციალური წარმომადგენელი საქართველოში: პარკეტის ლაქი, ზეთი და წებო, იატაკის მოხვეწა, რესტავრაცია და დაგება თბილისში.',
+      ru: 'Официальный представитель шведского бренда Bona в Грузии: лаки, масла и клей для паркета, циклёвка, реставрация и укладка пола в Тбилиси.',
+      en: 'Official Bona (Sweden) representative in Georgia: parquet lacquers, oils and adhesives, plus floor sanding, restoration and laying in Tbilisi.',
+    },
+    about: {
+      ka: [
+        'Bona Georgia — თბილისური კომპანიაა, რომელიც საქართველოში შვედური ბრენდის Bona-ს წარმოდგენს. ბრენდი 1919 წლიდან მუშაობს ხის იატაკის მოვლასა და რესტავრაციაზე, 1970-იანი წლებიდან კი თავისი ფორმულებიდან ტოქსიკურ ქიმიკატებს აცილებს. კომპანიის ვებგვერდზე წერია, რომ ის Bona-ს ოფიციალური წარმომადგენლობაა საქართველოში.',
+        'ასორტიმენტში არის პარკეტის ლაქი და ზეთი, პრაიმერები სკანდინავიური თეთრიდან მუქ ქარვისფრამდე, წებო, აქსესუარები და იატაკის საწმენდი საშუალებები. ისინი გამოდგება როგორც საცხოვრებელი სახლისთვის, ისე კომერციული და სპორტული სივრცისთვის.',
+        'სერვისებიდან კომპანია გვთავაზობს პარკეტისა და ლამინატის დაგებას, იატაკის მოხვეწას (ციკლოვკას), რესტავრაციას და სახლის რემონტს. მოხვეწა სამ ეტაპად მიმდინარეობს: იატაკს Bona-ს აპარატით ასუფთავებენ, შემდეგ არჩეულ ფერს აძლევენ და ბოლოს ლაქს ან ზეთს ატარებენ. ფასი სამუშაოს მოცულობაზეა დამოკიდებული, ამიტომ ზუსტ თანხას მენეჯერები მოთხოვნის შემდეგ ასახელებენ.',
+      ],
+      ru: [
+        'Bona Georgia — тбилисская компания, которая представляет в Грузии шведский бренд Bona. Бренд работает с 1919 года, занимается уходом за деревянными полами и их восстановлением, а с 1970-х убрал токсичную химию из своих составов. На сайте компании сказано, что она — официальное представительство Bona в Грузии.',
+        'В ассортименте лаки и масла для паркета, грунтовки (праймеры) от скандинавского белого до тёмного янтарного, клей, аксессуары и средства для чистки пола. Составы подходят для жилых домов, а также для коммерческих и спортивных помещений.',
+        'Из услуг компания делает укладку паркета и ламината, циклёвку пола, реставрацию и ремонт домов и квартир. Циклёвка идёт в три этапа: пол обрабатывают аппаратом Bona, затем подбирают цвет и в конце покрывают лаком или маслом. Цена зависит от объёма работ, поэтому точную сумму называют менеджеры после запроса.',
+      ],
+      en: [
+        'Bona Georgia is a Tbilisi company that represents the Swedish brand Bona in Georgia. The brand has cared for and restored wooden floors since 1919 and removed toxic chemicals from its formulas in the 1970s. The company’s website describes it as the official Bona representative in Georgia.',
+        'The range covers parquet lacquers and oils, primers from Scandinavian white to dark amber, adhesives, accessories and floor-cleaning products. They are used in homes as well as in commercial and sports spaces.',
+        'As services, the company lays parquet and laminate, sands floors, restores them and renovates houses and flats. Sanding runs in three stages: the floor is worked with a Bona machine, the colour is chosen, and a lacquer or oil is applied at the end. The price depends on the volume of work, so managers give the exact figure on request.',
+      ],
+    },
+    directions: [
+      { ka: 'პარკეტის ლაქი', ru: 'Лаки для паркета и пола', en: 'Parquet and floor lacquers' },
+      { ka: 'პარკეტის ზეთი', ru: 'Масла для паркета', en: 'Parquet oils' },
+      { ka: 'პრაიმერები და პარკეტის წებო', ru: 'Грунтовки (праймеры) и клей для паркета', en: 'Primers and parquet adhesive' },
+      { ka: 'აქსესუარები და იატაკის საწმენდი საშუალებები', ru: 'Аксессуары и средства для чистки пола', en: 'Accessories and floor-cleaning products' },
+      { ka: 'იატაკის მოხვეწა (პარკეტის ციკლოვკა)', ru: 'Циклёвка паркета и пола', en: 'Parquet and floor sanding' },
+      { ka: 'პარკეტის განახლება და რესტავრაცია', ru: 'Реставрация и обновление паркета', en: 'Parquet restoration and refinishing' },
+      { ka: 'პარკეტისა და ლამინატის დაგება', ru: 'Укладка паркета и ламината', en: 'Parquet and laminate laying' },
+      { ka: 'ბინების, სახლებისა და ოფისების რემონტი', ru: 'Ремонт квартир, домов и офисов', en: 'Renovation of flats, houses and offices' },
+    ],
+    // Самые просматриваемые рилсы страницы (просмотры на 2026-12-06).
+    videos: [
+      { url: 'https://www.facebook.com/reel/2539139366544003/', ka: 'მიმდინარე პროექტი', ru: 'Текущий проект', en: 'A current project' },
+      { url: 'https://www.facebook.com/reel/1575738857627036/', ka: 'დაზიანებული პარკეტი: ხშირად შეიძლება განახლება', ru: 'Повреждённый паркет: чаще его можно обновить', en: 'Damaged parquet can often be refinished' },
+      { url: 'https://www.facebook.com/reel/1393869372804485/', ka: 'პარკეტის შეცვლა ყოველთვის საჭირო არაა', ru: 'Паркет не всегда нужно менять', en: 'Parquet does not always need replacing' },
+      { url: 'https://www.facebook.com/reel/1381939050801154/', ka: 'პარკეტი თუ ლამინატი?', ru: 'Паркет или ламинат?', en: 'Parquet or laminate?' },
+    ],
+  },
 };
 
 const LANGS = ['ka', 'ru', 'en'];
