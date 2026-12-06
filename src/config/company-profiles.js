@@ -5,12 +5,14 @@
 // Фото работ пока не берём: права у компании, ссылки на картинки Facebook временные (решение — за владельцем).
 
 // Подписи блоков профиля на языке страницы.
+const { GOODS } = require('./catalog-goods');
 const COPY = {
   ka: {
     aboutTitle: 'კომპანიის შესახებ', directionsTitle: 'მიმართულებები', videosTitle: 'ვიდეო', address: 'მისამართი',
     facebook: 'Facebook', messenger: 'Messenger', watch: 'ნახვა Facebook-ზე',
     gate: 'Facebook — ნომრის დადასტურების შემდეგ', gateNote: 'Facebook და Messenger იხსნება SMS-ით ნომრის დადასტურების შემდეგ.',
     route: 'მარშრუტის აგება', mapGoogle: 'Google Maps', mapYandex: 'Yandex Maps',
+    goodsTitle: 'პროდუქცია', goodsQ: name => `რა პროდუქციას გვთავაზობს ${name}?`,
     videosNote: 'ვიდეოები კომპანიის Facebook-გვერდიდან.',
     title: (name, label) => `${name} — ${label} თბილისში | xtender.ge`,
     faq: ({ name, directions, address, messenger, hasPrices, priceNote }) => [
@@ -26,6 +28,7 @@ const COPY = {
     facebook: 'Facebook', messenger: 'Messenger', watch: 'Смотреть в Facebook',
     gate: 'Facebook — после подтверждения номера', gateNote: 'Facebook и Messenger открываются после подтверждения номера по SMS.',
     route: 'Построить маршрут', mapGoogle: 'Google Карты', mapYandex: 'Яндекс Карты',
+    goodsTitle: 'Товары', goodsQ: name => `Какие товары предлагает ${name}?`,
     videosNote: 'Видео со страницы компании в Facebook.',
     title: (name, label) => `${name} — ${label} в Тбилиси | xtender.ge`,
     faq: ({ name, directions, address, messenger, hasPrices, priceNote }) => [
@@ -41,6 +44,7 @@ const COPY = {
     facebook: 'Facebook', messenger: 'Messenger', watch: 'Watch on Facebook',
     gate: 'Facebook — after you confirm your number', gateNote: 'Facebook and Messenger open after you confirm your number by SMS.',
     route: 'Get directions', mapGoogle: 'Google Maps', mapYandex: 'Yandex Maps',
+    goodsTitle: 'Products', goodsQ: name => `What products does ${name} offer?`,
     videosNote: 'Videos from the company’s Facebook page.',
     title: (name, label) => `${name} — ${label} in Tbilisi | xtender.ge`,
     faq: ({ name, directions, address, messenger, hasPrices, priceNote }) => [
@@ -471,6 +475,7 @@ const PROFILES = {
       { ka: 'პარკეტისა და ლამინატის დაგება', ru: 'Укладка паркета и ламината', en: 'Parquet and laminate laying' },
       { ka: 'ბინების, სახლებისა და ოფისების რემონტი', ru: 'Ремонт квартир, домов и офисов', en: 'Renovation of flats, houses and offices' },
     ],
+    goods: ['parquet_lacquer', 'parquet_oil', 'floor_primer', 'parquet_glue', 'floor_care'],
     // Самые просматриваемые рилсы страницы (просмотры на 2026-12-06).
     videos: [
       { url: 'https://www.facebook.com/reel/2539139366544003/', ka: 'მიმდინარე პროექტი', ru: 'Текущий проект', en: 'A current project' },
@@ -520,6 +525,7 @@ const PROFILES = {
       { ka: 'ავეჯის მექანიზმები და ფურნიტურა', ru: 'Механизмы и фурнитура для мебели', en: 'Furniture mechanisms and hardware' },
       { ka: 'ავეჯი ინდივიდუალური ზომებით', ru: 'Мебель по индивидуальным размерам', en: 'Furniture to individual measurements' },
     ],
+    goods: ['custom_kitchen', 'kitchen_facade', 'kitchen_worktop', 'custom_furniture'],
     // Самые просматриваемые рилсы страницы (просмотры на 2026-12-06).
     videos: [
       { url: 'https://www.facebook.com/reel/1008687481469303/', ka: 'ავეჯის დამზადება: სწრაფი და სასიამოვნო პროცესი', ru: 'Как мы делаем мебель: быстро и без лишних хлопот', en: 'Making furniture: a fast and pleasant process' },
@@ -570,6 +576,7 @@ const PROFILES = {
       { ka: '„ექსპერტის“ (Expert) ხაზი გალესილი კედლებისთვის', ru: 'Линейка «Эксперт» (Expert) для оштукатуренных стен', en: 'The Expert line for plastered walls' },
       { ka: 'მასალის ხარჯისა და ღირებულების ონლაინ კალკულატორი', ru: 'Онлайн-калькулятор расхода и стоимости материала', en: 'Online calculator for material use and cost' },
     ],
+    goods: ['decorative_paint', 'insulating_paint', 'waterproofing_paint', 'soundproof_coating', 'facade_paint', 'interior_paint'],
     // Самые просматриваемые рилсы страницы и ролик из ссылки Артура (просмотры на 2026-12-06).
     videos: [
       { url: 'https://www.facebook.com/reel/1117651371054270/', ka: 'რას მიაქციოთ ყურადღება ყიდვისას: მწარმოებელი და სერტიფიკატი', ru: 'На что смотреть при покупке: производитель и сертификат', en: 'What to check when buying: the maker and the certificate' },
@@ -595,6 +602,7 @@ function profileOf(slug, lang) {
     copy: COPY[lang],
     about: (p.about && p.about[lang]) || [],
     directions: (p.directions || []).map(d => d[lang]).filter(Boolean),
+    goods: (p.goods || []).map(code => GOODS[code] && GOODS[code][lang]).filter(Boolean),
     videos: (p.videos || []).filter(v => REEL_RE.test(v.url)).map(v => ({ url: v.url, embed: embedSrc(v.url), title: v[lang] || '' })),
     address: (p.address && p.address[lang]) || '',
     label: (p.label && p.label[lang]) || '',
@@ -616,6 +624,7 @@ function pageFields(profile, { name, checked, hasPrices, faq }) {
   // Есть цены — берём из общих вопросов ответ о ценах (он второй в listing-copy.faq), свой «прайса нет» не нужен.
   if (profile.directions.length) out.faq = [...c.faq({ name, directions: profile.directions, address: profile.address, messenger: profile.messenger, hasPrices, priceNote: profile.priceNote }),
     ...(hasPrices && faq[1] ? [faq[1]] : [])];
+  if (profile.goods.length && out.faq) out.faq = [...out.faq, { q: c.goodsQ(name), a: profile.goods.join('; ') + '.' }];
   return out;
 }
 

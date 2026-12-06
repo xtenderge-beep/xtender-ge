@@ -29,6 +29,7 @@ for (const [slug, p] of Object.entries(PROFILES)) {
   }
   assert.ok((p.videos || []).every(x => REEL_RE.test(x.url)), `${slug}: видео не с Facebook`);
   assert.ok((p.extras || []).every(c => EXTRA[c]), `${slug}: в extras профиля неизвестный код`);
+  { const { GOODS } = require('../src/config/catalog-goods'); assert.ok((p.goods || []).every(c => GOODS[c] && GOODS[c].ka && GOODS[c].ru && GOODS[c].en), `${slug}: в goods профиля неизвестный код или нет перевода`); }
   assert.ok(!p.facebook || profileOf(slug, 'ka').facebook, `${slug}: ссылка Facebook не прошла проверку`);
 }
 console.log('company-profiles: ok', Object.keys(PROFILES).length);
