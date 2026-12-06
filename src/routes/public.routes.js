@@ -304,7 +304,11 @@ async function renderHome(req, res, locale, page, options = {}) {
       const total = sectors.masters + companiesTotal, cg = await categoryService.catalogGroups(locale);
       const confirmed = new Set(sectors.companies.filter(c => !c.unconfirmed).map(c => c.href));
       // Сначала компании с карточкой на главной (лого, описание), потом подключённые мастера со своей страницей.
-      const people = [...masters.filter(m => m.companyHref && confirmed.has(m.companyHref)), ...masters.filter(m => !m.isCompany && m.pageHref)].slice(0, 6).map(m => ({ id: m.id, name: m.display_name || m.name, what: [...new Set([m.service_type, ...(m.services || []).map(x => x.service_type)])].map(key => (cg.find(g => g.key === key) || {}).label).filter(Boolean).slice(0, 2).join(', '), href: m.pageHref || m.companyHref, company: !m.pageHref && Boolean(m.companyHref) }));
+      const peopleAll = [...masters.filter(m => m.companyHref && confirmed.has(m.companyHref)), ...masters.filter(m => !m.isCompany && m.pageHref)].map(m => ({ id: m.id, name: m.display_name || m.name, what: [...new Set([m.service_type, ...(m.services || []).map(x => x.service_type)])].map(key => (cg.find(g => g.key === key) || {}).label).filter(Boolean).slice(0, 2).join(', '), href: m.pageHref || m.companyHref, company: !m.pageHref && Boolean(m.companyHref) }));
+      // На главной — мастера из разных видов работ (первый по каждому виду), потом остальные: не шесть грузчиков подряд.
+      const kindOf = p => String(p.what || '').split(', ')[0], seenKind = new Set();
+      const firstOfKind = peopleAll.filter(p => !seenKind.has(kindOf(p)) && seenKind.add(kindOf(p)));
+      const people = [...firstOfKind, ...peopleAll.filter(p => !firstOfKind.includes(p))].slice(0, 6);
       homeV2 = { k, pc: require('../config/person-card'), groups, total: (total >= 100 ? Math.floor(total / 100) * 100 : total).toLocaleString('ru-RU'), people, peopleN: sectors.people, peopleHref: localizedPath(locale, '/khelosnebi'),
         popular: HG.POPULAR.map(code => ({ label: k.chips[code], icon: HG.POPULAR_ICONS[code], href: kh.listHref(code === 'van' ? 'movers' : code, locale) })),
         cardsTitle: (require('../config/khelosnebi').UI[locale] || require('../config/khelosnebi').UI.ka).homeCards,

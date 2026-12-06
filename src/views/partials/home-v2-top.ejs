@@ -3,7 +3,6 @@
     ряд значков популярного (вписывают слово в поле и сразу ищут), большие карточки разделов с числом мастеров. %>
 <% const k = homeV2.k; %>
 <div class="hv-top">
-<%- include('home-v2-stories', { homeV2, k }) %>
 <a class="hv-banner" href="#post-section" data-hv-ask>
   <span class="hv-banner-text"><b><%= k.banner[0] %></b><span><%= k.banner[1] %></span><em><%= k.banner[2] %></em></span>
   <i class="fa-solid fa-truck-ramp-box" aria-hidden="true"></i>
@@ -29,4 +28,14 @@
 </section>
 <% } %>
 </div>
+<%# Три двери по задаче человека (владелец 2026-12-06): заказать работу заявкой, найти мастера или компанию, купить товар или материал.
+    Заявка остаётся первым действием (баннер выше); двери прокручивают к своим блокам. %>
+<section class="hv-doors-block" aria-labelledby="hv-doors-title" data-hv-doors>
+  <h2 id="hv-doors-title"><%= k.doors.title %></h2>
+  <ul class="hv-doors">
+    <li><a href="#post-section" data-hv-ask><i class="fa-solid fa-truck" aria-hidden="true"></i><b><%= k.doors.order[0] %></b><span><%= k.doors.order[1] %></span></a></li>
+    <li><a href="#home-work"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><b><%= k.doors.find[0] %></b><span><%= k.doors.find[1] %></span></a></li>
+    <li><a href="#home-offers"><i class="fa-solid fa-store" aria-hidden="true"></i><b><%= k.doors.buy[0] %></b><span><%= k.doors.buy[1] %></span></a></li>
+  </ul>
+</section>
 </div>
