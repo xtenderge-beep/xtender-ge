@@ -26,14 +26,15 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
     { name: 'gatana.ge', phone: '555550032', website: 'https://gatana.ge/', services: ['junk'] },
     { name: 'demontaji.ge', phone: '595650001', website: 'https://demontaji.ge/', services: ['junk'] },
     { name: 'smartcleaner.ge', phone: '579238468', website: 'https://smartcleaner.ge/', services: ['junk'] },
+    { name: 'ecorent.ge', phone: '500114114', website: 'https://ecorent.ge/', services: ['junk'] },
   ], { source: 'google_top30' });
-  await listings.setListings(['boxmove', 'davitiani', 'gadaitane', 'gatana', 'demontaji', 'smartcleaner'].map(s => ({
+  await listings.setListings(['boxmove', 'davitiani', 'gadaitane', 'gatana', 'demontaji', 'smartcleaner', 'ecorent'].map(s => ({
     website: `https://${s}.ge`, listed: true, facts_checked: '2026-12-01',
     facts: s === 'gadaitane' ? { prices: [{ item: 'cargo', from: 30 }], hours: 'always' } : { hours: 'always' } })));
   const services = async slug => { const v = (await pool.query('SELECT services FROM outreach_prospects WHERE website = $1', [`https://${slug}.ge`])).rows[0].services; return typeof v === 'string' ? JSON.parse(v) : v; };
 
   // Дописывается один раз: услуга «вывоз мусора» у BoxMove и Davitiani, цена на отходы у Gadaitane, бункер у Gatana.
-  assert.equal(await listings.ensureCompletion(), 4);
+  assert.equal(await listings.ensureCompletion(), 6);
   assert.deepEqual(await services('boxmove'), ['movers', 'van', 'junk']);
   assert.deepEqual(await services('davitiani'), ['movers', 'van', 'junk']);
   assert.deepEqual(await services('gatana'), ['junk'], 'у кого услуга уже есть — без повтора');
@@ -42,6 +43,11 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.deepEqual((await listings.bySlug('gatana', 'ru')).vehicles, ['бункер, 9 м³']);
   assert.deepEqual((await listings.bySlug('gatana', 'ka')).vehicles, ['ბუნკერი, 9 მ³']);
   assert.equal((await listings.bySlug('gatana', 'en')).vehicles[0], 'skip bin, 9 m³');
+  // Часы по Google Картам заменяют прежние (у Ecorent там было неверное «09–17 каждый день»), у Demontaji часов нет — не выдумываем.
+  const eco = await listings.bySlug('ecorent', 'ru');
+  assert.ok(eco.hours.includes('09:00–20:00') && eco.hours.includes('09:00–18:00') && !eco.hours.includes('17:00'), eco.hours);
+  assert.ok((await listings.bySlug('smartcleaner', 'ru')).hours.includes('09:00–22:00'));
+  assert.ok(/Круглосуточно/.test((await listings.bySlug('gatana', 'ru')).hours), 'у карточек без патча часы на месте');
   const junkTable = (await listings.forServices(['junk'], 'ru')).map(t => t.name);
   assert.ok(junkTable.some(n => /boxmove/i.test(n)) && junkTable.some(n => /davitiani/i.test(n)), 'BoxMove и Davitiani теперь в «Вывоз мусора»');
   assert.equal(await listings.ensureCompletion(), 0, 'повтор ничего не меняет');
@@ -66,7 +72,7 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   // Фото работ: у Demontaji шесть, файлы есть на диске, у остальных блока нет.
   const dem = await listings.bySlug('demontaji', 'ru');
   assert.equal(dem.photos.items.length, 6);
-  for (const p of dem.photos.items) assert.ok(fs.existsSync(path.join(__dirname, '../public', p.src)) && fs.statSync(path.join(__dirname, '../public', p.src)).size < 400 * 1024, p.src);
+  for (const p of dem.photos.items) assert.ok(fs.existsSync(path.join(__dirname, '../public', p.src)) && fs.statSync(path.join(__dirname, '../public', p.src)).size < 100 * 1024, p.src);
   const demHtml = await render('listing.ejs', { l: dem, seo: buildSeo('ru', '/company/demontaji'), langHref: () => '#' });
   assert.equal((demHtml.match(/<img src="\/img\/companies\/work\/demontaji\//g) || []).length, 6);
   assert.ok(demHtml.includes('data-profile-photos') && demHtml.includes('Фото с сайта компании.'));
