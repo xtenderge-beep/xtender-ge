@@ -1,18 +1,42 @@
 <%# Таблица «Компании и цены» на странице услуги (docs/company-catalog.md): компании каталога с ценой «от», часами и
-    главным; название ведёт на карточку компании, номер открывается там после кода из SMS. rows — listing.forServices(). %>
+    главным; название ведёт на карточку компании, номер открывается там после кода из SMS. rows — listing.forServices().
+    На экране уже 640 px строки превращаются в карточки (подписи колонок берутся из data-label), чтобы часы и оценка не прятались за свайпом. %>
 <% if (rows && rows.length) { %>
 <h2 id="companies"><%= k.tableTitle %></h2>
 <p><%= k.tableLead %></p>
-<div class="listing-table" style="overflow-x:auto">
-<table style="width:100%;border-collapse:collapse;font-size:14px">
-  <thead><tr style="text-align:left;color:#78716c;font-size:12px"><th style="padding:6px 8px 6px 0"><%= k.tableCompany %></th><th style="padding:6px 8px"><%= k.tablePrice %></th><th style="padding:6px 8px"><%= k.tableHours %></th><th style="padding:6px 0 6px 8px"><%= k.tableMore %></th></tr></thead>
+<style>
+.listing-table{overflow-x:auto}
+.listing-table table{width:100%;border-collapse:collapse;font-size:14px}
+.listing-table th{text-align:left;color:#78716c;font-size:12px;padding:6px 8px;font-weight:600}
+.listing-table td{padding:8px;vertical-align:top}
+.listing-table tbody tr{border-top:1px solid #e7e5e4}
+.listing-table th:first-child,.listing-table td:first-child{padding-left:0}
+.listing-table th:last-child,.listing-table td:last-child{padding-right:0;color:#57534e}
+.listing-table td:nth-child(2){white-space:nowrap;font-weight:700}
+.lt-name{font-weight:700}.lt-rate{font-size:12px;color:#78716c;font-weight:400;margin-top:2px}
+@media (max-width:640px){
+  .listing-table{overflow:visible}
+  .listing-table thead{display:none}
+  .listing-table table,.listing-table tbody,.listing-table tr,.listing-table td{display:block}
+  .listing-table tbody tr{border:1px solid #e7e5e4;border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#fff}
+  .listing-table td,.listing-table td:first-child,.listing-table td:last-child{padding:0;white-space:normal}
+  .listing-table td:first-child{font-size:16px;margin-bottom:6px}
+  .listing-table td:not(:first-child){display:flex;gap:10px;justify-content:space-between;padding:5px 0;border-top:1px solid #f0efed}
+  .listing-table td:not(:first-child)::before{content:attr(data-label);flex:none;color:#78716c;font-weight:400}
+  .listing-table td:not(:first-child){text-align:right}
+  .listing-table td:last-child{flex-direction:column;gap:2px;text-align:left}
+}
+</style>
+<div class="listing-table">
+<table>
+  <thead><tr><th><%= k.tableCompany %></th><th><%= k.tablePrice %></th><th><%= k.tableHours %></th><th><%= k.tableMore %></th></tr></thead>
   <tbody>
   <% rows.forEach(function (r) { %>
-    <tr style="border-top:1px solid #e7e5e4;vertical-align:top">
-      <td style="padding:8px 8px 8px 0"><a href="<%= r.href %>" style="font-weight:700"><%= r.name %></a><% if (r.rating) { %><div style="font-size:12px;color:#78716c;font-weight:400;margin-top:2px"><%= r.rating %></div><% } %></td>
-      <td style="padding:8px;white-space:nowrap;font-weight:700"><%= r.from || '—' %></td>
-      <td style="padding:8px"><%= r.hours || '—' %></td>
-      <td style="padding:8px 0 8px 8px;color:#57534e"><%= r.more || '—' %></td>
+    <tr>
+      <td><a class="lt-name" href="<%= r.href %>"><%= r.name %></a><% if (r.rating) { %><div class="lt-rate"><%= r.rating %></div><% } %></td>
+      <td data-label="<%= k.tablePrice %>"><%= r.from || '—' %></td>
+      <td data-label="<%= k.tableHours %>"><%= r.hours || '—' %></td>
+      <td data-label="<%= k.tableMore %>"><%= r.more || '—' %></td>
     </tr>
   <% }); %>
   </tbody>

@@ -49,13 +49,13 @@ const card = c => { %>
 .fc-btns a{font-size:.875rem;font-weight:600;border-radius:10px;text-decoration:none}
 .fc-p{background:#1c1917;color:#fff;padding:9px 18px}.fc-p i{margin-right:7px}.fc-p:hover{background:#44403c}
 .fc-s{background:#fff;color:#1c1917;border:1px solid #a8a29e;padding:8px 16px}.fc-s:hover{border-color:#1c1917}
-.fc-g{color:#78716c;font-weight:500!important;margin-left:auto}.fc-g:hover{color:#047857}
+.fc-g{color:#78716c;font-weight:500!important;margin-left:auto;padding:12px 4px}.fc-g:hover{color:#047857}
 .fc-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;margin:.25rem 0 .75rem;font-size:.8125rem;color:#57534e}
 .fc-more>summary::-webkit-details-marker{display:none}
 .fc-more>summary::before,.fc-more>summary::after{content:"";flex:1;border-top:1px solid #e7e5e4}
 .fc-more>summary:hover{color:#047857}
 .fc-more[open]>summary .fc-open{display:none}.fc-more:not([open])>summary .fc-close{display:none}
-@media (max-width:520px){.fc-card{padding:14px}.fc-tag{display:none}.fc-g{margin-left:0;width:100%;padding-top:2px}}
+@media (max-width:520px){.fc-card{padding:14px}.fc-tag{display:none}.fc-g{margin-left:0;width:100%;padding:12px 0 6px}}
 </style>
 <h2 class="fc-title"><%= FC.title(firms.length) %></h2>
 <% firms.slice(0, SHOW).forEach(card); %>

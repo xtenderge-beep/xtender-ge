@@ -1145,6 +1145,8 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .ai-dock-icon:only-of-type { width:76px; height:76px; font-size:21px; }
 .ai-dock:has(> .ai-dock-icon:only-of-type) .ai-solve-status { left:auto; right:0; bottom:90px; transform:none; }
 @media (min-width:768px) { .ai-dock:has(> .ai-dock-icon:only-of-type) { right:28px; } }
+/* На телефоне одиночный значок меньше и ближе к краю: 76 px закрывали цену и текст (проверка 2026-12-07). */
+@media (max-width:767px) { .ai-dock-icon:only-of-type { width:56px; height:56px; font-size:17px; } .ai-dock:has(> .ai-dock-icon:only-of-type) { right:12px; } .ai-dock:has(> .ai-dock-icon:only-of-type) .ai-solve-status { bottom:70px; } }
 
 /* Новая главная (2026-12-04, partials/home-v2*.ejs) */
 .hv-ask-closed { display:none !important; }
