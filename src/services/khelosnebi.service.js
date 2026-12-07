@@ -284,8 +284,9 @@ async function list(catSlug, city, lang, { page = 1, q = '', svc = null, filters
     page, pages, pageHrefs: Array.from({ length: pages }, (_, i) => href(i + 1)), searched: searched.map(t => ({ text: t, href: href(1, t, {}), on: t === ql })),
     rating: avg ? { avg, n: reviews, from: priceFrom } : null,
     faq: k.faq({ cat: name, where, n: all_.length, registered: all_.filter(m => m.registered).length, from: priceFrom ? k.from(priceFrom) : '', mid, reviews, avg }),
-    // Поиск внутри раздела (?q) и фильтры — не для Google: canonical на сам раздел, noindex.
-    indexable: all_.length >= MIN && !q && !filtered, canonical: q || filtered ? base : href(page, '', {}), related, cities, tender: TENDER.includes(cat.code),
+    // Поиск внутри раздела (?q), фильтры и страницы списка со второй (?p=N) — не для Google: canonical на сам раздел, noindex.
+    // (07.12.2026: в индексе Google было 114 страниц ?p=N — тонкие дубли, их закрыли.)
+    indexable: all_.length >= MIN && !q && !filtered && page === 1, canonical: q || filtered || page > 1 ? base : href(page, '', {}), related, cities, tender: TENDER.includes(cat.code),
     crumbs: [{ name: k.home, href: localizedPath(lang, '/') }, { name: k.masters, href: localizedPath(lang, '/khelosnebi') },
       ...groupCrumb(cat, lang), ...(svc ? [{ name: cat[lang], href: localizedPath(lang, listPath(cat, city)) }, { name: svc[lang] }] : [{ name: cat[lang] }])],
   };

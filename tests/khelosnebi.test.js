@@ -103,6 +103,17 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   const fseo = buildSeo('ru', fl.path); fseo.canonical = 'https://xtender.ge' + fl.canonical;
   const fhtml = await render('khelosnebi.ejs', { lang: 'ru', k: fl.k, seo: fseo, cities: null, l: fl, langHref: () => '#' });
   assert.ok(fhtml.includes('noindex') && fhtml.includes('rel="canonical" href="https://xtender.ge/ru/khelosnebi/xelosani-saxlshi/eleqtrikosi"') && fhtml.includes('name="d"') && fhtml.includes('/my-orders'));
+  // 07.12.2026: в Google было 114 страниц ?p=N (тонкие дубли) — вторая и дальше закрыты: noindex, canonical на раздел.
+  const extra = Array.from({ length: 22 }, (_, i) => ({ id: 'abc123' + i.toString(16).padStart(4, '0'), phone: '5991100' + String(i).padStart(2, '0'), name: 'Pg' + i, cats: ['electric'], city: 'tbilisi', titles: [{ text: 'Электрик', cats: ['electric'] }] }));
+  await k.importMasters(extra); k.reset();
+  const pgOne = await k.list('eleqtrikosi', null, 'ru', { page: 1 }), pgTwo = await k.list('eleqtrikosi', null, 'ru', { page: 2 });
+  assert.ok(pgTwo.pages >= 2 && pgTwo.page === 2, 'есть вторая страница списка');
+  assert.equal(pgOne.indexable, true); assert.equal(pgOne.canonical, '/ru/khelosnebi/xelosani-saxlshi/eleqtrikosi');
+  assert.equal(pgTwo.indexable, false); assert.equal(pgTwo.canonical, '/ru/khelosnebi/xelosani-saxlshi/eleqtrikosi', 'вторая страница — noindex, canonical на раздел');
+  const pseo = buildSeo('ru', pgTwo.path); pseo.canonical = 'https://xtender.ge' + pgTwo.canonical;
+  const phtml = await render('khelosnebi.ejs', { lang: 'ru', k: pgTwo.k, seo: pseo, cities: null, l: pgTwo, langHref: () => '#' });
+  assert.ok(phtml.includes('noindex') && phtml.includes('rel="canonical" href="https://xtender.ge/ru/khelosnebi/xelosani-saxlshi/eleqtrikosi"'));
+  await k.importMasters([], extra.map(m => m.id)); k.reset();
   const lc = await k.card('abcdef0123', 'ru');
   assert.deepEqual([lc.areas, lc.groups[0].name, lc.groups[0].items[0].from, lc.works, lc.order], [['Ваке', 'Сабуртало'], 'Электрики', 'от 25 ₾', [], null]);
   const lhtml = await render('khelosani.ejs', { m: lc, seo: buildSeo('ru', '/khelosani/' + lc.id), langHref: () => '#' });
