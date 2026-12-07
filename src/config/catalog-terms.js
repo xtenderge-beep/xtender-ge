@@ -23,6 +23,7 @@ const PRICE = {
   flat_1: { ka: 'ერთოთახიანი ბინა', ru: 'Однокомнатная квартира', en: 'One-room apartment' },
   flat_2: { ka: 'ოროთახიანი ბინა', ru: 'Двухкомнатная квартира', en: 'Two-room apartment' },
   office: { ka: 'ოფისის გადაზიდვა', ru: 'Офисный переезд', en: 'Office move' },
+  tow_city: { ka: 'ევაკუატორი ქალაქში', ru: 'Эвакуатор по городу', en: 'Tow truck in the city' },
   debris: { ka: 'ნარჩენების გატანა', ru: 'Вывоз мусора', en: 'Debris removal' },
   junk_car: { ka: 'ნაგვის გატანა, მანქანა', ru: 'Вывоз мусора, машина', en: 'Junk removal, per truck' },
   renovation_cosmetic_m2: { ka: 'კოსმეტიკური რემონტი, მ²', ru: 'Косметический ремонт, м²', en: 'Cosmetic renovation, per m²' },

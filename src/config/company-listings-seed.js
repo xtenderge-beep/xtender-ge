@@ -2578,5 +2578,144 @@ module.exports = [
   },
   "source": "facebook.com (страница Clean house plus)",
   "checked": "2026-12-07"
+ },
+ {
+  "name": "Evakuatori.ge",
+  "website": "https://evakuatori.ge",
+  "phone": "558303030",
+  "services": [
+   "tow"
+  ],
+  "facts": {
+   "prices": [
+    {
+     "item": "tow_city",
+     "from": 30
+    }
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all",
+    "georgia"
+   ],
+   "extras": [
+    "evacuator"
+   ]
+  },
+  "source": "evakuatori.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Evakuatorebi.ge",
+  "website": "https://evakuatorebi.ge",
+  "phone": "557637637",
+  "services": [
+   "tow"
+  ],
+  "facts": {
+   "prices": [
+    {
+     "item": "tow_city",
+     "from": 50
+    }
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "evacuator"
+   ]
+  },
+  "source": "evakuatorebi.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Bagrat Motors",
+  "website": "https://bagratmotors.ge",
+  "phone": "514908090",
+  "services": [
+   "tow"
+  ],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "evacuator"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "bagratmotors.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Momakitxe Evakuatori",
+  "website": "https://momakitxe.ge",
+  "phone": "568808353",
+  "services": [
+   "tow"
+  ],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all",
+    "batumi",
+    "kutaisi",
+    "rustavi",
+    "georgia"
+   ],
+   "extras": [
+    "evacuator"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "momakitxe.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Juba",
+  "website": "https://juba.ge",
+  "phone": "322700000",
+  "services": [
+   "tow"
+  ],
+  "facts": {
+   "since": 2005,
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "evacuator"
+   ]
+  },
+  "source": "juba.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Malo Group",
+  "website": "https://malo.ge",
+  "phone": "599587000",
+  "services": [
+   "tow"
+  ],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all",
+    "regions"
+   ],
+   "extras": [
+    "evacuator"
+   ]
+  },
+  "source": "malo.ge",
+  "checked": "2026-12-07"
  }
 ];

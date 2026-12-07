@@ -24,6 +24,9 @@ const RATING = {
   metlacleaning: { value: 4.7, count: 153, checked: '2026-12-07' },
   helperscity: { value: 4.1, count: 71, checked: '2026-12-07' },
   extraclean: { value: 5.0, count: 47, checked: '2026-12-07' },
+  // Эвакуаторы (07.12.2026, место сверено по телефону): Evakuatorebi.ge 557 63 76 37, Juba 032 270 00 00.
+  evakuatorebi: { value: 5.0, count: 55, checked: '2026-12-07' },
+  juba: { value: 4.4, count: 530, checked: '2026-12-07' },
 };
 
 const PHOTOS = {
