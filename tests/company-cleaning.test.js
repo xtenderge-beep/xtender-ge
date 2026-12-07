@@ -46,6 +46,18 @@ const listings = require('../src/services/listing.service');
   assert.equal(hours(cleaning, 'Janitor'), undefined, 'круглосуточно показывается строкой «Работает круглосуточно», не фактом');
   assert.ok(cleaning.find(f => f.name === 'Janitor').open.on, 'Janitor круглосуточно');
   assert.ok(/Пн–Сб/.test(hours(dry, 'Keep Clean')), 'Keep Clean: Пн–Сб');
+  // Компании из рекламы Facebook (владелец 2026-12-07, «да, добавляй»): 7 штук, данные с их сайтов и страниц.
+  const fb = ['Cleaning Rustavi', 'Fresh Space', 'Cleanways', 'Tidy Batumi', 'Clean Corner', 'Cleaning Service', 'Clean House Plus'];
+  for (const n of fb) assert.ok(seed.find(x => x.name === n), n + ' в начальной загрузке');
+  for (const n of ['Fresh Space', 'Cleanways', 'Clean Corner', 'Cleaning Service', 'Clean House Plus']) assert.ok(cleaning.some(f => f.name === n), n + ' в «Уборке»');
+  assert.ok(dry.some(f => f.name === 'Cleanways') && dry.some(f => f.name === 'Fresh Space'), 'химчистка у Cleanways и Fresh Space');
+  assert.equal(price(cleaning, 'Cleanways'), 'от 80 ₾', 'у Cleanways: химчистка от 80, генеральная от 150 — берётся меньшая');
+  // Списки раздела — про Тбилиси: компании только из Батуми и Рустави в них не идут.
+  assert.ok(!cleaning.some(f => f.name === 'Tidy Batumi' || f.name === 'Cleaning Rustavi') && !dry.some(f => f.name === 'Cleaning Rustavi'), 'Батуми и Рустави — не в списках Тбилиси');
+  assert.ok(cleaning.some(f => f.name === 'Helpers City'), 'Helpers City (Тбилиси и Батуми) остаётся');
+  const tidy = await listings.bySlug('tidycity', 'ru');
+  assert.ok(tidy && tidy.hours.includes('09:00–22:00'), 'карточка Tidy Batumi открывается, часы с сайта');
+  assert.ok(await listings.bySlug('cleanings', 'ru'), 'карточка Cleaning Rustavi открывается');
   console.log('ok company-cleaning', cleaning.length, dry.length);
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

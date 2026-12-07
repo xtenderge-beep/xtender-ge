@@ -2428,5 +2428,155 @@ module.exports = [
   },
   "source": "cleanandclean.tilda.ws",
   "checked": "2026-12-07"
+ },
+ {
+  "name": "Cleaning Rustavi",
+  "website": "https://cleanings.ge",
+  "phone": "551250676",
+  "services": [],
+  "facts": {
+   "areas": [
+    "rustavi"
+   ],
+   "extras": [
+    "cleaning",
+    "dry_cleaning"
+   ]
+  },
+  "source": "cleanings.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Fresh Space",
+  "website": "https://freshspace.ge",
+  "phone": "511141439",
+  "services": [],
+  "facts": {
+   "since": 2021,
+   "areas": [
+    "tbilisi_all",
+    "regions"
+   ],
+   "extras": [
+    "cleaning",
+    "cleaning_repair",
+    "dry_cleaning",
+    "construction_waste"
+   ]
+  },
+  "source": "freshspace.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Cleanways",
+  "website": "https://cleanways.ge",
+  "phone": "568441158",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "cleaning_general",
+     "from": 150
+    },
+    {
+     "item": "dry_cleaning",
+     "from": 80
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning",
+    "cleaning_repair",
+    "dry_cleaning"
+   ]
+  },
+  "source": "cleanways.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Tidy Batumi",
+  "website": "https://tidycity.ge",
+  "phone": "599745958",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "cleaning_m2",
+     "from": 4
+    },
+    {
+     "item": "cleaning_repair_m2",
+     "from": 6
+    }
+   ],
+   "hours": [
+    {
+     "d": "mon-sat",
+     "f": "09:00",
+     "t": "22:00"
+    }
+   ],
+   "areas": [
+    "batumi"
+   ],
+   "extras": [
+    "cleaning",
+    "cleaning_repair"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "tidycity.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Clean Corner",
+  "website": "https://cleancorner.ge",
+  "phone": "557314080",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning"
+   ]
+  },
+  "source": "facebook.com/cleancorner.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Cleaning Service",
+  "phone": "571046913",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning",
+    "cleaning_repair"
+   ]
+  },
+  "source": "facebook.com (страница Cleaning Service)",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Clean House Plus",
+  "phone": "557314696",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning"
+   ]
+  },
+  "source": "facebook.com (страница Clean house plus)",
+  "checked": "2026-12-07"
  }
 ];

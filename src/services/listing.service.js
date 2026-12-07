@@ -356,8 +356,12 @@ async function forCategory(code, lang) {
   if (!rule) return [];
   lang = LANGS.includes(lang) ? lang : 'ka';
   const has = r => (rule.services && sharesService(r, rule.services)) || (rule.extras || []).some(e => (json(r.facts, {}).extras || []).includes(e));
+  // Списки разделов у нас про Тбилиси: компания, которая по карточке работает только в Батуми, Кутаиси, Рустави и т. п., в них не идёт
+  // (её карточка /company/… и страницы каталога остаются). Нет районов в карточке — оставляем.
+  const OTHER_CITIES = ['batumi', 'kutaisi', 'zugdidi', 'rustavi'];
+  const inTbilisi = r => { const areas = json(r.facts, {}).areas; return !Array.isArray(areas) || !areas.length || areas.some(code => !OTHER_CITIES.includes(code)); };
   const copy = require('../config/firm-card-copy')[lang];
-  return sortRows((await visibleRows()).filter(has)).map(r => {
+  return sortRows((await visibleRows()).filter(r => has(r) && inTbilisi(r))).map(r => {
     const m = model(r, lang), facts = [];
     const add = (label, value) => { if (value && facts.length < 3) facts.push({ label, value }); };
     add(copy.price, m.from);
