@@ -57,7 +57,7 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
 
   // Оценка Google Карт: строка с источником и датой на языке страницы; своих отзывов не касается; в разметку Google не попадает.
   const seo = lang => buildSeo(lang, '/company/gatana');
-  for (const [lang, text] of [['ru', 'Google Карты: 5,0 · отзывов: 23 (07.12.2026)'], ['ka', 'Google Maps: 5,0 · შეფასება: 23 (07.12.2026)'], ['en', 'Google Maps: 5.0 · 23 reviews (07.12.2026)']]) {
+  for (const [lang, text] of [['ru', 'Google Карты: 5,0 · отзывов: 23 (07.12.2026)'], ['ka', 'Google Maps: 5,0 · 23 შეფასება (07.12.2026)'], ['en', 'Google Maps: 5.0 · 23 reviews (07.12.2026)']]) {
     const l = await listings.bySlug('gatana', lang);
     assert.equal(l.external.text, text);
     const html = await render('listing.ejs', { l, seo: seo(lang), langHref: () => '#' });

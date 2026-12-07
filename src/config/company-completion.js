@@ -48,8 +48,8 @@ const PATCHES = {
 
 const COPY = {
   ka: {
-    photosTitle: 'სამუშაოების ფოტოები', photosNote: 'ფოტოები კომპანიის საიტიდან.',
-    google: (value, count, date) => `Google Maps: ${value.toFixed(1).replace('.', ',')} · შეფასება: ${count} (${date})`,
+    photosTitle: 'ნამუშევრების ფოტოები', photosNote: 'ფოტოები კომპანიის საიტიდან.',
+    google: (value, count, date) => `Google Maps: ${value.toFixed(1).replace('.', ',')} · ${count} შეფასება (${date})`,
   },
   ru: {
     photosTitle: 'Фото работ', photosNote: 'Фото с сайта компании.',
