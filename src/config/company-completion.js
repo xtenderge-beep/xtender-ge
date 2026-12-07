@@ -3,7 +3,7 @@
 //
 // rating  — оценка компании на Google Картах: только текстовая строка с подписью источника и датой. В разметку для Google
 //           (AggregateRating) НЕ попадает и со своими отзывами не смешивается. Показывать можно только после сверки места
-//           на Картах с карточкой по телефону/адресу (на 07.12 сверено: Gatana 555 55, SmartCleaner 579 23, Ecorent 500 11).
+//           на Картах с карточкой по телефону/адресу (на 07.12 сверено: Gatana, SmartCleaner, Ecorent, Greeny, Metla Cleaning, Helpers City, Extra Clean).
 // photos  — фото работ с сайта самой компании (решение владельца 2026-12-07), файлы в public/img/companies/work/<slug>/.
 //           Только настоящие фото работ: иллюстрации и картинки ИИ не берём.
 // patches — один раз дописываются в карточку то, чего в ней нет: услуги, цены, техника. Уже заполненное не трогаем
@@ -17,6 +17,13 @@ const RATING = {
   gatana: { value: 5.0, count: 23, checked: '2026-12-07' },
   smartcleaner: { value: 4.8, count: 8, checked: '2026-12-07' },
   ecorent: { value: 5.0, count: 10, checked: '2026-12-07' },
+  // Уборка (07.12.2026, место сверено по телефону с карточкой): Greeny 511 45 56 22, Metla 511 24 60 75, Helpers City 597 00 21 59,
+  // Extra Clean 557 32 56 08. Не показываем: у Geo Cleaning (599 55 43 85) и Keep Clean на Картах нет отзывов; Sparkle (на Картах
+  // «Sparkle service», другой телефон), Janitor, DMProClean, Helpy, Hcleaner, Sofa Clean Expert найти по телефону не удалось.
+  'greeny-home': { value: 4.6, count: 92, checked: '2026-12-07' },
+  metlacleaning: { value: 4.7, count: 153, checked: '2026-12-07' },
+  helperscity: { value: 4.1, count: 71, checked: '2026-12-07' },
+  extraclean: { value: 5.0, count: 47, checked: '2026-12-07' },
 };
 
 const PHOTOS = {

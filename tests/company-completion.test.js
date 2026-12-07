@@ -92,6 +92,14 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.equal(CC.trustPoints('gatana'), CC.TRUST_WEIGHT, '5,0 и 10+ отзывов — полный вес');
   assert.equal(CC.trustPoints('нет-такой'), 0, 'нет оценки — нет очков');
   assert.ok(CC.trustPoints('smartcleaner') > 0 && CC.trustPoints('smartcleaner') < CC.trustPoints('gatana'), '4,8 при 8 отзывах — меньше полного');
+  // Оценки компаний по уборке (07.12.2026): только сверенные по телефону; ключ — slug карточки (домен без зоны).
+  for (const [slug, v, n] of [['greeny-home', 4.6, 92], ['metlacleaning', 4.7, 153], ['helperscity', 4.1, 71], ['extraclean', 5.0, 47]]) {
+    assert.equal(CC.RATING[slug].value, v, slug); assert.equal(CC.RATING[slug].count, n, slug);
+    assert.ok(CC.trustPoints(slug) > 0 && CC.trustPoints(slug) <= CC.TRUST_WEIGHT, slug);
+  }
+  assert.ok(CC.trustPoints('helperscity') < CC.trustPoints('metlacleaning'), '4,1 весит меньше 4,7 при том же числе отзывов 10+');
+  for (const slug of ['geo-cleaning', 'keepclean', 'sparkle']) assert.equal(CC.RATING[slug], undefined, slug + ': без отзывов или не сверено — не показываем');
+  assert.equal(CC.ratingOf('metlacleaning', 'en').text, 'Google Maps: 4.7 · 153 reviews (07.12.2026)');
   assert.equal((await listings.forCategory('movers', 'ru')).length >= 2, true, 'грузчики и перевозки: компании с movers или van');
   assert.deepEqual(await listings.forCategory('floors', 'ru'), [], 'у полов «компании» — магазины, в список услуг не идут');
   assert.deepEqual(await listings.forCategory('нет-такого', 'ru'), []);
