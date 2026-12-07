@@ -621,6 +621,14 @@ router.get(/^\/khelosnebi\/(.+)$/, asyncHandler(async (req, res, next) => {
   if (r.old) return res.redirect(301, localizedPath(lang, khelosnebi.listPath(r.cat, r.city)) + qs);
   const l = await khelosnebi.list(r.cat.slug, r.city, lang, { page: req.query.p, q: typeof req.query.q === 'string' ? req.query.q : '', svc: r.svc, filters: khelosnebi.readFilters(req.query) });
   if (!l) return next();
+  // Компании раздела — над частными мастерами, по умолчанию (config/category-companies.js): только на первой странице раздела
+  // в Тбилиси, без поиска и фильтра (поиск и фильтры — про частных мастеров).
+  l.companies = [];
+  if (!r.svc && r.city === 'tbilisi' && !l.q && !l.filtered && l.page === 1) {
+    try { l.companies = await listings.forCategory(r.cat.code, lang); } catch (err) { console.error('khelosnebi companies:', err.message); }
+  }
+  l.companyOrder = khelosnebi.orderHref(lang, r.cat);
+  l.firmCopy = require('../config/firm-card-copy')[lang] || require('../config/firm-card-copy').ka;
   const seo = buildSeo(lang, l.path);
   // Страница 2, 3… — своя каноническая (как у Яндекс Исполнителей); поиск внутри раздела (?q) и фильтры закрыты от поиска,
   // canonical — на сам раздел.

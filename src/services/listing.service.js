@@ -346,11 +346,33 @@ async function forServices(services, lang) {
   return tableRows((await visibleRows()).filter(r => sharesService(r, services)), lang);
 }
 
+// Компании для списка раздела мастеров (config/category-companies.js): по услугам и доп. услугам карточки, лучшие первыми.
+// Каждая — карточка (partials/firm-cards.ejs): оценка Google с датой, «открыто», до трёх фактов, фото работ — только то, что есть.
+async function forCategory(code, lang) {
+  const rule = require('../config/category-companies')[code];
+  if (!rule) return [];
+  lang = LANGS.includes(lang) ? lang : 'ka';
+  const has = r => (rule.services && sharesService(r, rule.services)) || (rule.extras || []).some(e => (json(r.facts, {}).extras || []).includes(e));
+  const copy = require('../config/firm-card-copy')[lang];
+  return sortRows((await visibleRows()).filter(has)).map(r => {
+    const m = model(r, lang), facts = [];
+    const add = (label, value) => { if (value && facts.length < 3) facts.push({ label, value }); };
+    add(copy.price, m.from);
+    if (json(r.facts, {}).hours !== 'always') add(copy.hours, m.hours); // «круглосуточно» уже сказано строкой «Работает круглосуточно»
+    add(copy.vehicles, m.vehicles.slice(0, 2).join(', '));
+    add(copy.areas, m.areas.slice(0, 3).join(', '));
+    add(copy.services, m.extras.slice(0, 3).join(', '));
+    const open = m.open ? { on: Boolean(m.open.open), text: m.open.text } : null;
+    return { name: m.name, slug: r.slug, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, sub: m.items.slice(0, 3).map(i => i.title).join(' · '),
+      rating: m.external ? m.external.text : '', open, facts, photos: m.photos ? m.photos.items.slice(0, 6) : [], photosTitle: m.photos ? m.photos.title : '' };
+  });
+}
+
 function tableRows(rows, lang) {
   return sortRows(rows).map(r => {
     const m = model(r, lang);
     return { name: m.name, href: localizedPath(lang, '/company/' + r.slug), from: m.from, hours: m.hours, more: [...m.extras, ...m.vehicles].slice(0, 3).join(', '),
-      indexable: m.indexable };
+      rating: m.external ? m.external.text : '', indexable: m.indexable };
   });
 }
 
@@ -588,4 +610,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { forCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

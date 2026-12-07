@@ -477,4 +477,4 @@ async function forService(types, city, lang) {
   return l ? { l, tender: TENDER.includes(cat.code) } : null;
 }
 
-module.exports = { forService, ownerOf, readFilters, parsePath, listPath, catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
+module.exports = { forService, ownerOf, readFilters, parsePath, listPath, catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, orderHref, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };

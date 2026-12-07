@@ -1,0 +1,66 @@
+<%# Компании раздела карточками над частными мастерами (владелец 2026-12-07). Данные — listing.service.forCategory, подписи —
+    config/firm-card-copy.js. Нужны: lang, l (l.companies, l.firmCopy, l.companyOrder, l.ui, l.pc), k. Показываем только то, что есть: нет оценки,
+    часов или фото — строки нет, пустых «—» не рисуем. Первые три видны, остальные за «Ещё N компаний» (details, без скрипта). %>
+<%
+const FC = l.firmCopy;
+const PCc = l.pc.COPY[lang] || l.pc.COPY.ka, U = l.ui;
+const firms = l.companies || [], SHOW = 3;
+const card = c => { %>
+<article class="fc-card">
+  <div class="fc-top">
+    <a class="fc-ava<%= c.logo ? ' has-logo' + (c.logo.dark ? ' is-dark' : '') : '' %>" href="<%= c.href %>" tabindex="-1" aria-hidden="true"<% if (!c.logo) { %> style="--h:<%= l.pc.hue(c.name) %>"<% } %>><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= l.pc.initial(c.name) %><% } %></a>
+    <div class="fc-id"><a class="fc-name" href="<%= c.href %>"><%= c.name %></a><% if (c.sub) { %><p class="fc-sub"><%= c.sub %></p><% } %></div>
+    <span class="fc-tag"><%= U.f.company %></span>
+  </div>
+  <% if (c.rating || c.open) { %><p class="fc-trust"><% if (c.rating) { %><span><i class="fa-solid fa-star" aria-hidden="true"></i><%= c.rating %></span><% } %><% if (c.open) { %><span class="<%= c.open.on ? 'is-open' : 'is-closed' %>"><i class="fc-dot" aria-hidden="true"></i><%= c.open.text %></span><% } %></p><% } %>
+  <% if (c.photos.length) { %><div class="fc-photos" aria-label="<%= c.photosTitle %>"><% c.photos.forEach(p => { %><img src="<%= p.src %>" alt="<%= p.alt %>" width="160" height="107" loading="lazy"><% }); %></div><% } %>
+  <% if (c.facts.length) { %><dl class="fc-facts"><% c.facts.forEach(f => { %><div><dt><%= f.label %></dt><dd><%= f.value %></dd></div><% }); %></dl><% } %>
+  <div class="fc-btns">
+    <a class="fc-p" href="<%= c.href %>#contact"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= PCc.call %></a>
+    <% if (l.companyOrder) { %><a class="fc-s" href="<%= l.companyOrder %>" data-order><%= U.order %></a><% } %>
+    <a class="fc-g" href="<%= c.href %>#reviews" rel="nofollow"><%= PCc.leave %></a>
+  </div>
+</article>
+<% }; %>
+<% if (firms.length) { %>
+<section data-companies id="companies" class="fc">
+<style>
+.fc{margin:0 0 1.5rem;scroll-margin-top:6rem}
+.fc-title{font-size:1rem;font-weight:700;color:#1c1917;margin:0 0 .75rem}
+.fc-card{background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:16px 18px;margin:0 0 .75rem;transition:border-color .15s}
+.fc-card:hover{border-color:#34d399}
+.fc-top{display:flex;gap:14px;align-items:flex-start}
+.fc-ava{width:56px;height:56px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:700;background:hsl(var(--h,150) 55% 90%);color:hsl(var(--h,150) 50% 26%);overflow:hidden}
+.fc-ava.has-logo{background:#fff;border:1px solid #e7e5e4;padding:6px}.fc-ava.is-dark{background:#1c1917;border-color:#1c1917}
+.fc-ava img{max-width:100%;max-height:100%;object-fit:contain}
+.fc-id{min-width:0;flex:1}
+.fc-name{display:block;font-size:1.0625rem;font-weight:700;line-height:1.3;color:#1c1917;text-decoration:none;overflow-wrap:anywhere}.fc-name:hover{color:#047857}
+.fc-sub{margin:2px 0 0;font-size:.8125rem;color:#78716c;line-height:1.35}
+.fc-tag{flex:none;font-size:.6875rem;color:#57534e;background:#f5f5f4;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.fc-trust{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:.8125rem;color:#44403c}
+.fc-trust i.fa-star{color:#b45309;margin-right:6px}
+.fc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#a8a29e;margin-right:6px;vertical-align:1px}
+.is-open{color:#047857}.is-open .fc-dot{background:#10b981}
+.fc-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:14px 0 0}
+.fc-photos img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:#e7e5e4;display:block}
+.fc-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #f0efed}
+.fc-facts dt{font-size:.75rem;color:#78716c}.fc-facts dd{margin:2px 0 0;font-size:.9375rem;font-weight:600;color:#1c1917;line-height:1.3}
+.fc-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0}
+.fc-btns a{font-size:.875rem;font-weight:600;border-radius:10px;text-decoration:none}
+.fc-p{background:#1c1917;color:#fff;padding:9px 18px}.fc-p i{margin-right:7px}.fc-p:hover{background:#44403c}
+.fc-s{background:#fff;color:#1c1917;border:1px solid #a8a29e;padding:8px 16px}.fc-s:hover{border-color:#1c1917}
+.fc-g{color:#78716c;font-weight:500!important;margin-left:auto}.fc-g:hover{color:#047857}
+.fc-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;margin:.25rem 0 .75rem;font-size:.8125rem;color:#57534e}
+.fc-more>summary::-webkit-details-marker{display:none}
+.fc-more>summary::before,.fc-more>summary::after{content:"";flex:1;border-top:1px solid #e7e5e4}
+.fc-more>summary:hover{color:#047857}
+.fc-more[open]>summary .fc-open{display:none}.fc-more:not([open])>summary .fc-close{display:none}
+@media (max-width:520px){.fc-card{padding:14px}.fc-tag{display:none}.fc-g{margin-left:0;width:100%;padding-top:2px}}
+</style>
+<h2 class="fc-title"><%= FC.title(firms.length) %></h2>
+<% firms.slice(0, SHOW).forEach(card); %>
+<% if (firms.length > SHOW) { %><details class="fc-more"><summary><span class="fc-open"><%= FC.more(firms.length - SHOW) %></span><span class="fc-close"><%= FC.less %></span></summary>
+<% firms.slice(SHOW).forEach(card); %></details><% } %>
+</section>
+<h2 class="text-base font-bold mb-2" data-masters-title><%= k.privateTitle %> · <%= l.catN %></h2>
+<% } %>

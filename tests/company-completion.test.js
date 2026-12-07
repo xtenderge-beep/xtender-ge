@@ -79,6 +79,26 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.ok(!(await render('listing.ejs', { l: await listings.bySlug('gatana', 'ru'), seo: seo('ru'), langHref: () => '#' })).includes('data-profile-photos'));
   assert.ok(!/[Ⴀ-ჿ]/.test(JSON.stringify(dem.photos.items.map(p => p.alt))), 'на русской странице подписи по-русски');
 
+  // Список раздела мастеров: компании по умолчанию, не только частники (config/category-companies.js).
+  const junkFirms = await listings.forCategory('junk', 'ru');
+  assert.equal(junkFirms.length, 6, 'все компании с услугой «вывоз мусора» (BoxMove убран вручную выше)');
+  assert.ok(junkFirms.some(f => /davitiani/i.test(f.name)) && !junkFirms.some(f => /boxmove/i.test(f.name)));
+  assert.equal(junkFirms.find(f => /gatana/i.test(f.name)).rating, 'Google Карты: 5,0 · отзывов: 23 (07.12.2026)', 'оценка видна в таблице');
+  assert.equal((await listings.forCategory('movers', 'ru')).length >= 2, true, 'грузчики и перевозки: компании с movers или van');
+  assert.deepEqual(await listings.forCategory('floors', 'ru'), [], 'у полов «компании» — магазины, в список услуг не идут');
+  assert.deepEqual(await listings.forCategory('нет-такого', 'ru'), []);
+  // Карточки компаний в списке раздела: оценка Google с датой, «открыто», фото работ у кого есть, до трёх фактов, кнопки.
+  const KH = require('../src/config/khelosnebi');
+  const cardsHtml = await render('partials/firm-cards.ejs', { lang: 'ru', k: KH.COPY.ru, l: { companies: junkFirms, firmCopy: require('../src/config/firm-card-copy').ru, companyOrder: '/ru#post-section', ui: KH.UI.ru, pc: require('../src/config/person-card'), catN: 21, k: KH.COPY.ru } });
+  assert.ok(cardsHtml.includes('Компании · 6') && cardsHtml.includes('Частные мастера · 21'));
+  assert.equal((cardsHtml.match(/<article class="fc-card">/g) || []).length, 6, 'все шесть карточек в разметке');
+  assert.ok(cardsHtml.includes('Google Карты: 5,0 · отзывов: 23 (07.12.2026)') && cardsHtml.includes('href="/ru/company/gatana#contact"') && cardsHtml.includes('Позвонить'));
+  assert.ok(cardsHtml.includes('Ещё 3 компании') && cardsHtml.includes('<details class="fc-more">'), 'первые три видны, остальные за «Ещё N»');
+  assert.equal((cardsHtml.match(/class="fc-photos"/g) || []).length, 1, 'блок фото — только у Demontaji');
+  assert.ok(!cardsHtml.includes('>—<'), 'пустых «—» нет');
+  assert.ok(!cardsHtml.includes('data-order') === false && cardsHtml.includes('Предложить заказ'));
+  assert.equal((await render('partials/firm-cards.ejs', { lang: 'ru', k: KH.COPY.ru, l: { companies: [], firmCopy: require('../src/config/firm-card-copy').ru, ui: KH.UI.ru, pc: require('../src/config/person-card'), catN: 21, k: KH.COPY.ru } })).trim(), '', 'нет компаний — блока нет');
+
   console.log('company-completion: ok');
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

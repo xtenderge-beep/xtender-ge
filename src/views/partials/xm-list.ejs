@@ -5,6 +5,9 @@
         <div>
         <% if (l.tender) { %><a href="<%= typeof askHref !== 'undefined' && askHref ? askHref : (lang === 'ka' ? '/' : '/' + lang) + '#post-section' %>" class="mb-3 block rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-sm"><span class="text-stone-800"><%= k.ask %></span> <b class="text-emerald-700 whitespace-nowrap"><%= k.askBtn %> →</b></a><% } %>
         <% if (l.prices && l.prices.length) { %><p class="mb-3 flex flex-wrap gap-2 text-sm"><% l.prices.forEach(x => { %><a href="<%= x.href %>" class="px-3 py-1.5 rounded-full bg-white border border-stone-200 hover:border-emerald-500">₾ <%= x.name %>?</a><% }); %></p><% } %>
+        <%# Компании раздела — карточками над частными мастерами, по умолчанию (route /khelosnebi, config/category-companies.js). %>
+        <% const firmRows = l.companies || []; %>
+        <% if (firmRows.length) { %><%- include('firm-cards', { lang, l, k }) %><% } %>
         <ol class="pc-list" data-list>
             <% l.rows.forEach((r, n) => { %>
             <%# Пометка «профиль не подтверждён» — только над частниками из объявлений (владелец 2026-12-04): подключённые
@@ -47,7 +50,8 @@
                 <div>
                     <p class="font-semibold text-stone-700 mb-1"><%= U.type %></p>
                     <p class="flex items-center gap-2"><input type="radio" checked disabled class="w-4 h-4 accent-emerald-600"> <%= U.person %> <span class="text-stone-400"><%= l.catN %></span></p>
-                    <% if (F.firms) { %><a href="<%= F.firms.href %>" class="flex items-center gap-2 text-emerald-700 hover:underline"><span class="w-4 h-4 rounded-full border border-stone-300 inline-block"></span> <%= U.company %> <span class="text-stone-400"><%= F.firms.n %></span></a><% } %>
+                    <% if (firmRows.length) { %><a href="#companies" class="flex items-center gap-2 text-emerald-700 hover:underline"><span class="w-4 h-4 rounded-full border border-stone-300 inline-block"></span> <%= U.company %> <span class="text-stone-400"><%= firmRows.length %></span></a>
+                    <% } else if (F.firms) { %><a href="<%= F.firms.href %>" class="flex items-center gap-2 text-emerald-700 hover:underline"><span class="w-4 h-4 rounded-full border border-stone-300 inline-block"></span> <%= U.company %> <span class="text-stone-400"><%= F.firms.n %></span></a><% } %>
                 </div>
                 <% if (F.districts.length) { %>
                 <label class="block"><span class="block font-semibold text-stone-700 mb-1"><%= U.place %></span>
