@@ -4,6 +4,9 @@
 const PRICE = {
   cleaning_daily: { ka: 'ყოველდღიური დალაგება', ru: 'Обычная уборка', en: 'Regular cleaning' },
   cleaning_general: { ka: 'გენერალური დალაგება', ru: 'Генеральная уборка', en: 'General cleaning' },
+  cleaning_m2: { ka: 'დასუფთავება, მ²', ru: 'Уборка, м²', en: 'Cleaning, per m²' },
+  cleaning_repair_m2: { ka: 'რემონტის შემდგომი დასუფთავება, მ²', ru: 'Уборка после ремонта, м²', en: 'Post-renovation cleaning, per m²' },
+  dry_cleaning: { ka: 'ავეჯის ქიმწმენდა', ru: 'Химчистка мебели', en: 'Furniture dry cleaning' },
   plumber_call: { ka: 'სანტექნიკოსის გამოძახება', ru: 'Вызов сантехника', en: 'Plumber visit' },
   leak_check: { ka: 'წყლის ჟონვის დიაგნოსტიკა', ru: 'Поиск протечки', en: 'Leak detection' },
   small_move: { ka: 'მცირე გადაზიდვა', ru: 'Небольшой переезд', en: 'Small move' },

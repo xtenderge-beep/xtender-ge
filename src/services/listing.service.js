@@ -104,11 +104,13 @@ const DAYS_SHORT = [
   { ka: 'შაბათს', ru: 'в субботу', en: 'on Saturday' },
 ];
 const median = values => { const s = [...values].sort((a, b) => a - b), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
-const lowestNumber = facts => { const v = (facts.prices || []).map(p => p.exact || p.from).filter(Boolean); return v.length ? Math.min(...v) : null; };
+// Цены за м² в «от» списка не берём, если есть цена за услугу: «от 3 ₾» за квадрат читается как цена всей уборки.
+const flatPrices = facts => { const all = facts.prices || [], flat = all.filter(p => !/_m2$/.test(p.item)); return flat.length ? flat : all; };
+const lowestNumber = facts => { const v = flatPrices(facts).map(p => p.exact || p.from).filter(Boolean); return v.length ? Math.min(...v) : null; };
 
 const priceText = (p, lang) => p.exact ? UNIT.exact[lang](p.exact) : p.to ? UNIT.range[lang](p.from, p.to) : UNIT.from[lang](p.from);
 const lowest = (facts, lang) => {
-  const values = (facts.prices || []).map(p => p.exact || p.from).filter(Boolean);
+  const values = flatPrices(facts).map(p => p.exact || p.from).filter(Boolean);
   return values.length ? UNIT.from[lang](Math.min(...values)) : '';
 };
 function hoursText(hours, lang) {

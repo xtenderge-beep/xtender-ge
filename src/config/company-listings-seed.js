@@ -2129,5 +2129,304 @@ module.exports = [
   },
   "source": "facebook.com/profile.php?id=61556137507264, thermolit.ge",
   "checked": "2026-12-06"
+ },
+ {
+  "name": "Janitor",
+  "website": "https://janitor.ge",
+  "phone": "591702960",
+  "services": [],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning",
+    "cleaning_repair"
+   ]
+  },
+  "source": "janitor.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "DMProClean",
+  "website": "https://dmproclean.ge",
+  "phone": "557916685",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "cleaning_daily",
+     "from": 89
+    },
+    {
+     "item": "cleaning_general",
+     "from": 169
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning",
+    "dry_cleaning"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "dmproclean.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Geo Cleaning",
+  "website": "https://geo-cleaning.com",
+  "phone": "599554385",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning",
+    "cleaning_repair",
+    "dry_cleaning"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "geo-cleaning.com",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Greeny",
+  "website": "https://greeny-home.com",
+  "phone": "511455622",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning",
+    "cleaning_repair",
+    "dry_cleaning"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "greeny-home.com",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Helpers City",
+  "website": "https://helperscity.com",
+  "phone": "597002159",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "cleaning_daily",
+     "from": 99
+    }
+   ],
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "10:00",
+     "t": "20:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all",
+    "batumi"
+   ],
+   "extras": [
+    "cleaning",
+    "cleaning_repair",
+    "dry_cleaning"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "helperscity.com",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Helpy",
+  "website": "https://helpy.ge",
+  "phone": "579601010",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "cleaning_daily",
+     "from": 90
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning",
+    "dry_cleaning"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "helpy.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Hcleaner",
+  "website": "https://hcleaner.ge",
+  "phone": "598870589",
+  "services": [],
+  "facts": {
+   "since": 2017,
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning",
+    "dry_cleaning"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "hcleaner.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Sparkle",
+  "website": "https://sparkle.ge",
+  "phone": "550502813",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all",
+    "batumi"
+   ],
+   "extras": [
+    "cleaning",
+    "dry_cleaning"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "sparkle.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Metla Cleaning",
+  "website": "https://metlacleaning.ge",
+  "phone": "511246075",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "cleaning_m2",
+     "from": 3
+    },
+    {
+     "item": "dry_cleaning",
+     "from": 120
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning",
+    "cleaning_repair",
+    "dry_cleaning"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "metlacleaning.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Extra Clean",
+  "website": "https://extraclean.ge",
+  "phone": "557325608",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "dry_cleaning",
+     "from": 80
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "dry_cleaning"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "extraclean.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Keep Clean",
+  "website": "https://keepclean.ge",
+  "phone": "557712111",
+  "services": [],
+  "facts": {
+   "hours": [
+    {
+     "d": "mon-sat",
+     "f": "09:00",
+     "t": "19:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "cleaning",
+    "dry_cleaning"
+   ]
+  },
+  "source": "keepclean.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Sofa Clean Expert",
+  "website": "https://cleanandclean.tilda.ws",
+  "phone": "500505869",
+  "services": [],
+  "facts": {
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "09:00",
+     "t": "20:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "dry_cleaning"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "cleanandclean.tilda.ws",
+  "checked": "2026-12-07"
  }
 ];
