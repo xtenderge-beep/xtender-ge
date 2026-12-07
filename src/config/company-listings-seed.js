@@ -2717,5 +2717,119 @@ module.exports = [
   },
   "source": "malo.ge",
   "checked": "2026-12-07"
+ },
+ {
+  "name": "Kvabis Sheketeba",
+  "website": "https://kvabis-sheketeba.ge",
+  "phone": "599871886",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "heating_diag",
+     "from": 50
+    }
+   ],
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "10:00",
+     "t": "20:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "heating"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "kvabis-sheketeba.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "HomeService",
+  "website": "https://homeservice.ge",
+  "phone": "598872277",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "heating",
+    "plumbing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "homeservice.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "MastersCity",
+  "website": "https://masterscity.ge",
+  "phone": "511242461",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "heating",
+    "aircon"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "masterscity.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Service at Home",
+  "website": "https://servisathome.com",
+  "phone": "571115566",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all",
+    "batumi",
+    "kutaisi",
+    "rustavi"
+   ],
+   "extras": [
+    "heating"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "servisathome.com",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "TboService",
+  "website": "https://tboservice.ge",
+  "phone": "593557988",
+  "services": [],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "heating"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "tboservice.ge",
+  "checked": "2026-12-07"
  }
 ];
