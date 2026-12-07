@@ -336,6 +336,7 @@ async function ensureCompletion() {
     for (const code of patch.services || []) if (!services.includes(code)) services.push(code);
     for (const p of patch.prices || []) if (!(facts.prices || []).some(x => x.item === p.item)) facts.prices = [...(facts.prices || []), p];
     for (const v of patch.vehicles || []) if (!(facts.vehicles || []).some(x => x.k === v.k)) facts.vehicles = [...(facts.vehicles || []), v];
+    for (const x of patch.extras || []) if (!(facts.extras || []).includes(x)) facts.extras = [...(facts.extras || []), x];
     if (patch.hours) facts.hours = patch.hours; // сверено с Картами: заменяет и неверные часы из справочника
     await pool.query('UPDATE outreach_prospects SET services = $2::jsonb, facts = $3::jsonb WHERE id = $1', [r.id, JSON.stringify(services), JSON.stringify(cleanFacts(facts))]);
     await settings.setSetting(key, '1');

@@ -3309,5 +3309,125 @@ module.exports = [
   },
   "source": "moxele.ge",
   "checked": "2026-12-07"
+ },
+ {
+  "name": "Call Master",
+  "website": "https://callmaster.ge",
+  "phone": "591305454",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "heating_diag",
+     "from": 50
+    }
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "heating"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "callmaster.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Climat Comfort",
+  "website": "https://climatcomforte.ge",
+  "phone": "511156107",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "heating_diag",
+     "from": 50
+    }
+   ],
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "09:00",
+     "t": "21:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "heating"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "climatcomforte.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Tbilisi Sakhelosno",
+  "website": "https://sakhelosno.com",
+  "phone": "322110111",
+  "services": [],
+  "facts": {
+   "since": 2018,
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "heating",
+    "plumbing",
+    "electrical"
+   ]
+  },
+  "source": "sakhelosno.com",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "MasterHub",
+  "website": "https://masterhub.ge",
+  "phone": "568740760",
+  "services": [],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "plumbing",
+    "electrical",
+    "heating",
+    "aircon",
+    "appliance_repair"
+   ]
+  },
+  "source": "masterhub.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Kalonkis Xelosani",
+  "website": "https://kalonkisxelosani.com",
+  "phone": "555149449",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "water_heater_repair",
+     "from": 30
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "heating"
+   ]
+  },
+  "source": "kalonkisxelosani.com",
+  "checked": "2026-12-07"
  }
 ];

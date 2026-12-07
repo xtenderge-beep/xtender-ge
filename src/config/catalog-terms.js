@@ -23,6 +23,7 @@ const PRICE = {
   flat_1: { ka: 'ერთოთახიანი ბინა', ru: 'Однокомнатная квартира', en: 'One-room apartment' },
   flat_2: { ka: 'ოროთახიანი ბინა', ru: 'Двухкомнатная квартира', en: 'Two-room apartment' },
   office: { ka: 'ოფისის გადაზიდვა', ru: 'Офисный переезд', en: 'Office move' },
+  water_heater_repair: { ka: 'გაზის წყლის გამაცხელებლის შეკეთება', ru: 'Ремонт газовой колонки', en: 'Gas water heater repair' },
   washer_repair: { ka: 'სარეცხი მანქანის შეკეთება', ru: 'Ремонт стиральной машины', en: 'Washing machine repair' },
   appliance_repair: { ka: 'ტექნიკის შეკეთება', ru: 'Ремонт бытовой техники', en: 'Home appliance repair' },
   heating_diag: { ka: 'გათბობის ქვაბის გამოძახება და დიაგნოსტიკა', ru: 'Вызов и диагностика котла', en: 'Boiler visit and diagnostics' },

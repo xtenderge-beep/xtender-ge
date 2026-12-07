@@ -37,6 +37,8 @@ const RATING = {
   // Бытовая техника (07.12.2026, сверено по телефону): DrBoService 557 16 20 00, Tbilisi Service 558 55 47 99 (на Картах «სარეცხი მანქანის ხელოსანი», ул. Цулукидзе).
   drboservice: { value: 5.0, count: 45, checked: '2026-12-07' },
   'tbilisi-service': { value: 4.9, count: 117, checked: '2026-12-07' },
+  // Отопление (07.12.2026, сверено по телефону): «თბილისის სახელოსნო» 032 211 01 11.
+  sakhelosno: { value: 4.3, count: 47, checked: '2026-12-07' },
 };
 
 const PHOTOS = {
@@ -66,6 +68,10 @@ const PATCHES = {
   // cleanservice.ge (07.12.2026): уборка после ремонта от 6 ₾/м², генеральная от 5 ₾/м²; в карточке цен не было.
   cleanservice: { prices: [{ item: 'cleaning_m2', from: 5 }, { item: 'cleaning_repair_m2', from: 6 }] },
   smartcleaner: { hours: [{ d: 'mon-sun', f: '09:00', t: '22:00' }] },
+  // Доп. услуги по сайтам компаний (07.12.2026): gadazide-brm.ge — «ავეჯის დაშლა და აწყობა» на странице услуг; handymen.ge — «ავეჯის დაშლა-აწყობა-შეკეთება», электрик, отопление-охлаждение; cityhandyman.ge — «Ремонт и подключение бытовой техники».
+  'gadazide-brm': { extras: ['assembly'] },
+  handymen: { extras: ['assembly', 'electrical', 'aircon'] },
+  cityhandyman: { extras: ['appliance_repair'] },
 };
 
 const COPY = {
