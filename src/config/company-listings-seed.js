@@ -3429,5 +3429,81 @@ module.exports = [
   },
   "source": "kalonkisxelosani.com",
   "checked": "2026-12-07"
+ },
+ {
+  "name": "Woodman",
+  "website": "https://woodman.ge",
+  "phone": "571248784",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "parquet_sanding_m2",
+     "from": 15
+    }
+   ],
+   "hours": [
+    {
+     "d": "mon-sat",
+     "f": "09:00",
+     "t": "19:00"
+    }
+   ],
+   "extras": [
+    "floor_work"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "woodman.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Kafelimetlaxi",
+  "website": "https://kafelimetlaxi.ge",
+  "phone": "555262353",
+  "services": [],
+  "facts": {
+   "hours": [
+    {
+     "d": "mon-sat",
+     "f": "09:00",
+     "t": "18:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "tile_work"
+   ]
+  },
+  "source": "kafelimetlaxi.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Euroremonti",
+  "website": "https://euroremonti.ge",
+  "phone": "574020030",
+  "services": [],
+  "facts": {
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "10:00",
+     "t": "20:00"
+    }
+   ],
+   "extras": [
+    "renovation",
+    "finishing",
+    "floor_work",
+    "plumbing",
+    "electrical"
+   ]
+  },
+  "source": "euroremonti.ge",
+  "checked": "2026-12-07"
  }
 ];

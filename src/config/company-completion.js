@@ -72,6 +72,11 @@ const PATCHES = {
   'gadazide-brm': { extras: ['assembly'] },
   handymen: { extras: ['assembly', 'electrical', 'aircon'] },
   cityhandyman: { extras: ['appliance_repair'] },
+  // Полы и плитка (07.12.2026): на сайтах написано прямо — Metrix «იატაკის ნებისმიერი საფარის დაგება» (любое покрытие пола) и циклёвка паркета в работах,
+  // Remonta.ge «იატაკის და კაფელის სამუშაოები», TrueHomeBuild «Монтаж напольных покрытий» и «Укладка плитки». Остальные «ремонт под ключ» без этих слов не трогаем.
+  metrix: { extras: ['floor_work'] },
+  remonta: { extras: ['floor_work', 'tile_work'] },
+  truehomebuild: { extras: ['floor_work', 'tile_work'] },
 };
 
 const COPY = {

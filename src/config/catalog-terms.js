@@ -4,6 +4,7 @@
 const PRICE = {
   cleaning_daily: { ka: 'ყოველდღიური დალაგება', ru: 'Обычная уборка', en: 'Regular cleaning' },
   cleaning_general: { ka: 'გენერალური დალაგება', ru: 'Генеральная уборка', en: 'General cleaning' },
+  parquet_sanding_m2: { ka: 'პარკეტის მოხვეწა და გალაქვა, მ²', ru: 'Циклёвка и лак паркета, м²', en: 'Parquet sanding and varnishing, per m²' },
   cleaning_m2: { ka: 'დასუფთავება, მ²', ru: 'Уборка, м²', en: 'Cleaning, per m²' },
   cleaning_repair_m2: { ka: 'რემონტის შემდგომი დასუფთავება, მ²', ru: 'Уборка после ремонта, м²', en: 'Post-renovation cleaning, per m²' },
   dry_cleaning: { ka: 'ავეჯის ქიმწმენდა', ru: 'Химчистка мебели', en: 'Furniture dry cleaning' },
@@ -63,6 +64,8 @@ const AREA = {
 const EXTRA = {
   heating: { ka: "გათბობა", ru: "отопление", en: "heating" },
   appliance_repair: { ka: 'საყოფაცხოვრებო ტექნიკის შეკეთება', ru: 'ремонт бытовой техники', en: 'home appliance repair' },
+  floor_work: { ka: 'იატაკის დაგება და მოხვეწა', ru: 'укладка и циклёвка полов', en: 'floor laying and sanding' },
+  tile_work: { ka: 'კაფელ-მეტლახის დაგება', ru: 'укладка плитки', en: 'tile laying' },
   renovation: { ka: "რემონტი და სამშენებლო სამუშაოები", ru: "ремонт и строительные работы", en: "renovation and construction" },
   finishing: { ka: "მოპირკეთებითი სამუშაოები", ru: "отделочные работы", en: "finishing works" },
   building_materials: { ka: "სამშენებლო მასალები", ru: "стройматериалы", en: "building materials" },
@@ -142,7 +145,7 @@ const UNIT = {
 
 // Группы карточек по услугам: мастера и ремонт, магазины (владелец 2026-12-02).
 const GROUPS = {
-  repair: ['electrical', 'plumbing', 'heating', 'appliance_repair', 'renovation', 'finishing', 'aircon', 'ventilation', 'demolition'],
+  repair: ['electrical', 'plumbing', 'heating', 'appliance_repair', 'floor_work', 'tile_work', 'renovation', 'finishing', 'aircon', 'ventilation', 'demolition'],
   shop: ['building_materials', 'paints', 'plumbing_goods', 'electrical_goods', 'tools', 'doors_windows', 'tiles_goods', 'flooring', 'timber', 'metal', 'furniture_made'],
   clean: ['cleaning', 'cleaning_repair', 'dry_cleaning'],
 };
