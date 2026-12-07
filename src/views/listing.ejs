@@ -86,6 +86,7 @@
                 <% if (l.reviews.n) { %><p class="pp-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= l.reviews.avg %></b><a href="#reviews"><%= l.reviews.line %></a></p><% } %>
                 <h1 class="pp-name"><%= l.name %></h1>
                 <p class="pp-sub"><%= k.badgeUnconfirmed %></p>
+                <% if (l.external) { %><p class="text-xs text-stone-500 mt-1" data-google-rating><%= l.external.text %></p><% } %>
                 <% if (l.open) { %><p class="pp-open <%= l.open.open ? 'is-ok' : '' %>" data-open><i class="fa-solid fa-clock" aria-hidden="true"></i> <%= l.open.text %></p><% } %>
                 <% if (l.phone) { %>
                 <div id="contact" class="scroll-mt-20">
@@ -206,6 +207,16 @@
                         <div><dt class="text-xs font-bold text-stone-500 mb-1"><i class="fa-solid <%= icon %> w-4 text-stone-400" aria-hidden="true"></i> <%= title %></dt><dd class="text-sm text-stone-800"><%= values.join(', ') %></dd></div>
                         <% }); %>
                     </dl>
+                </section>
+                <% } %>
+
+                <% if (l.photos) { %>
+                <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5" data-profile-photos>
+                    <h2 class="text-base font-black text-stone-900 mb-3"><%= l.photos.title %></h2>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.5rem">
+                        <% l.photos.items.forEach(p => { %><img src="<%= p.src %>" alt="<%= p.alt %> — <%= l.name %>" loading="lazy" decoding="async" class="w-full rounded-xl bg-stone-100 object-cover" style="aspect-ratio:3/2"><% }); %>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-2"><%= l.photos.note %></p>
                 </section>
                 <% } %>
 

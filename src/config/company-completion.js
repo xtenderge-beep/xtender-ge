@@ -1,0 +1,71 @@
+// Полнота карточек компаний на образце «вывоз строительного мусора, Тбилиси» (владелец 2026-12-07, docs/company-catalog.md,
+// «Полнота карточек»). Всё здесь проверено вживую 2026-12-07; ничего не выдумано. Ключ — slug карточки.
+//
+// rating  — оценка компании на Google Картах: только текстовая строка с подписью источника и датой. В разметку для Google
+//           (AggregateRating) НЕ попадает и со своими отзывами не смешивается. Показывать можно только после сверки места
+//           на Картах с карточкой по телефону/адресу (на 07.12 сверено: Gatana 555 55, SmartCleaner 579 23, Ecorent 500 11).
+// photos  — фото работ с сайта самой компании (решение владельца 2026-12-07), файлы в public/img/companies/work/<slug>/.
+//           Только настоящие фото работ: иллюстрации и картинки ИИ не берём.
+// patches — один раз дописываются в карточку то, чего в ней нет: услуги, цены, техника. Уже заполненное не трогаем;
+//           повтор ничего не меняет (listing.service.ensureCompletion).
+
+const RATING = {
+  gatana: { value: 5.0, count: 23, checked: '2026-12-07' },
+  smartcleaner: { value: 4.8, count: 8, checked: '2026-12-07' },
+  ecorent: { value: 5.0, count: 10, checked: '2026-12-07' },
+};
+
+const PHOTOS = {
+  demontaji: [
+    { n: 1, alt: { ka: 'კედლის დემონტაჟი', ru: 'Демонтаж стены', en: 'Wall demolition' } },
+    { n: 2, alt: { ka: 'შენობის დემონტაჟი', ru: 'Демонтаж здания', en: 'Building demolition' } },
+    { n: 3, alt: { ka: 'ექსკავატორი დემონტაჟზე', ru: 'Экскаватор на демонтаже', en: 'Excavator on a demolition site' } },
+    { n: 4, alt: { ka: 'კედლის გახვრეტა', ru: 'Пробивка стены', en: 'Breaking through a wall' } },
+    { n: 5, alt: { ka: 'ბეტონის ალმასით ბურღვა', ru: 'Алмазное бурение бетона', en: 'Diamond core drilling in concrete' } },
+    { n: 6, alt: { ka: 'სამშენებლო ნარჩენების გატანა', ru: 'Вывоз строительного мусора', en: 'Construction waste removal' } },
+  ],
+};
+
+const PATCHES = {
+  // На сайте BoxMove есть страница «Вывоз мусора в Тбилиси»; в Google компания первая по этому запросу.
+  boxmove: { services: ['junk'] },
+  // В меню сайта Davitiani есть «вывоз мусора».
+  davitiani: { services: ['junk'] },
+  // Тарифы gadaitane.ge: «отходы от 50 ₾».
+  gadaitane: { prices: [{ item: 'debris', from: 50 }] },
+  // gatana.ge: «9-кубовые бункеры в наличии».
+  gatana: { vehicles: [{ k: 'bunker', m3: 9 }] },
+};
+
+const COPY = {
+  ka: {
+    photosTitle: 'სამუშაოების ფოტოები', photosNote: 'ფოტოები კომპანიის საიტიდან.',
+    google: (value, count, date) => `Google Maps: ${value.toFixed(1).replace('.', ',')} · შეფასება: ${count} (${date})`,
+  },
+  ru: {
+    photosTitle: 'Фото работ', photosNote: 'Фото с сайта компании.',
+    google: (value, count, date) => `Google Карты: ${value.toFixed(1).replace('.', ',')} · отзывов: ${count} (${date})`,
+  },
+  en: {
+    photosTitle: 'Work photos', photosNote: 'Photos from the company’s website.',
+    google: (value, count, date) => `Google Maps: ${value.toFixed(1)} · ${count} reviews (${date})`,
+  },
+};
+
+// Строка «Google Карты: 5,0 · отзывов: 23 (07.12.2026)» на языке страницы; нет данных — null.
+function ratingOf(slug, lang) {
+  const r = RATING[slug];
+  if (!r) return null;
+  const [y, m, d] = r.checked.split('-');
+  return { value: r.value, count: r.count, text: (COPY[lang] || COPY.ka).google(r.value, r.count, `${d}.${m}.${y}`) };
+}
+
+// Фото работ: [{ src, alt }] и подписи блока на языке страницы; нет фото — null.
+function photosOf(slug, lang) {
+  const list = PHOTOS[slug];
+  if (!list || !list.length) return null;
+  const copy = COPY[lang] || COPY.ka;
+  return { title: copy.photosTitle, note: copy.photosNote, items: list.map(p => ({ src: `/img/companies/work/${slug}/${p.n}.jpg`, alt: p.alt[lang] || p.alt.ka })) };
+}
+
+module.exports = { RATING, PHOTOS, PATCHES, COPY, ratingOf, photosOf };

@@ -102,6 +102,7 @@ const VEHICLE = {
   van: { ka: 'ფურგონი', ru: 'фургон', en: 'van' },
   truck: { ka: 'სატვირთო', ru: 'грузовик', en: 'truck' },
   eurotruck: { ka: 'ევროფურა', ru: 'еврофура', en: 'semi-trailer truck' },
+  bunker: { ka: 'ბუნკერი', ru: 'бункер', en: 'skip bin' },
 };
 
 const DAYS = {

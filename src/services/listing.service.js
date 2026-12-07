@@ -196,7 +196,7 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
     open: openStatus(facts.hours, copy, lang, now),
     priceContext: context ? copy.priceContext(context) : '',
     contacts: contacts >= CONTACTS_SHOWN ? copy.contacts(contacts) : '',
-    reviews: review, canReview,
+    reviews: review, canReview, external: require('../config/company-completion').ratingOf(slug, lang), photos: require('../config/company-completion').photosOf(slug, lang),
     reviewServices: REVIEW_SERVICES.filter(code => pageCopy.services[code]).map(code => ({ code, title: pageCopy.services[code][0] })),
     unconfirmed: copy.unconfirmed.replace('{date}', checked),
     priceNote: copy.priceNote.replace('{date}', checked),
@@ -318,6 +318,25 @@ async function ensureHours() {
     n++;
   }
   if (n) await settings.setSetting(KEY, '1');
+  return n;
+}
+
+// Один раз на карточку дописывает то, чего в ней нет: услуги, цены, техника (config/company-completion.js, PATCHES).
+// Уже заполненное не трогает; убранное вручную после первого раза не возвращает.
+async function ensureCompletion() {
+  const settings = require('./settings.service'), { PATCHES } = require('../config/company-completion');
+  let n = 0;
+  for (const r of await visibleRows()) {
+    const patch = PATCHES[r.slug], key = 'listing_completion_' + r.slug;
+    if (!patch || await settings.getSetting(key)) continue;
+    const facts = json(r.facts, {}), services = [...json(r.services, [])];
+    for (const code of patch.services || []) if (!services.includes(code)) services.push(code);
+    for (const p of patch.prices || []) if (!(facts.prices || []).some(x => x.item === p.item)) facts.prices = [...(facts.prices || []), p];
+    for (const v of patch.vehicles || []) if (!(facts.vehicles || []).some(x => x.k === v.k)) facts.vehicles = [...(facts.vehicles || []), v];
+    await pool.query('UPDATE outreach_prospects SET services = $2::jsonb, facts = $3::jsonb WHERE id = $1', [r.id, JSON.stringify(services), JSON.stringify(cleanFacts(facts))]);
+    await settings.setSetting(key, '1');
+    n++;
+  }
   return n;
 }
 
@@ -564,7 +583,8 @@ async function ensureSeed() {
   result.abilities = await ensureAbilities();
   result.profileExtras = await ensureProfileExtras();
   result.hours = await ensureHours();
+  result.completion = await ensureCompletion();
   return result;
 }
 
-module.exports = { ensureHours, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
