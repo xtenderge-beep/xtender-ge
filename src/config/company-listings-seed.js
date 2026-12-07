@@ -3101,5 +3101,213 @@ module.exports = [
   },
   "source": "uniserv.ge",
   "checked": "2026-12-07"
+ },
+ {
+  "name": "SM Service",
+  "website": "https://sm-service.ge",
+  "phone": "555618555",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "washer_repair",
+     "from": 30
+    }
+   ],
+   "since": 2015,
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "appliance_repair"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "sm-service.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "WasherFix",
+  "website": "https://washerfix.ge",
+  "phone": "550001611",
+  "services": [],
+  "facts": {
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "09:00",
+     "t": "21:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "appliance_repair"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "washerfix.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Sarema",
+  "website": "https://sarema.ge",
+  "phone": "568959315",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "washer_repair",
+     "from": 20
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "appliance_repair"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "sarema.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "DrBoService",
+  "website": "https://drboservice.com",
+  "phone": "557162000",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "appliance_repair",
+     "from": 40
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "appliance_repair",
+    "heating",
+    "aircon"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "drboservice.com",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Techno-Doctor",
+  "website": "https://tbilisitehnodoc.tech",
+  "phone": "592405555",
+  "services": [],
+  "facts": {
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "09:00",
+     "t": "20:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "appliance_repair"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "tbilisitehnodoc.tech",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Renew",
+  "website": "https://renewservice.ge",
+  "phone": "551122550",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "appliance_repair"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "renewservice.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Tbilisi Service",
+  "website": "https://tbilisi-service.info",
+  "phone": "558554799",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "appliance_repair",
+    "heating",
+    "aircon"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "tbilisi-service.info",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Moxele",
+  "website": "https://moxele.ge",
+  "phone": "551183851",
+  "services": [],
+  "facts": {
+   "hours": [
+    {
+     "d": "mon-fri",
+     "f": "10:00",
+     "t": "22:00"
+    },
+    {
+     "d": "sat",
+     "f": "08:00",
+     "t": "23:00"
+    },
+    {
+     "d": "sun",
+     "f": "08:00",
+     "t": "23:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "plumbing",
+    "heating",
+    "appliance_repair"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "moxele.ge",
+  "checked": "2026-12-07"
  }
 ];

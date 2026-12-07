@@ -34,6 +34,9 @@ const RATING = {
   santechservice: { value: 4.8, count: 45, checked: '2026-12-07' },
   // Электрики (07.12.2026, сверено по телефону): Electrik.ge 032 205 48 58.
   electrik: { value: 4.9, count: 369, checked: '2026-12-07' },
+  // Бытовая техника (07.12.2026, сверено по телефону): DrBoService 557 16 20 00, Tbilisi Service 558 55 47 99 (на Картах «სარეცხი მანქანის ხელოსანი», ул. Цулукидзе).
+  drboservice: { value: 5.0, count: 45, checked: '2026-12-07' },
+  'tbilisi-service': { value: 4.9, count: 117, checked: '2026-12-07' },
 };
 
 const PHOTOS = {

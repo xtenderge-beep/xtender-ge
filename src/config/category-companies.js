@@ -18,4 +18,5 @@ module.exports = {
   cleaning: { extras: ['cleaning', 'cleaning_repair'] },
   drycleaning: { extras: ['dry_cleaning'] },
   assembly: { extras: ['assembly'] },
+  appliances: { extras: ['appliance_repair'] },
 };

@@ -23,6 +23,8 @@ const PRICE = {
   flat_1: { ka: 'ერთოთახიანი ბინა', ru: 'Однокомнатная квартира', en: 'One-room apartment' },
   flat_2: { ka: 'ოროთახიანი ბინა', ru: 'Двухкомнатная квартира', en: 'Two-room apartment' },
   office: { ka: 'ოფისის გადაზიდვა', ru: 'Офисный переезд', en: 'Office move' },
+  washer_repair: { ka: 'სარეცხი მანქანის შეკეთება', ru: 'Ремонт стиральной машины', en: 'Washing machine repair' },
+  appliance_repair: { ka: 'ტექნიკის შეკეთება', ru: 'Ремонт бытовой техники', en: 'Home appliance repair' },
   heating_diag: { ka: 'გათბობის ქვაბის გამოძახება და დიაგნოსტიკა', ru: 'Вызов и диагностика котла', en: 'Boiler visit and diagnostics' },
   furniture_assembly: { ka: 'ავეჯის აწყობა', ru: 'Сборка мебели', en: 'Furniture assembly' },
   plumbing_job: { ka: 'სანტექნიკური სამუშაო, ერთეული', ru: 'Сантехнические работы, за единицу', en: 'Plumbing job, per item' },
@@ -59,6 +61,7 @@ const AREA = {
 
 const EXTRA = {
   heating: { ka: "გათბობა", ru: "отопление", en: "heating" },
+  appliance_repair: { ka: 'საყოფაცხოვრებო ტექნიკის შეკეთება', ru: 'ремонт бытовой техники', en: 'home appliance repair' },
   renovation: { ka: "რემონტი და სამშენებლო სამუშაოები", ru: "ремонт и строительные работы", en: "renovation and construction" },
   finishing: { ka: "მოპირკეთებითი სამუშაოები", ru: "отделочные работы", en: "finishing works" },
   building_materials: { ka: "სამშენებლო მასალები", ru: "стройматериалы", en: "building materials" },
@@ -138,7 +141,7 @@ const UNIT = {
 
 // Группы карточек по услугам: мастера и ремонт, магазины (владелец 2026-12-02).
 const GROUPS = {
-  repair: ['electrical', 'plumbing', 'heating', 'renovation', 'finishing', 'aircon', 'ventilation', 'demolition'],
+  repair: ['electrical', 'plumbing', 'heating', 'appliance_repair', 'renovation', 'finishing', 'aircon', 'ventilation', 'demolition'],
   shop: ['building_materials', 'paints', 'plumbing_goods', 'electrical_goods', 'tools', 'doors_windows', 'tiles_goods', 'flooring', 'timber', 'metal', 'furniture_made'],
   clean: ['cleaning', 'cleaning_repair', 'dry_cleaning'],
 };
