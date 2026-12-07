@@ -84,6 +84,14 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.equal(junkFirms.length, 6, 'все компании с услугой «вывоз мусора» (BoxMove убран вручную выше)');
   assert.ok(junkFirms.some(f => /davitiani/i.test(f.name)) && !junkFirms.some(f => /boxmove/i.test(f.name)));
   assert.equal(junkFirms.find(f => /gatana/i.test(f.name)).rating, 'Google Карты: 5,0 · отзывов: 23 (07.12.2026)', 'оценка видна в таблице');
+  // Порядок: оценка Google Карт поднимает компанию выше заполненных, но без оценки (владелец 2026-12-07).
+  const names = junkFirms.map(f => f.name.toLowerCase().replace(/\.ge$/, ''));
+  assert.ok(names.indexOf('gatana') < names.indexOf('davitiani'), 'Gatana (5,0 · 23) выше Davitiani без оценки');
+  assert.ok(names.indexOf('smartcleaner') < names.indexOf('demontaji'), 'SmartCleaner (4,8 · 8) выше Demontaji без оценки');
+  const CC = require('../src/config/company-completion');
+  assert.equal(CC.trustPoints('gatana'), CC.TRUST_WEIGHT, '5,0 и 10+ отзывов — полный вес');
+  assert.equal(CC.trustPoints('нет-такой'), 0, 'нет оценки — нет очков');
+  assert.ok(CC.trustPoints('smartcleaner') > 0 && CC.trustPoints('smartcleaner') < CC.trustPoints('gatana'), '4,8 при 8 отзывах — меньше полного');
   assert.equal((await listings.forCategory('movers', 'ru')).length >= 2, true, 'грузчики и перевозки: компании с movers или van');
   assert.deepEqual(await listings.forCategory('floors', 'ru'), [], 'у полов «компании» — магазины, в список услуг не идут');
   assert.deepEqual(await listings.forCategory('нет-такого', 'ru'), []);

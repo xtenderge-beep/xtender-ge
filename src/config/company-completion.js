@@ -61,6 +61,18 @@ const COPY = {
   },
 };
 
+// Очки доверия для порядка в списках (владелец 2026-12-07: после полноты — по оценке). Только из оценки Google Карт, сверенной
+// с карточкой: 0 при оценке 3,5 и ниже, 1 при 5,0; число отзывов даёт вес: 10 и больше — полный, меньше — пропорционально
+// (4,8 при 8 отзывах — 0,7; 5,0 при 23 — 1,0). Итог умножается на TRUST_WEIGHT: оценка с картой, где десятки отзывов, весит
+// как три заполненных поля карточки. Скорости ответа в данных нет (компании не отвечают через нас), в формулу она не входит.
+const TRUST_WEIGHT = 3;
+function trustPoints(slug) {
+  const r = RATING[slug];
+  if (!r) return 0;
+  const quality = Math.min(1, Math.max(0, (r.value - 3.5) / 1.5));
+  return quality * Math.min(1, r.count / 10) * TRUST_WEIGHT;
+}
+
 // Строка «Google Карты: 5,0 · отзывов: 23 (07.12.2026)» на языке страницы; нет данных — null.
 function ratingOf(slug, lang) {
   const r = RATING[slug];
@@ -77,4 +89,4 @@ function photosOf(slug, lang) {
   return { title: copy.photosTitle, note: copy.photosNote, items: list.map(p => ({ src: `/img/companies/work/${slug}/${p.n}.jpg`, alt: p.alt[lang] || p.alt.ka })) };
 }
 
-module.exports = { RATING, PHOTOS, PATCHES, COPY, ratingOf, photosOf };
+module.exports = { RATING, PHOTOS, PATCHES, COPY, ratingOf, photosOf, trustPoints, TRUST_WEIGHT };

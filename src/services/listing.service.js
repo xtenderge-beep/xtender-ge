@@ -77,7 +77,8 @@ function score(facts, reviews = 0) {
 const shownServices = row => json(row.services, []).filter(code => PAGE.ka.services[code]).length
   + (json(row.facts, {}).extras || []).filter(code => EXTRA[code]).length;
 const isIndexable = row => String(row.phone || '').replace(/\D/g, '').length >= 9 && shownServices(row) > 0;
-const rowScore = row => score(json(row.facts, {}), row.reviews_n || 0);
+// Порядок в списках: полнота карточки + очки доверия по оценке Google Карт (config/company-completion.trustPoints).
+const rowScore = row => score(json(row.facts, {}), row.reviews_n || 0) + require('../config/company-completion').trustPoints(row.slug);
 const rowIndexable = isIndexable;
 
 // «Открыто сейчас» по часам работы, время Тбилиси (UTC+4, без перехода на летнее).
