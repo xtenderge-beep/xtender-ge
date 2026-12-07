@@ -32,6 +32,8 @@ const RATING = {
   // Сантехники (07.12.2026, сверено по телефону): NeoFix 555 26 26 62 («წყლის ჟონვის დიაგნოსტიკა» на Картах), Santech Service 558 55 59 26.
   neofix: { value: 5.0, count: 410, checked: '2026-12-07' },
   santechservice: { value: 4.8, count: 45, checked: '2026-12-07' },
+  // Электрики (07.12.2026, сверено по телефону): Electrik.ge 032 205 48 58.
+  electrik: { value: 4.9, count: 369, checked: '2026-12-07' },
 };
 
 const PHOTOS = {

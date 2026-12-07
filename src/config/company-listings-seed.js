@@ -2992,5 +2992,114 @@ module.exports = [
   },
   "source": "geopg.ge",
   "checked": "2026-12-07"
+ },
+ {
+  "name": "Electrik.ge",
+  "website": "https://electrik.ge",
+  "phone": "322054858",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "electrician_call",
+     "from": 50
+    }
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all",
+    "batumi"
+   ],
+   "extras": [
+    "electrical"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "electrik.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Elhome",
+  "website": "https://elhome.ge",
+  "phone": "571909478",
+  "services": [],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "electrical"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "elhome.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Amper",
+  "website": "https://amper.ge",
+  "phone": "577309305",
+  "services": [],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "electrical"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "amper.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "GL21",
+  "website": "https://gl21.ge",
+  "phone": "514481001",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "electrical",
+    "aircon",
+    "ventilation"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "gl21.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Uniserv",
+  "website": "https://uniserv.ge",
+  "phone": "511292934",
+  "services": [],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "electrical",
+    "plumbing",
+    "heating"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "uniserv.ge",
+  "checked": "2026-12-07"
  }
 ];
