@@ -2886,5 +2886,111 @@ module.exports = [
   },
   "source": "profimasters.com",
   "checked": "2026-12-07"
+ },
+ {
+  "name": "Santech.ge",
+  "website": "https://santech.ge",
+  "phone": "322151531",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "plumber_call",
+     "from": 50
+    }
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "plumbing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "santech.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Santech Service",
+  "website": "https://santechservice.ge",
+  "phone": "558555926",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "plumbing_job",
+     "from": 25
+    }
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "plumbing"
+   ]
+  },
+  "source": "santechservice.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Plumby",
+  "website": "https://plumby.ge",
+  "phone": "555667799",
+  "services": [],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "plumbing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "plumby.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Plumbers.ge",
+  "website": "https://plumbers.ge",
+  "phone": "599496030",
+  "services": [],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "plumbing"
+   ]
+  },
+  "source": "plumbers.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Geopg",
+  "website": "https://geopg.ge",
+  "phone": "555363136",
+  "services": [],
+  "facts": {
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "plumbing"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "geopg.ge",
+  "checked": "2026-12-07"
  }
 ];

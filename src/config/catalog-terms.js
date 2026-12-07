@@ -25,6 +25,7 @@ const PRICE = {
   office: { ka: 'ოფისის გადაზიდვა', ru: 'Офисный переезд', en: 'Office move' },
   heating_diag: { ka: 'გათბობის ქვაბის გამოძახება და დიაგნოსტიკა', ru: 'Вызов и диагностика котла', en: 'Boiler visit and diagnostics' },
   furniture_assembly: { ka: 'ავეჯის აწყობა', ru: 'Сборка мебели', en: 'Furniture assembly' },
+  plumbing_job: { ka: 'სანტექნიკური სამუშაო, ერთეული', ru: 'Сантехнические работы, за единицу', en: 'Plumbing job, per item' },
   tow_city: { ka: 'ევაკუატორი ქალაქში', ru: 'Эвакуатор по городу', en: 'Tow truck in the city' },
   debris: { ka: 'ნარჩენების გატანა', ru: 'Вывоз мусора', en: 'Debris removal' },
   junk_car: { ka: 'ნაგვის გატანა, მანქანა', ru: 'Вывоз мусора, машина', en: 'Junk removal, per truck' },

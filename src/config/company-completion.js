@@ -29,6 +29,9 @@ const RATING = {
   juba: { value: 4.4, count: 530, checked: '2026-12-07' },
   // Мастера на час и сборка (07.12.2026, сверено по телефону): CityHandyman 558 49 24 64.
   cityhandyman: { value: 4.9, count: 183, checked: '2026-12-07' },
+  // Сантехники (07.12.2026, сверено по телефону): NeoFix 555 26 26 62 («წყლის ჟონვის დიაგნოსტიკა» на Картах), Santech Service 558 55 59 26.
+  neofix: { value: 5.0, count: 410, checked: '2026-12-07' },
+  santechservice: { value: 4.8, count: 45, checked: '2026-12-07' },
 };
 
 const PHOTOS = {
