@@ -27,6 +27,8 @@ const RATING = {
   // Эвакуаторы (07.12.2026, место сверено по телефону): Evakuatorebi.ge 557 63 76 37, Juba 032 270 00 00.
   evakuatorebi: { value: 5.0, count: 55, checked: '2026-12-07' },
   juba: { value: 4.4, count: 530, checked: '2026-12-07' },
+  // Мастера на час и сборка (07.12.2026, сверено по телефону): CityHandyman 558 49 24 64.
+  cityhandyman: { value: 4.9, count: 183, checked: '2026-12-07' },
 };
 
 const PHOTOS = {

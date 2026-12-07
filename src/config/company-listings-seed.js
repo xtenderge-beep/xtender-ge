@@ -2831,5 +2831,60 @@ module.exports = [
   },
   "source": "tboservice.ge",
   "checked": "2026-12-07"
+ },
+ {
+  "name": "CityHandyman",
+  "website": "https://cityhandyman.ge",
+  "phone": "558492464",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "furniture_assembly",
+     "from": 100
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "assembly",
+    "electrical",
+    "plumbing",
+    "aircon"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "cityhandyman.ge",
+  "checked": "2026-12-07"
+ },
+ {
+  "name": "Profi Masters",
+  "website": "https://profimasters.com",
+  "phone": "500900107",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "furniture_assembly",
+     "from": 35
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "assembly",
+    "plumbing",
+    "renovation"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "profimasters.com",
+  "checked": "2026-12-07"
  }
 ];
