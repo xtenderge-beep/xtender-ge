@@ -483,8 +483,10 @@ router.get('/company/:slug', asyncHandler(async (req, res, next) => {
     return res.render('company', { c, seo, langHref: code => seo.alternates[code] });
   }
   // Компания ещё не на xtender: карточка каталога по фактам с её сайта (docs/company-catalog.md).
-  const l = await listings.bySlug(req.params.slug, lang, { visitor: req.cookies?.xv });
+  const asked = req.query.k ? await require('../services/reviewRequest.service').byToken(req.params.slug, req.query.k) : null;
+  const l = await listings.bySlug(req.params.slug, lang, { visitor: asked ? asked.visitor : req.cookies?.xv });
   if (!l) return next();
+  l.reviewRequestOn = await settingsService.getReviewRequestSms().catch(() => false);
   res.set('Cache-Control', 'private, no-cache');
   const seo = buildSeo(lang, '/company/' + l.slug);
   // Значки ассистентов на карточке (с 2026-12-02 — для всех).
@@ -528,6 +530,8 @@ router.post('/company/:slug/contact', asyncHandler(async (req, res) => {
   const result = await listings.contact(req.params.slug, req.body?.channel, normalizeLang(req.params.locale), visitor);
   if (!result) return res.status(404).json({ success: false });
   res.cookie('xv', visitor, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 365 * 24 * 3600 * 1000 });
+  // Просьба об отзыве через 2 дня (выключатель в админке; пока выключено — ничего не пишет).
+  require('../services/reviewRequest.service').schedule({ slug: req.params.slug, phone, visitor, lang: normalizeLang(req.params.locale) }).catch(err => console.error('[review-request] schedule:', err.message));
   res.json({ success: true, href: result.href, phone: result.phone });
 }));
 // Отзыв с карточки каталога: нужен номер, подтверждённый кодом (сессия каталога, /api/catalog/otp/*), и нажатие
@@ -535,10 +539,14 @@ router.post('/company/:slug/contact', asyncHandler(async (req, res) => {
 router.post('/company/:slug/review', asyncHandler(async (req, res) => {
   const phone = await require('../services/catalogSession.service').getPhone(req);
   const input = { ...(req.body || {}), visitor: req.cookies?.xv, phone, lang: normalizeLang(req.params.locale) };
+  // Личная ссылка из SMS с просьбой об отзыве: знает, кто и кому звонил, второй код не нужен.
+  const rr = require('../services/reviewRequest.service'), asked = req.body?.k ? await rr.byToken(req.params.slug, req.body.k) : null;
+  if (asked) { input.visitor = asked.visitor; input.phone = asked.phone; }
   const result = await companyPages.submitReview(req.params.slug, input) || await listings.submitReview(req.params.slug, input);
   if (!result) return res.status(404).json({ success: false });
   if (result.error === 'phone') return res.status(401).json({ success: false, error: 'phone' });
   if (result.error) return res.status(400).json({ success: false, error: result.error });
+  if (asked) await rr.markDone(asked.id).catch(() => {});
   res.json({ success: true });
 }));
 // «Это моя компания» / «удалить страницу» с карточки каталога.

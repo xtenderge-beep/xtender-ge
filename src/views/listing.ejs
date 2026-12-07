@@ -112,6 +112,7 @@
                             <label class="lsheet-field"><span><%= LS.phoneLabel %></span><input name="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="5XX XXX XXX"></label>
                             <button type="button" data-ccode class="lsheet-main"><%= LS.getCode %></button>
                             <p class="lsheet-legal"><%= LS.legalPre %><a href="<%= lsBase %>/terms" target="_blank" rel="noopener"><%= LS.legalTerms %></a><%= LS.legalAnd %><a href="<%= lsBase %>/privacy" target="_blank" rel="noopener"><%= LS.legalPrivacy %></a>.</p>
+                            <% if (l.reviewRequestOn && LS.reviewNote) { %><p class="lsheet-legal"><%= LS.reviewNote %></p><% } %>
                         </div>
                         <div data-crow hidden>
                             <label class="lsheet-field lsheet-code"><span><%= LS.code %></span><input name="ccode" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••"></label>
@@ -442,6 +443,8 @@
         function answers() {
             var f = new FormData(review), o = {};
             ['rating', 'service', 'price_match', 'on_time', 'price_paid', 'comment'].forEach(function (k) { if (f.get(k)) o[k] = f.get(k); });
+            // Личная ссылка из SMS с просьбой об отзыве (?k=…): сервер по ней знает номер, второй код не нужен.
+            var kk = new URLSearchParams(location.search).get('k'); if (kk) o.k = kk;
             return o;
         }
         function sendReview() {

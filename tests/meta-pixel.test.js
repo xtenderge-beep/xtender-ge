@@ -27,7 +27,7 @@ assert.deepEqual(pixel.PRIVATE_PARAMS.filter(name=>pixel.OPEN_PARAMS.includes(na
 const views=path.join(__dirname,'../src/views'),view=f=>fs.readFileSync(path.join(views,f),'utf8');
 const partial=path.join(views,'partials/meta-pixel.ejs'),render=locals=>ejs.render(view('partials/meta-pixel.ejs'),locals,{filename:partial});
 const html=render({metaPixel:pixel.tagFor('/ru',ID)});
-assert.match(html,/<script src="\/js\/meta-pixel\.js" data-id="1234567890123456" data-pages="[^"]+" data-private="ref,promo,q" defer><\/script>/);
+assert.match(html,/<script src="\/js\/meta-pixel\.js" data-id="1234567890123456" data-pages="[^"]+" data-private="ref,promo,q,k" defer><\/script>/);
 assert.ok(!render({metaPixel:null}).includes('<script'));assert.ok(!render({}).includes('<script'),'шаблон без пикселя рендерится без скрипта');
 // Пиксель подключается после google-tag: тот задаёт xtTrack, пиксель встаёт перед ним.
 for(const f of ['partials/head.ejs','terms.ejs','privacy.ejs']){

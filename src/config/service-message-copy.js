@@ -59,6 +59,8 @@ const smsMessages = {
   revision: 'Xtender: please update your request. Moderator feedback: {link}',
   reviewInvite: 'Xtender: order #{id} closed. Rate the provider: {link}',
   balanceLow: 'Xtender: balance low ({amount} GEL). Top up to keep getting orders: {link}',
+  // Two days after the person opened a company number (reviewRequest.service). No company name: Georgian letters would make it a 70-character SMS.
+  companyReviewInvite: 'Xtender: how did it go with the company you contacted? Rate it in 1 minute: {link}',
   balanceMissed: 'Xtender: an order in your category passed you by (low balance). Top up: {link}',
 };
 const locales = { ru: 0, en: 1, ka: 2 };

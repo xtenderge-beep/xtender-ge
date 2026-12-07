@@ -183,6 +183,8 @@ runMigrations()
     require('./services/consentChain.service').start();
     // Неподтверждённые за 14 дней анкеты от бота стираются — через минуту и раз в час.
     require('./services/providerDraft.service').start();
+    // Просьба об отзыве через 2 дня после обращения к компании — через 2 минуты и раз в час (если включена в админке).
+    require('./services/reviewRequest.service').start();
     // Шесть направлений для анкет от бота — один раз (отметка в app_settings).
     require('./services/outreachServicesSeed').run().catch((err) => console.error('[services] seed failed:', err.message));
   })

@@ -91,6 +91,25 @@
     </form>
 </div>
 
+<div id="review-request" class="mt-4 bg-white rounded-2xl border border-stone-200 p-5 max-w-md" style="scroll-margin-top:110px">
+    <h2 class="text-sm font-extrabold text-stone-900 uppercase mb-1">Просьба оценить компанию</h2>
+    <p class="text-xs text-stone-500 mb-4">
+        Когда включено, через 2 дня после того, как клиент открыл номер компании (по коду из SMS), ему приходит одно SMS
+        со ссылкой на оценку; SMS уходят с 10 до 20 по Тбилиси, не чаще одного на номер за 30 дней. Под кнопкой «Получить код»
+        на странице компании при этом появляется строка об этом SMS. Перед включением проверьте грузинский текст этой строки.
+        Включение действует на новые обращения; выключение останавливает и уже запланированные SMS.
+    </p>
+    <% if (saved === 'review-request') { %>
+      <p role="status" class="mb-3 text-sm text-emerald-700 font-semibold">Сохранено.</p>
+    <% } %>
+    <form method="POST" action="/admin/settings/review-request" class="flex flex-wrap items-center gap-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="enabled" value="<%= reviewRequestSms ? '0' : '1' %>">
+        <span class="text-sm text-stone-700">Сейчас: <b class="<%= reviewRequestSms ? 'text-emerald-700' : 'text-stone-900' %>"><%= reviewRequestSms ? 'включено' : 'выключено' %></b></span>
+        <button type="submit" class="px-4 py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold rounded-xl transition"><%= reviewRequestSms ? 'Выключить' : 'Включить' %></button>
+    </form>
+</div>
+
 <section class="provider-welcome mt-4 max-w-md">
 <h2>Приветственный баланс</h2><p>Подарок каждому новому исполнителю после регистрации с подтверждённым номером. Начисляется автоматически, без ввода промокода.</p>
 <% if(error === 'invalid_welcome') { %><p role="alert">Введите сумму от 0 до 1000 ₾, максимум два знака после точки.</p><% } %>

@@ -1253,6 +1253,25 @@ CREATE TABLE IF NOT EXISTS master_media (
 );
 CREATE INDEX IF NOT EXISTS idx_master_media_ref ON master_media(master_ref, status);
 
+-- Просьба об отзыве через 2 дня после обращения к компании (services/reviewRequest.service.js; выключатель в /admin/settings,
+-- по умолчанию выключено). phone — номер, подтверждённый кодом при открытии контакта; token — личная ссылка из SMS;
+-- одно SMS на пару компания+номер. status: waiting → sent / skipped / done (отзыв оставлен).
+CREATE TABLE IF NOT EXISTS listing_review_requests (
+    id SERIAL PRIMARY KEY,
+    prospect_id INTEGER NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    visitor VARCHAR(32),
+    lang VARCHAR(5) NOT NULL DEFAULT 'ka',
+    token VARCHAR(40) NOT NULL,
+    due_at TIMESTAMPTZ NOT NULL,
+    status VARCHAR(10) NOT NULL DEFAULT 'waiting',
+    sent_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_listing_review_requests_once ON listing_review_requests(prospect_id, phone);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_listing_review_requests_token ON listing_review_requests(token);
+CREATE INDEX IF NOT EXISTS idx_listing_review_requests_due ON listing_review_requests(status, due_at);
+
 -- Multiple provider services and immutable dispatch context.
 ALTER TABLE master_services ADD COLUMN IF NOT EXISTS requires_own_transport BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS requirements JSONB NOT NULL DEFAULT '{}';

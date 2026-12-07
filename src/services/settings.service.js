@@ -111,8 +111,17 @@ async function getOrderCodeAutofill() {
 async function setOrderCodeAutofill(enabled) {
   await setSetting(ORDER_CODE_AUTOFILL_KEY, enabled ? '1' : '0');
 }
+// Просьба об отзыве через 2 дня после обращения к компании (reviewRequest.service): по умолчанию выключена.
+const REVIEW_REQUEST_KEY = 'review_request_sms';
+async function getReviewRequestSms() {
+  return (await getSetting(REVIEW_REQUEST_KEY, '0')) === '1';
+}
+async function setReviewRequestSms(enabled) {
+  await setSetting(REVIEW_REQUEST_KEY, enabled ? '1' : '0');
+}
 module.exports = {
   getOrderCodeAutofill, setOrderCodeAutofill,
+  getReviewRequestSms, setReviewRequestSms,
   getWelcomeBonusTetri, setWelcomeBonusTetri,
   getSetting,
   setSetting,

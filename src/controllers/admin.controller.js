@@ -758,9 +758,16 @@ async function settingsPage(req, res) {
     paymentDetails,
     leadPriceTetri, catalogCallPriceTetri, welcomeBonusTetri,
     orderCodeAutofill: await settingsService.getOrderCodeAutofill(),
+    reviewRequestSms: await settingsService.getReviewRequestSms(),
     siteHost: new URL(require('../config/url').getBaseUrl()).host,
     error: req.query.error || null, saved: req.query.saved || null,
   });
+}
+
+// Просьба об отзыве через 2 дня после обращения к компании (reviewRequest.service).
+async function updateReviewRequestSms(req, res) {
+  await settingsService.setReviewRequestSms(req.body.enabled === '1');
+  res.redirect('/admin/settings?saved=review-request#review-request');
 }
 
 // Служебная строка «@сайт #код» в SMS с кодом заявки (settings.service.getOrderCodeAutofill).
@@ -948,6 +955,7 @@ module.exports = {
   updatePaymentDetails,
   updateWelcomeBonus,
   updateOrderCodeAutofill,
+  updateReviewRequestSms,
   saveOrderNeeds,
   retryDispatch,
   dispatchPreview, dispatchOrder,
