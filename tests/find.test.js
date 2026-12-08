@@ -13,6 +13,12 @@ test('профессии на трёх языках и грузинским ла
   }
 });
 
+test('марки и модели техники находят спецтехнику (JCB 3CX, КамАЗ, Komatsu)', () => {
+  for (const q of ['JCB 3CX', 'jcb', '3cx', 'джисиби', 'камаз', 'kamaz', 'Komatsu', 'ჯეისიბი']) assert.equal(top(q), 'machinery', q);
+  // «cat»-слова не добавляли: короткое начало ловило бы «catalog», «category».
+  assert.deepEqual(catScores('catalog'), {});
+});
+
 test('одна-две буквы и пустой запрос ничего не находят', () => {
   assert.deepEqual(catScores(''), {});
   assert.deepEqual(catScores('с'), {});
