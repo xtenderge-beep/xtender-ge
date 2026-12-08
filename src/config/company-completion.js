@@ -71,12 +71,18 @@ const PATCHES = {
   // Доп. услуги по сайтам компаний (07.12.2026): gadazide-brm.ge — «ავეჯის დაშლა და აწყობა» на странице услуг; handymen.ge — «ავეჯის დაშლა-აწყობა-შეკეთება», электрик, отопление-охлаждение; cityhandyman.ge — «Ремонт и подключение бытовой техники».
   'gadazide-brm': { extras: ['assembly'] },
   handymen: { extras: ['assembly', 'electrical', 'aircon'] },
-  cityhandyman: { extras: ['appliance_repair'] },
   // Полы и плитка (07.12.2026): на сайтах написано прямо — Metrix «იატაკის ნებისმიერი საფარის დაგება» (любое покрытие пола) и циклёвка паркета в работах,
   // Remonta.ge «იატაკის და კაფელის სამუშაოები», TrueHomeBuild «Монтаж напольных покрытий» и «Укладка плитки». Остальные «ремонт под ключ» без этих слов не трогаем.
-  metrix: { extras: ['floor_work'] },
   remonta: { extras: ['floor_work', 'tile_work'] },
   truehomebuild: { extras: ['floor_work', 'tile_work'] },
+  // Euroremonti: на сайте «მალიარკა შპაკლი», «აპარატით ლესვა», «აპარატით ღებვა» (07.12.2026).
+  euroremonti: { extras: ['plaster_work', 'paint_work', 'drywall_work'] },
+  // Uniserv: страница «კონდიციონერი» — монтаж 200–250 ₾, ежедневно 10:00–23:00 (08.12.2026).
+  // Окна, потолки (08.12.2026): cityhandyman.ge — «Установка дверей»; cherihome.ge — натяжные потолки (тот же телефон 599 87 18 86, что у Kvabis Sheketeba, но в «Гипсокартон» его не ставим: в карточке цена одна — «от 50 ₾» за диагностику котла, в списке потолков она вводила бы в заблуждение).
+  cityhandyman: { extras: ['appliance_repair', 'window_work'] },
+  // Мебель на заказ (08.12.2026): у Metrix на сайте страница «ავეჯის დამზადება თბილისში | შეკვეთით».
+  metrix: { extras: ['floor_work', 'furniture_custom'] },
+  uniserv: { extras: ['aircon'], prices: [{ item: 'aircon_install', from: 200 }], hours: [{ d: 'mon-sun', f: '10:00', t: '23:00' }] },
 };
 
 const COPY = {

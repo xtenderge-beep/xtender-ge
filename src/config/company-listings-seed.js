@@ -3505,5 +3505,826 @@ module.exports = [
   },
   "source": "euroremonti.ge",
   "checked": "2026-12-07"
+ },
+ {
+  "name": "Maliari Pro",
+  "website": "https://maliaripro.ge",
+  "phone": "599513321",
+  "services": [],
+  "facts": {
+   "extras": [
+    "paint_work",
+    "plaster_work"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "maliaripro.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Giperit Lesva",
+  "website": "https://giperitlesva.ge",
+  "phone": "574231440",
+  "services": [],
+  "facts": {
+   "extras": [
+    "plaster_work"
+   ]
+  },
+  "source": "giperitlesva.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Grand Color",
+  "website": "https://grandcolor.ge",
+  "phone": "511203634",
+  "services": [],
+  "facts": {
+   "extras": [
+    "plaster_work"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "grandcolor.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Rencon",
+  "website": "https://rencon.ge",
+  "phone": "511290849",
+  "services": [],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing",
+    "construction"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "rencon.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Lord",
+  "website": "https://lord.ge",
+  "phone": "511535998",
+  "services": [],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing",
+    "drywall_work",
+    "construction",
+    "demolition",
+    "roofing_work"
+   ]
+  },
+  "source": "lord.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "AirFixer",
+  "website": "https://airfixer.ge",
+  "phone": "511305582",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "aircon_install",
+     "from": 400
+    },
+    {
+     "item": "aircon_clean",
+     "from": 150
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ],
+   "extras": [
+    "aircon"
+   ],
+   "channels": [
+    "whatsapp",
+    "telegram"
+   ]
+  },
+  "source": "airfixer.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "VentService",
+  "website": "https://ventservice.com.ge",
+  "phone": "595001654",
+  "services": [],
+  "facts": {
+   "prices": [
+    {
+     "item": "aircon_install",
+     "from": 500
+    }
+   ],
+   "hours": [
+    {
+     "d": "mon-sat",
+     "f": "09:30",
+     "t": "21:30"
+    }
+   ],
+   "areas": [
+    "tbilisi_all",
+    "tbilisi_suburbs"
+   ],
+   "extras": [
+    "aircon",
+    "ventilation"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "ventservice.com.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Kondicionerismontaji",
+  "website": "https://kondicionerismontaji.ge",
+  "phone": "558101402",
+  "services": [],
+  "facts": {
+   "extras": [
+    "aircon"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "kondicionerismontaji.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Coolness",
+  "website": "https://coolness.ge",
+  "phone": "598953360",
+  "services": [],
+  "facts": {
+   "extras": [
+    "aircon"
+   ]
+  },
+  "source": "coolness.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Kondicioneris Sheketeba",
+  "website": "https://kondicioneris-sheketeba.ge",
+  "phone": "557969587",
+  "services": [],
+  "facts": {
+   "hours": [
+    {
+     "d": "mon-sat",
+     "f": "09:00",
+     "t": "22:00"
+    }
+   ],
+   "extras": [
+    "aircon"
+   ]
+  },
+  "source": "kondicioneris-sheketeba.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "MTL.Ge",
+  "website": "https://mtl.ge",
+  "phone": "597104610",
+  "services": [],
+  "facts": {
+   "extras": [
+    "window_work"
+   ],
+   "prices": [
+    {
+     "item": "window_small",
+     "from": 180
+    }
+   ]
+  },
+  "source": "mtl.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "BatGlass",
+  "website": "https://batglass.ge",
+  "phone": "574544477",
+  "services": [],
+  "facts": {
+   "extras": [
+    "window_work"
+   ],
+   "prices": [
+    {
+     "item": "window_m2",
+     "from": 270
+    }
+   ],
+   "areas": [
+    "tbilisi_all",
+    "batumi"
+   ]
+  },
+  "source": "batglass.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Stroydom",
+  "website": "https://stroydom.ge",
+  "phone": "595605757",
+  "services": [],
+  "facts": {
+   "extras": [
+    "construction",
+    "renovation",
+    "plaster_work",
+    "paint_work",
+    "drywall_work",
+    "window_work",
+    "stairs_work",
+    "demolition",
+    "welding",
+    "roofing_work"
+   ],
+   "prices": [
+    {
+     "item": "construction_m2",
+     "from": 500
+    }
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "stroydom.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Consto Group",
+  "website": "https://constogroup.com",
+  "phone": "571183976",
+  "services": [],
+  "facts": {
+   "extras": [
+    "construction",
+    "renovation",
+    "stairs_work"
+   ]
+  },
+  "source": "constogroup.com",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Alumina",
+  "website": "https://alumina.ge",
+  "phone": "555746719",
+  "services": [],
+  "facts": {
+   "extras": [
+    "stairs_work"
+   ]
+  },
+  "source": "alumina.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Etalon Remont",
+  "website": "https://tbilisi.etalon-remont.com",
+  "phone": "322006400",
+  "services": [],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "prices": [
+    {
+     "item": "renovation_cosmetic_m2",
+     "from": 69
+    },
+    {
+     "item": "renovation_capital_m2",
+     "from": 99
+    }
+   ]
+  },
+  "source": "tbilisi.etalon-remont.com",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "GOT-Project",
+  "website": "https://remontge.com",
+  "phone": "599895787",
+  "services": [],
+  "facts": {
+   "extras": [
+    "renovation",
+    "finishing"
+   ],
+   "hours": [
+    {
+     "d": "mon-sat",
+     "f": "10:00",
+     "t": "20:00"
+    }
+   ],
+   "prices": [
+    {
+     "item": "renovation_cosmetic_m2",
+     "from": 250
+    },
+    {
+     "item": "renovation_capital_m2",
+     "from": 350
+    }
+   ]
+  },
+  "source": "remontge.com",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Topmaster",
+  "website": "https://topmaster.ge",
+  "phone": "571054105",
+  "services": [],
+  "facts": {
+   "extras": [
+    "locksmith"
+   ],
+   "hours": "always",
+   "prices": [
+    {
+     "item": "lock_replace",
+     "from": 50
+    },
+    {
+     "item": "lock_open",
+     "from": 70
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "topmaster.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Mr Ostati",
+  "website": "https://mrostati.ge",
+  "phone": "322053535",
+  "services": [],
+  "facts": {
+   "extras": [
+    "locksmith"
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "mrostati.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Mesakete",
+  "website": "https://mesakete.ge",
+  "phone": "504220220",
+  "services": [],
+  "facts": {
+   "extras": [
+    "locksmith"
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all",
+    "tbilisi_suburbs"
+   ]
+  },
+  "source": "mesakete.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Solomaster",
+  "website": "https://solomaster.ge",
+  "phone": "597606000",
+  "services": [],
+  "facts": {
+   "extras": [
+    "locksmith"
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "solomaster.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Unlock24",
+  "website": "https://unlock24.ge",
+  "phone": "574801144",
+  "services": [],
+  "facts": {
+   "extras": [
+    "locksmith"
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "channels": [
+    "whatsapp",
+    "viber"
+   ]
+  },
+  "source": "unlock24.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Karisgageba",
+  "website": "https://karisgageba.ge",
+  "phone": "592404405",
+  "services": [],
+  "facts": {
+   "extras": [
+    "locksmith"
+   ]
+  },
+  "source": "karisgageba.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Openadoor",
+  "website": "https://openadoor.ge",
+  "phone": "591188321",
+  "services": [],
+  "facts": {
+   "extras": [
+    "locksmith"
+   ]
+  },
+  "source": "openadoor.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "CityWelder",
+  "website": "https://citywelder.top",
+  "phone": "558960601",
+  "services": [],
+  "facts": {
+   "extras": [
+    "welding"
+   ],
+   "prices": [
+    {
+     "item": "welding_job",
+     "from": 150
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "citywelder.top",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Shemdughebeli",
+  "website": "https://shemdughebeli.ge",
+  "phone": "592136152",
+  "services": [],
+  "facts": {
+   "extras": [
+    "welding"
+   ],
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "shemdughebeli.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Stilo Furniture",
+  "website": "https://stilofurniture.ge",
+  "phone": "592125011",
+  "services": [],
+  "facts": {
+   "extras": [
+    "furniture_custom"
+   ]
+  },
+  "source": "stilofurniture.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "BauRaum",
+  "website": "https://bauraum.ge",
+  "phone": "510101217",
+  "services": [],
+  "facts": {
+   "extras": [
+    "furniture_custom"
+   ]
+  },
+  "source": "bauraum.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Interier",
+  "website": "https://interier.ge",
+  "phone": "511161622",
+  "services": [],
+  "facts": {
+   "extras": [
+    "furniture_custom"
+   ]
+  },
+  "source": "interier.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Interna",
+  "website": "https://interna.ge",
+  "phone": "579702363",
+  "services": [],
+  "facts": {
+   "extras": [
+    "furniture_custom"
+   ]
+  },
+  "source": "interna.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "IAM Furniture",
+  "website": "https://iam.com.ge",
+  "phone": "595991191",
+  "services": [],
+  "facts": {
+   "extras": [
+    "furniture_custom"
+   ]
+  },
+  "source": "iam.com.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Allmaster",
+  "website": "https://allmaster.ge",
+  "phone": "599120056",
+  "services": [],
+  "facts": {
+   "extras": [
+    "furniture_custom",
+    "roofing_work",
+    "renovation",
+    "window_work",
+    "plaster_work",
+    "construction"
+   ]
+  },
+  "source": "allmaster.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Elitehome",
+  "website": "https://elitehome.ge",
+  "phone": "511727015",
+  "services": [],
+  "facts": {
+   "extras": [
+    "construction",
+    "roofing_work"
+   ]
+  },
+  "source": "elitehome.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Tool Rent Group",
+  "website": "https://toolrentgroup.ge",
+  "phone": "599806480",
+  "services": [],
+  "facts": {
+   "extras": [
+    "tool_rental"
+   ],
+   "areas": [
+    "tbilisi_all",
+    "batumi"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "toolrentgroup.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Contech Service",
+  "website": "https://contechservice.ge",
+  "phone": "551297711",
+  "services": [],
+  "facts": {
+   "extras": [
+    "equipment_rental",
+    "tool_rental",
+    "lift_rental"
+   ],
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "contechservice.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "RentMax",
+  "website": "https://rentmax.ge",
+  "phone": "595031132",
+  "services": [],
+  "facts": {
+   "extras": [
+    "scaffold_rental",
+    "tool_rental"
+   ],
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "rentmax.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Walkers Rental Service",
+  "website": "https://walkers.ge",
+  "phone": "500052001",
+  "services": [],
+  "facts": {
+   "extras": [
+    "equipment_rental"
+   ]
+  },
+  "source": "walkers.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Tools4Rent",
+  "website": "https://tools4rent.ge",
+  "phone": "322121303",
+  "services": [],
+  "facts": {
+   "extras": [
+    "tool_rental"
+   ],
+   "areas": [
+    "tbilisi_all",
+    "batumi"
+   ]
+  },
+  "source": "tools4rent.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "UrbanRent",
+  "website": "https://urbanrent.ge",
+  "phone": "598708470",
+  "services": [],
+  "facts": {
+   "extras": [
+    "scaffold_rental",
+    "lift_rental"
+   ],
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "urbanrent.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "WE DO",
+  "website": "https://we-do.ge",
+  "phone": "555520320",
+  "services": [],
+  "facts": {
+   "extras": [
+    "scaffold_rental",
+    "lift_rental"
+   ],
+   "areas": [
+    "tbilisi_all",
+    "batumi",
+    "kutaisi"
+   ]
+  },
+  "source": "we-do.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Promalp",
+  "website": "https://promalp.ge",
+  "phone": "591063029",
+  "services": [],
+  "facts": {
+   "extras": [
+    "rope_access"
+   ],
+   "areas": [
+    "georgia"
+   ]
+  },
+  "source": "promalp.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "AlpiGeorgia",
+  "website": "https://alpigeorgia.ge",
+  "phone": "511228630",
+  "services": [],
+  "facts": {
+   "extras": [
+    "rope_access"
+   ],
+   "since": 2004
+  },
+  "source": "alpigeorgia.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Fanjris Remonti",
+  "website": "https://fanjrisremonti.ge",
+  "phone": "557505755",
+  "services": [],
+  "facts": {
+   "extras": [
+    "window_work"
+   ],
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "09:00",
+     "t": "21:00"
+    }
+   ],
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "fanjrisremonti.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Pickup.ge",
+  "website": "https://pickup.com.ge",
+  "phone": "595908680",
+  "services": [
+   "junk"
+  ],
+  "facts": {
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "pickup.com.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Dudu Service",
+  "website": "https://duduservice.ge",
+  "phone": "514673366",
+  "services": [],
+  "facts": {
+   "extras": [
+    "electrical",
+    "plumbing"
+   ],
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "duduservice.ge",
+  "checked": "2026-12-08"
  }
 ];

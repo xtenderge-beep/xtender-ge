@@ -3,7 +3,7 @@
 // Ключ — код раздела мастеров (config/khelosnebi.js). services — услуги карточки компании (movers, van, junk, tow),
 // extras — доп. услуги из карточки (catalog-terms EXTRA). Подходит компания с любой из перечисленных.
 // floors и tiles — только исполнители (бригады, циклёвка, укладка), по метке floor_work/tile_work; магазины материалов
-// (flooring, tiles_goods, страница /catalog/iataki) сюда не идут. windows пока не включён: там в каталоге одни магазины.
+// (flooring, tiles_goods, страница /catalog/iataki) сюда не идут. окна и двери — по метке window_work (исполнители, не магазины).
 module.exports = {
   movers: { services: ['movers', 'van'] },
   junk: { services: ['junk'] },
@@ -21,4 +21,18 @@ module.exports = {
   appliances: { extras: ['appliance_repair'] },
   floors: { extras: ['floor_work'] },
   tiles: { extras: ['tile_work'] },
+  plaster: { extras: ['plaster_work', 'paint_work'] },
+  windows: { extras: ['window_work'] },
+  drywall: { extras: ['drywall_work'] },
+  stairs: { extras: ['stairs_work'] },
+  builders: { extras: ['construction'] },
+  locks: { extras: ['locksmith'] },
+  welding: { extras: ['welding'] },
+  furniture: { extras: ['furniture_custom'] },
+  roofing: { extras: ['roofing_work'] },
+  machinery: { extras: ['equipment_rental'] },
+  rental: { extras: ['tool_rental'] },
+  scaffold: { extras: ['scaffold_rental'] },
+  lifts: { extras: ['lift_rental'] },
+  climbers: { extras: ['rope_access'] },
 };
