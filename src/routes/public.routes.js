@@ -284,13 +284,16 @@ async function renderHome(req, res, locale, page, options = {}) {
       const k = HG.COPY[locale] || HG.COPY.ka;
       const open = new Set(sectors.cats.map(c => c.href));
       const pages = new Map(sectors.catalogList.map(p => [p.slug, p]));
+      // Компании в списке раздела (listing.service.countsByCategory) — рядом с числом мастеров, как в самом списке.
+      let firmsBy = {};
+      try { firmsBy = await require('../services/listing.service').countsByCategory(); } catch (err) { console.error('home firms:', err.message); }
       const item = async code => { const c = CATS.find(x => x.code === code), href = kh.listHref(code, locale), n = await kh.countIn(code);
         const firm = pages.get(HG.COMPANY_OF[code]);
-        return c && n && open.has(href) ? { name: c[locale] || c.ka, n, href, firms: firm ? { n: firm.n, href: firm.href } : null } : null; };
+        return c && n && open.has(href) ? { name: c[locale] || c.ka, n, fn: firmsBy[code] || 0, href, firms: firm ? { n: firm.n, href: firm.href } : null } : null; };
       const groups = [];
       for (const g of HG.GROUPS) {
         const items = g.key === 'shops' ? HG.SHOPS.map(slug => pages.get(slug)).filter(Boolean).map(p => ({ name: p.name, n: p.n, href: p.href, firms: null }))
-          : (await Promise.all(g.codes.map(item))).filter(Boolean).sort((a, b) => b.n - a.n);
+          : (await Promise.all(g.codes.map(item))).filter(Boolean).sort((a, b) => (b.n + b.fn * 4) - (a.n + a.fn * 4));
         if (items.length) groups.push({ key: g.key, icon: g.icon, title: k.groups[g.key], items });
       }
       let companiesTotal = 0;
@@ -310,6 +313,7 @@ async function renderHome(req, res, locale, page, options = {}) {
       const firstOfKind = peopleAll.filter(p => !seenKind.has(kindOf(p)) && seenKind.add(kindOf(p)));
       const people = [...firstOfKind, ...peopleAll.filter(p => !firstOfKind.includes(p))].slice(0, 6);
       homeV2 = { k, pc: require('../config/person-card'), groups, total: (total >= 100 ? Math.floor(total / 100) * 100 : total).toLocaleString('ru-RU'), people, peopleN: sectors.people, peopleHref: localizedPath(locale, '/khelosnebi'),
+        urgent: (await Promise.all(HG.URGENT.map(item))).filter(Boolean),
         popular: HG.POPULAR.map(code => ({ label: k.chips[code], icon: HG.POPULAR_ICONS[code], href: kh.listHref(code === 'van' ? 'movers' : code, locale) })),
         cardsTitle: (require('../config/khelosnebi').UI[locale] || require('../config/khelosnebi').UI.ka).homeCards,
         // Под поиском — большие карточки разделов (как «Поручите дела специалистам» у Яндекса), до восьми открытых.

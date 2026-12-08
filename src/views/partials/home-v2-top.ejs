@@ -16,6 +16,13 @@
   <ul class="hv-icons" aria-label="<%= k.popular %>">
     <% homeV2.popular.forEach(function (c) { %><li><a href="<%= c.href %>" data-hv-find="<%= c.label %>"><span><i class="fa-solid <%= c.icon %>" aria-hidden="true"></i></span><%= c.label %></a></li><% }); %>
   </ul>
+  <%# Срочно (владелец 2026-12-08): замки, эвакуатор, сантехник, электрик, газ, автовышка — с числами компаний и мастеров. %>
+  <% if (homeV2.urgent && homeV2.urgent.length) { %>
+  <p class="hv-urgent-label"><%= k.urgent %></p>
+  <ul class="hv-urgent" aria-label="<%= k.urgent %>">
+    <% homeV2.urgent.forEach(function (x) { %><li><a href="<%= x.href %>"><b><%= x.name %></b><span><% if (x.fn) { %><i><%= x.fn %></i> <%= k.firmsShort %> · <% } %><%= k.masters(x.n) %></span></a></li><% }); %>
+  </ul>
+  <% } %>
 </section>
 <%# Большие карточки разделов под поиском — как «Поручите дела специалистам» у Яндекс Исполнителей (Артур 05.12):
     название раздела, число мастеров, свой значок; на широком экране ряды 3 + 2 + 3. %>

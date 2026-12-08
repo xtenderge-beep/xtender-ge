@@ -350,19 +350,33 @@ async function forServices(services, lang) {
   return tableRows((await visibleRows()).filter(r => sharesService(r, services)), lang);
 }
 
+// Какие карточки идут в список раздела мастеров: по услугам и доп. услугам карточки (config/category-companies.js). Списки разделов
+// у нас про Тбилиси: компания, которая по карточке работает только в Батуми, Кутаиси, Рустави и т. п., в них не идёт
+// (её карточка /company/… и страницы каталога остаются). Нет районов в карточке — оставляем.
+const OTHER_CITIES = ['batumi', 'kutaisi', 'zugdidi', 'rustavi'];
+function categoryFilter(code) {
+  const rule = require('../config/category-companies')[code];
+  if (!rule) return null;
+  const has = r => (rule.services && sharesService(r, rule.services)) || (rule.extras || []).some(e => (json(r.facts, {}).extras || []).includes(e));
+  const inTbilisi = r => { const areas = json(r.facts, {}).areas; return !Array.isArray(areas) || !areas.length || areas.some(c => !OTHER_CITIES.includes(c)); };
+  return r => has(r) && inTbilisi(r);
+}
+
+// Сколько компаний в списке каждого раздела (главная и поиск): один запрос на все разделы, число то же, что в самом списке.
+async function countsByCategory() {
+  const rows = await visibleRows(), out = {};
+  for (const code of Object.keys(require('../config/category-companies'))) out[code] = rows.filter(categoryFilter(code)).length;
+  return out;
+}
+
 // Компании для списка раздела мастеров (config/category-companies.js): по услугам и доп. услугам карточки, лучшие первыми.
 // Каждая — карточка (partials/firm-cards.ejs): оценка Google с датой, «открыто», до трёх фактов, фото работ — только то, что есть.
 async function forCategory(code, lang) {
-  const rule = require('../config/category-companies')[code];
-  if (!rule) return [];
+  const filter = categoryFilter(code);
+  if (!filter) return [];
   lang = LANGS.includes(lang) ? lang : 'ka';
-  const has = r => (rule.services && sharesService(r, rule.services)) || (rule.extras || []).some(e => (json(r.facts, {}).extras || []).includes(e));
-  // Списки разделов у нас про Тбилиси: компания, которая по карточке работает только в Батуми, Кутаиси, Рустави и т. п., в них не идёт
-  // (её карточка /company/… и страницы каталога остаются). Нет районов в карточке — оставляем.
-  const OTHER_CITIES = ['batumi', 'kutaisi', 'zugdidi', 'rustavi'];
-  const inTbilisi = r => { const areas = json(r.facts, {}).areas; return !Array.isArray(areas) || !areas.length || areas.some(code => !OTHER_CITIES.includes(code)); };
   const copy = require('../config/firm-card-copy')[lang];
-  return sortRows((await visibleRows()).filter(r => has(r) && inTbilisi(r))).map(r => {
+  return sortRows((await visibleRows()).filter(filter)).map(r => {
     const m = model(r, lang), facts = [];
     const add = (label, value) => { if (value && facts.length < 3) facts.push({ label, value }); };
     add(copy.price, m.from);
@@ -618,4 +632,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { forCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

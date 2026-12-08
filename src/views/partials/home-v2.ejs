@@ -11,7 +11,7 @@
     <details class="hv-group">
       <summary><i class="fa-solid <%= g.icon %>" aria-hidden="true"></i><span><b><%= g.title %></b><span><%= g.items.slice(0, 3).map(function (x) { return x.name; }).join(', ') %><%= g.items.length > 3 ? '…' : '' %></span></span><i class="fa-solid fa-chevron-down hv-chev" aria-hidden="true"></i></summary>
       <ul>
-        <% g.items.forEach(function (x) { %><li><a href="<%= x.href %>"><%= x.name %> <em><%= x.n %></em></a><% if (x.firms) { %><a class="hv-firms" href="<%= x.firms.href %>"><%= k.companies %> <em><%= x.firms.n %></em></a><% } %></li><% }); %>
+        <% g.items.forEach(function (x) { %><li><a href="<%= x.href %>"><%= x.name %> <em><%= x.n %></em></a><% if (x.firms) { %><a class="hv-firms" href="<%= x.firms.href %>"><%= k.companies %> <em><%= x.firms.n %></em></a><% } else if (x.fn) { %><a class="hv-firms" href="<%= x.href %>"><%= k.companies %> <em><%= x.fn %></em></a><% } %></li><% }); %>
       </ul>
     </details>
     <% }); %>
@@ -56,6 +56,11 @@
 
 <a class="hv-join" href="<%= homeV2.joinHref %>"><%= k.join %> →</a>
 
+<script>
+// Разделы раскрыты сразу на широком экране (владелец 2026-12-08: «все разделы без раскрывашки»); на телефоне — свёрнуты,
+// чтобы страница не стала бесконечной. Ссылки в коде страницы есть в обоих случаях.
+if (window.matchMedia && window.matchMedia('(min-width: 768px)').matches) document.querySelectorAll('.hv-group').forEach(function (d) { d.open = true; });
+</script>
 <script>
 (function () {
   // Заявка закрыта, пока человек сам не выбрал «заявкой» (кнопка, нижнее меню, ссылка #post-section).

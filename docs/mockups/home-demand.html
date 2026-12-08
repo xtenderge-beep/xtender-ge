@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет главной xtender.ge — в стилях сайта</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../public/fa/fa.css">
+<link rel="stylesheet" href="../../public/css/app.css">
+<style>
+@font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:900;font-display:block;src:url(../../public/fa/fa-solid.woff2) format("woff2")}
+@font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:400;font-display:block;src:url(../../public/fa/fa-regular.woff2) format("woff2")}
+.home-shell{width:100%}.hv-panel,.hv-search,.hv-top{min-width:0}.mk-urgent{max-width:100%}
+/* Только то, чего нет на живой главной. Цвета и радиусы — те же, что у сайта (#053b81, #14202f, #dde0e5, карточки 24px, кнопки 10px). */
+.mk-ribbon{background:#14202f;color:#fff;font-size:12px;text-align:center;padding:6px 10px}
+.mk-panel{position:absolute;left:8px;right:8px;top:calc(100% + 6px);z-index:50;max-height:75vh;overflow-y:auto;background:#fff;border:1px solid #e3e8ef;border-radius:16px;box-shadow:0 20px 40px rgba(20,32,47,.16);padding:8px;text-align:left}
+.mk-panel[hidden]{display:none}
+.mk-sec{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:11px 12px;border-radius:12px;color:#14202f}
+.mk-sec:hover,.mk-sec.hl{background:#eef4fb}
+.mk-sec .ic{width:38px;height:38px;border-radius:999px;background:#eaf1fb;color:#053b81;display:grid;place-items:center;flex:0 0 auto}
+.mk-sec .nm{flex:1;min-width:0}.mk-sec .nm b{display:block;font-weight:650}.mk-sec .nm small{color:#646a73}
+.mk-sec .ct{font-size:13px;color:#646a73;text-align:right;white-space:nowrap}.mk-sec .ct i{font-style:normal;color:#053b81;font-weight:700}
+.mk-label{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:#8a919b;padding:8px 12px 2px;font-weight:700}
+.mk-task{display:block;margin:6px 4px 4px;padding:12px 14px;border-radius:12px;background:#fff6dd;border:1px solid #f1dd9a;color:#14202f}
+.mk-task b{color:#053b81}
+.mk-none{padding:10px 12px;color:#646a73;font-size:14px}
+.mk-urgent{list-style:none;margin:10px 0 0;padding:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.mk-urgent a{display:flex;flex-direction:column;padding:10px 14px;background:#fff;border-radius:14px;min-width:150px;color:#14202f;border-left:4px solid #f5b500}
+.mk-urgent b{font-size:14px}.mk-urgent small{color:#646a73;font-size:12px}.mk-urgent small i{font-style:normal;color:#053b81;font-weight:700}
+.hv-group em .f{color:#053b81;font-weight:700}
+.mk-note{font-size:12px;color:#8a919b;margin:-4px 0 10px}
+.mk-dev{margin:18px auto 30px;max-width:1240px;padding:0 40px;font-size:13px;color:#646a73}@media(max-width:700px){.mk-dev{padding:0 18px}}
+</style>
+</head>
+<body class="home-page home-simple font-sans text-stone-800 flex flex-col min-h-screen antialiased">
+<div class="mk-ribbon">МАКЕТ · не на сайте · стили и классы взяты с живой главной · числа на 08.12.2026</div>
+
+<header class="home-header">
+  <div class="home-header-inner">
+    <a href="#" class="home-brand" aria-label="Xtender"><span class="brand-logo"><img src="../../public/brand-mark.svg" width="34" height="34" alt=""><span class="brand-word">xtender<b>.ge</b></span></span></a>
+    <button type="button" class="hv-head-search" aria-label="Поиск" onclick="document.getElementById('q').focus();window.scrollTo(0,0)"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+    <div class="home-header-actions">
+      <div class="flex bg-stone-100 p-1 rounded-xl text-xs font-bold border border-stone-200" id="lang">
+        <a href="#" data-l="ka" class="lang-btn px-2.5 py-1 rounded-lg transition hover:bg-white/50">GE</a>
+        <a href="#" data-l="ru" class="lang-btn px-2.5 py-1 rounded-lg transition active">RU</a>
+        <a href="#" data-l="en" class="lang-btn px-2.5 py-1 rounded-lg transition hover:bg-white/50">EN</a>
+      </div>
+      <a class="home-provider-link" href="#"><i class="fa-solid fa-briefcase" aria-hidden="true"></i><span>Для исполнителей</span><span class="home-provider-short" aria-hidden="true">Войти</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="home-shell">
+ <div class="home-hero-layout">
+  <div class="hv-top">
+    <a class="hv-banner" href="#">
+      <span class="hv-banner-text"><b>Переезд и грузчики — заявкой</b><span>Опишите один раз — исполнители сами позвонят и назовут цену</span><em>Оставить заявку</em></span>
+      <i class="fa-solid fa-truck-ramp-box" aria-hidden="true"></i>
+    </a>
+
+    <div class="hv-panel">
+      <section class="hv-search">
+        <h1>Мастера, компании и магазины в Тбилиси — телефоны и цены</h1>
+        <p class="hv-lead">1&nbsp;900+ мастеров и компаний. Напишите, что нужно, — найдём и покажем, сколько таких у нас.</p>
+        <div class="fb-big relative">
+          <form role="search" onsubmit="return false" class="flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 focus-within:border-emerald-600">
+            <i class="fa-solid fa-magnifying-glass text-stone-400" aria-hidden="true"></i>
+            <input id="q" name="q" type="search" autocomplete="off" maxlength="80" placeholder="Что нужно? течёт кран, цемент…" aria-label="Чем вам помочь?" class="w-full py-2.5 text-base outline-none bg-transparent">
+            <button type="submit" class="fb-go" aria-label="Найти" id="go"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          </form>
+          <div class="mk-panel" id="panel" hidden></div>
+        </div>
+        <ul class="hv-icons" id="icons" aria-label="Часто ищут"></ul>
+        <ul class="mk-urgent" id="urgent" aria-label="Срочно"></ul>
+      </section>
+
+      <section class="hv-block">
+        <h2>Чаще всего ищут</h2>
+        <p class="mk-note">порядок — по числу подсказок Google в Грузии, это не объёмы</p>
+        <ul class="hv-big" id="big"></ul>
+      </section>
+    </div>
+
+    <section class="hv-doors-block">
+      <h2>Что вам нужно?</h2>
+      <ul class="hv-doors">
+        <li><a href="#"><i class="fa-solid fa-truck" aria-hidden="true"></i><b>Заказать работу</b><span>Переезд, грузчики, вывоз мусора — одна заявка</span></a></li>
+        <li><a href="#groups"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><b>Найти мастера или компанию</b><span>Все разделы ниже, с числами</span></a></li>
+        <li><a href="#shops"><i class="fa-solid fa-store" aria-hidden="true"></i><b>Купить товар или материал</b><span>Магазины и производители</span></a></li>
+      </ul>
+    </section>
+  </div>
+ </div>
+
+ <section class="home-catalog space-y-5">
+  <section class="hv-block" id="groups">
+    <h2>Все разделы</h2>
+    <p class="hv-about">Разделы по ситуации, все открыты. Рядом с названием — компании и частные мастера из объявлений.</p>
+    <div class="hv-groups" id="gl"></div>
+  </section>
+
+  <section class="hv-block" id="shops">
+    <h2>Товары и материалы</h2>
+    <p class="mk-note">магазины и производители — найти можно и через поиск сверху</p>
+    <ul class="hv-chips" id="shoplist"></ul>
+  </section>
+
+  <section class="hv-block">
+    <h2>Сколько стоит</h2>
+    <p class="hv-note">По реальным заявкам</p>
+    <ul class="hv-chips hv-chips--price"><li><a href="#">переезд →</a></li><li><a href="#">грузчики →</a></li><li><a href="#">вывоз мусора →</a></li></ul>
+  </section>
+
+  <section class="hv-block">
+    <h2>Частые вопросы</h2>
+    <details class="hv-faq"><summary>Что такое xtender?</summary><p>Каталог мастеров и компаний Тбилиси: телефоны, услуги, отзывы. Найдите нужного специалиста в строке поиска сверху и позвоните напрямую — бесплатно, без посредников.</p></details>
+    <details class="hv-faq"><summary>Сколько это стоит?</summary><p>Для заказчика бесплатно — и поиск, и заявка.</p></details>
+  </section>
+
+  <p class="hv-about">xtender.ge — каталог мастеров и компаний Тбилиси: разделы, телефоны и цены. Мастерам звоните напрямую, номер открывается кодом из SMS. Переезд, грузчиков и вывоз мусора можно заказать заявкой — исполнители сами назовут цену. Сайт на грузинском, русском и английском.</p>
+  <a class="hv-join" href="#">Вы мастер или компания? Добавьтесь бесплатно →</a>
+ </section>
+</div>
+
+<div class="mk-dev"><b>В макете нет:</b> списка зарегистрированных мастеров, видео-предложений и «Новых компаний» — они остаются как на живой. <b>Значки:</b> в урезанном наборе Font Awesome нашего сайта нет части нужных иконок — в макете подставлены имеющиеся; в работе набор пополняется.</div>
+
+<script>
+const DATA = {
+ "sections": [
+  {
+   "code": "movers",
+   "ka": "მტვირთავები და გადაზიდვა",
+   "ru": "Грузчики и перевозки",
+   "en": "Movers and cargo",
+   "masters": 369,
+   "firms": 15,
+   "url": "/khelosnebi/gadazidva-da-tvirti/gadazidva"
+  },
+  {
+   "code": "junk",
+   "ka": "ნარჩენების გატანა",
+   "ru": "Вывоз мусора",
+   "en": "Waste removal",
+   "masters": 21,
+   "firms": 20,
+   "url": "/khelosnebi/gadazidva-da-tvirti/nagvis-gatana"
+  },
+  {
+   "code": "assembly",
+   "ka": "ავეჯის აწყობა",
+   "ru": "Сборка мебели",
+   "en": "Furniture assembly",
+   "masters": 10,
+   "firms": 8,
+   "url": "/khelosnebi/aveji-da-teqnika/avejis-awyoba"
+  },
+  {
+   "code": "cleaning",
+   "ka": "დასუფთავება",
+   "ru": "Уборка",
+   "en": "Cleaning",
+   "masters": 75,
+   "firms": 20,
+   "url": "/khelosnebi/dasuftaveba-da-qimtsmenda/dasuftaveba"
+  },
+  {
+   "code": "drycleaning",
+   "ka": "ავეჯისა და ხალიჩების ქიმწმენდა",
+   "ru": "Химчистка мебели и ковров",
+   "en": "Furniture and carpet cleaning",
+   "masters": 18,
+   "firms": 16,
+   "url": "/khelosnebi/dasuftaveba-da-qimtsmenda/qimtsmenda"
+  },
+  {
+   "code": "appliances",
+   "ka": "საყოფაცხოვრებო ტექნიკის შეკეთება",
+   "ru": "Ремонт бытовой техники",
+   "en": "Appliance repair",
+   "masters": 84,
+   "firms": 10,
+   "url": "/khelosnebi/aveji-da-teqnika/teqnikis-sheketeba"
+  },
+  {
+   "code": "furniture",
+   "ka": "ავეჯის დამზადება",
+   "ru": "Мебель на заказ",
+   "en": "Custom furniture",
+   "masters": 159,
+   "firms": 7,
+   "url": "/khelosnebi/aveji-da-teqnika/avejis-damzadeba"
+  },
+  {
+   "code": "floors",
+   "ka": "იატაკის დაგება",
+   "ru": "Полы: укладка и циклёвка",
+   "en": "Flooring",
+   "masters": 113,
+   "firms": 5,
+   "url": "/khelosnebi/binis-remonti/iatakebi"
+  },
+  {
+   "code": "handyman",
+   "ka": "ხელოსანი გამოძახებით",
+   "ru": "Мастер на час",
+   "en": "Handyman",
+   "masters": 76,
+   "firms": 0,
+   "url": "/khelosnebi/xelosani-saxlshi/xelosani-gamodzaxebit"
+  },
+  {
+   "code": "machinery",
+   "ka": "ექსკავატორი, ბობკეტი, სატკეპნი",
+   "ru": "Экскаваторы, бобкэты и катки",
+   "en": "Excavators, bobcats and rollers",
+   "masters": 90,
+   "firms": 3,
+   "url": "/khelosnebi/gadazidva-da-tvirti/speetsteqnika"
+  },
+  {
+   "code": "lifts",
+   "ka": "ავტოკოშკები და ამწე-ლიფტები",
+   "ru": "Автовышки и подъёмники",
+   "en": "Bucket trucks and hoists",
+   "masters": 26,
+   "firms": 5,
+   "url": "/khelosnebi/gadazidva-da-tvirti/avtokoshki"
+  },
+  {
+   "code": "cranes",
+   "ka": "ამწეები და მანიპულატორები",
+   "ru": "Краны и манипуляторы",
+   "en": "Cranes and manipulator trucks",
+   "masters": 42,
+   "firms": 2,
+   "url": "/khelosnebi/gadazidva-da-tvirti/amwe-manipulatori"
+  },
+  {
+   "code": "scaffold",
+   "ka": "ხარაჩოსა და ყალიბის გაქირავება",
+   "ru": "Аренда лесов и опалубки",
+   "en": "Scaffolding and formwork rental",
+   "masters": 11,
+   "firms": 3,
+   "url": "/khelosnebi/binis-remonti/xaracho-yalibi"
+  },
+  {
+   "code": "rental",
+   "ka": "ინსტრუმენტისა და აღჭურვილობის გაქირავება",
+   "ru": "Прокат инструмента и оборудования",
+   "en": "Tool and equipment rental",
+   "masters": 7,
+   "firms": 4,
+   "url": "/khelosnebi/binis-remonti/iaraghis-gaqiraveba"
+  },
+  {
+   "code": "climbers",
+   "ka": "სიმაღლის სამუშაოები, ალპინისტები",
+   "ru": "Высотные работы и альпинисты",
+   "en": "Rope access and work at height",
+   "masters": 3,
+   "firms": 3,
+   "url": "/khelosnebi/binis-remonti/alpinistebi"
+  },
+  {
+   "code": "aircon",
+   "ka": "კონდიციონერები და ვენტილაცია",
+   "ru": "Кондиционеры и вентиляция",
+   "en": "Air conditioning",
+   "masters": 81,
+   "firms": 17,
+   "url": "/khelosnebi/xelosani-saxlshi/kondicionerebi"
+  },
+  {
+   "code": "drywall",
+   "ka": "თაბაშირმუყაო და ჭერი",
+   "ru": "Гипсокартон и потолки",
+   "en": "Drywall and ceilings",
+   "masters": 65,
+   "firms": 3,
+   "url": "/khelosnebi/binis-remonti/tabashiri"
+  },
+  {
+   "code": "welding",
+   "ka": "შედუღება და ლითონის კონსტრუქციები",
+   "ru": "Сварка и металлоконструкции",
+   "en": "Welding and metalwork",
+   "masters": 48,
+   "firms": 3,
+   "url": "/khelosnebi/xelosani-saxlshi/shedugeba"
+  },
+  {
+   "code": "locks",
+   "ka": "საკეტები და კარის გაღება",
+   "ru": "Замки и вскрытие дверей",
+   "en": "Locks and door opening",
+   "masters": 13,
+   "firms": 9,
+   "url": "/khelosnebi/xelosani-saxlshi/saketebi"
+  },
+  {
+   "code": "tow",
+   "ka": "ევაკუატორი",
+   "ru": "Эвакуаторы",
+   "en": "Tow trucks",
+   "masters": 26,
+   "firms": 7,
+   "url": "/khelosnebi/gadazidva-da-tvirti/evakuatori"
+  },
+  {
+   "code": "demolition",
+   "ka": "დემონტაჟი",
+   "ru": "Демонтаж",
+   "en": "Demolition",
+   "masters": 45,
+   "firms": 3,
+   "url": "/khelosnebi/binis-remonti/demontaji"
+  },
+  {
+   "code": "glass",
+   "ka": "მინის ხელოსნები",
+   "ru": "Стекольщики",
+   "en": "Glaziers",
+   "masters": 18,
+   "firms": 0,
+   "url": "/khelosnebi/xelosani-saxlshi/minis-xelosani"
+  },
+  {
+   "code": "electric",
+   "ka": "ელექტრიკოსები",
+   "ru": "Электрики",
+   "en": "Electricians",
+   "masters": 125,
+   "firms": 16,
+   "url": "/khelosnebi/xelosani-saxlshi/eleqtrikosi"
+  },
+  {
+   "code": "plumbing",
+   "ka": "სანტექნიკოსები",
+   "ru": "Сантехники",
+   "en": "Plumbers",
+   "masters": 42,
+   "firms": 22,
+   "url": "/khelosnebi/xelosani-saxlshi/santeqnikosi"
+  },
+  {
+   "code": "heating",
+   "ka": "გათბობა, ქვაბები და გაზი",
+   "ru": "Отопление, котлы и газ",
+   "en": "Heating, boilers and gas",
+   "masters": 126,
+   "firms": 19,
+   "url": "/khelosnebi/xelosani-saxlshi/gatboba-gazi"
+  },
+  {
+   "code": "tiles",
+   "ka": "კაფელ-მეტლახის დაგება",
+   "ru": "Плиточники",
+   "en": "Tilers",
+   "masters": 107,
+   "firms": 3,
+   "url": "/khelosnebi/binis-remonti/kafeli"
+  },
+  {
+   "code": "plaster",
+   "ka": "ლესვა, შეღებვა, შპალერი",
+   "ru": "Штукатурка, покраска, обои",
+   "en": "Plastering, painting, wallpaper",
+   "masters": 131,
+   "firms": 6,
+   "url": "/khelosnebi/binis-remonti/lesva-shegebva"
+  },
+  {
+   "code": "builders",
+   "ka": "მშენებლები და ბრიგადები",
+   "ru": "Стройка и бригады",
+   "en": "Builders and crews",
+   "masters": 107,
+   "firms": 6,
+   "url": "/khelosnebi/binis-remonti/msheneblebi"
+  },
+  {
+   "code": "renovation",
+   "ka": "რემონტი გასაღებით",
+   "ru": "Ремонт под ключ",
+   "en": "Turnkey renovation",
+   "masters": 82,
+   "firms": 33,
+   "url": "/khelosnebi/binis-remonti/remonti"
+  },
+  {
+   "code": "windows",
+   "ka": "კარ-ფანჯრის ხელოსნები",
+   "ru": "Окна и двери",
+   "en": "Windows and doors",
+   "masters": 79,
+   "firms": 6,
+   "url": "/khelosnebi/xelosani-saxlshi/kar-fanjara-xelosani"
+  },
+  {
+   "code": "roofing",
+   "ka": "სახურავი და ფარდული",
+   "ru": "Кровля и навесы",
+   "en": "Roofing and canopies",
+   "masters": 50,
+   "firms": 4,
+   "url": "/khelosnebi/binis-remonti/saxuravi"
+  },
+  {
+   "code": "stairs",
+   "ka": "კიბეები",
+   "ru": "Лестницы",
+   "en": "Stairs",
+   "masters": 25,
+   "firms": 3,
+   "url": "/khelosnebi/binis-remonti/kibeebi"
+  }
+ ],
+ "shops": [
+  {
+   "slug": "samsheneblo-masalebi",
+   "ka": "სამშენებლო მასალები",
+   "ru": "Стройматериалы",
+   "en": "Building materials"
+  },
+  {
+   "slug": "saghebavebi",
+   "ka": "საღებავები",
+   "ru": "Краски",
+   "en": "Paints"
+  },
+  {
+   "slug": "eleqtrosaqoneli",
+   "ka": "ელექტროსაქონელი",
+   "ru": "Электротовары и свет",
+   "en": "Electrical goods and lighting"
+  },
+  {
+   "slug": "khelsatskoebi",
+   "ka": "ხელსაწყოები",
+   "ru": "Инструмент",
+   "en": "Tools"
+  },
+  {
+   "slug": "litoni",
+   "ka": "ლითონი და არმატურა",
+   "ru": "Металл и арматура",
+   "en": "Metal and rebar"
+  },
+  {
+   "slug": "santeqnika-maghazia",
+   "ka": "სანტექნიკის მაღაზიები",
+   "ru": "Магазины сантехники",
+   "en": "Plumbing goods"
+  },
+  {
+   "slug": "kafel-metlakhi",
+   "ka": "კაფელ-მეტლახი",
+   "ru": "Плитка",
+   "en": "Tiles"
+  }
+ ],
+ "date": "2026-12-08"
+};
+let L = 'ru';
+const S = Object.fromEntries(DATA.sections.map(s => [s.code, s]));
+const ICON = {movers:'fa-people-carry-box',junk:'fa-dumpster',tow:'fa-truck-pickup',cranes:'fa-truck-ramp-box',lifts:'fa-truck-pickup',machinery:'fa-truck',plumbing:'fa-faucet-drip',electric:'fa-plug',heating:'fa-fan',aircon:'fa-snowflake',appliances:'fa-blender',locks:'fa-key',glass:'fa-table-cells-large',handyman:'fa-screwdriver-wrench',cleaning:'fa-spray-can-sparkles',drycleaning:'fa-broom',furniture:'fa-couch',assembly:'fa-clipboard-list',renovation:'fa-paint-roller',builders:'fa-helmet-safety',plaster:'fa-paint-roller',tiles:'fa-border-all',floors:'fa-border-all',drywall:'fa-clipboard-list',windows:'fa-table-cells-large',stairs:'fa-route',roofing:'fa-building-columns',demolition:'fa-hammer',welding:'fa-bolt',scaffold:'fa-building-columns',rental:'fa-hammer',climbers:'fa-route'};
+const W = {
+ movers:'грузчик грузчики переезд перевезти носильщик диван пианино мебель вынести занести мушаоби мтвиртави mushebi mtvirtavi gadazidva movers moving loader relocation',
+ junk:'мусор вывоз мусора хлам строительный мусор свалка отходы ნაგავი ნარჩენები გატანა nagvi nagvis gatana junk waste trash rubbish',
+ tow:'эвакуатор эвакуация авто машина сломалась тягач ევაკუატორი evakuatori tow towing breakdown',
+ cranes:'манипулятор подъём груза ამწე მანიპულატორი amwe manipulatori crane',
+ lifts:'автовышка вышка корзина подъёмник высота ამწე კალათა კალათა amwe kalata avtokoshki aerial lift',
+ machinery:'экскаватор бобкэт каток спецтехника самосвал погрузчик ექსკავატორი სპეცტექნიკა eqskavatori excavator bobcat',
+ plumbing:'сантехник кран течёт труба унитаз раковина смеситель протечка засор канализация სანტექნიკოსი სანტექნიკი სიფონი santeqniki santexniki plumber leak pipe toilet',
+ electric:'электрик розетка проводка свет щиток короткое замыкание выключатель ელექტრიკოსი ელექტრიკი eleqtriki eleqtrikosi electrician socket wiring',
+ heating:'отопление котёл газ колонка радиатор тёплый пол გათბობა ქვაბი გაზი გამაცხელებელი gatboba kvabi gazi boiler heater gas',
+ aircon:'кондиционер сплит вентиляция монтаж кондиционера კონდიციონერი kondicioneri aircon air conditioner hvac',
+ appliances:'стиральная машина холодильник посудомойка плита ремонт техники ტექნიკის შეკეთება სარეცხი მანქანა teqnika washing machine fridge appliance repair',
+ locks:'замок вскрытие дверей ключ заперся дверь открыть замок замена ჩაკეტილი კარი საკეტი გაღება saketi kari locksmith lock door open',
+ glass:'стекло стекольщик зеркало стеклопакет შუშა მინა mina glass glazier',
+ handyman:'мастер на час муж на час мелкий ремонт повесить полку починить ხელოსანი გამოძახებით xelosani handyman odd jobs',
+ cleaning:'уборка клининг помыть квартира после ремонта окна დასუფთავება დალაგება dasuftaveba cleaning cleaner',
+ drycleaning:'химчистка ковёр диван матрас чистка мебели ქიმწმენდა ხალიჩა qimtsmenda carpet sofa dry cleaning',
+ furniture:'мебель на заказ кухня шкаф гардероб изготовление мебели ავეჯი შეკვეთით სამზარეულო aveji avejis damzadeba custom furniture kitchen wardrobe',
+ assembly:'сборка мебели собрать шкаф икеа ავეჯის აწყობა awyoba assembly ikea assemble',
+ renovation:'ремонт квартиры под ключ ремонт отделка бинис რემონტი ბინის რემონტი remonti renovation repair apartment',
+ builders:'строительство дом строить бригада строители სახლის აშენება მშენებლობა msheneblebi construction build house',
+ plaster:'штукатурка покраска обои малярка шпаклёвка красить стены ლესვა შეღებვა შპალერი lesva shegebva plaster paint wallpaper',
+ tiles:'плитка плиточник кафель укладка плитки ფილა კაფელი kafeli plitka tiles tiler',
+ floors:'пол ламинат паркет линолеум циклёвка стяжка იატაკი პარკეტი ლამინატი iatakebi floor laminate parquet',
+ drywall:'гипсокартон потолок перегородка гкл თაბაშირმუყაო გიფსოკარდონი ჭერი tabashiri drywall ceiling gypsum',
+ windows:'окна двери пластиковые окна алюминий ფანჯარა კარი ალუმინი fanjara windows doors aluminium',
+ stairs:'лестница ступени перила კიბე კიბეები kibeebi stairs staircase railing',
+ roofing:'крыша кровля навес ремонт крыши სახურავი saxuravi roof roofing',
+ demolition:'демонтаж снос стен перфоратор сверление бетона დემონტაჟი demontaji demolition drilling',
+ welding:'сварка сварщик металл ворота забор решётки შედუღება metal shedugeba welding welder',
+ scaffold:'леса аренда лесов опалубка ხარაჩო xaracho scaffold scaffolding',
+ rental:'аренда инструмента прокат инструмента генератор იჯარა ინსტრუმენტი iaraghi tool rental',
+ climbers:'альпинист высотные работы промальп фасад მთამსვლელი სიმაღლეზე alpinistebi rope access climber'
+};
+// Товары: слова магазинных страниц каталога
+const WS = {
+ 'samsheneblo-masalebi':'цемент кирпич бетон песок газоблок стройматериалы блок сухие смеси მასალა ცემენტი სამშენებლო cement brick sand building materials',
+ 'saghebavebi':'краска краски эмаль лак грунтовка საღებავი saghebavi paint varnish',
+ 'eleqtrosaqoneli':'лампа лампочка светильник кабель автомат розетка купить ელექტროსაქონელი lamp cable light',
+ 'khelsatskoebi':'инструмент дрель шуруповёрт болгарка перфоратор купить ხელსაწყო xelsatsyo drill tool',
+ 'litoni':'арматура металл профиль труба лист швеллер ლითონი armatura metal rebar steel',
+ 'santeqnika-maghazia':'смеситель унитаз ванна раковина душ купить сантехнику სანტექნიკა mixer toilet bath faucet',
+ 'kafel-metlakhi':'плитка кафель керамогранит купить плитку კაფელი მეტლახი tile ceramic'
+};
+const NORM = s => s.toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
+const tri = w => { const p='  '+w+' ',o=new Set(); for(let i=0;i<p.length-2;i++)o.add(p.slice(i,i+3)); return o; };
+const sim = (a,b) => { const A=tri(a),B=tri(b); let n=0; A.forEach(x=>B.has(x)&&n++); return n/(A.size+B.size-n); };
+function mk(text, extra){ const words=new Set(NORM(text).split(' ').filter(x=>x.length>1)); (extra||[]).forEach(t=>NORM(t).split(' ').forEach(x=>x.length>2&&words.add(x))); return {words:[...words],phrases:(extra||[]).map(NORM)}; }
+const IDX = [
+  ...Object.keys(W).map(code=>({kind:'sec',code,...mk(W[code],[S[code].ru,S[code].ka,S[code].en])})),
+  ...DATA.shops.map(sh=>({kind:'shop',code:sh.slug,sh,...mk(WS[sh.slug]||'',[sh.ru,sh.ka,sh.en])}))
+];
+function score(it,toks,n){
+  let sc=0;
+  for(const t of toks){ let best=0;
+    for(const w of it.words){ let v=0;
+      if(w===t)v=3; else if(t.length>=3&&(w.startsWith(t)||(t.startsWith(w)&&w.length>=4)))v=2.4; else if(t.length>=4&&w.includes(t))v=1.6;
+      else if(t.length>=4&&w.length>=4){const m=sim(t,w); if(m>=.5)v=m*2;}
+      if(v>best)best=v; }
+    sc+=best; }
+  for(const p of it.phrases) if(p&&n.length>=3&&p.includes(n)) sc+=2;
+  return sc/toks.length;
+}
+function search(q){
+  const n=NORM(q); if(!n) return {secs:[],shops:[]}; const toks=n.split(' ').filter(Boolean);
+  const secs=[],shops=[];
+  for(const it of IDX){ let sc=score(it,toks,n); if(it.kind==='sec') sc+=Math.min(.3,(S[it.code].masters+S[it.code].firms*4)/2000); if(sc>=1){(it.kind==='sec'?secs:shops).push({it,sc});} }
+  secs.sort((a,b)=>b.sc-a.sc); shops.sort((a,b)=>b.sc-a.sc);
+  return {secs:secs.slice(0,5),shops:shops.slice(0,2)};
+}
+const T={ru:{m:['мастер','мастера','мастеров'],f:['компания','компании','компаний'],none:'пока нет',kom:'комп.'},ka:{m:['ხელოსანი','ხელოსანი','ხელოსანი'],f:['კომპანია','კომპანია','კომპანია'],none:'ჯერ არ არის',kom:'კომპ.'},en:{m:['master','masters','masters'],f:['company','companies','companies'],none:'none yet',kom:'firms'}};
+function pl(n,f){ if(L!=='ru') return n===1?f[0]:f[1]; const a=n%10,b=n%100; return a===1&&b!==11?f[0]:a>=2&&a<=4&&!(b>=12&&b<=14)?f[1]:f[2]; }
+function counts(s){const t=T[L],p=[]; if(s.firms)p.push(`<i>${s.firms}</i> ${pl(s.firms,t.f)}`); if(s.masters)p.push(`${s.masters} ${pl(s.masters,t.m)}`); return p.length?p.join(' · '):t.none;}
+const nm = s => s[L]; const alt = s => L==='ka'?s.ru:s.ka;
+const BASE='https://xtender.ge/'; const href = s => BASE+(L==='ka'?'':L+'/')+(s.url||'').replace(/^\//,'');
+const shopHref = sh => BASE+(L==='ka'?'':L+'/')+'catalog/'+sh.slug;
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const ICONS_ROW=['movers','tow','junk','plumbing','electric','handyman','cleaning','aircon'];
+const URGENT=['locks','tow','plumbing','electric','heating','lifts'];
+const DEMAND={junk:54,floors:40,drycleaning:35,cleaning:31,stairs:30,plaster:29,tow:25,heating:24,drywall:23,assembly:22,windows:22,movers:20,demolition:20,plumbing:18,builders:16,appliances:15,cranes:14,aircon:14,locks:14,tiles:14,electric:13,welding:12,renovation:11,furniture:8,roofing:6};
+const TOP=Object.keys(DEMAND).filter(c=>S[c].masters+S[c].firms>=10).sort((a,b)=>DEMAND[b]-DEMAND[a]).slice(0,8);
+const GROUPS=[
+ ['fa-truck','Переезд и перевозки',['movers','junk','tow','cranes','lifts','machinery']],
+ ['fa-paint-roller','Ремонт и стройка',['renovation','builders','plaster','tiles','floors','drywall','windows','stairs','roofing','demolition','welding']],
+ ['fa-screwdriver-wrench','Что-то сломалось дома',['plumbing','electric','heating','aircon','appliances','locks','glass','handyman']],
+ ['fa-couch','Мебель',['furniture','assembly']],
+ ['fa-broom','Уборка и химчистка',['cleaning','drycleaning']],
+ ['fa-hammer','Аренда и высота',['rental','scaffold','climbers']]
+];
+function paint(){
+  document.getElementById('icons').innerHTML = ICONS_ROW.map(c=>{const s=S[c];return `<li><a href="${href(s)}"><span><i class="fa-solid ${ICON[c]}"></i></span>${esc(nm(s))}</a></li>`}).join('');
+  document.getElementById('urgent').innerHTML = URGENT.map(c=>{const s=S[c];return `<li><a href="${href(s)}"><b>${esc(nm(s))}</b><small>${counts(s)}</small></a></li>`}).join('');
+  document.getElementById('big').innerHTML = TOP.map(c=>{const s=S[c];return `<li><a href="${href(s)}"><b>${esc(nm(s))}</b><span>${counts(s).replace(/<\/?i>/g,'')}</span><i class="fa-solid ${ICON[c]}"></i></a></li>`}).join('');
+  const sorted=g=>g.map(c=>S[c]).sort((a,b)=>(b.firms*4+b.masters)-(a.firms*4+a.masters));
+  document.getElementById('gl').innerHTML = GROUPS.map(g=>`<details class="hv-group" open><summary><i class="fa-solid ${g[0]}"></i><span><b>${g[1]}</b><span>${sorted(g[2]).slice(0,3).map(s=>esc(nm(s))).join(', ')}…</span></span><i class="fa-solid fa-chevron-down hv-chev"></i></summary><ul>${sorted(g[2]).map(s=>`<li><a href="${href(s)}">${esc(nm(s))} <em>${s.firms?`<span class="f">${s.firms}</span> ${T[L].kom} · `:''}${s.masters||''}</em></a></li>`).join('')}</ul></details>`).join('');
+  document.getElementById('shoplist').innerHTML = DATA.shops.map(sh=>`<li><a href="${shopHref(sh)}">${esc(sh[L])} →</a></li>`).join('');
+}
+paint();
+const q=document.getElementById('q'), panel=document.getElementById('panel');
+function row(ic,name,sub,ct,h){return `<a class="mk-sec" href="${h}"><span class="ic"><i class="fa-solid ${ic}"></i></span><span class="nm"><b>${name}</b><small>${sub}</small></span><span class="ct">${ct}</span></a>`}
+function render(){
+  const v=q.value.trim();
+  if(!v){ panel.hidden=true; return; }
+  const r=search(v); let h='';
+  if(r.secs.length){ h+='<div class="mk-label">Услуги</div>'+r.secs.map(x=>{const s=S[x.it.code];return row(ICON[x.it.code]||'fa-wrench',esc(nm(s)),esc(alt(s)),counts(s),href(s));}).join(''); }
+  if(r.shops.length){ h+='<div class="mk-label">Товары и магазины</div>'+r.shops.map(x=>row('fa-store',esc(x.it.sh[L]),'магазины и производители','→',shopHref(x.it.sh))).join(''); }
+  if(!r.secs.length&&!r.shops.length) h+='<div class="mk-none">В списке такого нет — это нормально, опишите задачу словами.</div>';
+  h+=`<a class="mk-task" href="#"><b>Описать задачу: «${esc(v)}»</b><br><small>Подходящие исполнители откликнутся сами · бесплатно для заказчика</small></a>`;
+  panel.innerHTML=h; panel.hidden=false;
+}
+q.addEventListener('input',render); q.addEventListener('focus',render);
+document.getElementById('go').addEventListener('click',render);
+document.addEventListener('click',e=>{if(!e.target.closest('.fb-big'))panel.hidden=true});
+document.querySelectorAll('#lang a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();L=a.dataset.l;document.querySelectorAll('#lang a').forEach(x=>x.classList.toggle('active',x===a));document.documentElement.lang=L;paint();render();}));
+</script>
+</body>
+</html>

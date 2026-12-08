@@ -1159,6 +1159,16 @@ body.signup-compose-active .provider-focus-promo{display:none}
 .hv-chips a { display:inline-block; padding:8px 12px; border-radius:999px; background:#fff; border:1px solid #d6d3d1; font-size:14px; font-weight:700; color:#1c1917; }
 .hv-chips a:active, .hv-chips a:hover { border-color:var(--home-green); color:var(--home-green); }
 .hv-chips--price a { background:#ecf3fd; border-color:#a5c8f5; color:#042c61; }
+/* «Срочно» под значками на главной: карточки с жёлтой полосой, как баннер заявки; числа — компании и мастера. */
+.hv-urgent-label { margin:14px 0 6px; font-size:13px; font-weight:700; color:#646a73; }
+.hv-urgent { display:flex; gap:8px; margin:0 -16px; padding:0 16px 4px; overflow-x:auto; scrollbar-width:none; list-style:none; }
+.hv-urgent::-webkit-scrollbar { display:none; }
+.hv-urgent li { flex:0 0 auto; }
+.hv-urgent a { display:flex; flex-direction:column; gap:2px; min-width:150px; padding:10px 14px; background:#fff; border-radius:14px; border-left:4px solid #f5b500; color:#14202f; }
+.hv-urgent a:hover { box-shadow:0 2px 10px rgba(20,32,47,.12); }
+.hv-urgent b { font-size:14px; }
+.hv-urgent span { font-size:12px; color:#646a73; }
+.hv-urgent i { font-style:normal; font-weight:700; color:#053b81; }
 .hv-doors { display:grid; gap:10px; margin-top:16px; }
 @media (min-width:640px) { .hv-doors { grid-template-columns:1fr 1fr; } }
 .hv-door { display:flex; gap:12px; align-items:flex-start; padding:14px; border-radius:16px; background:#fff; border:1px solid #e7e5e4; box-shadow:0 1px 2px rgba(0,0,0,.04); }

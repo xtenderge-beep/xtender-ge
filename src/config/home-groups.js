@@ -16,6 +16,9 @@ const GROUPS = [
 const COMPANY_OF = { electric: 'eleqtrikosebi', plumbing: 'santeqnikosebi', heating: 'gatboba', floors: 'iataki', windows: 'kar-fanjara', renovation: 'saremonto-kompaniebi', aircon: 'ventilacia' };
 const SHOPS = ['samsheneblo-masalebi', 'saghebavebi', 'eleqtrosaqoneli', 'khelsatskoebi', 'litoni', 'santeqnika-maghazia', 'kafel-metlakhi'];
 // Популярное: что люди ищут чаще всего; кнопка вписывает слово в строку поиска и сразу показывает людей с телефонами.
+// Срочно (владелец 2026-12-08, макет home-demand): то, что нужно «сейчас» — под значками. Показываем только открытые разделы
+// (есть мастера или компании); числа те же, что в списках.
+const URGENT = ['locks', 'tow', 'plumbing', 'electric', 'heating', 'lifts'];
 const POPULAR = ['movers', 'van', 'junk', 'plumbing', 'electric', 'handyman', 'cleaning', 'aircon'];
 const POPULAR_ICONS = { movers: 'fa-people-carry-box', van: 'fa-truck', junk: 'fa-trash-can', plumbing: 'fa-faucet-drip', electric: 'fa-plug', handyman: 'fa-screwdriver-wrench', cleaning: 'fa-broom', aircon: 'fa-fan' };
 // Большие карточки разделов под поиском, как «Поручите дела специалистам» у Яндекс Исполнителей (Артур 05.12): разделы
@@ -30,6 +33,7 @@ const COPY = {
     h1: 'ხელოსნები და მტვირთავები თბილისში — ტელეფონები და ფასები',
     lead: n => `${n}+ ხელოსანი და კომპანია. იპოვეთ და დაურეკეთ თავად.`,
     popular: 'ხშირად ეძებენ',
+    urgent: 'სასწრაფოდ', firmsShort: 'კომპ.',
     banner: ['გადაზიდვა და მტვირთავები — განაცხადით', 'აღწერეთ ერთხელ — შემსრულებლები თავად დაგირეკავენ ფასით', 'განაცხადის დატოვება'],
     masters: n => `${n} ხელოსანი`, catalog: 'ხელოსნების კატალოგი თბილისში',
     chips: { movers: 'მტვირთავები', van: 'გადაზიდვა', junk: 'ნარჩენების გატანა', plumbing: 'სანტექნიკოსი', electric: 'ელექტრიკოსი', handyman: 'ხელოსანი', cleaning: 'დასუფთავება', aircon: 'კონდიციონერი' },
@@ -61,6 +65,7 @@ const COPY = {
     h1: 'Мастера и грузчики в Тбилиси — телефоны и цены',
     lead: n => `${n}+ мастеров и компаний. Найдите нужного и позвоните сами.`,
     popular: 'Часто ищут',
+    urgent: 'Срочно', firmsShort: 'комп.',
     banner: ['Переезд и грузчики — заявкой', 'Опишите один раз — исполнители сами позвонят и назовут цену', 'Оставить заявку'],
     masters: n => `${n} ${word(n, 'мастер', 'мастера', 'мастеров')}`, catalog: 'Каталог мастеров в Тбилиси',
     chips: { movers: 'Грузчики', van: 'Переезд', junk: 'Вывоз мусора', plumbing: 'Сантехник', electric: 'Электрик', handyman: 'Мастер на час', cleaning: 'Уборка', aircon: 'Кондиционер' },
@@ -92,6 +97,7 @@ const COPY = {
     h1: 'Tradespeople and movers in Tbilisi — phone numbers and prices',
     lead: n => `${n}+ tradespeople and companies. Find the right one and call directly.`,
     popular: 'Popular',
+    urgent: 'Urgent', firmsShort: 'firms',
     banner: ['Moving and movers — by request', 'Describe it once — providers call you with a price', 'Post a request'],
     masters: n => `${n} ${n === 1 ? 'tradesperson' : 'tradespeople'}`, catalog: 'Tradespeople catalog in Tbilisi',
     chips: { movers: 'Movers', van: 'Moving', junk: 'Junk removal', plumbing: 'Plumber', electric: 'Electrician', handyman: 'Handyman', cleaning: 'Cleaning', aircon: 'Air conditioning' },
@@ -124,4 +130,4 @@ COPY.ru.count = n => `${n} ${word(n, 'исполнитель', 'исполнит
 COPY.ka.count = n => `${n} შემსრულებელი`;
 COPY.en.count = n => `${n} ${n === 1 ? 'provider' : 'providers'}`;
 
-module.exports = { GROUPS, COMPANY_OF, SHOPS, POPULAR, POPULAR_ICONS, CARDS, COPY };
+module.exports = { GROUPS, COMPANY_OF, SHOPS, URGENT, POPULAR, POPULAR_ICONS, CARDS, COPY };
