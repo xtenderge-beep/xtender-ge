@@ -158,6 +158,8 @@ facts_source, facts_checked, listed }] }`. Компания ищется в сп
 
 **Добор в готовых разделах (2026-12-08).** Вывоз мусора: Pickup.ge (подписка на вывоз бытового мусора из дома, пакеты на 2 недели и месяц; цену не показываем — на странице пакеты разной частоты). Электрики и сантехники: Dudu Service (электрика, CCTV, сантехника). Не взяты: tgservice.ge (сайт — пустое приложение), nlevshits.com (блог), eleqtriki.ge (тот же оператор, что Elhome), profy.ge, wehelp.ge, infonet.ge (площадки). Эвакуаторы: 4 номера с Карт (Evakuatori 598 57 58 58, SOS AUTO, Zura) без сайтов — не проверены, не добавлены; evakuatori.ge, teleporti.ge, momakitxe.ge уже были в базе.
 
+**Сверка с servisebi.ge (2026-12-08).** Прошли все 319 разделов конкурента и сравнили с нашими: слабее всего у нас были автовышки, альпинисты, замки. Добавлены: Kalatarent (автовышки 16–38 м, 24/7) и Amwekalata.ge (14 и 20 м) — «Автовышки»; Alpinistebi.ge (промальп, выезд 24/7) — «Альпинисты»; Saketi (вскрытие от 50 ₾, замена замка от 50 ₾, 24/7) и JabaServices — «Замки». Не взяты: momsaxureba.ge, renthub.ge, mymarket.ge (доски объявлений). Предложено владельцу (не построено): новый раздел «თბოიზოლაცია» (напыляемая пена): исполнители из рекламы Facebook — Huntsman/Izohub (izohub.ge, 595 05 86 86), ThermoSpray Georgia, Foam Line, SFM, EcoTherm; у servisebi этот раздел есть.
+
 Тест: `tests/company-completion.test.js`. Грузинские строки (`COPY.ka`) и `privateTitle` в `config/khelosnebi.js` — вычитать владельцу.
 
 ## Шторка подтверждения номера (добавлено 2026-12-06)

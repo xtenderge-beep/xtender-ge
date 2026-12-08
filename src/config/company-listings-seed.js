@@ -4326,5 +4326,107 @@ module.exports = [
   },
   "source": "duduservice.ge",
   "checked": "2026-12-08"
+ },
+ {
+  "name": "Kalatarent",
+  "website": "https://kalatarent.ge",
+  "phone": "575781785",
+  "services": [],
+  "facts": {
+   "extras": [
+    "lift_rental"
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "kalatarent.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Amwekalata.ge",
+  "website": "https://amwekalata.ge",
+  "phone": "555025302",
+  "services": [],
+  "facts": {
+   "extras": [
+    "lift_rental"
+   ],
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "amwekalata.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Alpinistebi.ge",
+  "website": "https://alpinistebi.ge",
+  "phone": "591509411",
+  "services": [],
+  "facts": {
+   "extras": [
+    "rope_access"
+   ],
+   "hours": "always",
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "alpinistebi.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "Saketi",
+  "website": "https://saketi.ge",
+  "phone": "555740730",
+  "services": [],
+  "facts": {
+   "extras": [
+    "locksmith"
+   ],
+   "prices": [
+    {
+     "item": "lock_open",
+     "from": 50
+    },
+    {
+     "item": "lock_replace",
+     "from": 50
+    }
+   ],
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ],
+   "channels": [
+    "whatsapp",
+    "viber"
+   ]
+  },
+  "source": "saketi.ge",
+  "checked": "2026-12-08"
+ },
+ {
+  "name": "JabaServices",
+  "website": "https://jabaservices.ge",
+  "phone": "555110310",
+  "services": [],
+  "facts": {
+   "extras": [
+    "locksmith"
+   ],
+   "since": 2012,
+   "hours": "always",
+   "areas": [
+    "tbilisi_all"
+   ]
+  },
+  "source": "jabaservices.ge",
+  "checked": "2026-12-08"
  }
 ];
