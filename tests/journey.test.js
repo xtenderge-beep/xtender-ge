@@ -220,15 +220,21 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   rank.useModel(async prompt => { rankAsked++; rankPrompt = prompt; return 'Вот: ' + JSON.stringify({ picks: [
     { id: ids[0], score: 55, why: 'делает всё по дому' }, { id: 'c:нет-такого', score: 99, why: 'чужой' }, { id: ids[1], score: 90, why: '<b>сборка</b> и мелкий ремонт' },
     { id: ids[0], score: 100, why: 'повтор' }, { id: ids[2], score: 'много', why: 'x'.repeat(300) }, { id: 'm999999', score: 80, why: 'нет такого мастера' }] }); });
-  const rk = await rank.rank('повесить карниз, звоните +995 555 12 34 56', 'ru');
+  const rk = await rank.rank('помогите срочно, звоните +995 555 12 34 56', 'ru');
   assert.equal(rankAsked, 1); assert.doesNotMatch(rankPrompt, /555 12 34|995 555/, 'номер из запроса в модель не уходит');
-  assert.ok(rankPrompt.includes('\n' + ids[0] + ' | '), 'в запросе к модели есть строки базы'); assert.match(rankPrompt, /REQUEST[^\n]*повесить карниз/);
+  assert.ok(rankPrompt.includes('\n' + ids[0] + ' | '), 'в запросе к модели есть строки базы'); assert.match(rankPrompt, /REQUEST[^\n]*помогите срочно/);
   assert.ok(rankPrompt.lastIndexOf('REQUEST') > rankPrompt.lastIndexOf(cat.lines.at(-1).id), 'запрос стоит после базы (кэш)');
   assert.deepEqual(rk.items.map(x => x.card.slug ? 'c:' + x.card.slug : x.card.ref), [ids[1], ids[0], ids[2]].map(String), 'порядок по оценке модели, чужие и повторы отброшены');
   assert.ok(rk.items.every(x => !/[<>]/.test(x.why) && x.why.length <= 100), 'пояснения чистые');
-  await rank.rank('повесить карниз, звоните +995 555 12 34 56', 'ru'); assert.equal(rankAsked, 1, 'повтор запроса — из памяти, модель не зовём');
+  await rank.rank('помогите срочно, звоните +995 555 12 34 56', 'ru'); assert.equal(rankAsked, 1, 'повтор запроса — из памяти, модель не зовём');
   const rankHtml = await render('partials/search-body.ejs', { lang: 'ru', base: '/ru', k: J.COPY.ru, r: { q: 'повесить карниз', found: true, journey: null, main: null, steps: [], remember: [], sections: [], shops: [], tender: false, pending: false, hl: svc.stems('повесить карниз'), rank: rk }, q: 'повесить карниз', examples: [], Q: J, pc: require('../src/config/person-card'), orderHref: '/ru#post-section' });
   assert.match(rankHtml, /jn-rank/); assert.match(rankHtml, /data-home-act="call"/); assert.match(rankHtml, /data-home-act="wa"/); assert.match(rankHtml, /Подходит:/); assert.doesNotMatch(rankHtml, /<b>сборка<\/b>/);
+  // Слово «мастер» не перебивает названную услугу; пустой ответ модели не оставляет человека ни с чем: раздел по словарю идёт «точно».
+  assert.deepEqual(svc.resolve('монтаж межкомнатных дверей мастер'), ['windows'], 'двери + «мастер» → окна и двери, не мастер на час');
+  assert.deepEqual(svc.resolve('нужен мастер'), ['handyman'], 'одно «мастер» → мастер на час');
+  rank.reset(); rank.useModel(async () => '{"picks": []}');
+  const emptyAns = await rank.rank('повесить люстру', 'ru');
+  assert.ok(emptyAns.items.length > 0 && emptyAns.items.every(x => x.tier === 'exact'), 'модель вернула пусто — раздел по словарю показан как «точно»');
   rank.reset(); rank.useModel(async () => { throw new Error('модель упала'); });
   const rankDown = await rank.rank('повесить карниз', 'ru');
   assert.ok(rankDown && rankDown.failed && /модель упала/.test(rankDown.reason), 'сбой модели — failed с причиной, страница остаётся с обычной выдачей');

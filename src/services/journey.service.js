@@ -81,6 +81,8 @@ function resolve(q) {
   if (!top) return [];
   let codes = Object.keys(scores).filter(code => scores[code] >= Math.max(3, top * 0.9)).sort((a, b) => scores[b] - scores[a]).slice(0, 3);
   // «Вывоз строительного мусора», «демонтаж плитки», «переезд после ремонта»: слово-действие важнее слова-материала.
+  // Общее слово («мастер», «повесить») не должно перебивать названную услугу: «монтаж межкомнатных дверей мастер» — это двери, а не мастер на час.
+  if (codes.includes('handyman') && Object.keys(scores).some(c => c !== 'handyman' && scores[c] >= 3)) codes = Object.keys(scores).filter(c => c !== 'handyman' && scores[c] >= 3).sort((a, b) => scores[b] - scores[a]).slice(0, 3);
   const hit = Object.keys(scores).filter(c => ACTION.includes(c) && scores[c] >= 3).sort((a, b) => scores[b] - scores[a]);
   if (hit.length) codes = [...hit, ...codes.filter(c => !MATERIAL.includes(c) && !hit.includes(c))].slice(0, 3);
   return codes;

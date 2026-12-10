@@ -11,7 +11,7 @@ const MODEL = process.env.OPENROUTER_RANK_MODEL || process.env.OPENROUTER_MATCH_
 const TIMEOUT_MS = 40000;
 const DAILY = Number(process.env.SEARCH_RANK_DAILY_LIMIT) || 300;
 const LINES_TTL_MS = 10 * 60 * 1000, ANSWER_TTL_MS = 24 * 60 * 60 * 1000;
-const MAX_PICKS = 10;
+const MAX_PICKS = 14, EXACT_SHOW = 8, MAYBE_SHOW = 6;
 const LANG_NAME = { ru: 'Russian', ka: 'Georgian', en: 'English' };
 
 let model = null; // тесты подставляют свою модель
@@ -49,14 +49,14 @@ function prompt(lines, text, lang) {
   return `You rank service providers for a job request on xtender.ge, a marketplace of tradespeople and companies in Tbilisi, Georgia.
 Below is the FULL list of providers, one per line: "id | description". Companies have ids like "c:name", private tradespeople have ids like "m12" or "k345".
 
-Pick the providers that really fit the request, and order them best first. Judge in this order:
-1. Can they do this job? Read what the description says they do. A provider who says they do all or any household jobs ("мастер на все руки", "все работы по дому", handyman) may fit small, simple jobs even if the job is not named, but not specialist work (gas, wiring in a panel, structural work).
-2. Quality signals when present: rating and number of reviews, years of experience, photos of work, videos, price level. A provider with proof of work stands above one with only a vague line.
-3. Prefer a concrete match over a vague one.
-Never invent ids: use only ids from the list. If nobody fits, return an empty list.
+Sort the providers that could help with the request into two tiers:
+- "exact": the description or the category names this job or is clearly the right trade. Category names count as what the provider does ("Окна и двери" covers installing doors and windows; "Сантехники" covers pipes, taps and blockages).
+- "maybe": could plausibly take the job. For example a provider who does all or any household jobs ("мастер на все руки", handyman) for small simple work, or a neighbouring trade. Not for specialist work (gas, wiring in a panel, structural work).
+Within a tier put the best first. Quality signals when present: rating and number of reviews, years of experience, photos of work, videos, price level; a provider with proof of work stands above one with a vague line.
+Be generous: our providers write very little about themselves, so a missing keyword is not a reason to leave someone out. Never invent ids: use only ids from the list. Return an empty list only if the request is not a job for tradespeople at all.
 
 Return ONE JSON object and nothing else:
-{"picks": [{"id": "<id from the list>", "score": <0-100, how well they fit>, "why": "<up to 80 characters, written in ${LANG_NAME[lang] || 'Russian'}: the service or fact that makes them fit>"}]}
+{"picks": [{"id": "<id from the list>", "tier": "exact" or "maybe", "score": <0-100, how well they fit>, "why": "<up to 80 characters, written in ${LANG_NAME[lang] || 'Russian'}: the service or fact that makes them fit>"}]}
 At most ${MAX_PICKS} picks, best first.
 
 PROVIDERS:
@@ -83,10 +83,24 @@ function parse(raw, ids) {
     const id = p && typeof p.id === 'string' ? p.id.trim() : '';
     if (!ids.has(id) || seen.has(id)) return;
     seen.add(id);
-    out.push({ id, score: Math.max(0, Math.min(100, Math.round(Number(p.score) || 0))), why: clean(p.why, 100), at: i });
+    const score = Math.max(0, Math.min(100, Math.round(Number(p.score) || 0)));
+    out.push({ id, score, tier: p.tier === 'exact' || p.tier === 'maybe' ? p.tier : (score >= 60 ? 'exact' : 'maybe'), why: clean(p.why, 100), at: i });
   });
-  return out.sort((a, b) => b.score - a.score || a.at - b.at).slice(0, MAX_PICKS);
+  return out.sort((a, b) => (a.tier === b.tier ? 0 : a.tier === 'exact' ? -1 : 1) || b.score - a.score || a.at - b.at).slice(0, MAX_PICKS);
 }
+
+// Раздел по словам запроса (словарь, то же, что обычный поиск): надёжный «точно» — вперёд, даже если модель его не заметила.
+async function dictionary(text, lang) {
+  const journey = require('./journey.service'), out = [];
+  for (const code of journey.resolve(text).slice(0, 2)) {
+    const sec = await journey.peopleSection(code, lang).catch(() => null);
+    if (!sec) continue;
+    sec.firms.slice(0, 4).forEach((c, i) => out.push({ kind: 'firm', card: c, wa: sec.wa, tier: 'exact', score: 55 - i, why: sec.name }));
+    sec.people.slice(0, 3).forEach((c, i) => out.push({ kind: 'person', card: c, tier: 'exact', score: 50 - i, why: sec.name }));
+  }
+  return out;
+}
+const keyOf = it => (it.kind === 'firm' ? 'c:' + it.card.slug : it.card.ref);
 
 async function ask(text, lang) {
   const cat = await catalog(), ids = new Set(cat.lines.map(l => l.id)), body = prompt(cat.lines, text, lang), t0 = Date.now();
@@ -104,14 +118,24 @@ async function ask(text, lang) {
   const people = await require('./khelosnebi.service').peopleByRefs(picks.filter(p => !p.id.startsWith('c:')).map(p => p.id), lang);
   const { CATS } = require('../config/khelosnebi');
   const listing = await require('./listing.service').rankCards(lang), cards = new Map(listing.map(e => [e.card.slug, e]));
-  const items = picks.map(p => {
+  const fromModel = picks.map(p => {
     if (p.id.startsWith('c:')) {
       const e = cards.get(p.id.slice(2)), cat = e && CATS.find(c => c.code === e.codes[0]);
-      return e ? { kind: 'firm', card: e.card, wa: cat ? cat.ka : '', score: p.score, why: p.why } : null;
+      return e ? { kind: 'firm', card: e.card, wa: cat ? cat.ka : '', score: p.score, tier: p.tier, why: p.why } : null;
     }
     const card = people.get(p.id);
-    return card ? { kind: 'person', card, score: p.score, why: p.why } : null;
+    return card ? { kind: 'person', card, score: p.score, tier: p.tier, why: p.why } : null;
   }).filter(Boolean);
+  // Два яруса: «точно» = раздел по словарю + что модель назвала точным (совпавшие с моделью — выше), «возможно» = остальное от модели.
+  const dict = await dictionary(text, lang).catch(() => []), byKey = new Map(fromModel.map(it => [keyOf(it), it]));
+  const exact = new Map();
+  for (const it of fromModel) if (it.tier === 'exact') exact.set(keyOf(it), { ...it, score: it.score + (dict.some(d => keyOf(d) === keyOf(it)) ? 30 : 0) });
+  for (const d of dict) { const k = keyOf(d), m = byKey.get(k); if (!exact.has(k)) exact.set(k, m ? { ...m, tier: 'exact', score: m.score + 30, why: m.why || d.why } : d); }
+  const maybe = fromModel.filter(it => it.tier === 'maybe' && !exact.has(keyOf(it)));
+  const top = [...exact.values()].sort((a, b) => b.score - a.score).slice(0, EXACT_SHOW), rest = maybe.slice(0, MAYBE_SHOW);
+  // Пусто не бывает: нет ни точных, ни возможных — мастера на все руки как «возможно».
+  if (!top.length && !rest.length) rest.push(...(await dictionary('мастер на час', lang).catch(() => [])).slice(0, MAYBE_SHOW).map(it => ({ ...it, tier: 'maybe' })));
+  const items = [...top, ...rest];
   return { items, stats: { rows: cat.lines.length, chars: body.length, tokens: usage ? usage.prompt_tokens : null, out: usage ? usage.completion_tokens : null, ms, model: model ? 'test' : MODEL } };
 }
 
@@ -140,4 +164,4 @@ async function rank(q, lang) {
 }
 
 const reset = () => { linesCache = null; linesInflight = null; answers.clear(); inflight.clear(); day = { date: '', n: 0 }; };
-module.exports = { rank, catalog, prompt, parse, useModel, enabled, reset, MODEL };
+module.exports = { rank, catalog, prompt, parse, dictionary, useModel, enabled, reset, MODEL };
