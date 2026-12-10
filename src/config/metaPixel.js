@@ -20,7 +20,7 @@ function resolveId(env) {
 const PRIVATE_PARAMS = ['ref', 'promo', 'q', 'k'];
 // ai=1 — включение подбора по смыслу на главной для проверки, gpt=1 — кнопка «Решить с ChatGPT» на странице для
 // проверки (config/chatgptPrompt.js); ничего личного не содержат. v=2 — макет «идеального» расклада главной (partials/home-v3*.ejs); autoplay=1 — адрес плеера ролика в окне рилсов на главной.
-const OPEN_PARAMS = ['lang', 'city', 'ai', 'gpt', 'log', 'p', 'autoplay', 'v'];
+const OPEN_PARAMS = ['lang', 'city', 'ai', 'gpt', 'log', 'p', 'autoplay', 'v', 'wait', 'rank'];
 
 const pixelId = resolveId(process.env);
 

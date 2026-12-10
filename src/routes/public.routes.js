@@ -609,6 +609,34 @@ router.get('/catalog', asyncHandler(async (req, res) => {
   res.render('catalog', { ...l, q, result, cat: null, list: await catalogPages.index(lang), title: k.title + ' | xtender.ge', metaDescription: k.lead, indexable: !q,
     masters, mastersTitle: require('../config/khelosnebi').COPY[lang].masters });
 }));
+// Поиск «на два шага вперёд» (docs/search-journey.md): задача человека → кто сделает и что понадобится дальше.
+// Результат закрыт от Google (адрес с ?q), пустая страница — тоже, пока владелец не решил, чем она станет.
+const searchLocals = (lang, q, r) => { const journeys = require('../config/search-journeys'); return { lang, base: lang === 'ka' ? '' : '/' + lang, k: journeys.COPY[lang], r, q, examples: journeys.EXAMPLES.map(e => e[lang]), Q: journeys,
+  pc: require('../config/person-card'), orderHref: (lang === 'ka' ? '/' : '/' + lang) + '#post-section' }; };
+const searchQuery = req => (typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 200) : '');
+// Страница отдаётся сразу: задача из таблицы — целиком, остальные — главный блок и «загрузка», остальное дозагружает /search/body
+// (там ждём ИИ). wait=1 — то же одним куском, для браузера без скрипта.
+router.get('/search', asyncHandler(async (req, res) => {
+  const lang = normalizeLang(req.params.locale), q = searchQuery(req), r = await require('../services/journey.service').search(q, lang, { ai: req.query.wait === '1' });
+  if (q && !r.pending) await catalogPages.remember(q, r.found ? 1 : 0);
+  const k = require('../config/search-journeys').COPY[lang];
+  res.set('Cache-Control', 'no-store');
+  const rankSrc = q && req.query.rank === '1' && require('../services/rank.service').enabled() ? (lang === 'ka' ? '' : '/' + lang) + '/search/rank?q=' + encodeURIComponent(q) : '';
+  res.render('search', { ...searchLocals(lang, q, r), rankSrc, seo: buildSeo(lang, '/search'), title: k.title + ' | xtender.ge', metaDescription: k.lead });
+}));
+// Выбор моделью (прототип, services/rank.service.js): только по ссылке с rank=1; отдаёт один блок, страница вставляет его сама.
+router.get('/search/rank', asyncHandler(async (req, res) => {
+  const lang = normalizeLang(req.params.locale), q = searchQuery(req), rk = await require('../services/rank.service').rank(q, lang);
+  const none = { q, found: true, journey: null, main: null, steps: [], remember: [], sections: [], shops: [], tender: false, ai: false, pending: false, hl: require('../services/journey.service').stems(q), rank: rk || { items: [], failed: true } };
+  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+  res.render('partials/search-body', searchLocals(lang, q, none));
+}));
+router.get('/search/body', asyncHandler(async (req, res) => {
+  const lang = normalizeLang(req.params.locale), q = searchQuery(req), r = await require('../services/journey.service').search(q, lang, { ai: true });
+  if (q) await catalogPages.remember(q, r.found ? 1 : 0);
+  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+  res.render('partials/search-body', searchLocals(lang, q, r));
+}));
 router.get('/catalog/:slug', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale), cat = await catalogPages.category(req.params.slug, lang);
   if (!cat) return next();

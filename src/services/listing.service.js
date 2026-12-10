@@ -386,8 +386,20 @@ async function forCategory(code, lang) {
     add(copy.services, m.extras.slice(0, 3).join(', '));
     const open = m.open ? { on: Boolean(m.open.open), text: m.open.text } : null;
     return { name: m.name, slug: r.slug, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, sub: m.items.slice(0, 3).map(i => i.title).join(' · '),
-      rating: m.external ? m.external.text : '', open, facts, photos: m.photos ? m.photos.items.slice(0, 6) : [], photosTitle: m.photos ? m.photos.title : '' };
+      rating: m.external ? m.external.text : '', open, facts, photos: m.photos ? m.photos.items.slice(0, 6) : [], photosTitle: m.photos ? m.photos.title : '',
+      // Кадры роликов компании (поиск /search): путь к картинке есть не у каждого ролика.
+      videos: ((require('../config/company-profiles').profileOf(r.slug, lang) || {}).videos || []).map((v, n) => ({ n, t: v.title, p: v.thumb })).filter(v => v.p) };
   });
+}
+
+// Все компании каталога с разделами, в которые они попадают (выбор моделью, services/rank.service.js): карточка как в списке раздела.
+async function rankCards(lang) {
+  const map = new Map();
+  for (const code of Object.keys(require('../config/category-companies'))) for (const c of await forCategory(code, lang)) {
+    const e = map.get(c.slug) || { card: c, codes: [] };
+    e.codes.push(code); map.set(c.slug, e);
+  }
+  return [...map.values()];
 }
 
 function tableRows(rows, lang) {
@@ -632,4 +644,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

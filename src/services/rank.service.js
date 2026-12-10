@@ -1,0 +1,131 @@
+// Выбор моделью (прототип 2026-12-10, владелец): модель получает ВСЕ строки базы — номер и описание, без телефонов и без имён мастеров —
+// и запрос человека, и сама выбирает подходящих и ставит их по качеству. Мы проверяем номера по своей базе и показываем настоящие карточки.
+// Зачем: «делаю всё по дому» словами не найти, а модель понимает, что такой мастер подойдёт на мелкую работу.
+// Включается только ссылкой /search?q=…&rank=1 (страница закрыта от поиска и никуда не ведёт). Модель — самая дешёвая из подходящих:
+// OPENROUTER_RANK_MODEL (можно сменить без правки кода). Цена и скорость: в ответе число токенов — их видно под блоком.
+// Ответ подробно: docs/search-journey.md, раздел «Выбор моделью».
+const axios = require('axios');
+const find = require('./find.service');
+
+const MODEL = process.env.OPENROUTER_RANK_MODEL || process.env.OPENROUTER_MATCH_MODEL || process.env.OPENROUTER_TRANSLATION_MODEL || 'google/gemini-2.5-flash-lite';
+const TIMEOUT_MS = 40000;
+const DAILY = Number(process.env.SEARCH_RANK_DAILY_LIMIT) || 300;
+const LINES_TTL_MS = 10 * 60 * 1000, ANSWER_TTL_MS = 24 * 60 * 60 * 1000;
+const MAX_PICKS = 10;
+const LANG_NAME = { ru: 'Russian', ka: 'Georgian', en: 'English' };
+
+let model = null; // тесты подставляют свою модель
+const useModel = fn => { model = fn; };
+const enabled = () => Boolean(model || process.env.OPENROUTER_API_KEY);
+
+let linesCache = null, linesInflight = null;
+const answers = new Map(), inflight = new Map();
+let day = { date: '', n: 0 };
+
+const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+
+// Строки базы: компании 'c:<адрес>' и мастера 'm<номер>' / 'k<номер>'. Только то, что человек видит в карточке; без телефонов.
+async function build() {
+  const { CATS } = require('../config/khelosnebi'), name = code => (CATS.find(c => c.code === code) || {}).ru || code;
+  const [firms, people] = await Promise.all([require('./listing.service').rankCards('ru'), require('./khelosnebi.service').rankRows()]);
+  const lines = [], firmsBy = new Map();
+  for (const { card: c, codes } of firms) {
+    const id = 'c:' + c.slug;
+    firmsBy.set(id, { card: c, codes });
+    const facts = (c.facts || []).map(f => f.label + ' ' + f.value).join('; ');
+    lines.push({ id, text: [c.name, 'компания', codes.slice(0, 3).map(name).join(' · '), c.sub, facts, c.rating, (c.photos || []).length ? 'фото работ: ' + c.photos.length : '', (c.videos || []).length ? 'видео: ' + c.videos.length : '', c.open && c.open.on ? 'открыто' : ''].filter(Boolean).join(' | ').slice(0, 320) });
+  }
+  for (const p of people) lines.push({ id: p.ref, text: p.text.slice(0, 260) });
+  return { lines, firmsBy, chars: lines.reduce((n, l) => n + l.id.length + l.text.length + 4, 0) };
+}
+async function catalog() {
+  if (linesCache && Date.now() - linesCache.at < LINES_TTL_MS) return linesCache.value;
+  if (!linesInflight) linesInflight = build().then(value => { linesCache = { at: Date.now(), value }; return value; }).finally(() => { linesInflight = null; });
+  return linesInflight;
+}
+
+// База стоит в начале, запрос в конце: у поставщиков модели одинаковое начало запроса дешевле читается повторно (кэш).
+function prompt(lines, text, lang) {
+  return `You rank service providers for a job request on xtender.ge, a marketplace of tradespeople and companies in Tbilisi, Georgia.
+Below is the FULL list of providers, one per line: "id | description". Companies have ids like "c:name", private tradespeople have ids like "m12" or "k345".
+
+Pick the providers that really fit the request, and order them best first. Judge in this order:
+1. Can they do this job? Read what the description says they do. A provider who says they do all or any household jobs ("мастер на все руки", "все работы по дому", handyman) may fit small, simple jobs even if the job is not named, but not specialist work (gas, wiring in a panel, structural work).
+2. Quality signals when present: rating and number of reviews, years of experience, photos of work, videos, price level. A provider with proof of work stands above one with only a vague line.
+3. Prefer a concrete match over a vague one.
+Never invent ids: use only ids from the list. If nobody fits, return an empty list.
+
+Return ONE JSON object and nothing else:
+{"picks": [{"id": "<id from the list>", "score": <0-100, how well they fit>, "why": "<up to 80 characters, written in ${LANG_NAME[lang] || 'Russian'}: the service or fact that makes them fit>"}]}
+At most ${MAX_PICKS} picks, best first.
+
+PROVIDERS:
+${lines.map(l => l.id + ' | ' + l.text).join('\n')}
+
+REQUEST (Georgian, Russian or English, maybe Georgian in Latin letters): ${text}`;
+}
+
+// Ответ модели → список или null. Верим только номерам из базы; повторы, лишнее и разметку отбрасываем; порядок — по оценке модели.
+function parse(raw, ids) {
+  const m = /\{[\s\S]*\}/.exec(String(raw || ''));
+  if (!m) return null;
+  let j;
+  try { j = JSON.parse(m[0]); } catch (e) { return null; }
+  if (!j || !Array.isArray(j.picks)) return null;
+  const seen = new Set(), out = [];
+  j.picks.forEach((p, i) => {
+    const id = p && typeof p.id === 'string' ? p.id.trim() : '';
+    if (!ids.has(id) || seen.has(id)) return;
+    seen.add(id);
+    out.push({ id, score: Math.max(0, Math.min(100, Math.round(Number(p.score) || 0))), why: clean(p.why, 100), at: i });
+  });
+  return out.sort((a, b) => b.score - a.score || a.at - b.at).slice(0, MAX_PICKS);
+}
+
+async function ask(text, lang) {
+  const cat = await catalog(), ids = new Set(cat.lines.map(l => l.id)), body = prompt(cat.lines, text, lang), t0 = Date.now();
+  let raw, usage = null;
+  if (model) raw = await model(body);
+  else {
+    const res = await axios.post('https://openrouter.ai/api/v1/chat/completions', { model: MODEL, messages: [{ role: 'user', content: body }], temperature: 0, max_tokens: 1500 },
+      { headers: { Authorization: 'Bearer ' + process.env.OPENROUTER_API_KEY, 'HTTP-Referer': 'https://xtender.ge', 'X-Title': 'xtender.ge' }, timeout: TIMEOUT_MS });
+    raw = res.data?.choices?.[0]?.message?.content; usage = res.data?.usage || null;
+  }
+  const picks = parse(raw, ids), ms = Date.now() - t0;
+  console.error('rank: rows=' + cat.lines.length + ' chars=' + body.length + ' tokens=' + (usage ? usage.prompt_tokens + '+' + usage.completion_tokens : '?') + ' ms=' + ms + ' picks=' + (picks ? picks.length : 'нет'));
+  if (!picks) return null;
+  // Карточки: компании из той же сборки, мастера — по номерам из базы.
+  const people = await require('./khelosnebi.service').peopleByRefs(picks.filter(p => !p.id.startsWith('c:')).map(p => p.id), lang);
+  const { CATS } = require('../config/khelosnebi');
+  const listing = await require('./listing.service').rankCards(lang), cards = new Map(listing.map(e => [e.card.slug, e]));
+  const items = picks.map(p => {
+    if (p.id.startsWith('c:')) {
+      const e = cards.get(p.id.slice(2)), cat = e && CATS.find(c => c.code === e.codes[0]);
+      return e ? { kind: 'firm', card: e.card, wa: cat ? cat.ka : '', score: p.score, why: p.why } : null;
+    }
+    const card = people.get(p.id);
+    return card ? { kind: 'person', card, score: p.score, why: p.why } : null;
+  }).filter(Boolean);
+  return { items, stats: { rows: cat.lines.length, chars: body.length, tokens: usage ? usage.prompt_tokens : null, out: usage ? usage.completion_tokens : null, ms, model: model ? 'test' : MODEL } };
+}
+
+// Выбор под запрос. null — модель выключена, лимит дня или сбой: страница остаётся с обычной выдачей.
+async function rank(q, lang) {
+  const text = String(q || '').replace(/\+?\d[\d\s().-]{4,}\d/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (text.length < 3 || !enabled()) return null;
+  const key = lang + '|' + find.norm(text), hit = answers.get(key);
+  if (hit && Date.now() - hit.at < ANSWER_TTL_MS) return hit.value;
+  if (inflight.has(key)) return inflight.get(key);
+  const today = new Date().toISOString().slice(0, 10);
+  if (day.date !== today) day = { date: today, n: 0 };
+  if (++day.n > DAILY) return null;
+  const run = ask(text, lang).then(value => {
+    if (value && value.items.length) { if (answers.size > 300) answers.clear(); answers.set(key, { at: Date.now(), value }); }
+    return value;
+  }).catch(err => { console.error('rank:', err.message); return null; }).finally(() => inflight.delete(key));
+  inflight.set(key, run);
+  return run;
+}
+
+const reset = () => { linesCache = null; linesInflight = null; answers.clear(); inflight.clear(); day = { date: '', n: 0 }; };
+module.exports = { rank, catalog, prompt, parse, useModel, enabled, reset, MODEL };

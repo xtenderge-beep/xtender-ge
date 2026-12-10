@@ -1,0 +1,112 @@
+<%
+const call = k.call;
+const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Слова запроса в тексте карточки — жирным (как у Google): слово текста начинается с основы слова запроса.
+const hl = t => esc(t).split(/(\s+|[·,;()\/])/).map(w => (r.hl || []).some(x => x && w.length >= 3 && w.toLowerCase().startsWith(x)) ? '<mark>' + w + '</mark>' : w).join('');
+const heading = (fallback) => { const t = String(q || '').trim(); return t && t.length <= 60 ? t.charAt(0).toUpperCase() + t.slice(1) + ' — ' + k.whoDoes : fallback; };
+const blockHead = (s) => [s.nPeople ? k.people(s.nPeople) : '', s.nFirms ? k.firms(s.nFirms) : ''].filter(Boolean).join(' · ');
+const shopHead = (s) => k.firms(s.nFirms);
+const firmCard = (c, sec) => { const ref = c.slug ? 'c' + c.slug : ''; %>
+<article class="jn-card">
+  <a class="jn-ava<%= c.logo ? ' has-logo' + (c.logo.dark ? ' is-dark' : '') : '' %>" href="<%= c.href %>" tabindex="-1" aria-hidden="true"<% if (!c.logo) { %> style="--h:<%= pc.hue(c.name) %>"<% } %>><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= pc.initial(c.name) %><% } %></a>
+  <div class="jn-id"><a class="jn-name" href="<%= c.href %>"><%= c.name %></a><span class="jn-tag"><%= k.company %></span>
+    <% if (c.reason) { %><small class="jn-fit"><b><%= k.fits %></b> <mark><%- esc(c.reason) %></mark></small><% } %>
+    <% if (c.sub) { %><small><%- hl(c.sub) %></small><% } %>
+    <% if (c.facts && c.facts.length) { %><small class="jn-facts"><%= c.facts.slice(0, 2).map(f => f.label + ': ' + f.value).join(' · ').slice(0, 90) %></small><% } %>
+    <% if (c.rating) { %><small><i class="fa-solid fa-star" aria-hidden="true"></i> <%= c.rating %></small><% } %>
+    <% if (c.open) { %><small class="<%= c.open.on ? 'jn-ok' : '' %>">● <%= c.open.text %></small><% } %>
+</div>
+  <% if (ref) { %><div class="jn-act"><button type="button" class="jn-call" data-home-act="call" data-ref="<%= ref %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa="<%= sec.wa || '' %>"><%= call %></button>
+    <button type="button" class="jn-wa" data-home-act="wa" data-ref="<%= ref %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa="<%= sec.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= k.wa %></button></div>
+  <% } else { %><a class="jn-call" href="<%= c.href %>#contact"><%= call %></a><% } %>
+  <% const thumbs = [].concat((c.videos || []).slice(0, 1).map(v => ({ src: v.p, alt: v.t, reel: true })), (c.photos || []).slice(0, 3)).filter(x => x.src).slice(0, 3); %>
+    <% if (thumbs.length) { %><span class="jn-thumbs"><% thumbs.forEach(t => { %><a href="<%= c.href %>" class="jn-th<%= t.reel ? ' is-reel' : '' %>" tabindex="-1"><img src="<%= t.src %>" alt="<%= t.alt || '' %>" width="64" height="<%= t.reel ? 96 : 64 %>" loading="lazy"><% if (t.reel) { %><i class="fa-solid fa-play" aria-hidden="true"></i><% } %></a><% }); %></span><% } %>
+</article>
+<% };
+const personCard = (p) => { %>
+<article class="jn-card">
+  <a class="jn-ava" href="<%= p.href %>" tabindex="-1" aria-hidden="true" style="--h:<%= pc.hue(p.name) %>"><%= pc.initial(p.name) %></a>
+  <div class="jn-id"><a class="jn-name" href="<%= p.href %>"><%= p.name %></a><span class="jn-tag"><%= k.master %></span>
+    <% if (p.reason) { %><small class="jn-fit"><b><%= k.fits %></b> <mark><%- esc(p.reason) %></mark></small><% } %>
+    <% if (p.what) { %><small><%- hl(p.what) %></small><% } %>
+    <% if (p.avg) { %><small><i class="fa-solid fa-star" aria-hidden="true"></i> <%= p.avg %> · <%= pc.COPY[lang].reviews(p.n) %></small><% } %></div>
+  <% if (p.ref) { %><div class="jn-act"><button type="button" class="jn-call" data-home-act="call" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><%= call %></button>
+    <button type="button" class="jn-wa" data-home-act="wa" data-ref="<%= p.ref %>" data-name="<%= p.name %>" data-href="<%= p.href %>" data-wa="<%= p.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= k.wa %></button></div>
+  <% } else { %><a class="jn-call" href="<%= p.href %>"><%= call %></a><% } %>
+</article>
+<% };
+const cards = (s) => { s.firms.forEach(c => firmCard(c, s)); s.people.forEach(personCard); };
+const askQuestions = () => { const qc = (r.journey && r.journey.code) || (r.sections[0] && r.sections[0].code), qs = Q.QUESTIONS[qc] || Q.QUESTIONS.default; %>
+<section class="jn-ask" data-jn-ask>
+  <p class="jn-askhead"><b><%= k.ask %></b> <span>· <%= k.askNote %></span></p>
+  <% qs.forEach(qq => { %><div class="jn-q"><span><%= qq[lang] %></span><div><% qq.opts.forEach((o, i) => { %><button type="button" data-jn-opt data-q="<%= qq.id %>" data-i="<%= i %>" data-note="<%= o.note || '' %>"><%= o[lang] %></button><% }); %></div></div><% }); %>
+  <p class="jn-preview" data-jn-preview hidden><b><%= k.preview %></b> <span></span></p>
+</section>
+<% };
+const order = () => { %>
+<div class="jn-order"><p><b><%= k.orderTitle %></b><%= k.orderText %></p><a href="<%= orderHref %>"><%= k.order %></a></div>
+<% }; %>
+<%# Выбор моделью (прототип): карточки из базы по номерам, порядок и «почему» — от модели. %>
+        <% if (r.rank) { %>
+        <section class="jn-main jn-rank"><p class="jn-when"><%= k.rankLabel %></p><h2><%= k.rankTitle %></h2>
+          <% if (r.rank.failed) { %><p class="jn-why"><%= k.rankFail %></p>
+          <% } else if (!r.rank.items.length) { %><p class="jn-why"><%= k.rankEmpty %></p>
+          <% } else { %><p class="jn-why"><%= k.rankLead %></p>
+          <% r.rank.items.forEach(it => { if (it.kind === 'firm') { firmCard({ ...it.card, reason: it.why }, { wa: it.wa }); } else { personCard({ ...it.card, reason: it.why }); } }); %>
+          <% if (r.rank.stats) { const st = r.rank.stats; %><small class="jn-stats"><%= st.rows %> · <%= st.model %> · <%= (st.ms / 1000).toFixed(1) %> s<%= st.tokens ? ' · ' + st.tokens + ' + ' + st.out + ' tokens' : '' %></small><% } %>
+          <% } %>
+        </section>
+        <% } %>
+<%# Всё под полем поиска: сначала так отдаёт страница, потом тем же куском её дозагружает GET /search/body. %>
+        <% if (!q || (!r.found && !r.pending)) { %>
+        <div class="jn-chips"><small><%= k.examples %></small><% examples.forEach(e => { %><a href="<%= base %>/search?q=<%= encodeURIComponent(e) %>"><%= e %></a><% }); %></div>
+        <% } %>
+
+        <% if (q && !r.found && !r.pending) { %>
+        <div class="jn-none"><b><%= k.nothingTitle %></b><%= k.nothing %>
+          <% if (r.shops.length) { %><p><%= k.shops %> <% r.shops.forEach((s, i) => { %><a href="<%= s.href %>" class="text-emerald-700 font-bold"><%= s.name %> · <%= s.n %></a><%= i < r.shops.length - 1 ? ', ' : '' %><% }); %></p><% } %>
+          <p><a href="<%= base %>/khelosnebi" class="text-emerald-700 font-bold"><%= k.catalog %> →</a></p></div>
+        <% } %>
+
+        <% if (r.journey) { %>
+        <div class="jn-understood"><span><%= k.understood %> <b><%= r.journey.title %></b></span><a href="<%= base %>/search"><%= k.change %></a></div>
+        <% askQuestions(); %>
+        <% if (r.main) { %>
+        <section class="jn-main"><p class="jn-when"><%= k.mainLabel %></p><h2><%= heading(r.journey.main) %></h2>
+          <% if (r.tender) { order(); } %>
+          <% cards(r.main); %>
+          <a class="jn-more" href="<%= r.main.href %>"><span><%= k.all %> «<%= r.main.name %>» →</span><small><%= blockHead(r.main) %></small></a>
+        </section>
+        <% } %>
+        <% if (r.steps.length) { %>
+        <h3 class="jn-next"><%= k.next %></h3><p class="jn-nextlead"><%= k.nextLead %></p>
+        <ol class="jn-steps">
+          <% r.steps.forEach((s, i) => { %>
+          <li class="jn-step"><div class="jn-dot"><%= i + 1 %></div><p class="jn-when"><%= s.when %></p><h2><%= s.title %></h2><p class="jn-why"><%= s.why %></p>
+            <% if (s.tender) { order(); } %>
+            <% cards(s.section); %>
+            <a class="jn-more" href="<%= s.section.href %>"><span><%= k.all %> «<%= s.section.name %>» →</span><small><%= s.section.kind === 'shop' ? shopHead(s.section) : blockHead(s.section) %></small></a>
+          </li>
+          <% }); %>
+        </ol>
+        <% } %>
+        <% if (r.remember && r.remember.length) { %>
+        <section class="jn-rem"><h3 class="jn-next"><%= k.remember %></h3><p class="jn-nextlead"><%= k.rememberLead %></p>
+          <ul><% r.remember.forEach(x => { %><li><%= x %></li><% }); %></ul></section>
+        <% } %>
+        <% } %>
+
+        <% if (!r.journey && r.sections.length) { %>
+        <% askQuestions(); %>
+        <% r.sections.forEach((s, i) => { %>
+        <section class="jn-main"><% if (i === 0) { %><p class="jn-when"><%= k.mainLabel %></p><% } else { %><p class="jn-when"><%= k.also %></p><% } %><h2><%= i === 0 ? heading(s.name) : s.name %></h2>
+          <% if (i === 0 && r.tender) { order(); } %>
+          <% cards(s); %>
+          <a class="jn-more" href="<%= s.href %>"><span><%= k.all %> «<%= s.name %>» →</span><small><%= blockHead(s) %></small></a>
+        </section>
+        <% }); %>
+        <% } %>
+        <% if (r.pending) { %>
+        <div class="jn-wait" data-jn-wait data-src="<%= base %>/search/body?q=<%= encodeURIComponent(q) %>" aria-busy="true"><p class="jn-nextlead"><%= k.thinking %></p><span></span><span></span><span></span>
+          <noscript><a href="<%= base %>/search?q=<%= encodeURIComponent(q) %>&wait=1" class="text-emerald-700 font-bold"><%= k.next %> →</a></noscript></div>
+        <% } %>

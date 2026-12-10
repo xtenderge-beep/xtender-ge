@@ -18,6 +18,7 @@ module.exports = {
   cleaning: { extras: ['cleaning', 'cleaning_repair'] },
   drycleaning: { extras: ['dry_cleaning'] },
   assembly: { extras: ['assembly'] },
+  handyman: { extras: ['assembly'] }, // «мастер на час»: отдельной отметки у компаний нет, берём тех, кто собирает и вешает (владелец 2026-12-10: «повесить карниз»)
   appliances: { extras: ['appliance_repair'] },
   floors: { extras: ['floor_work'] },
   tiles: { extras: ['tile_work'] },

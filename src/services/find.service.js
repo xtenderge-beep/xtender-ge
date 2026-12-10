@@ -89,4 +89,4 @@ async function find(query, lang) {
   return { q, shops: task ? [] : await shops(q, lang), tasks: task ? [] : suggest(q, lang), tender: task ? ['movers', 'junk'].includes(task.code) : !codes.length || Boolean(scores.movers || scores.junk), sections: sections.filter(s => s.n || s.f), people: [...people.filter(p => p.kind === 'xtender'), ...firms, ...people.filter(p => p.kind !== 'xtender')].slice(0, 12) };
 }
 
-module.exports = { find, catScores, norm, suggest, exactTask };
+module.exports = { find, catScores, norm, suggest, exactTask, shops, TERMS };

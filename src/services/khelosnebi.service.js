@@ -461,6 +461,26 @@ async function findPeople(codes, lang, { city = 'tbilisi', speaks = null, limit 
         note: r.title.slice(0, 90), href: r.href, langs: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), wa: cat.ka };
     });
 }
+// Выбор моделью (services/rank.service.js, прототип 2026-12-10): все мастера города по строке (номер, разделы, заголовки, цена, опыт, отзывы)
+// и карточки по номерам, в том же виде, что у findPeople. Телефонов и имён в строках нет.
+async function rankRows(city = 'tbilisi') {
+  return (await all()).filter(m => m.city === city).map(m => {
+    const cats = m.cats.map(catBy.code).filter(Boolean), r = row(m, 'ru', cats[0]);
+    const what = m.registered ? r.title : titlesIn(m, cats[0]).slice(0, 3).map(t => titleTr.tr(t.text, 'ru') + (t.from ? ' от ' + t.from + ' ₾' : '')).join('; ');
+    return { ref: r.ref, text: [cats.slice(0, 3).map(c => c.ru).join(' · '), what, m.years ? 'опыт ' + m.years + ' л.' : '', r.avg ? '★' + r.avg + ' (' + r.n + ' отз.)' : '', (m.works || []).length ? 'фото работ: ' + m.works.length : '', m.registered ? 'на xtender' : ''].filter(Boolean).join(' | ') };
+  });
+}
+async function peopleByRefs(refs, lang) {
+  lang = LANGS.includes(lang) ? lang : 'ka';
+  const want = new Set(refs), out = new Map();
+  for (const m of await all()) {
+    const ref = m.registered ? 'm' + m.masterId : 'k' + m.id;
+    if (!want.has(ref)) continue;
+    const cat = catBy.code(m.cats[0]), r = row(m, lang, cat);
+    out.set(ref, { ref, kind: m.registered ? 'xtender' : 'ad', avg: r.avg, n: r.n, name: r.name, what: r.what, from: r.from, note: r.title.slice(0, 90), href: r.href, langs: (m.languages || []).map(code => LANG_NAMES[code]).filter(Boolean), wa: cat ? cat.ka : '' });
+  }
+  return out;
+}
 // Число мастеров раздела в городе (для подсказок поиска).
 async function countIn(code, city = 'tbilisi') { return (await grid())[code + '|' + city] || 0; }
 const listHref = (code, lang, city = 'tbilisi') => { const c = catBy.code(code); return c ? localizedPath(lang, listPath(c, city)) : null; };
@@ -478,4 +498,4 @@ async function forService(types, city, lang) {
   return l ? { l, tender: TENDER.includes(cat.code) } : null;
 }
 
-module.exports = { forService, ownerOf, readFilters, parsePath, listPath, catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, orderHref, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
+module.exports = { rankRows, peopleByRefs, forService, ownerOf, readFilters, parsePath, listPath, catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, orderHref, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };

@@ -1,0 +1,126 @@
+<%# Поиск «на два шага вперёд» (/search, docs/search-journey.md). Данные — services/journey.service.js, тексты и шаги — config/search-journeys.js.
+    Страница целиком собирается на сервере: работает без скрипта; скрипт нужен только кнопкам «Позвонить» мастеров (partials/find-bar, код из SMS). %>
+<!DOCTYPE html>
+<html lang="<%= lang %>" class="h-full bg-stone-50">
+<head>
+    <%- include('partials/head', { title, metaDescription, noindex: true }) %>
+    <link rel="canonical" href="<%= seo.canonical %>">
+    <style>
+    .jn{max-width:720px;margin:0 auto;padding:0 16px 96px}
+    .jn [data-find] form,.jn-hide-find form{display:none}
+    .jn h1{font-size:1.875rem;line-height:1.15;font-weight:900;color:#14202f;margin:1.4rem 0 .4rem;letter-spacing:-.02em}
+    .jn-lead{color:#646a73;margin:0 0 1rem}
+    .jn-form{display:flex;gap:8px;background:#fff;border:2px solid #053b81;border-radius:18px;padding:6px 6px 6px 16px;box-shadow:0 8px 24px rgba(5,59,129,.1)}
+    .jn-form input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:1.0625rem;padding:.65rem 0;background:transparent;color:#14202f}
+    .jn-form button{border:0;background:#053b81;color:#fff;border-radius:13px;min-width:48px;padding:0 14px;font-weight:700;font-size:1.1rem;cursor:pointer}
+    .jn-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.jn-chips small{width:100%;color:#8a919b;font-size:.75rem}
+    .jn-chips a{background:#fff;border:1px solid #dde0e5;border-radius:999px;padding:9px 14px;font-size:.875rem;color:#14202f;text-decoration:none}
+    .jn-chips a:hover{border-color:#053b81;color:#053b81}
+    .jn-understood{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff6dd;border:1px solid #f1dd9a;border-radius:14px;padding:12px 14px;margin-top:22px}
+    .jn-understood b{color:#053b81}.jn-understood a{margin-left:auto;color:#053b81;font-weight:600;font-size:.875rem;text-decoration:none}
+    .jn-main{margin-top:20px}
+    .jn-when{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:#8a919b;font-weight:700;margin:0 0 2px}
+    .jn-main .jn-when{color:#053b81}
+    .jn h2{font-size:1.1875rem;line-height:1.25;margin:0 0 2px;font-weight:800;color:#14202f}.jn-main h2{font-size:1.4rem}
+    .jn-why{margin:0 0 10px;color:#646a73;font-size:.875rem;line-height:1.4}
+    .jn-next{font-size:1.125rem;font-weight:800;margin:26px 0 0;padding-top:18px;border-top:1px solid #dde0e5;color:#14202f}
+    .jn-nextlead{margin:2px 0 14px;color:#646a73;font-size:.8125rem}
+    .jn-steps{list-style:none;margin:0;padding:0}
+    .jn-step{position:relative;padding:0 0 22px 44px}
+    .jn-step:before{content:"";position:absolute;left:15px;top:34px;bottom:0;width:2px;background:#cfd8e6}.jn-step:last-child:before{display:none}
+    .jn-dot{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid #cfd8e6;color:#646a73;font-weight:700;font-size:.875rem;display:grid;place-items:center}
+    .jn-card{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;background:#fff;border:1px solid #e3e8ef;border-radius:16px;padding:12px 14px;margin:0 0 8px}
+    .jn-main .jn-card{border-color:#c9d8ee}
+    .jn-ava{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:1.1rem;background:hsl(var(--h,150) 55% 90%);color:hsl(var(--h,150) 50% 26%);overflow:hidden;text-decoration:none}
+    .jn-ava.has-logo{background:#fff;border:1px solid #e7e5e4;padding:5px}.jn-ava.is-dark{background:#1c1917;border-color:#1c1917}.jn-ava img{max-width:100%;max-height:100%;object-fit:contain}
+    .jn-id{flex:1;min-width:0}
+    .jn-name{font-weight:700;font-size:.97rem;line-height:1.25;color:#14202f;text-decoration:none;overflow-wrap:anywhere}
+    .jn-tag{font-size:.6875rem;background:#eef2f7;color:#4b5563;border-radius:6px;padding:2px 7px;margin-left:6px;font-weight:600;white-space:nowrap;vertical-align:1px}
+    .jn-id small{display:block;color:#646a73;font-size:.78rem;margin-top:2px;line-height:1.35}.jn-id small .fa-star{color:#b45309}.jn-ok{color:#047857!important}
+    .jn-call{flex:none;border:1px solid #053b81;background:#fff;color:#053b81;border-radius:10px;padding:8px 12px;font:inherit;font-size:.8125rem;font-weight:700;text-decoration:none;cursor:pointer}
+    .jn-more{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#053b81;font-weight:600;font-size:.875rem;padding:4px 2px;text-decoration:none}
+    .jn-more small{color:#646a73;font-weight:400}
+    .jn-order{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#053b81;color:#fff;border-radius:16px;padding:14px 16px;margin:2px 0 8px}
+    .jn-order p{margin:0;font-size:.875rem;line-height:1.35}.jn-order b{display:block;font-size:.9375rem}
+    .jn-order a{background:#ffc928;color:#14202f;font-weight:700;border-radius:10px;padding:10px 14px;font-size:.875rem;white-space:nowrap;text-decoration:none}
+    .jn-none{margin-top:22px;color:#646a73;line-height:1.5}.jn-none b{display:block;color:#14202f;font-size:1.05rem;margin-bottom:4px}
+    .jn mark{background:transparent;color:#14202f;font-weight:700}.jn-fit{color:#14202f!important}.jn-fit b{color:#177a43}
+    .jn-stats{display:block;margin:6px 0 0;color:#8a919b;font-size:.72rem}
+    .jn-rank{margin-top:20px}
+    .jn-facts{color:#4b5563!important}
+    .jn-thumbs{display:flex;gap:6px;flex-basis:100%;flex-wrap:wrap;padding-left:56px}.jn-th{position:relative;display:block;border-radius:8px;overflow:hidden;background:#e7e5e4;line-height:0}
+    .jn-th img{width:64px;height:64px;object-fit:cover;display:block}.jn-th.is-reel img{height:96px}
+    .jn-th.is-reel i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:.65rem;display:grid;place-items:center;line-height:1}
+    .jn-act{display:flex;flex-direction:column;gap:6px;flex:none}.jn-act .jn-call{width:100%}
+    .jn-wa{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #1f9d55;background:#fff;color:#177a43;border-radius:10px;padding:7px 12px;font:inherit;font-size:.8125rem;font-weight:700;cursor:pointer}.jn-wa i{font-size:1rem}
+    .jn-ask{margin-top:14px;background:#fff;border:1px solid #e3e8ef;border-radius:16px;padding:12px 14px}
+    .jn-askhead{margin:0 0 8px;font-size:.9375rem;color:#14202f}.jn-askhead span{color:#8a919b;font-size:.8125rem}
+    .jn-q{margin:0 0 8px}.jn-q>span{display:block;font-size:.75rem;color:#646a73;margin:0 0 4px}.jn-q>div{display:flex;flex-wrap:wrap;gap:6px}
+    .jn-q button{background:#f3f5f9;border:1px solid #dde0e5;border-radius:999px;padding:7px 12px;font:inherit;font-size:.8125rem;color:#14202f;cursor:pointer}
+    .jn-q button.on{background:#053b81;border-color:#053b81;color:#fff}
+    .jn-preview{margin:6px 0 0;font-size:.78rem;color:#646a73;line-height:1.4;background:#f3f5f9;border-radius:10px;padding:8px 10px}.jn-preview b{color:#14202f}
+    .jn-rem ul{list-style:disc;margin:0;padding:0 0 0 20px;color:#14202f;font-size:.9rem;line-height:1.5}.jn-rem li{margin:0 0 4px}
+    .jn-wait{margin-top:24px}.jn-wait span{display:block;height:64px;border-radius:16px;background:linear-gradient(90deg,#eef1f6 25%,#f7f9fc 50%,#eef1f6 75%);background-size:200% 100%;animation:jnw 1.2s linear infinite;margin:0 0 8px}
+    @keyframes jnw{to{background-position:-200% 0}}
+    @media (max-width:520px){.jn-id{flex-basis:calc(100% - 56px)}.jn-act{flex-direction:row;flex-basis:100%}.jn-act>*{flex:1}.jn-thumbs{padding-left:0}}
+    @media (max-width:420px){.jn h1{font-size:1.6rem}.jn-order{flex-direction:column;align-items:stretch}.jn-order a{text-align:center}.jn-tag{display:none}}
+    </style>
+</head>
+<body class="font-sans text-stone-800 bg-stone-50 min-h-screen antialiased">
+    <header class="sticky top-0 z-40 bg-stone-50 jn-hide-find"><div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
+        <a href="<%= base || '/' %>" class="flex items-center gap-2"><%- include('partials/brand') %></a>
+        <nav class="flex gap-1 text-sm font-bold" aria-label="Language"><% [['ka','ქარ'],['ru','Рус'],['en','Eng']].forEach(([c, l]) => { %><a href="<%= seo.alternates[c] %><%= q ? '?q=' + encodeURIComponent(q) : '' %>" class="px-2 py-1 rounded-lg <%= c === lang ? 'bg-emerald-50 text-emerald-700' : 'text-stone-500' %>"><%= l %></a><% }); %></nav>
+    </div><%# Строка поиска шапки скрыта: здесь своё поле; partials/find-bar нужен ради окна кода из SMS у кнопок «Позвонить». %><%- include('partials/find-bar', { lang: lang }) %></header>
+    <main class="jn">
+        <h1><%= k.title %></h1>
+        <p class="jn-lead"><%= k.lead %></p>
+        <form class="jn-form" action="<%= base %>/search" method="get" role="search"><input name="q" type="search" maxlength="200" value="<%= q %>" placeholder="<%= k.ph %>" aria-label="<%= k.title %>" autocomplete="off"<%= q ? '' : ' autofocus' %>><button aria-label="<%= k.go %>">→</button></form>
+
+        <% if (typeof rankSrc !== 'undefined' && rankSrc) { %><div id="jn-rank" data-src="<%= rankSrc %>" aria-busy="true"><div class="jn-wait"><p class="jn-nextlead"><%= k.rankWait %></p><span></span><span></span></div></div><% } %>
+        <div id="jn-body"><%- include('partials/search-body', { lang, base, k, r, q, examples, pc, orderHref }) %></div>
+    </main>
+    <script>
+    // 1) Уточняющие вопросы (необязательные): ответы не прячут список, а дописываются к тексту WhatsApp исполнителю (window.xtWaNote, partials/find-bar).
+    // 2) Шаги, для которых нужен ИИ, догружаются: страница уже показала главное, сервер собирает остальное (GET /search/body).
+    //    Не получилось — убираем «загрузку», главный блок остаётся; без скрипта то же даёт ссылка внутри <noscript>.
+    (function () {
+        var picked = {}, box = document.getElementById('jn-body');
+        function paint() {
+            var parts = [];
+            document.querySelectorAll('[data-jn-opt]').forEach(function (b) {
+                var on = picked[b.getAttribute('data-q')] === b.getAttribute('data-i');
+                b.classList.toggle('on', on);
+                if (on && b.getAttribute('data-note')) parts.push(b.getAttribute('data-note'));
+            });
+            var note = parts.join(', '), pv = document.querySelector('[data-jn-preview]');
+            window.xtWaNote = note;
+            if (pv) { pv.hidden = !note; pv.querySelector('span').textContent = note; }
+        }
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-jn-opt]');
+            if (!b) return;
+            var q = b.getAttribute('data-q'), i = b.getAttribute('data-i');
+            if (picked[q] === i) delete picked[q]; else picked[q] = i;
+            paint();
+        });
+        // Выбор моделью (?rank=1): блок догружается отдельно, обычная выдача ниже его не ждёт.
+        var rk = document.getElementById('jn-rank');
+        if (rk) {
+            var rctl = window.AbortController ? new AbortController() : null, rtimer = setTimeout(function () { if (rctl) rctl.abort(); }, 45000);
+            fetch(rk.getAttribute('data-src'), { credentials: 'same-origin', signal: rctl ? rctl.signal : undefined })
+                .then(function (r) { if (!r.ok) throw new Error('fail'); return r.text(); })
+                .then(function (html) { clearTimeout(rtimer); rk.innerHTML = html; rk.removeAttribute('aria-busy'); })
+                .catch(function () { clearTimeout(rtimer); rk.parentNode.removeChild(rk); });
+        }
+        var wait = box && box.querySelector('[data-jn-wait]');
+        if (!wait) return;
+        var done = function () { if (wait.parentNode) wait.parentNode.removeChild(wait); };
+        var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
+        fetch(wait.getAttribute('data-src'), { credentials: 'same-origin', signal: ctl ? ctl.signal : undefined })
+            .then(function (r) { if (!r.ok) throw new Error('fail'); return r.text(); })
+            .then(function (html) { clearTimeout(timer); if (html && html.indexOf('data-jn-wait') < 0) { box.innerHTML = html; paint(); } else done(); })
+            .catch(function () { clearTimeout(timer); done(); });
+    })();
+    </script>
+</body>
+</html>

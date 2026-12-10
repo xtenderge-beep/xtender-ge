@@ -129,6 +129,8 @@ const inline = Boolean(locals.inline); %>
             if (kind === 'wa' || kind === 'order') {
                 var text = kind === 'order' ? 'გამარჯობა! თქვენი ნომერი ვიპოვე xtender.ge-ზე. მინდა შემოგთავაზოთ შეკვეთა' + (p && p.wa ? ' (' + p.wa + ')' : '') + ': '
                     : 'გამარჯობა! თქვენი ნომერი ვიპოვე xtender.ge-ზე.' + (p && p.wa ? ' მჭირდება: ' + p.wa + '.' : '');
+                // Страница поиска (/search): ответы человека на уточняющие вопросы дописываются к тексту (window.xtWaNote).
+                if (window.xtWaNote) text += ' ' + window.xtWaNote;
                 location.href = 'https://wa.me/995' + r.digits + '?text=' + encodeURIComponent(text);
             } else location.href = 'tel:+995' + r.digits;
         }).catch(function () { alert(F.err); });
