@@ -232,6 +232,9 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   rank.reset(); rank.useModel(async () => { throw new Error('модель упала'); });
   const rankDown = await rank.rank('повесить карниз', 'ru');
   assert.ok(rankDown && rankDown.failed && /модель упала/.test(rankDown.reason), 'сбой модели — failed с причиной, страница остаётся с обычной выдачей');
+  const trunc = '```json\n{"picks": [{"id": "' + ids[0] + '", "score": 70, "why": "Мастер на \\"час\\""}, {"id": "' + ids[1] + '", "score": 60, "why": "ок"}, {"id": "' + ids[2] + '", "score": 5';
+  const salv = rank.parse(trunc, new Set(ids));
+  assert.deepEqual(salv.map(x => x.id), [ids[0], ids[1]], 'обрезанный ответ: целые объекты берём, оборванный отбрасываем');
   rank.reset(); rank.useModel(async () => 'не json'); const junkAns = await rank.rank('повесить карниз', 'ru');
   assert.ok(junkAns.failed && /без списка/.test(junkAns.reason), 'мусор вместо JSON — failed с началом ответа');
   rank.reset(); rank.useModel(null); const keep = process.env.OPENROUTER_API_KEY; delete process.env.OPENROUTER_API_KEY;

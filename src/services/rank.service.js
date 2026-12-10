@@ -67,11 +67,17 @@ REQUEST (Georgian, Russian or English, maybe Georgian in Latin letters): ${text}
 
 // Ответ модели → список или null. Верим только номерам из базы; повторы, лишнее и разметку отбрасываем; порядок — по оценке модели.
 function parse(raw, ids) {
-  const m = /\{[\s\S]*\}/.exec(String(raw || ''));
-  if (!m) return null;
-  let j;
-  try { j = JSON.parse(m[0]); } catch (e) { return null; }
-  if (!j || !Array.isArray(j.picks)) return null;
+  const text = String(raw || '');
+  let picks = null;
+  const m = /\{[\s\S]*\}/.exec(text);
+  if (m) { try { const j = JSON.parse(m[0]); if (j && Array.isArray(j.picks)) picks = j.picks; } catch (e) { /* ниже — по одному объекту */ } }
+  // Кривой или обрезанный ответ (первый показ на сайте: модель отдала список в ```json, а целиком он не разобрался): берём целые объекты {"id": …}.
+  if (!picks) {
+    picks = [];
+    for (const mm of text.matchAll(/\{[^{}]*"id"\s*:[^{}]*\}/g)) { try { picks.push(JSON.parse(mm[0])); } catch (e) { /* пропускаем */ } }
+    if (!picks.length) return null;
+  }
+  const j = { picks };
   const seen = new Set(), out = [];
   j.picks.forEach((p, i) => {
     const id = p && typeof p.id === 'string' ? p.id.trim() : '';
@@ -87,7 +93,7 @@ async function ask(text, lang) {
   let raw, usage = null;
   if (model) raw = await model(body);
   else {
-    const res = await axios.post('https://openrouter.ai/api/v1/chat/completions', { model: MODEL, messages: [{ role: 'user', content: body }], temperature: 0, max_tokens: 1500 },
+    const res = await axios.post('https://openrouter.ai/api/v1/chat/completions', { model: MODEL, messages: [{ role: 'user', content: body }], temperature: 0, max_tokens: 3000 },
       { headers: { Authorization: 'Bearer ' + process.env.OPENROUTER_API_KEY, 'HTTP-Referer': 'https://xtender.ge', 'X-Title': 'xtender.ge' }, timeout: TIMEOUT_MS });
     raw = res.data?.choices?.[0]?.message?.content; usage = res.data?.usage || null;
   }
