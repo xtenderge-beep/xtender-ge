@@ -621,7 +621,7 @@ router.get('/search', asyncHandler(async (req, res) => {
   if (q && !r.pending) await catalogPages.remember(q, r.found ? 1 : 0);
   const k = require('../config/search-journeys').COPY[lang];
   res.set('Cache-Control', 'no-store');
-  const rankSrc = q && req.query.rank === '1' && require('../services/rank.service').enabled() ? (lang === 'ka' ? '' : '/' + lang) + '/search/rank?q=' + encodeURIComponent(q) : '';
+  const rankSrc = q && req.query.rank !== '0' && require('../services/rank.service').enabled() ? (lang === 'ka' ? '' : '/' + lang) + '/search/rank?q=' + encodeURIComponent(q) : '';
   res.render('search', { ...searchLocals(lang, q, r), rankSrc, seo: buildSeo(lang, '/search'), title: k.title + ' | xtender.ge', metaDescription: k.lead });
 }));
 // Выбор моделью (прототип, services/rank.service.js): только по ссылке с rank=1; отдаёт один блок, страница вставляет его сама.

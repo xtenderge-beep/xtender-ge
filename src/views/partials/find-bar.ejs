@@ -10,6 +10,8 @@
   ru: { phBig: 'Чем вам помочь?', tasks: 'Часто ищут', back: 'Назад', go: 'Найти', ph: 'Кто нужен? сантехник, грузчики…', call: 'Позвонить', wa: 'WhatsApp', card: 'Карточка', xt: 'на xtender', firm: 'компания', fc: 'комп.', ad: 'из объявления', none: 'Не нашли? Опишите задачу — отправим всем', ask: 'Оставить заявку', called: 'Вы звонили', reached: 'Дозвонились?', yes: 'Да', no: 'Нет', thanks: 'Спасибо', rate: 'Звонили? Оцените', leave: 'Оставить отзыв', rateNow: 'Оцените:', phone: 'Ваш номер', getCode: 'Получить код', code: 'Код из SMS', open: 'Открыть', why: 'Номера открываются кодом из SMS один раз — так мы защищаем мастеров от спама.', err: 'Не получилось, попробуйте ещё раз', all: 'все', from: 'из объявления' },
   en: { phBig: 'How can we help?', tasks: 'Popular', back: 'Back', go: 'Search', ph: 'Who do you need? plumber, movers…', call: 'Call', wa: 'WhatsApp', card: 'Profile', xt: 'on xtender', firm: 'company', fc: 'firms', ad: 'from an ad', none: 'Not found? Describe the task — we will send it to everyone', ask: 'Post a request', called: 'You called', reached: 'Got through?', yes: 'Yes', no: 'No', thanks: 'Thanks', rate: 'Called? Rate them', leave: 'Leave a review', rateNow: 'Rate them:', phone: 'Your number', getCode: 'Get code', code: 'SMS code', open: 'Open', why: 'Numbers open with an SMS code once — this protects tradespeople from spam.', err: 'Something went wrong, try again', all: 'all', from: 'from an ad' },
 }[lang] || {}; const home = lang === 'ka' ? '/' : '/' + lang;
+// Проба нового поиска (владелец 2026-12-10): под живой выдачей ссылка на /search — там подбор моделью по всей базе. Основным поиском решит стать позже.
+const NS = { ka: 'სცადეთ ახალი ძიება — ჭკვიანი შერჩევა მთელი ბაზიდან', ru: 'Попробовать новый поиск — умный подбор по всей базе', en: 'Try the new search — smart match across the whole base' }[lang] || '';
 // big — большое поле в блоке поиска на главной (2026-12-04, по образцу Яндекс Исполнителей): на телефоне при касании
 // открывается на весь экран, пока поле пустое — «Часто ищут» готовыми задачами.
 const big = Boolean(locals.big);
@@ -36,7 +38,7 @@ const inline = Boolean(locals.inline); %>
 </div>
 <script>
 (function () {
-    var F = <%- JSON.stringify(F) %>, LANG = <%- JSON.stringify(lang) %>, HOME = <%- JSON.stringify(home) %>;
+    var F = <%- JSON.stringify(F) %>, LANG = <%- JSON.stringify(lang) %>, HOME = <%- JSON.stringify(home) %>, NS = <%- JSON.stringify(NS) %>, SEARCH = <%- JSON.stringify((lang === 'ka' ? '' : '/' + lang) + '/search?q=') %>;
     var root = document.querySelector('[data-find]'), input = root.querySelector('[data-find-input]'), panel = root.querySelector('[data-find-panel]');
     var unlock = root.querySelector('[data-find-unlock]'); document.body.appendChild(unlock); var err = unlock.querySelector('[data-find-err]'), recentBtn = root.querySelector('[data-find-recent]');
     var timer = null, logTimer = null, seq = 0, pending = null, last = null;
@@ -80,6 +82,7 @@ const inline = Boolean(locals.inline); %>
         if (r && r.shops && r.shops.length) html += '<div class="flex flex-wrap gap-2 p-1">' + r.shops.map(function (s) { return '<a href="' + esc(s.href) + '" class="px-3 py-1.5 rounded-full bg-white border border-stone-300 text-sm font-semibold text-stone-800"><i class="fa-solid fa-store text-stone-400 mr-1" aria-hidden="true"></i>' + esc(s.name) + ' · ' + s.n + ' →</a>'; }).join('') + '</div>';
         if (r && r.people.length) html += '<ul class="pc-list mt-1">' + r.people.map(person).join('') + '</ul>';
         if (r && r.q.trim().length >= 3 && r.sections.some(function (s) { return s.code === 'movers' || s.code === 'junk'; })) html += '<a href="' + HOME + '#post-section" class="mt-2 block p-3 rounded-xl bg-stone-50 border border-stone-200 text-sm">' + esc(F.none) + ' <b class="text-emerald-700 whitespace-nowrap">' + esc(F.ask) + ' →</b></a>';
+        if (r && r.q.trim().length >= 3 && NS) html += '<a href="' + SEARCH + encodeURIComponent(r.q.trim()) + '" class="mt-2 block p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-800" data-new-search>' + esc(NS) + ' →</a>';
         panel.innerHTML = html;
         panel.hidden = !html;
     }
