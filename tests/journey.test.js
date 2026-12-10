@@ -230,8 +230,10 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   const rankHtml = await render('partials/search-body.ejs', { lang: 'ru', base: '/ru', k: J.COPY.ru, r: { q: 'повесить карниз', found: true, journey: null, main: null, steps: [], remember: [], sections: [], shops: [], tender: false, pending: false, hl: svc.stems('повесить карниз'), rank: rk }, q: 'повесить карниз', examples: [], Q: J, pc: require('../src/config/person-card'), orderHref: '/ru#post-section' });
   assert.match(rankHtml, /jn-rank/); assert.match(rankHtml, /data-home-act="call"/); assert.match(rankHtml, /data-home-act="wa"/); assert.match(rankHtml, /Подходит:/); assert.doesNotMatch(rankHtml, /<b>сборка<\/b>/);
   rank.reset(); rank.useModel(async () => { throw new Error('модель упала'); });
-  assert.equal(await rank.rank('повесить карниз', 'ru'), null, 'сбой модели — null, страница остаётся с обычной выдачей');
-  rank.reset(); rank.useModel(async () => 'не json'); assert.equal(await rank.rank('повесить карниз', 'ru'), null, 'мусор вместо JSON — null');
+  const rankDown = await rank.rank('повесить карниз', 'ru');
+  assert.ok(rankDown && rankDown.failed && /модель упала/.test(rankDown.reason), 'сбой модели — failed с причиной, страница остаётся с обычной выдачей');
+  rank.reset(); rank.useModel(async () => 'не json'); const junkAns = await rank.rank('повесить карниз', 'ru');
+  assert.ok(junkAns.failed && /без списка/.test(junkAns.reason), 'мусор вместо JSON — failed с началом ответа');
   rank.reset(); rank.useModel(null); const keep = process.env.OPENROUTER_API_KEY; delete process.env.OPENROUTER_API_KEY;
   assert.equal(await rank.rank('повесить карниз', 'ru'), null, 'без ключа модель не зовём'); if (keep) process.env.OPENROUTER_API_KEY = keep;
   const failHtml = await render('partials/search-body.ejs', { lang: 'ru', base: '/ru', k: J.COPY.ru, r: { q: 'x', found: true, journey: null, main: null, steps: [], remember: [], sections: [], shops: [], tender: false, pending: false, hl: [], rank: { items: [], failed: true } }, q: 'x', examples: [], Q: J, pc: require('../src/config/person-card'), orderHref: '/ru#post-section' });

@@ -49,7 +49,7 @@ const order = () => { %>
 <%# Выбор моделью (прототип): карточки из базы по номерам, порядок и «почему» — от модели. %>
         <% if (r.rank) { %>
         <section class="jn-main jn-rank"><p class="jn-when"><%= k.rankLabel %></p><h2><%= k.rankTitle %></h2>
-          <% if (r.rank.failed) { %><p class="jn-why"><%= k.rankFail %></p>
+          <% if (r.rank.failed) { %><p class="jn-why"><%= k.rankFail %></p><% if (r.rank.reason) { %><small class="jn-stats"><%= r.rank.reason %></small><% } %>
           <% } else if (!r.rank.items.length) { %><p class="jn-why"><%= k.rankEmpty %></p>
           <% } else { %><p class="jn-why"><%= k.rankLead %></p>
           <% r.rank.items.forEach(it => { if (it.kind === 'firm') { firmCard({ ...it.card, reason: it.why }, { wa: it.wa }); } else { personCard({ ...it.card, reason: it.why }); } }); %>

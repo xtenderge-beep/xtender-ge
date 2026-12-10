@@ -93,7 +93,7 @@ async function ask(text, lang) {
   }
   const picks = parse(raw, ids), ms = Date.now() - t0;
   console.error('rank: rows=' + cat.lines.length + ' chars=' + body.length + ' tokens=' + (usage ? usage.prompt_tokens + '+' + usage.completion_tokens : '?') + ' ms=' + ms + ' picks=' + (picks ? picks.length : 'нет'));
-  if (!picks) return null;
+  if (!picks) throw new Error('ответ модели без списка: ' + clean(raw, 140));
   // Карточки: компании из той же сборки, мастера — по номерам из базы.
   const people = await require('./khelosnebi.service').peopleByRefs(picks.filter(p => !p.id.startsWith('c:')).map(p => p.id), lang);
   const { CATS } = require('../config/khelosnebi');
@@ -109,7 +109,7 @@ async function ask(text, lang) {
   return { items, stats: { rows: cat.lines.length, chars: body.length, tokens: usage ? usage.prompt_tokens : null, out: usage ? usage.completion_tokens : null, ms, model: model ? 'test' : MODEL } };
 }
 
-// Выбор под запрос. null — модель выключена, лимит дня или сбой: страница остаётся с обычной выдачей.
+// Выбор под запрос. null — модель выключена или лимит дня; { failed, reason } — сбой: страница остаётся с обычной выдачей.
 async function rank(q, lang) {
   const text = String(q || '').replace(/\+?\d[\d\s().-]{4,}\d/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (text.length < 3 || !enabled()) return null;
@@ -122,7 +122,13 @@ async function rank(q, lang) {
   const run = ask(text, lang).then(value => {
     if (value && value.items.length) { if (answers.size > 300) answers.clear(); answers.set(key, { at: Date.now(), value }); }
     return value;
-  }).catch(err => { console.error('rank:', err.message); return null; }).finally(() => inflight.delete(key));
+  }).catch(err => {
+    // Причина сбоя видна на странице (она закрыта от поиска): ни ключа, ни заголовков в тексте ошибки нет.
+    const api = err.response && err.response.data && err.response.data.error && err.response.data.error.message;
+    const reason = clean((err.response ? 'HTTP ' + err.response.status + ': ' : '') + (api || err.message), 220);
+    console.error('rank:', reason);
+    return { items: [], failed: true, reason };
+  }).finally(() => inflight.delete(key));
   inflight.set(key, run);
   return run;
 }
