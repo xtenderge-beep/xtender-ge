@@ -70,8 +70,8 @@ const rank = require('../src/services/rank.service');
   const row = (await pool.query("SELECT slug FROM outreach_prospects WHERE source = 'directory_test' ORDER BY id LIMIT 1")).rows[0];
   assert.ok(row.slug, 'у загруженной компании есть адрес страницы');
   const card = await listing.bySlug(row.slug, 'ru');
-  assert.ok(card, 'карточка открывается по прямой ссылке'); assert.equal(card.indexable, false, 'карточка справочника закрыта от Google');
-  assert.ok(!(await listing.published()).includes(row.slug), 'карты сайта нет');
+  assert.ok(card, 'карточка открывается по прямой ссылке'); assert.equal(card.indexable, true, 'карточка справочника открыта для Google');
+  assert.ok((await listing.published()).includes(row.slug), 'карточка в карте сайта');
   assert.ok(!(await listing.homeCards('ru')).some(c => c.href.endsWith(row.slug)), 'на главной нет');
   const shops = await catalogPages.category('kafel-metlakhi', 'ru');
   assert.ok(shops && shops.rows.length >= 30 && shops.indexable, 'раздел магазинов плитки открыт списком');
@@ -93,9 +93,9 @@ const rank = require('../src/services/rank.service');
     assert.ok(p1.includes('rel="next"') && !p1.includes('rel="prev"') && !/name="robots" content="[^"]*noindex/.test(p1), 'первая страница списка открыта и ведёт дальше');
     assert.ok(p2.includes('rel="prev"') && /noindex/.test(p2), 'вторая страница закрыта от Google');
     const cardPage = await fetch(base + '/ru/company/' + row.slug), html = await cardPage.text();
-    assert.equal(cardPage.status, 200); assert.ok(/noindex/.test(html), 'карточка справочника с noindex');
+    assert.equal(cardPage.status, 200); assert.ok(!/name="robots"[^>]*noindex/.test(html), 'карточка справочника без noindex');
     const sitemap = await (await fetch(base + '/sitemap.xml')).text();
-    assert.ok(!sitemap.includes('/company/' + row.slug), 'в карте сайта карточек справочника нет'); assert.ok(sitemap.includes('/catalog/kafel-metlakhi'), 'раздел магазинов в карте сайта');
+    assert.ok(sitemap.includes('/company/' + row.slug), 'карточка справочника в карте сайта'); assert.ok(sitemap.includes('/catalog/kafel-metlakhi'), 'раздел магазинов в карте сайта');
   } finally { server.close(); }
 
   // Выбор моделью: раздел магазинов — строка s:…, модель выбирает её, страница получает три магазина.

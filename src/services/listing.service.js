@@ -76,8 +76,8 @@ function score(facts, reviews = 0) {
 // из его доп. услуг (их карточка и показывает вместо разделов).
 const shownServices = row => json(row.services, []).filter(code => PAGE.ka.services[code]).length
   + (json(row.facts, {}).extras || []).filter(code => EXTRA[code]).length;
-// Карточки справочника закрыты от Google: открыты только страницы-списки по разделам (тысячи тонких страниц навредили бы всему сайту).
-const isIndexable = row => String(row.phone || '').replace(/\D/g, '').length >= 9 && shownServices(row) > 0 && !isDirectory(row);
+// Карточки справочника открыты для Google наравне с остальными (решение владельца 2026-12-11: владельцы компаний увидят, что страницы работают, и придут править).
+const isIndexable = row => String(row.phone || '').replace(/\D/g, '').length >= 9 && shownServices(row) > 0;
 // Порядок в списках: полнота карточки + очки доверия по оценке Google Карт (config/company-completion.trustPoints).
 const rowScore = row => score(json(row.facts, {}), row.reviews_n || 0) + require('../config/company-completion').trustPoints(row.slug);
 const rowIndexable = isIndexable;
@@ -417,7 +417,7 @@ function tableRows(rows, lang) {
 }
 
 async function published() {
-  return (await visibleRows()).filter(rowIndexable).map(r => r.slug);
+  return (await visibleRows(true)).filter(rowIndexable).map(r => r.slug);
 }
 
 // Нажатие кнопки связи: запоминаем (результат для разговора с компанией) и отдаём адрес канала.
