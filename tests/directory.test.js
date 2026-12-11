@@ -29,10 +29,12 @@ const rank = require('../src/services/rank.service');
     { name: 'Девелопер', segment: 'Девелоперы', phones: ['595000111'] },
     { name: 'Лифты', segment: 'Поставщики материалов и оборудования', material_groups: [], phones: ['595000222'] },
     { name: 'Мебель Дом', segment: 'Мебель, дом, бытовая техника', raw_categories: ['мебель'], phones: ['595000333'] },
+    { name: 'Zrobim Architects', segment: 'Подрядчики и строительные компании', phones: ['322999888'] },
+    { name: 'New Concept – Design & Renovation', segment: 'Подрядчики и строительные компании', phones: ['322999777'] },
     { name: 'Ремонт Про', segment: 'Подрядчики и строительные компании', phones: ['322123456'], city: 'Батуми' },
   ]);
-  assert.equal(built.rows.length, 4); assert.deepEqual(built.rows.map(r => r.extras[0]), ['tiles_goods', 'developer', 'furniture_shop', 'renovation']); assert.deepEqual(built.rows[0].extras, ['tiles_goods']); assert.deepEqual(built.rows[0].phones, ['+995595112233']);
-  assert.deepEqual(built.rows[3].areas, ['batumi']);
+  assert.equal(built.rows.length, 6); assert.deepEqual(built.rows.map(r => r.extras[0]), ['tiles_goods', 'developer', 'furniture_shop', 'design_arch', 'renovation', 'renovation']); assert.deepEqual(built.rows[0].extras, ['tiles_goods']); assert.deepEqual(built.rows[0].phones, ['+995595112233']);
+  assert.deepEqual(built.rows[5].areas, ['batumi']);
   assert.ok(built.skipped.phone_repeat && built.skipped.no_phone && built.skipped.no_known_group);
 
   // Обычная компания (из списка обзвона): должна остаться как была.
@@ -55,6 +57,14 @@ const rank = require('../src/services/rank.service');
   await assert.rejects(() => prospects.importDirectory(batch, { source: 'not-directory' }));
   const ownAfter = (await pool.query('SELECT name, facts FROM outreach_prospects WHERE id = $1', [own.id])).rows[0];
   assert.equal(ownAfter.name, 'Своя компания', 'чужая карточка не изменена');
+
+  // Перенос: строка справочника меняет раздел, чужая карточка и неизвестный номер — нет.
+  const mv = await prospects.retagDirectory([{ phone: '+995595100001', extras: ['design_arch'] }, { phone: '+995599000001', extras: ['design_arch'] }, { phone: '+995500000000', extras: ['design_arch'] }, { phone: '+995595100002', extras: ['нет-такой'] }]);
+  assert.equal(mv.changed, 1, JSON.stringify(mv)); assert.deepEqual(mv.skipped.map(x => x.reason).sort(), ['need_phone_and_known_service', 'not_in_directory', 'not_in_directory']);
+  const moved = (await pool.query("SELECT facts FROM outreach_prospects WHERE phone = '+995595100001'")).rows[0].facts;
+  assert.deepEqual(moved.extras, ['design_arch']);
+  await prospects.retagDirectory([{ phone: '+995595100001', extras: ['tiles_goods'] }]);
+  assert.equal((await pool.query("SELECT facts FROM outreach_prospects WHERE phone = '+995599000001'")).rows[0].facts.extras[0], 'heating', 'чужая карточка не тронута');
 
   // Видимость: справочник виден странице раздела и карточке по ссылке, не главной, не выбору моделью, не карте сайта, не списку обзвона.
   const row = (await pool.query("SELECT slug FROM outreach_prospects WHERE source = 'directory_test' ORDER BY id LIMIT 1")).rows[0];

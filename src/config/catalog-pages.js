@@ -892,6 +892,48 @@ const PAGES = [
     "Visit a current building site."
    ]
   }
+ },
+ {
+  "slug": "arqitektorebi",
+  "extras": [
+   "design_arch"
+  ],
+  "cats": [],
+  "related": [
+   "saremonto-kompaniebi",
+   "developerebi"
+  ],
+  "words": "არქიტექტორი დიზაინერი დიზაინი პროექტი ინტერიერი архитектор дизайнер дизайн интерьера проект проектирование инженер architect designer interior design engineering",
+  "ka": {
+   "name": "არქიტექტურა და დიზაინი",
+   "h1": "არქიტექტორები და დიზაინერები თბილისში",
+   "intro": "არქიტექტურული ბიუროები, ინტერიერის დიზაინერები და საპროექტო კომპანიები.",
+   "tips": [
+    "ნახეთ დასრულებული პროექტების პორტფოლიო.",
+    "დააზუსტეთ, რა შედის პროექტში: ესკიზი, სამუშაო ნახაზები, ავტორის ზედამხედველობა.",
+    "შეთანხმდით ფასსა და ვადებზე წერილობით."
+   ]
+  },
+  "ru": {
+   "name": "Архитектура и дизайн",
+   "h1": "Архитекторы и дизайнеры в Тбилиси",
+   "intro": "Архитектурные бюро, дизайнеры интерьера и проектные компании.",
+   "tips": [
+    "Посмотрите портфолио готовых проектов.",
+    "Уточните, что входит в проект: эскиз, рабочие чертежи, авторский надзор.",
+    "Зафиксируйте цену и сроки письменно."
+   ]
+  },
+  "en": {
+   "name": "Architecture and design",
+   "h1": "Architects and designers in Tbilisi",
+   "intro": "Architecture studios, interior designers and design companies.",
+   "tips": [
+    "Look at the portfolio of finished projects.",
+    "Ask what the project includes: sketch, working drawings, author supervision.",
+    "Agree the price and timing in writing."
+   ]
+  }
  }
 ];
 module.exports = { MIN, PAGES };

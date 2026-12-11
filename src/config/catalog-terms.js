@@ -103,6 +103,7 @@ const EXTRA = {
   furniture_shop: { ka: "ავეჯის მაღაზია", ru: "мебельный магазин", en: "furniture shop" },
   home_goods: { ka: "სახლის ნივთები", ru: "товары для дома", en: "home goods" },
   appliances_goods: { ka: "საყოფაცხოვრებო ტექნიკა", ru: "бытовая техника", en: "home appliances" },
+  design_arch: { ka: "არქიტექტურა და დიზაინი", ru: "архитектура и дизайн", en: "architecture and design" },
   developer: { ka: "დეველოპერი", ru: "девелопер", en: "developer" },
   furniture_made: { ka: "ავეჯი შეკვეთით", ru: "мебель на заказ", en: "custom furniture" },
   cleaning: { ka: 'დასუფთავება', ru: 'уборка', en: 'cleaning' },

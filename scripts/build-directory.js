@@ -28,6 +28,8 @@ const GROUP_TO_EXTRAS = {
 // В этом сегменте справочник смешал аренду и магазины: «сантехника» — это товары, «леса» — аренда лесов.
 const RENT_RAW = x => /сантехник/i.test(x) ? ['plumbing_goods'] : /строительные леса|леса и|лесов/i.test(x) ? ['scaffold_rental'] : /инвентар/i.test(x) ? ['tool_rental', 'scaffold_rental'] : /техник/i.test(x) && !/запчаст/i.test(x) ? ['equipment_rental']
   : /строительная компания|промышленное строительство/i.test(x) ? ['renovation'] : [];
+// Проектировщики в «строительных компаниях» справочника: архитекторы, дизайн-студии, консалтинг, инженеры — не подрядчики по ремонту.
+const DESIGN = /architect|архитект|design|дизайн|studio|студи|interior|интерьер|consult|консалт|engineer|инженер|არქიტექტ|დიზაინ|ინტერიერ|სტუდია/i;
 const CITY_TO_AREA = { 'Тбилиси': 'tbilisi_all', 'Батуми': 'batumi', 'Кутаиси': 'kutaisi' };
 const DAY = { 'Пн': 1, 'Вт': 2, 'Ср': 3, 'Чт': 4, 'Пт': 5, 'Сб': 6, 'Вс': 0 };
 
@@ -54,7 +56,7 @@ function build(list, excluded = new Set()) {
   for (const c of list) {
     const segment = c.segment || '';
     let extras = [];
-    if (segment === 'Подрядчики и строительные компании') extras = ['renovation'];
+    if (segment === 'Подрядчики и строительные компании') extras = [DESIGN.test(c.name || '') && !/renovat|ремонт|რემონტ/i.test(c.name) ? 'design_arch' : 'renovation'];
     else if (segment === 'Поставщики материалов и оборудования') extras = [...new Set((c.material_groups || []).flatMap(g => GROUP_TO_EXTRAS[g] || []))];
     else if (segment === 'Мебель, дом, бытовая техника') extras = [...new Set((c.raw_categories || []).flatMap(x => /на заказ|изготовление/i.test(x) ? ['furniture_made'] : /^мебель$/i.test(x.trim()) ? ['furniture_shop'] : /товары для дома/i.test(x) ? ['home_goods'] : /бытовая техника/i.test(x) ? ['appliances_goods'] : []))];
     else if (segment === 'Аренда техники, лесов, инвентаря') extras = [...new Set((c.raw_categories || []).flatMap(x => RENT_RAW(x)))];
@@ -86,9 +88,12 @@ if (require.main === module) {
   const { rows, skipped, perExtra } = build(JSON.parse(fs.readFileSync(input, 'utf8')), excluded);
   fs.mkdirSync(outDir, { recursive: true });
   for (let i = 0; i * 500 < rows.length; i++) fs.writeFileSync(path.join(outDir, 'batch-' + String(i + 1).padStart(2, '0') + '.json'), JSON.stringify({ source: SOURCE, directory: rows.slice(i * 500, i * 500 + 500) }));
+  // Для записей, уже загруженных как «ремонт»: переместить в «Архитекторы и дизайн» (POST /api/outreach/directory/retag, scripts/load-directory.js retag).
+  const retag = rows.filter(r => r.extras[0] === 'design_arch').map(r => ({ phone: r.phones[0], extras: ['design_arch'] }));
+  fs.writeFileSync(path.join(outDir, 'retag.json'), JSON.stringify({ retag }));
   const withHours = rows.filter(r => r.hours.length).length;
-  const summary = { total: rows.length, batches: Math.ceil(rows.length / 500), withHours, perExtra, skipped };
+  const summary = { total: rows.length, design: retag.length, batches: Math.ceil(rows.length / 500), withHours, perExtra, skipped };
   fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify(summary, null, 1));
   console.log(JSON.stringify(summary, null, 1));
 }
-module.exports = { build, parseHours, GROUP_TO_EXTRAS, SOURCE };
+module.exports = { DESIGN, build, parseHours, GROUP_TO_EXTRAS, SOURCE };

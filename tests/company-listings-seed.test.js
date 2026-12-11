@@ -106,7 +106,7 @@ function site(port) {
   const { PAGES } = require('../src/config/catalog-pages');
   const map = (await get('/sitemap.xml')).html;
   // Разделы справочника (docs/directory.md) наполняются только его загрузкой: пока компаний нет, страница не существует (404).
-  const DIRECTORY_ONLY = ['avejis-maghazia', 'saxlis-nivtebi', 'sabutovo-teqnika', 'developerebi'];
+  const DIRECTORY_ONLY = ['avejis-maghazia', 'saxlis-nivtebi', 'sabutovo-teqnika', 'developerebi', 'arqitektorebi'];
   for (const slug of DIRECTORY_ONLY) assert.equal((await get('/ru/catalog/' + slug)).status, 404, slug);
   for (const pg of PAGES.filter(x => !DIRECTORY_ONLY.includes(x.slug))) for (const p of ['', '/ru', '/en']) {
     const r = await get(p + '/catalog/' + pg.slug);

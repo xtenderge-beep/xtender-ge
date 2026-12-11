@@ -73,6 +73,10 @@ api.post('/directory', wrap(async (req, res) => {
   res.json(await require('../services/prospect.service').importDirectory(list, { source: req.body?.source || '' }));
 }));
 
+api.post('/directory/retag', wrap(async (req, res) => {
+  res.json(await require('../services/prospect.service').retagDirectory(Array.isArray(req.body) ? req.body : req.body?.retag));
+}));
+
 // Каталог компаний (docs/company-catalog.md): факты с сайтов компаний из списка и «открыть / закрыть карточку».
 api.post('/listings', wrap(async (req, res) => {
   const list = Array.isArray(req.body) ? req.body : req.body?.listings;

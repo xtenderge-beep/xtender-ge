@@ -215,4 +215,22 @@ async function importDirectory(list, { source = '' } = {}) {
   return result;
 }
 
-module.exports = { RESULTS, STATUSES, importDirectory, importMany, list, get, logCall, setNote, createLink, remove, website, phones, stripPhones };
+// Перенос уже загруженных записей справочника в другой раздел (docs/directory.md): только строки справочника, найденные по номеру, только факты-коды.
+async function retagDirectory(list) {
+  if (!Array.isArray(list) || !list.length || list.length > LIMITS.batch) throw fail('invalid_request', `Send "retag": a list of 1–${LIMITS.batch} items.`);
+  const listing = require('./listing.service');
+  const result = { changed: 0, skipped: [] };
+  for (const [index, raw] of list.entries()) {
+    const [phone] = phones(raw && raw.phone);
+    const extras = listing.cleanFacts({ extras: raw && raw.extras }).extras || [];
+    if (!phone || !extras.length) { result.skipped.push({ index, reason: 'need_phone_and_known_service' }); continue; }
+    const row = (await pool.query("SELECT id, facts FROM outreach_prospects WHERE phone = $1 AND source LIKE 'directory%'", [phone])).rows[0];
+    if (!row) { result.skipped.push({ index, reason: 'not_in_directory' }); continue; }
+    const facts = { ...json(row.facts, {}), extras };
+    await pool.query('UPDATE outreach_prospects SET facts = $2::jsonb, updated_at = NOW() WHERE id = $1', [row.id, JSON.stringify(facts)]);
+    result.changed++;
+  }
+  return result;
+}
+
+module.exports = { RESULTS, STATUSES, importDirectory, retagDirectory, importMany, list, get, logCall, setNote, createLink, remove, website, phones, stripPhones };
