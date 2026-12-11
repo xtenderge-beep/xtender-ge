@@ -105,7 +105,10 @@ function site(port) {
   // Каталог: 12 категорий на трёх языках, поиск закрыт от Google, слой для ИИ без номеров.
   const { PAGES } = require('../src/config/catalog-pages');
   const map = (await get('/sitemap.xml')).html;
-  for (const pg of PAGES) for (const p of ['', '/ru', '/en']) {
+  // Разделы справочника (docs/directory.md) наполняются только его загрузкой: пока компаний нет, страница не существует (404).
+  const DIRECTORY_ONLY = ['avejis-maghazia', 'saxlis-nivtebi', 'sabutovo-teqnika', 'developerebi'];
+  for (const slug of DIRECTORY_ONLY) assert.equal((await get('/ru/catalog/' + slug)).status, 404, slug);
+  for (const pg of PAGES.filter(x => !DIRECTORY_ONLY.includes(x.slug))) for (const p of ['', '/ru', '/en']) {
     const r = await get(p + '/catalog/' + pg.slug);
     assert.equal(r.status, 200, p + '/catalog/' + pg.slug);
     // Новый раздел, где компаний меньше порога MIN, открыт людям, но закрыт от поиска и не лежит в sitemap.

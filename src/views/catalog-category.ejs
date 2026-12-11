@@ -27,6 +27,13 @@
         <ul class="pc-list pc-list--2 mt-4"><% cat.rows.forEach(function (r) { %><li><%- include('partials/pcard', { lang, pc, p: { name: r.name, href: r.href, logo: r.logo,
             sub: r.services, hours: r.openText || r.hours || '', open: r.open, closed: Boolean(r.openText) && !r.open, badge: r.unconfirmed ? null : 'checked', avg: r.avg, n: r.n,
             line: pc.differs(r.extrasText, r.services) ? r.extrasText : (r.from ? k.price : ''), from: r.from || '', ref: r.unconfirmed ? (r.slug ? 'c' + r.slug : null) : (r.masterId ? 'm' + r.masterId : null) } }) %></li><% }); %></ul>
+        <% if (cat.pages > 1) { const PG = { ka: ['უკან', 'შემდეგი'], ru: ['Назад', 'Далее'], en: ['Previous', 'Next'] }[lang]; %>
+        <nav class="flex items-center justify-between gap-3 mt-4 text-sm font-bold" aria-label="Pages">
+            <% if (cat.page > 1) { %><a class="px-3 py-2 rounded-xl border border-stone-300 bg-white" rel="prev" href="<%= base %>/catalog/<%= cat.slug %><%= cat.page > 2 ? '?page=' + (cat.page - 1) : '' %>">← <%= PG[0] %></a><% } else { %><span></span><% } %>
+            <span class="text-stone-500"><%= cat.page %> / <%= cat.pages %></span>
+            <% if (cat.page < cat.pages) { %><a class="px-3 py-2 rounded-xl border border-stone-300 bg-white" rel="next" href="<%= base %>/catalog/<%= cat.slug %>?page=<%= cat.page + 1 %>"><%= PG[1] %> →</a><% } else { %><span></span><% } %>
+        </nav>
+        <% } %>
         <p class="text-xs text-stone-500 mt-2"><%= k.note %></p>
         <section class="cat-cta"><p><%= k.requestText %></p><a href="<%= base || '/' %>#post-section"><%= k.request %></a></section>
         <h2 class="cat-h2"><%= k.tips %></h2><ul class="cat-tips"><% cat.tips.forEach(function (x) { %><li><%= x %></li><% }); %></ul>

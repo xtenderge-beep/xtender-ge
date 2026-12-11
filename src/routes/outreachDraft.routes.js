@@ -67,6 +67,12 @@ api.post('/prospects', wrap(async (req, res) => {
   res.json(await require('../services/prospect.service').importMany(list, { source: req.body?.source || '' }));
 }));
 
+// Справочник компаний (docs/directory.md): только добавляет, закрыт от Google; сборка — scripts/build-directory.js.
+api.post('/directory', wrap(async (req, res) => {
+  const list = Array.isArray(req.body) ? req.body : req.body?.directory;
+  res.json(await require('../services/prospect.service').importDirectory(list, { source: req.body?.source || '' }));
+}));
+
 // Каталог компаний (docs/company-catalog.md): факты с сайтов компаний из списка и «открыть / закрыть карточку».
 api.post('/listings', wrap(async (req, res) => {
   const list = Array.isArray(req.body) ? req.body : req.body?.listings;

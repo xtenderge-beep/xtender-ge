@@ -102,7 +102,8 @@ function shape(row) {
 async function list({ stage = '', service = '', q = '' } = {}) {
   await drafts.expireOld();
   await require('./companyPage.service').ensureProspectPages();
-  const rows = (await pool.query('SELECT * FROM outreach_prospects ORDER BY id')).rows.map(shape);
+  // Справочник (тысячи компаний с других сайтов) в список обзвона не попадает: он не для звонков и сделал бы страницу медленной.
+  const rows = (await pool.query("SELECT * FROM outreach_prospects WHERE source NOT LIKE 'directory%' ORDER BY id")).rows.map(shape);
   const out = [];
   for (const row of rows) out.push({ ...row, ...(await live(row)) });
   const counts = {};
@@ -179,4 +180,39 @@ async function remove(id) {
   await pool.query('DELETE FROM outreach_prospects WHERE id = $1', [id]);
 }
 
-module.exports = { RESULTS, STATUSES, importMany, list, get, logCall, setNote, createLink, remove, website, phones, stripPhones };
+// Справочник компаний (docs/directory.md): загрузка только ДОБАВЛЯЕТ. Компания, чей номер или сайт уже есть (в списке обзвона, у исполнителя xtender,
+// у частного мастера, в списке отказа), пропускается и не меняется. Карточка сразу открыта (listed_at), закрыта от Google (source 'directory…'),
+// факты — только коды: разделы магазина (extras), города (areas) и часы работы. Чужие тексты и ссылки на чужие сайты не берём.
+async function importDirectory(list, { source = '' } = {}) {
+  if (!Array.isArray(list) || !list.length || list.length > LIMITS.batch) throw fail('invalid_request', `Send "directory": a list of 1–${LIMITS.batch} companies.`);
+  source = clip(source, LIMITS.source) || 'directory';
+  if (!/^directory[A-Za-z0-9_.:-]*$/.test(source)) throw fail('invalid_field', 'Field "source" must start with "directory".', 400, { field: 'source' });
+  const listing = require('./listing.service');
+  const taken = new Set();
+  for (const r of (await pool.query('SELECT phone FROM masters WHERE phone IS NOT NULL')).rows) taken.add(String(r.phone).replace(/\D/g, '').slice(-9));
+  try { for (const r of (await pool.query('SELECT phone FROM outreach_optouts')).rows) taken.add(String(r.phone).replace(/\D/g, '').slice(-9)); } catch (_) { /* нет таблицы в тесте */ }
+  try { for (const r of (await pool.query('SELECT phone FROM khelosani_masters')).rows) taken.add(String(r.phone).replace(/\D/g, '').slice(-9)); } catch (_) { /* нет таблицы в тесте */ }
+  const result = { created: 0, skipped: [] };
+  const today = new Date().toISOString().slice(0, 10);
+  for (const [index, raw] of list.entries()) {
+    if (!raw || typeof raw !== 'object') { result.skipped.push({ index, reason: 'not_an_object' }); continue; }
+    const name = clip(raw.name, LIMITS.name);
+    const [phone, ...extra] = phones(raw.phones ?? raw.phone);
+    const site = website(raw.website);
+    const facts = listing.cleanFacts({ extras: raw.extras, areas: raw.areas, hours: raw.hours });
+    if (!name || !phone) { result.skipped.push({ index, name, reason: 'need_name_and_phone' }); continue; }
+    if (!(facts.extras || []).length) { result.skipped.push({ index, name, reason: 'no_known_service' }); continue; }
+    if (taken.has(phone.replace(/\D/g, '').slice(-9))) { result.skipped.push({ index, name, reason: 'phone_known' }); continue; }
+    const dup = (await pool.query('SELECT id FROM outreach_prospects WHERE phone = $1 OR ($2::text IS NOT NULL AND website = $2) LIMIT 1', [phone, site])).rows[0];
+    if (dup) { result.skipped.push({ index, name, reason: 'already_listed' }); continue; }
+    await pool.query(`INSERT INTO outreach_prospects (name, phone, phones_extra, website, email, found_where, source, services, other_services, facts, facts_source, facts_checked, listed_at)
+      VALUES ($1, $2, $3, $4, '', $5, $6, '[]'::jsonb, '[]'::jsonb, $7::jsonb, $8, $9, NOW())`,
+      [name, phone, extra.join(', ').slice(0, LIMITS.phonesExtra), site, clip(raw.found_where, LIMITS.foundWhere), source, JSON.stringify(facts), clip(raw.facts_source, 300), /^\d{4}-\d{2}-\d{2}$/.test(raw.facts_checked || '') ? raw.facts_checked : today]);
+    taken.add(phone.replace(/\D/g, '').slice(-9));
+    result.created++;
+  }
+  await require('./companyPage.service').ensureProspectPages();
+  return result;
+}
+
+module.exports = { RESULTS, STATUSES, importDirectory, importMany, list, get, logCall, setNote, createLink, remove, website, phones, stripPhones };

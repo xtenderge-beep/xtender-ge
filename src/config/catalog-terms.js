@@ -100,6 +100,10 @@ const EXTRA = {
   flooring: { ka: "ლამინატი და პარკეტი", ru: "ламинат и паркет", en: "flooring" },
   timber: { ka: "ხის მასალა", ru: "пиломатериалы", en: "timber" },
   metal: { ka: "ლითონი და არმატურა", ru: "металл и арматура", en: "metal and rebar" },
+  furniture_shop: { ka: "ავეჯის მაღაზია", ru: "мебельный магазин", en: "furniture shop" },
+  home_goods: { ka: "სახლის ნივთები", ru: "товары для дома", en: "home goods" },
+  appliances_goods: { ka: "საყოფაცხოვრებო ტექნიკა", ru: "бытовая техника", en: "home appliances" },
+  developer: { ka: "დეველოპერი", ru: "девелопер", en: "developer" },
   furniture_made: { ka: "ავეჯი შეკვეთით", ru: "мебель на заказ", en: "custom furniture" },
   cleaning: { ka: 'დასუფთავება', ru: 'уборка', en: 'cleaning' },
   cleaning_repair: { ka: 'რემონტის შემდგომი დასუფთავება', ru: 'уборка после ремонта', en: 'cleaning after renovation' },
@@ -168,7 +172,7 @@ const UNIT = {
 // Группы карточек по услугам: мастера и ремонт, магазины (владелец 2026-12-02).
 const GROUPS = {
   repair: ['electrical', 'plumbing', 'heating', 'appliance_repair', 'floor_work', 'tile_work', 'plaster_work', 'paint_work', 'window_work', 'drywall_work', 'stairs_work', 'construction', 'locksmith', 'welding', 'furniture_custom', 'roofing_work', 'renovation', 'finishing', 'aircon', 'ventilation', 'demolition'],
-  shop: ['building_materials', 'paints', 'plumbing_goods', 'electrical_goods', 'tools', 'doors_windows', 'tiles_goods', 'flooring', 'timber', 'metal', 'furniture_made'],
+  shop: ['building_materials', 'paints', 'plumbing_goods', 'electrical_goods', 'tools', 'doors_windows', 'tiles_goods', 'flooring', 'timber', 'metal', 'furniture_made', 'furniture_shop', 'home_goods', 'appliances_goods'],
   clean: ['cleaning', 'cleaning_repair', 'dry_cleaning'],
 };
 const groupsOf = extras => Object.keys(GROUPS).filter(g => (extras || []).some(code => GROUPS[g].includes(code)));

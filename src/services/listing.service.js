@@ -76,7 +76,8 @@ function score(facts, reviews = 0) {
 // из его доп. услуг (их карточка и показывает вместо разделов).
 const shownServices = row => json(row.services, []).filter(code => PAGE.ka.services[code]).length
   + (json(row.facts, {}).extras || []).filter(code => EXTRA[code]).length;
-const isIndexable = row => String(row.phone || '').replace(/\D/g, '').length >= 9 && shownServices(row) > 0;
+// Карточки справочника закрыты от Google: открыты только страницы-списки по разделам (тысячи тонких страниц навредили бы всему сайту).
+const isIndexable = row => String(row.phone || '').replace(/\D/g, '').length >= 9 && shownServices(row) > 0 && !isDirectory(row);
 // Порядок в списках: полнота карточки + очки доверия по оценке Google Карт (config/company-completion.trustPoints).
 const rowScore = row => score(json(row.facts, {}), row.reviews_n || 0) + require('../config/company-completion').trustPoints(row.slug);
 const rowIndexable = isIndexable;
@@ -215,8 +216,11 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
 
 // Карточка видна, если открыта (listed_at), не убрана по просьбе владельца и компания ещё не на xtender:
 // у подтвердившей своя страница исполнителя по тому же адресу.
-async function visibleRows() {
-  const rows = (await pool.query('SELECT * FROM outreach_prospects WHERE listed_at IS NOT NULL AND removed_at IS NULL AND slug IS NOT NULL')).rows;
+// Справочник (docs/directory.md): тысячи компаний с других сайтов лежат в той же таблице с source 'directory…'. Для главной, поиска,
+// карт сайта и «похожих» они не нужны (withDirectory = false), только для страниц каталога и карточки по прямой ссылке.
+const isDirectory = row => /^directory/.test(String(row.source || ''));
+async function visibleRows(withDirectory = false) {
+  const rows = (await pool.query("SELECT * FROM outreach_prospects WHERE listed_at IS NOT NULL AND removed_at IS NULL AND slug IS NOT NULL" + (withDirectory ? '' : " AND source NOT LIKE 'directory%'"))).rows;
   if (!rows.length) return [];
   const registered = new Set((await pool.query('SELECT phone, public_slug FROM masters WHERE is_active = true')).rows.flatMap(m => [m.phone, m.public_slug]).filter(Boolean));
   const approved = new Map((await pool.query("SELECT prospect_id, COUNT(*)::int AS n FROM listing_reviews WHERE status = 'approved' GROUP BY prospect_id")).rows.map(r => [r.prospect_id, r.n]));
@@ -225,7 +229,7 @@ async function visibleRows() {
 
 async function rowBySlug(slug) {
   if (typeof slug !== 'string' || !SLUG_RE.test(slug)) return null;
-  return (await visibleRows()).find(r => r.slug === slug) || null;
+  return (await visibleRows(true)).find(r => r.slug === slug) || null;
 }
 
 const sharesService = (row, services) => json(row.services, []).some(code => services.includes(code));
@@ -237,7 +241,9 @@ function sortRows(rows) {
 // visitor — кука браузера (ставится на кнопке связи): кто связался с компанией с этой карточки, может оставить отзыв.
 async function bySlug(slug, lang, { visitor = null, now = new Date() } = {}) {
   const all = await visibleRows();
-  const row = typeof slug === 'string' && SLUG_RE.test(slug) ? all.find(r => r.slug === slug) : null;
+  const valid = typeof slug === 'string' && SLUG_RE.test(slug);
+  // Нет среди обычных — ищем в справочнике (тысячи записей грузим только по прямой ссылке на его карточку).
+  const row = valid ? all.find(r => r.slug === slug) || (await visibleRows(true)).find(r => r.slug === slug) : null;
   if (!row) return null;
   lang = LANGS.includes(lang) ? lang : 'ka';
   const services = json(row.services, []);
@@ -590,7 +596,7 @@ async function offers(lang, perRow = 10) {
 // Карточки для каталога и ИИ: услуги, цена «от», часы, районы.
 async function catalogCards(lang) {
   lang = LANGS.includes(lang) ? lang : 'ka';
-  return sortRows(await visibleRows()).map(r => {
+  return sortRows(await visibleRows(true)).map(r => {
     const m = model(r, lang), extras = json(r.facts, {}).extras || [];
     return { name: m.name, slug: r.slug, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, services: m.items.map(i => i.title).join(' · '), codes: json(r.services, []), extras,
       extrasEn: extras.filter(c => EXTRA[c]).map(c => EXTRA[c].en), extrasText: m.extras.slice(0, 4).join(', '), from: m.from, hours: m.hours, areas: m.areas, open: m.open && m.open.open, openText: m.open && m.open.text, unconfirmed: true };

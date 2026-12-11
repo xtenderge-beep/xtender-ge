@@ -669,6 +669,229 @@ const PAGES = [
     "Ask about the lead time and whether delivery and installation are in the price."
    ]
   }
+ },
+ {
+  "slug": "avejis-maghazia",
+  "extras": [
+   "furniture_shop"
+  ],
+  "cats": [
+   "van",
+   "movers"
+  ],
+  "related": [
+   "avejis-damzadeba",
+   "saxlis-nivtebi"
+  ],
+  "words": "ავეჯი მაღაზია დივანი საწოლი მაგიდა мебель магазин диван кровать стол шкаф furniture shop sofa bed table",
+  "ka": {
+   "name": "ავეჯის მაღაზიები",
+   "h1": "ავეჯის მაღაზიები თბილისში",
+   "intro": "სად ვიყიდოთ მზა ავეჯი: დივნები, საწოლები, მაგიდები, კარადები.",
+   "tips": [
+    "შეამოწმეთ, არის თუ არა ავეჯი საწყობში, თუ მოსატანია შეკვეთით და რა ვადაში.",
+    "ჰკითხეთ მიწოდებისა და აწყობის ფასი.",
+    "მოითხოვეთ გარანტია და დაბრუნების პირობები."
+   ]
+  },
+  "ru": {
+   "name": "Мебельные магазины",
+   "h1": "Мебельные магазины в Тбилиси",
+   "intro": "Где купить готовую мебель: диваны, кровати, столы, шкафы.",
+   "tips": [
+    "Уточните, есть ли мебель на складе или её привозят под заказ и в какие сроки.",
+    "Спросите цену доставки и сборки.",
+    "Попросите гарантию и условия возврата."
+   ]
+  },
+  "en": {
+   "name": "Furniture shops",
+   "h1": "Furniture shops in Tbilisi",
+   "intro": "Where to buy ready-made furniture: sofas, beds, tables, wardrobes.",
+   "tips": [
+    "Ask whether the item is in stock or ordered in, and how long it takes.",
+    "Ask the price of delivery and assembly.",
+    "Ask for the guarantee and return terms."
+   ]
+  }
+ },
+ {
+  "slug": "saxlis-nivtebi",
+  "extras": [
+   "home_goods"
+  ],
+  "cats": [
+   "van"
+  ],
+  "related": [
+   "avejis-maghazia",
+   "sabutovo-teqnika"
+  ],
+  "words": "სახლის ნივთები საყოფაცხოვრებო товары для дома посуда текстиль хозтовары home goods household kitchenware",
+  "ka": {
+   "name": "სახლის ნივთები",
+   "h1": "სახლის ნივთების მაღაზიები თბილისში",
+   "intro": "სად ვიყიდოთ საყოფაცხოვრებო და სახლის ნივთები: ჭურჭელი, ტექსტილი, დეკორი.",
+   "tips": [
+    "შეადარეთ ფასი რამდენიმე მაღაზიაში.",
+    "მსხვილი შენაძენისას ჰკითხეთ მიწოდება.",
+    "შეამოწმეთ დაბრუნების პირობები."
+   ]
+  },
+  "ru": {
+   "name": "Товары для дома",
+   "h1": "Магазины товаров для дома в Тбилиси",
+   "intro": "Где купить хозяйственные и домашние товары: посуда, текстиль, декор.",
+   "tips": [
+    "Сравните цену в нескольких магазинах.",
+    "При крупной покупке спросите про доставку.",
+    "Уточните условия возврата."
+   ]
+  },
+  "en": {
+   "name": "Home goods",
+   "h1": "Home goods shops in Tbilisi",
+   "intro": "Where to buy household goods: kitchenware, textiles, decor.",
+   "tips": [
+    "Compare prices in a few shops.",
+    "For a large purchase ask about delivery.",
+    "Check the return terms."
+   ]
+  }
+ },
+ {
+  "slug": "sabutovo-teqnika",
+  "extras": [
+   "appliances_goods"
+  ],
+  "cats": [
+   "van"
+  ],
+  "related": [
+   "saxlis-nivtebi",
+   "avejis-maghazia"
+  ],
+  "words": "ტექნიკა საყოფაცხოვრებო მაღაზია სარეცხი მანქანა მაცივარი бытовая техника магазин стиральная машина холодильник appliances shop washing machine fridge",
+  "ka": {
+   "name": "საყოფაცხოვრებო ტექნიკა",
+   "h1": "საყოფაცხოვრებო ტექნიკის მაღაზიები თბილისში",
+   "intro": "სად ვიყიდოთ სარეცხი მანქანა, მაცივარი, გაზქურა და სხვა საყოფაცხოვრებო ტექნიკა.",
+   "tips": [
+    "ჰკითხეთ გარანტია და სერვისცენტრი.",
+    "ჰკითხეთ მიწოდებისა და მიერთების ფასი.",
+    "შეამოწმეთ კომპლექტაცია გახსნისას."
+   ]
+  },
+  "ru": {
+   "name": "Бытовая техника",
+   "h1": "Магазины бытовой техники в Тбилиси",
+   "intro": "Где купить стиральную машину, холодильник, плиту и другую бытовую технику.",
+   "tips": [
+    "Спросите про гарантию и сервисный центр.",
+    "Узнайте цену доставки и подключения.",
+    "Проверьте комплектацию при получении."
+   ]
+  },
+  "en": {
+   "name": "Home appliances",
+   "h1": "Home appliance shops in Tbilisi",
+   "intro": "Where to buy a washing machine, fridge, cooker and other home appliances.",
+   "tips": [
+    "Ask about the guarantee and the service centre.",
+    "Ask the price of delivery and hookup.",
+    "Check what is in the box on delivery."
+   ]
+  }
+ },
+ {
+  "slug": "teqnikis-gaqiravdeba",
+  "extras": [
+   "equipment_rental",
+   "tool_rental",
+   "scaffold_rental",
+   "lift_rental"
+  ],
+  "cats": [
+   "van",
+   "movers"
+  ],
+  "related": [
+   "khelsatskoebi",
+   "saremonto-kompaniebi"
+  ],
+  "words": "გაქირავება ტექნიკა ხარაჩო ექსკავატორი ამწე аренда техники леса экскаватор автовышка прокат rental equipment scaffolding excavator lift",
+  "ka": {
+   "name": "ტექნიკის გაქირავება",
+   "h1": "სამშენებლო ტექნიკისა და ხარაჩოს გაქირავება თბილისში",
+   "intro": "სად ვიქირაოთ სამშენებლო ტექნიკა, ხარაჩო, ხელსაწყო და ავტოამწე.",
+   "tips": [
+    "დააზუსტეთ, ფასში შედის თუ არა ოპერატორი და საწვავი.",
+    "ჰკითხეთ მინიმალური ვადა და დეპოზიტი.",
+    "გადაიბარეთ ტექნიკა შემოწმებით."
+   ]
+  },
+  "ru": {
+   "name": "Аренда техники",
+   "h1": "Аренда строительной техники и лесов в Тбилиси",
+   "intro": "Где арендовать строительную технику, леса, инструмент и автовышку.",
+   "tips": [
+    "Уточните, входят ли в цену оператор и топливо.",
+    "Спросите минимальный срок и залог.",
+    "Принимайте технику с осмотром."
+   ]
+  },
+  "en": {
+   "name": "Equipment rental",
+   "h1": "Construction equipment and scaffolding rental in Tbilisi",
+   "intro": "Where to rent construction equipment, scaffolding, tools and aerial lifts.",
+   "tips": [
+    "Ask whether the operator and fuel are included.",
+    "Ask the minimum period and the deposit.",
+    "Inspect the machine when you take it."
+   ]
+  }
+ },
+ {
+  "slug": "developerebi",
+  "extras": [
+   "developer"
+  ],
+  "cats": [],
+  "related": [
+   "saremonto-kompaniebi",
+   "samsheneblo-masalebi"
+  ],
+  "words": "დეველოპერი სამშენებლო კომპანია ბინა новостройка девелопер застройщик квартира developer new build apartment",
+  "ka": {
+   "name": "დეველოპერები",
+   "h1": "დეველოპერები და მშენებელი კომპანიები თბილისში",
+   "intro": "კომპანიები, რომლებიც აშენებენ და ყიდიან საცხოვრებელ და კომერციულ ფართს.",
+   "tips": [
+    "შეამოწმეთ სამშენებლო ნებართვა და დასრულებული პროექტები.",
+    "ხელშეკრულებაში დააფიქსირეთ ჩაბარების ვადა და მდგომარეობა.",
+    "ეწვიეთ მიმდინარე ობიექტს."
+   ]
+  },
+  "ru": {
+   "name": "Девелоперы",
+   "h1": "Девелоперы и строительные компании в Тбилиси",
+   "intro": "Компании, которые строят и продают жилую и коммерческую площадь.",
+   "tips": [
+    "Проверьте разрешение на строительство и сданные проекты.",
+    "Зафиксируйте в договоре срок и состояние сдачи.",
+    "Посмотрите действующую стройплощадку."
+   ]
+  },
+  "en": {
+   "name": "Developers",
+   "h1": "Developers and construction companies in Tbilisi",
+   "intro": "Companies that build and sell residential and commercial space.",
+   "tips": [
+    "Check the building permit and completed projects.",
+    "Put the handover date and condition in the contract.",
+    "Visit a current building site."
+   ]
+  }
  }
 ];
 module.exports = { MIN, PAGES };

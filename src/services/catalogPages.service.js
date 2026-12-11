@@ -7,9 +7,20 @@ const { localizedPath } = require('../config/seo');
 const listings = require('./listing.service');
 const companyPages = require('./companyPage.service');
 
+// Справочник (тысячи записей) собираем раз в минуту: главная и поиск зовут cards() на каждый запрос. Пока справочника нет — без кэша, как раньше.
+const made = new Map();
 async function cards(lang) {
+  let stamp = null;
+  try {
+    const d = (await pool.query("SELECT COUNT(*)::int AS n, MAX(updated_at) AS u FROM outreach_prospects WHERE source LIKE 'directory%' AND listed_at IS NOT NULL AND removed_at IS NULL")).rows[0];
+    if (d.n) stamp = d.n + '|' + (d.u ? new Date(d.u).getTime() : 0);
+  } catch (_) { /* нет таблицы */ }
+  const hit = stamp && made.get(lang);
+  if (hit && hit.stamp === stamp && Date.now() - hit.at < 60000) return hit.value;
   const confirmed = await companyPages.homeCards(lang, 300);
-  return [...confirmed, ...await listings.catalogCards(lang)];
+  const value = [...confirmed, ...await listings.catalogCards(lang)];
+  if (stamp) made.set(lang, { stamp, at: Date.now(), value });
+  return value;
 }
 const inPage = (card, page) => page.extras.some(code => (card.extras || []).includes(code));
 const brief = (page, lang, n) => ({ slug: page.slug, name: page[lang].name, n, href: localizedPath(lang, '/catalog/' + page.slug) });

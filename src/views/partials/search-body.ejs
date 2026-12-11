@@ -54,7 +54,9 @@ const order = () => { %>
           <% } else { %><p class="jn-why"><%= k.rankLead %></p>
           <% [['exact', k.rankExact], ['maybe', k.rankMaybe]].forEach(([tier, title]) => { const group = r.rank.items.filter(it => (it.tier || 'exact') === tier); if (!group.length) return; %>
           <h3 class="jn-tier jn-tier-<%= tier %>"><%= title %></h3>
-          <% group.forEach(it => { if (it.kind === 'firm') { firmCard({ ...it.card, reason: it.why }, { wa: it.wa }); } else { personCard({ ...it.card, reason: it.why }); } }); }); %>
+          <% group.forEach(it => { if (it.kind === 'firm') { firmCard({ ...it.card, reason: it.why }, { wa: it.wa }); } else if (it.kind === 'shops') { %>
+          <p class="jn-shophead"><b><%= k.shopsWhere %></b> <a href="<%= it.shop.href %>"><%= it.shop.name %> · <%= k.firms(it.shop.n) %> →</a></p>
+          <% (it.shops || []).forEach(c => firmCard({ ...c, reason: it.why }, { wa: '' })); } else { personCard({ ...it.card, reason: it.why }); } }); }); %>
           <% if (r.rank.stats) { const st = r.rank.stats; %><small class="jn-stats"><%= st.rows %> · <%= st.model %> · <%= (st.ms / 1000).toFixed(1) %> s<%= st.tokens ? ' · ' + st.tokens + ' + ' + st.out + ' tokens' : '' %></small><% } %>
           <% } %>
         </section>

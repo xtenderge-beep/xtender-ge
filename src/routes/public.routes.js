@@ -640,8 +640,11 @@ router.get('/search/body', asyncHandler(async (req, res) => {
 router.get('/catalog/:slug', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale), cat = await catalogPages.category(req.params.slug, lang);
   if (!cat) return next();
+  // Справочник: сотни компаний в разделе — постранично (24 на странице). Первая страница открыта поиску, следующие — нет.
+  const PER_PAGE = 24, total = cat.rows.length, pages = Math.max(1, Math.ceil(total / PER_PAGE)), page = Math.min(pages, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
+  cat.rows = cat.rows.slice((page - 1) * PER_PAGE, page * PER_PAGE); cat.total = total; cat.pages = pages; cat.page = page;
   const l = await catalogLocals(req, lang, '/catalog/' + cat.slug, { from: cat.slug, title: cat.h1, first: cat.rows.map(r => r.slug).filter(Boolean) });
-  res.render('catalog-category', { ...l, q: '', cat, title: `${cat.h1} — ${l.k.n(cat.rows.length)} | xtender.ge`, metaDescription: cat.intro + ' ' + l.k.requestText, indexable: cat.indexable });
+  res.render('catalog-category', { ...l, q: '', cat, title: `${cat.h1} — ${l.k.n(total)}${page > 1 ? ' · ' + page : ''} | xtender.ge`, metaDescription: cat.intro + ' ' + l.k.requestText, indexable: cat.indexable && page === 1 });
 }));
 // Частные мастера из открытых объявлений (демо 2026-12-04, services/khelosnebi.service.js): списки и карточки.
 const khelosnebi = require('../services/khelosnebi.service');

@@ -14,7 +14,7 @@ const GROUPS = [
 ];
 // Страница компаний того же вида, что раздел мастеров (одноимённые разделы — одна строка, без повторов).
 const COMPANY_OF = { electric: 'eleqtrikosebi', plumbing: 'santeqnikosebi', heating: 'gatboba', floors: 'iataki', windows: 'kar-fanjara', renovation: 'saremonto-kompaniebi', aircon: 'ventilacia' };
-const SHOPS = ['samsheneblo-masalebi', 'saghebavebi', 'eleqtrosaqoneli', 'khelsatskoebi', 'litoni', 'santeqnika-maghazia', 'kafel-metlakhi'];
+const SHOPS = ['samsheneblo-masalebi', 'saghebavebi', 'eleqtrosaqoneli', 'khelsatskoebi', 'litoni', 'santeqnika-maghazia', 'kafel-metlakhi', 'avejis-maghazia', 'saxlis-nivtebi', 'sabutovo-teqnika'];
 // Популярное: что люди ищут чаще всего; кнопка вписывает слово в строку поиска и сразу показывает людей с телефонами.
 // Срочно (владелец 2026-12-08, макет home-demand): то, что нужно «сейчас» — под значками. Показываем только открытые разделы
 // (есть мастера или компании); числа те же, что в списках.
