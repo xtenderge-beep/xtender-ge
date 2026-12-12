@@ -73,8 +73,9 @@ const order = () => { %>
         <% } %>
 
         <% if (r.journey) { %>
-        <div class="jn-understood"><span><%= k.understood %> <b><%= r.journey.title %></b></span><a href="<%= base %>/search"><%= k.change %></a></div>
-        <% askQuestions(); %>
+        <%# «Я понял так» и уточняющие вопросы (владелец 2026-12-13): страница поднимает этот кусок сразу под поле поиска, выше блока модели (search.ejs, hoist). %>
+        <div data-jn-intro><div class="jn-understood"><span><%= k.understood %> <b><%= r.journey.title %></b></span><a href="<%= base %>/search"><%= k.change %></a></div>
+        <% askQuestions(); %></div>
         <% if (r.main) { %>
         <section class="jn-main"><p class="jn-when"><%= k.mainLabel %></p><h2><%= heading(r.journey.main) %></h2>
           <% if (r.tender) { order(); } %>
@@ -101,7 +102,7 @@ const order = () => { %>
         <% } %>
 
         <% if (!r.journey && r.sections.length) { %>
-        <% askQuestions(); %>
+        <div data-jn-intro><% askQuestions(); %></div>
         <% r.sections.forEach((s, i) => { %>
         <section class="jn-main"><% if (i === 0) { %><p class="jn-when"><%= k.mainLabel %></p><% } else { %><p class="jn-when"><%= k.also %></p><% } %><h2><%= i === 0 ? heading(s.name) : s.name %></h2>
           <% if (i === 0 && r.tender) { order(); } %>

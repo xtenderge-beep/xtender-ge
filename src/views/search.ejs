@@ -79,6 +79,7 @@
         <p class="jn-lead"><%= k.lead %></p>
         <form class="jn-form" action="<%= base %>/search" method="get" role="search"><input name="q" type="search" maxlength="200" value="<%= q %>" placeholder="<%= k.ph %>" aria-label="<%= k.title %>" autocomplete="off"<%= q ? '' : ' autofocus' %>><button aria-label="<%= k.go %>">→</button></form>
 
+        <div id="jn-intro"></div>
         <% if (typeof rankSrc !== 'undefined' && rankSrc) { %><div id="jn-rank" data-src="<%= rankSrc %>" aria-busy="true"><div class="jn-wait"><p class="jn-nextlead"><%= k.rankWait %></p><span></span><span></span></div></div><% } %>
         <div id="jn-body"><%- include('partials/search-body', { lang, base, k, r, q, examples, pc, orderHref }) %></div>
     </main>
@@ -87,7 +88,10 @@
     // 2) Шаги, для которых нужен ИИ, догружаются: страница уже показала главное, сервер собирает остальное (GET /search/body).
     //    Не получилось — убираем «загрузку», главный блок остаётся; без скрипта то же даёт ссылка внутри <noscript>.
     (function () {
-        var picked = {}, box = document.getElementById('jn-body');
+        var picked = {}, box = document.getElementById('jn-body'), intro = document.getElementById('jn-intro');
+        // «Я понял так» и вопросы — сразу под полем, выше блока модели и выдачи (владелец 2026-12-13).
+        function hoist() { intro.innerHTML = ''; var i = box.querySelector('[data-jn-intro]'); if (i) intro.appendChild(i); }
+        hoist();
         function paint() {
             var parts = [];
             document.querySelectorAll('[data-jn-opt]').forEach(function (b) {
@@ -121,7 +125,7 @@
         var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
         fetch(wait.getAttribute('data-src'), { credentials: 'same-origin', signal: ctl ? ctl.signal : undefined })
             .then(function (r) { if (!r.ok) throw new Error('fail'); return r.text(); })
-            .then(function (html) { clearTimeout(timer); if (html && html.indexOf('data-jn-wait') < 0) { box.innerHTML = html; paint(); } else done(); })
+            .then(function (html) { clearTimeout(timer); if (html && html.indexOf('data-jn-wait') < 0) { box.innerHTML = html; hoist(); paint(); } else done(); })
             .catch(function () { clearTimeout(timer); done(); });
     })();
     </script>
