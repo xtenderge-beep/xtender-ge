@@ -80,8 +80,8 @@ function site(port) {
   // Главная: новые компании кружками, с логотипом и видео по нажатию (плеера в разметке нет до нажатия).
   const homeRu = (await get('/ru')).html;
   assert.ok(homeRu.includes('data-hv-stories') && homeRu.includes('/img/companies/welt.png') && homeRu.includes('href="/ru/company/welt"'), 'сторис на главной: кружки со ссылками на страницы компаний');
-  assert.ok(homeRu.indexOf('class="hv-banner"') < homeRu.indexOf('data-hv-doors') && homeRu.indexOf('data-hv-doors') < homeRu.indexOf('id="home-work"') && homeRu.indexOf('id="home-work"') < homeRu.indexOf('data-hv-offers') && homeRu.indexOf('data-hv-offers') < homeRu.indexOf('data-hv-stories'), 'порядок главной: заявка, три двери, работы и мастера, товары, новые компании');
-  assert.ok(['#post-section', '#home-work', '#home-offers'].every(h => homeRu.slice(homeRu.indexOf('data-hv-doors'), homeRu.indexOf('id="home-work"')).includes('href="' + h + '"')), 'три двери ведут к заявке, мастерам и товарам');
+  assert.ok(homeRu.indexOf('class="hv-one"') < homeRu.indexOf('id="home-work"') && homeRu.indexOf('id="home-work"') < homeRu.indexOf('data-hv-offers') && homeRu.indexOf('data-hv-offers') < homeRu.indexOf('data-hv-stories'), 'порядок главной: поиск с подсказками, о сервисе и мастера, товары, новые компании');
+  assert.ok(!/hv-banner|data-hv-doors|hv-urgent|class="hv-groups"|class="hv-group"/.test(homeRu), 'на главной только поиск: баннера, трёх дверей, «Срочно» и раскрывающихся разделов нет');
   assert.ok(!/hvStoryView|data-story=|plugins\/video/.test(homeRu), 'на главной нет окна и плеера: кружок ведёт на страницу компании');
   // Переход на Facebook — только после кода из SMS: без сессии каталога сервер просит код; плеер приходит переадресацией.
   const noCode = await (await fetch(base + '/ru/company/factorymegobroba/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: 'messenger' }) })).json();

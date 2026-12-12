@@ -866,9 +866,9 @@
             <i class="fa-solid fa-square-plus text-base"></i>
             <span class="text-[10px] font-bold"><%= v2 ? v2.k.nav.request : t('mobilenav_post') %></span>
         </button>
-        <button type="button" onclick="<%= v2 ? "location.hash='home-groups'" : "setCategoryFilter('all', 'masters-section')" %>" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-stone-300 active:scale-95 transition-transform">
-            <i class="fa-solid fa-address-book text-base"></i>
-            <span class="text-[10px] font-bold"><%= v2 ? v2.k.nav.groups : t('mobilenav_masters') %></span>
+        <button type="button" onclick="<%= v2 ? "window.xtFind && window.xtFind()" : "setCategoryFilter('all', 'masters-section')" %>" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-stone-300 active:scale-95 transition-transform">
+            <i class="fa-solid <%= v2 ? 'fa-magnifying-glass' : 'fa-address-book' %> text-base"></i>
+            <span class="text-[10px] font-bold"><%= v2 ? v2.k.nav.search : t('mobilenav_masters') %></span>
         </button>
         <a href="/my-orders" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-stone-300 active:scale-95 transition-transform">
             <i class="fa-solid fa-list-check text-base"></i>

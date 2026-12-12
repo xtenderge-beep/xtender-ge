@@ -1,4 +1,4 @@
-// Главная и поиск (владелец 2026-12-08, макет docs/mockups/home-demand.html): «Срочно» под значками, число компаний рядом с числом мастеров,
+// Главная и поиск (владелец 2026-12-08, макет docs/mockups/home-demand.html; 12-12 «Срочно» и значки с главной убраны): число компаний рядом с числом мастеров,
 // товары («цемент») в поиске отдельной строкой — магазины каталога, а «сантехник» по-прежнему ведёт к мастерам, не в магазин.
 const assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const db = require('pg-mem').newDb(); db.public.none(fs.readFileSync(path.join(__dirname, '../schema.sql'), 'utf8'));
@@ -42,19 +42,23 @@ const HG = require('../src/config/home-groups');
   assert.deepEqual((await find.find('', 'ru')).shops, [], 'пустой запрос — без магазинов');
   assert.equal((await find.find('qwertyuiop', 'ru')).shops.length, 0, 'тарабарщина — без магазинов');
 
-  // Разметка: «Срочно» и подписи на трёх языках.
+  // Главная 2026-12-12: один поиск и подсказки под ним; баннера, значков, «Срочно» и карточек разделов в верху нет.
   for (const lang of ['ka', 'ru', 'en']) {
-    const k = HG.COPY[lang];
-    assert.ok(k.urgent && k.firmsShort, lang + ': подписи есть');
-    const html = await ejs.renderFile(path.join(__dirname, '../src/views/partials/home-v2-top.ejs'), {
-      lang, homeV2: { k, total: '100', popular: [], cards: [], cardsTitle: 'x', urgent: [{ name: 'Замки', n: 13, fn: 9, href: '/khelosnebi/x/y' }, { name: 'Электрики', n: 5, fn: 0, href: '/khelosnebi/x/z' }] },
-    });
-    assert.match(html, /class="hv-urgent"/, lang + ': ряд «Срочно»');
-    assert.match(html, new RegExp('<i>9</i> ' + k.firmsShort.replace('.', '\.')), lang + ': число компаний с подписью');
-    assert.equal((html.match(/<i>\d+<\/i>/g) || []).length, 1, lang + ': у раздела без компаний числа компаний нет');
+    const k = HG.COPY[lang], hints = HG.hints(lang);
+    assert.ok(k.askLine && k.askLine.length === 2, lang + ': строка про заявку есть');
+    assert.ok(hints.length >= 24 && new Set(hints).size === hints.length, lang + ': подсказок много и они разные');
+    const html = await ejs.renderFile(path.join(__dirname, '../src/views/partials/home-v2-top.ejs'), { lang, homeV2: { k, total: '100', hints } });
+    assert.equal((html.match(/data-hv-find=/g) || []).length, hints.length, lang + ': каждая подсказка — кнопка поиска');
+    assert.match(html, /data-hv-ask/, lang + ': заявка одной строкой');
+    assert.doesNotMatch(html, /hv-banner|hv-urgent|hv-icons|hv-big|hv-doors/, lang + ': старых блоков в верху нет');
   }
-  const empty = await ejs.renderFile(path.join(__dirname, '../src/views/partials/home-v2-top.ejs'), { lang: 'ru', homeV2: { k: HG.COPY.ru, total: '100', popular: [], cards: [], cardsTitle: 'x', urgent: [] } });
-  assert.doesNotMatch(empty, /hv-urgent/, 'нет срочных — блока нет');
+  // Каждая подсказка что-то находит: задача — свой раздел мастеров, слово — мастеров или страницу магазинов.
+  for (const lang of ['ka', 'ru', 'en']) {
+    for (const text of HG.hints(lang)) {
+      const r = await find.find(text, lang);
+      assert.ok(r.sections.length || r.shops.length || r.people.length, lang + ': «' + text + '» ничего не находит');
+    }
+  }
   console.log('ok home-urgent-shops');
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

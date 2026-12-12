@@ -1,48 +1,17 @@
-<%# Верх главной по образцу Яндекс Исполнителей (владелец 2026-12-04): баннер заявки на переезд (по заявке сейчас
-    подбираем только переезд, грузчиков и мусор), блок поиска — заголовок, большое поле (partials/find-bar big),
-    ряд значков популярного (вписывают слово в поле и сразу ищут), большие карточки разделов с числом мастеров. %>
-<% const k = homeV2.k; %>
+<%# Верх главной (владелец 2026-12-12): один поиск и подсказки под ним, как у Гугла — человек видит, что и как можно спросить.
+    Жёлтого баннера, значков, «Срочно» и карточек разделов нет; заявка на переезд, грузчиков, мусор — одна строка под подсказками.
+    Подсказки — config/home-groups.js, hints(): задачи из find-tasks и товары магазинов; нажатие вписывает слово в строку и ищет. %>
+<% const k = homeV2.k; const prefix = lang === 'ka' ? '' : '/' + lang; %>
 <div class="hv-top">
-<a class="hv-banner" href="#post-section" data-hv-ask>
-  <span class="hv-banner-text"><b><%= k.banner[0] %></b><span><%= k.banner[1] %></span><em><%= k.banner[2] %></em></span>
-  <i class="fa-solid fa-truck-ramp-box" aria-hidden="true"></i>
-</a>
-<%# Как у Яндекс Исполнителей (05.12): поиск, значки и «Поручите дела» — на одной светлой подложке со скруглением. %>
-<div class="hv-panel">
-<section class="hv-search" aria-labelledby="simple-seo-title">
+<section class="hv-one" aria-labelledby="simple-seo-title">
   <h1 id="simple-seo-title"><%= k.h1 %></h1>
   <p class="hv-lead"><%= k.lead(homeV2.total) %></p>
   <%- include('find-bar', { lang, big: true }) %>
-  <ul class="hv-icons" aria-label="<%= k.popular %>">
-    <% homeV2.popular.forEach(function (c) { %><li><a href="<%= c.href %>" data-hv-find="<%= c.label %>"><span><i class="fa-solid <%= c.icon %>" aria-hidden="true"></i></span><%= c.label %></a></li><% }); %>
-  </ul>
-  <%# Срочно (владелец 2026-12-08): замки, эвакуатор, сантехник, электрик, газ, автовышка — с числами компаний и мастеров. %>
-  <% if (homeV2.urgent && homeV2.urgent.length) { %>
-  <p class="hv-urgent-label"><%= k.urgent %></p>
-  <ul class="hv-urgent" aria-label="<%= k.urgent %>">
-    <% homeV2.urgent.forEach(function (x) { %><li><a href="<%= x.href %>"><b><%= x.name %></b><span><% if (x.fn) { %><i><%= x.fn %></i> <%= k.firmsShort %> · <% } %><%= k.masters(x.n) %></span></a></li><% }); %>
+  <% if (homeV2.hints && homeV2.hints.length) { %>
+  <ul class="hv-hints" aria-label="<%= k.popular %>">
+    <% homeV2.hints.forEach(function (text) { %><li><a href="<%= prefix %>/search?q=<%= encodeURIComponent(text) %>" data-hv-find="<%= text %>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><%= text %></a></li><% }); %>
   </ul>
   <% } %>
-</section>
-<%# Большие карточки разделов под поиском — как «Поручите дела специалистам» у Яндекс Исполнителей (Артур 05.12):
-    название раздела, число мастеров, свой значок; на широком экране ряды 3 + 2 + 3. %>
-<% if (homeV2.cards && homeV2.cards.length) { %>
-<section class="hv-block" aria-labelledby="hv-cards-title">
-  <h2 id="hv-cards-title"><%= homeV2.cardsTitle %></h2>
-  <ul class="hv-big">
-    <% homeV2.cards.forEach(function (x) { %><li><a href="<%= x.href %>"><b><%= x.text %></b><span><%= k.masters(x.n) %></span><i class="fa-solid <%= x.icon %>" aria-hidden="true"></i></a></li><% }); %>
-  </ul>
-</section>
-<% } %>
-</div>
-<%# Три двери по задаче человека (владелец 2026-12-06): заказать работу заявкой, найти мастера или компанию, купить товар или материал.
-    Заявка остаётся первым действием (баннер выше); двери прокручивают к своим блокам. %>
-<section class="hv-doors-block" aria-labelledby="hv-doors-title" data-hv-doors>
-  <h2 id="hv-doors-title"><%= k.doors.title %></h2>
-  <ul class="hv-doors">
-    <li><a href="#post-section" data-hv-ask><i class="fa-solid fa-truck" aria-hidden="true"></i><b><%= k.doors.order[0] %></b><span><%= k.doors.order[1] %></span></a></li>
-    <li><a href="#home-work"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><b><%= k.doors.find[0] %></b><span><%= k.doors.find[1] %></span></a></li>
-    <li><a href="#home-offers"><i class="fa-solid fa-store" aria-hidden="true"></i><b><%= k.doors.buy[0] %></b><span><%= k.doors.buy[1] %></span></a></li>
-  </ul>
+  <p class="hv-askline"><%= k.askLine[0] %> <a href="#post-section" data-hv-ask><%= k.askLine[1] %> →</a></p>
 </section>
 </div>

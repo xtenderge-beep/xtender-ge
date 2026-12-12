@@ -4,18 +4,8 @@
 <% const k = homeV2.k; %>
 <div id="home-work" class="scroll-mt-28">
 <section id="home-groups" class="hv-block scroll-mt-28" aria-labelledby="hv-groups-title">
-  <h2 id="hv-groups-title"><%= k.catalog %></h2>
+  <h2 id="hv-groups-title"><%= k.aboutTitle %></h2>
   <p class="hv-about"><%= k.about %></p>
-  <div class="hv-groups">
-    <% homeV2.groups.forEach(function (g) { %>
-    <details class="hv-group">
-      <summary><i class="fa-solid <%= g.icon %>" aria-hidden="true"></i><span><b><%= g.title %></b><span><%= g.items.slice(0, 3).map(function (x) { return x.name; }).join(', ') %><%= g.items.length > 3 ? '…' : '' %></span></span><i class="fa-solid fa-chevron-down hv-chev" aria-hidden="true"></i></summary>
-      <ul>
-        <% g.items.forEach(function (x) { %><li><a href="<%= x.href %>"><%= x.name %> <em><%= x.n %></em></a><% if (x.firms) { %><a class="hv-firms" href="<%= x.firms.href %>"><%= k.companies %> <em><%= x.firms.n %></em></a><% } else if (x.fn) { %><a class="hv-firms" href="<%= x.href %>"><%= k.companies %> <em><%= x.fn %></em></a><% } %></li><% }); %>
-      </ul>
-    </details>
-    <% }); %>
-  </div>
 </section>
 
 <% if (homeV2.prices && homeV2.prices.length) { %>
@@ -25,18 +15,8 @@
   <ul class="hv-chips hv-chips--price"><% homeV2.prices.forEach(function (x) { %><li><a href="<%= x.href %>"><%= x.name %> →</a></li><% }); %></ul>
 </section>
 <% } %>
-
-<% if (homeV2.people.length) { %>
-<section class="hv-block" aria-labelledby="hv-people-title">
-  <h2 id="hv-people-title"><%= k.people %></h2>
-  <p class="hv-note"><%= k.peopleText %></p>
-  <ul class="pc-list pc-list--2 pc-list--3 mt-3">
-    <% homeV2.people.forEach(function (p) { %><li><%- include('pcard', { lang, pc: homeV2.pc, p: { name: p.name, href: p.href, sub: p.what, badge: p.company ? 'checked' : 'xt', avg: p.avg, n: p.n, ref: 'm' + p.id } }) %></li><% }); %>
-  </ul>
-  <% if (homeV2.peopleN > homeV2.people.length) { %><a class="hv-more" href="<%= homeV2.peopleHref %>"><%= k.all %> <%= homeV2.peopleN %> →</a><% } %>
-</section>
-<% } %>
 </div>
+
 
 <%- include('home-offers', { homeV2 }) %>
 
@@ -56,11 +36,6 @@
 
 <a class="hv-join" href="<%= homeV2.joinHref %>"><%= k.join %> →</a>
 
-<script>
-// Разделы раскрыты сразу на широком экране (владелец 2026-12-08: «все разделы без раскрывашки»); на телефоне — свёрнуты,
-// чтобы страница не стала бесконечной. Ссылки в коде страницы есть в обоих случаях.
-if (window.matchMedia && window.matchMedia('(min-width: 768px)').matches) document.querySelectorAll('.hv-group').forEach(function (d) { d.open = true; });
-</script>
 <script>
 (function () {
   // Заявка закрыта, пока человек сам не выбрал «заявкой» (кнопка, нижнее меню, ссылка #post-section).

@@ -312,7 +312,7 @@ async function renderHome(req, res, locale, page, options = {}) {
       const kindOf = p => String(p.what || '').split(', ')[0], seenKind = new Set();
       const firstOfKind = peopleAll.filter(p => !seenKind.has(kindOf(p)) && seenKind.add(kindOf(p)));
       const people = [...firstOfKind, ...peopleAll.filter(p => !firstOfKind.includes(p))].slice(0, 6);
-      homeV2 = { k, pc: require('../config/person-card'), groups, total: (total >= 100 ? Math.floor(total / 100) * 100 : total).toLocaleString('ru-RU'), people, peopleN: sectors.people, peopleHref: localizedPath(locale, '/khelosnebi'),
+      homeV2 = { k, hints: HG.hints(locale), pc: require('../config/person-card'), groups, total: (total >= 100 ? Math.floor(total / 100) * 100 : total).toLocaleString('ru-RU'), people, peopleN: sectors.people, peopleHref: localizedPath(locale, '/khelosnebi'),
         urgent: (await Promise.all(HG.URGENT.map(item))).filter(Boolean),
         popular: HG.POPULAR.map(code => ({ label: k.chips[code], icon: HG.POPULAR_ICONS[code], href: kh.listHref(code === 'van' ? 'movers' : code, locale) })),
         cardsTitle: (require('../config/khelosnebi').UI[locale] || require('../config/khelosnebi').UI.ka).homeCards,

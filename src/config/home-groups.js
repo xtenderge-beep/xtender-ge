@@ -27,11 +27,31 @@ const CARDS = [['movers', 'fa-truck-ramp-box'], ['plumbing', 'fa-faucet-drip'], 
   ['handyman', 'fa-screwdriver-wrench'], ['cleaning', 'fa-spray-can-sparkles'], ['aircon', 'fa-snowflake'], ['renovation', 'fa-paint-roller'],
   ['appliances', 'fa-blender'], ['furniture', 'fa-couch'], ['lifts', 'fa-truck-pickup'], ['tiles', 'fa-border-all']];
 
+// Подсказки под строкой поиска на главной (владелец 2026-12-12: «как подсказки Гугла — чтобы человек понимал, что и как
+// можно спросить»). Задачи — точные фразы из config/find-tasks.js (нажатие сразу открывает свой раздел), товары — слова
+// страниц магазинов (config/catalog-pages.js, поле words). Порядок: две задачи, один товар — чтобы ряд был разным.
+const TASK_HINTS = ['Течёт кран', 'Повесить люстру', 'Установить кондиционер', 'Грузчики на час', 'Вывоз строительного мусора', 'Ремонт квартиры под ключ',
+  'Положить плитку в ванной', 'Собрать шкаф', 'Уборка после ремонта', 'Натяжной потолок', 'Покрасить стены', 'Открыть дверь, потерял ключ', 'Эвакуатор',
+  'Починить газовый котёл', 'Положить ламинат', 'Заменить окна', 'Мастер на час', 'Ремонт стиральной машины', 'Аренда строительных лесов', 'Экскаватор или бобкэт'];
+const SHOP_HINTS = [['цемент', 'ცემენტი', 'cement'], ['краска', 'საღებავი', 'paint'], ['плитка', 'კაფელი', 'tiles'], ['смеситель', 'ონკანი', 'faucet'],
+  ['ламинат', 'ლამინატი', 'laminate'], ['гипсокартон', 'თაბაშირმუყაო', 'drywall'], ['инструмент', 'ინსტრუმენტი', 'tools'], ['кабель', 'კაბელი', 'cable'],
+  ['арматура', 'არმატურა', 'rebar'], ['мебель', 'ავეჯი', 'furniture']];
+function hints(lang) {
+  const tasks = require('./find-tasks'), i = { ru: 0, ka: 1, en: 2 }[lang] ?? 1, out = [];
+  TASK_HINTS.forEach((ru, n) => {
+    const t = tasks.find(x => x.ru === ru);
+    if (t) out.push(t[lang] || t.ka);
+    if (n % 2 === 1 && SHOP_HINTS[(n - 1) / 2]) out.push(SHOP_HINTS[(n - 1) / 2][i]);
+  });
+  return out;
+}
+
 const word = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && !(b >= 12 && b <= 14) ? few : many; };
 const COPY = {
   ka: {
-    h1: 'ხელოსნები და მტვირთავები თბილისში — ტელეფონები და ფასები',
-    lead: n => `${n}+ ხელოსანი და კომპანია. იპოვეთ და დაურეკეთ თავად.`,
+    h1: 'იპოვეთ საქართველოში ხელოსნები და სამშენებლო მაღაზიები',
+    lead: n => `სწრაფად, მარტივად და მოხერხებულად. ${n}+ ხელოსანი და კომპანია — დაურეკეთ თავად.`,
+    askLine: ['გჭირდებათ გადაზიდვა, მტვირთავები ან ნაგვის გატანა?', 'დატოვეთ განაცხადი'],
     popular: 'ხშირად ეძებენ',
     urgent: 'სასწრაფოდ', firmsShort: 'კომპ.',
     banner: ['გადაზიდვა და მტვირთავები — განაცხადით', 'აღწერეთ ერთხელ — შემსრულებლები თავად დაგირეკავენ ფასით', 'განაცხადის დატოვება'],
@@ -62,8 +82,9 @@ const COPY = {
     nav: { search: 'ძიება', groups: 'კატეგორიები', request: 'განაცხადი' },
   },
   ru: {
-    h1: 'Мастера и грузчики в Тбилиси — телефоны и цены',
-    lead: n => `${n}+ мастеров и компаний. Найдите нужного и позвоните сами.`,
+    h1: 'Поможем найти в Грузии мастеров и строительные магазины',
+    lead: n => `Быстро, просто и удобно. ${n}+ мастеров и компаний — звоните сами.`,
+    askLine: ['Нужен переезд, грузчики или вывоз мусора?', 'Оставьте заявку'],
     popular: 'Часто ищут',
     urgent: 'Срочно', firmsShort: 'комп.',
     banner: ['Переезд и грузчики — заявкой', 'Опишите один раз — исполнители сами позвонят и назовут цену', 'Оставить заявку'],
@@ -94,8 +115,9 @@ const COPY = {
     nav: { search: 'Поиск', groups: 'Разделы', request: 'Заявка' },
   },
   en: {
-    h1: 'Tradespeople and movers in Tbilisi — phone numbers and prices',
-    lead: n => `${n}+ tradespeople and companies. Find the right one and call directly.`,
+    h1: 'We help you find tradespeople and building-supply shops in Georgia',
+    lead: n => `Fast, simple and convenient. ${n}+ tradespeople and companies — call them directly.`,
+    askLine: ['Need movers, moving or junk removal?', 'Post a request'],
     popular: 'Popular',
     urgent: 'Urgent', firmsShort: 'firms',
     banner: ['Moving and movers — by request', 'Describe it once — providers call you with a price', 'Post a request'],
@@ -130,4 +152,4 @@ COPY.ru.count = n => `${n} ${word(n, 'исполнитель', 'исполнит
 COPY.ka.count = n => `${n} შემსრულებელი`;
 COPY.en.count = n => `${n} ${n === 1 ? 'provider' : 'providers'}`;
 
-module.exports = { GROUPS, COMPANY_OF, SHOPS, URGENT, POPULAR, POPULAR_ICONS, CARDS, COPY };
+module.exports = { hints, GROUPS, COMPANY_OF, SHOPS, URGENT, POPULAR, POPULAR_ICONS, CARDS, COPY };
