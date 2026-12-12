@@ -24,9 +24,7 @@
         оценка и «оставить отзыв», где работает. Номер скрыт и открывается после кода из SMS. %>
     <% const PC = m.pc, t = PC.COPY[lang] || PC.COPY.ka, U = m.ui;
        const marks = [m.checked ? ['fa-shield-halved', U.checked, true] : m.registered ? ['fa-circle-check', t.onXtender, true] : m.claimed ? ['fa-user-check', U.claimed, true] : ['fa-tag', t.fromAd], m.visit ? ['fa-house-circle-check', U.visit, true] : null, m.years ? ['fa-briefcase', m.years] : null, m.languages.length ? ['fa-language', m.languages.join(', ')] : null, m.reached ? ['fa-phone-volume', k.reached(m.reached), true] : null].filter(Boolean); %>
-    <div class="lg:hidden max-w-6xl mx-auto px-4 pt-3"><%- include('partials/xm-nav', { lang, ui: U, row: true }) %></div>
-    <div class="max-w-6xl mx-auto px-4 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-6">
-    <aside class="hidden lg:block pt-5"><div class="sticky top-28"><%- include('partials/xm-nav', { lang, ui: U }) %></div></aside>
+    <div class="max-w-6xl mx-auto px-4">
     <main class="min-w-0 py-4 pb-24 md:pb-8">
       <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-6 lg:items-start">
       <div class="min-w-0">

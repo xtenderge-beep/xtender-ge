@@ -102,7 +102,7 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.ok(fl.filter.on && fl.filter.districts.find(d => d.slug === 'vake').on && fl.filter.visit === null, 'выезд на дом — не для электриков');
   const fseo = buildSeo('ru', fl.path); fseo.canonical = 'https://xtender.ge' + fl.canonical;
   const fhtml = await render('khelosnebi.ejs', { lang: 'ru', k: fl.k, seo: fseo, cities: null, l: fl, langHref: () => '#' });
-  assert.ok(fhtml.includes('noindex') && fhtml.includes('rel="canonical" href="https://xtender.ge/ru/khelosnebi/xelosani-saxlshi/eleqtrikosi"') && fhtml.includes('name="d"') && fhtml.includes('/my-orders'));
+  assert.ok(fhtml.includes('noindex') && fhtml.includes('rel="canonical" href="https://xtender.ge/ru/khelosnebi/xelosani-saxlshi/eleqtrikosi"') && fhtml.includes('name="d"') && !fhtml.includes('xm-nav'), 'левого меню нет (Артур 12.12): вся ширина — карточкам');
   // 07.12.2026: в Google было 114 страниц ?p=N (тонкие дубли) — вторая и дальше закрыты: noindex, canonical на раздел.
   const extra = Array.from({ length: 22 }, (_, i) => ({ id: 'abc123' + i.toString(16).padStart(4, '0'), phone: '5991100' + String(i).padStart(2, '0'), name: 'Pg' + i, cats: ['electric'], city: 'tbilisi', titles: [{ text: 'Электрик', cats: ['electric'] }] }));
   await k.importMasters(extra); k.reset();

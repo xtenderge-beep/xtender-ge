@@ -21,9 +21,7 @@
 <body class="xya font-sans text-stone-800 bg-white min-h-screen antialiased">
     <%- include('partials/khelosnebi-header', { lang, langHref, crumbs: l ? l.crumbs : null, wide: true }) %>
     <% const ui = l ? l.ui : cat.ui; %>
-    <div class="lg:hidden max-w-6xl mx-auto px-4 pt-3"><%- include('partials/xm-nav', { lang, ui, row: true }) %></div>
-    <div class="max-w-6xl mx-auto px-4 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-6">
-    <aside class="hidden lg:block pt-5"><div class="sticky top-28"><%- include('partials/xm-nav', { lang, ui }) %></div></aside>
+    <div class="max-w-6xl mx-auto px-4">
     <main class="min-w-0 py-5 pb-16">
     <% if (!l) { %>
         <h1 class="text-2xl font-extrabold text-stone-900 mb-3"><%= cat.h1 %></h1>
