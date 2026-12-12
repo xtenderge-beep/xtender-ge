@@ -50,7 +50,7 @@
     window.openComposer = function () { openAsk(); return o.apply(this, arguments); };
   });
   document.querySelectorAll('[data-hv-find]').forEach(function (a) {
-    a.addEventListener('click', function (e) { if (!window.xtFind) return; e.preventDefault(); window.xtFind(a.getAttribute('data-hv-find')); });
+    a.addEventListener('click', function (e) { if (a.closest('.hv-hints') || !window.xtFind) return; e.preventDefault(); window.xtFind(a.getAttribute('data-hv-find')); });
   });
 })();
 </script>

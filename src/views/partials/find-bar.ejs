@@ -102,8 +102,10 @@ const inline = Boolean(locals.inline); %>
     function closeFull() { root.classList.remove('fb-open'); document.body.classList.remove('fb-lock'); panel.hidden = true; input.blur(); }
     input.addEventListener('focus', function () { openFull(); if (input.value.trim().length >= 2) search(); else tops(); });
     var back = root.querySelector('[data-find-back]'); if (back) back.addEventListener('click', closeFull);
-    form.addEventListener('submit', function (e) { e.preventDefault(); search(); input.blur(); });
-    panel.addEventListener('click', function (e) { var t = e.target.closest('[data-task]'); if (!t) return; e.preventDefault(); e.stopPropagation(); input.value = t.getAttribute('data-task'); search(); input.blur(); }, true);
+    // Главная (big): Enter и стрелка сразу открывают новый поиск /search (владелец 2026-12-12: «без лишнего нажатия»); в шапке разделов — как раньше.
+    function goSearch(q) { q = String(q || '').trim(); if (q.length < 2) return false; location.href = SEARCH + encodeURIComponent(q); return true; }
+    form.addEventListener('submit', function (e) { e.preventDefault(); if (isBig && goSearch(input.value)) return; search(); input.blur(); });
+    panel.addEventListener('click', function (e) { var t = e.target.closest('[data-task]'); if (!t) return; e.preventDefault(); e.stopPropagation(); input.value = t.getAttribute('data-task'); if (isBig && goSearch(input.value)) return; search(); input.blur(); }, true);
     // Для кнопок вне поля (значки на главной, лупа в шапке): вписать слово и искать.
     window.xtFind = function (text) { if (isBig) window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.scrollY - 140) }); if (text != null) input.value = text; input.focus(); if (text) search(); };
     recentBtn.addEventListener('click', function () { render(last && input.value.trim().length >= 2 ? last : null); panel.hidden = false; panel.innerHTML = recentHtml() || panel.innerHTML; });
