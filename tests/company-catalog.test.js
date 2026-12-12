@@ -126,6 +126,10 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
     assert.deepEqual(await (await ask()).json(), { success: false, needsVerification: true }, 'без кода номер не отдаём');
     const token = await require('../src/services/catalogSession.service').create('+995555000222');
     assert.deepEqual(await (await ask('catalog_verified=' + token)).json(), { success: true, href: 'tel:+995599111222', phone: '+995 599 11 12 22' });
+    // Мобильный номер (+995 5…) — WhatsApp есть без ручной отметки (владелец 2026-12-12); на странице кнопка тоже.
+    const wa = await (await fetch(base + '/ru/company/gadazide-brm/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', cookie: 'catalog_verified=' + token }, body: JSON.stringify({ channel: 'whatsapp' }) })).json();
+    assert.ok(wa.success && wa.href.startsWith('https://wa.me/995599111222?text='), 'WhatsApp у мобильного номера'); assert.equal(wa.wa, '+995 599 11 12 22');
+    assert.ok((await (await fetch(base + '/ru/company/gadazide-brm')).text()).includes('data-contact="whatsapp"'), 'кнопка WhatsApp на странице');
     const claim = await fetch(base + '/ru/company/gadazide-brm/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'claim', contact: '599000777' }) });
     assert.deepEqual(await claim.json(), { success: true });
     assert.equal((await pool.query("SELECT kind FROM listing_requests ORDER BY id DESC LIMIT 1")).rows[0].kind, 'claim');

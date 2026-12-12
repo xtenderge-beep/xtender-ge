@@ -65,7 +65,7 @@ const inline = Boolean(locals.inline); %>
         var badge = p.kind === 'xtender' ? ['ok', 'fa-circle-check', F.xt] : p.kind === 'company' ? ['muted', 'fa-store', F.firm] : p.kind === 'ad' ? ['muted', 'fa-tag', F.ad] : null;
         var sub = (p.what || '') + (p.langs && p.langs.length ? ' · ' + p.langs.join(', ') : '');
         var btns = p.ref ? '<button type="button" data-act="call" data-ref="' + esc(p.ref) + '"><i class="fa-solid fa-phone" aria-hidden="true"></i>' + esc(F.call) + '</button>' +
-            '<button type="button" data-act="wa" data-ref="' + esc(p.ref) + '"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>' + esc(F.wa) + '</button>'
+            (p.kind === 'company' && p.canWa === false ? '' : '<button type="button" data-act="wa" data-ref="' + esc(p.ref) + '"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>' + esc(F.wa) + '</button>')
             : '<a href="' + esc(p.href) + '">' + esc(F.card) + ' →</a>';
         return '<li class="pc"><div class="pc-head"><a class="pc-ava" href="' + esc(p.href) + '" tabindex="-1" aria-hidden="true" style="--h:' + hue + '">' + esc(ini) + '</a>' +
             '<div class="pc-id"><a class="pc-name" href="' + esc(p.href) + '">' + esc(p.name) + '</a>' + (sub ? '<div class="pc-sub">' + esc(sub) + '</div>' : '') + '</div></div>' +
@@ -110,19 +110,19 @@ const inline = Boolean(locals.inline); %>
     document.addEventListener('click', function (e) { if (!root.contains(e.target) && !unlock.contains(e.target)) panel.hidden = true; });
 
     // Номер: частник (k…), подключённый к xtender (m…), компания (c…). Без кода — окно кода, потом то же действие.
-    function open(ref) {
-        var t = ref[0], id = ref.slice(1);
-        var req = t === 'm' ? post('/api/masters/' + id + '/reveal-phone', { action: 'show' }) : t === 'c' ? post('/company/' + id + '/contact', { channel: 'call' }) : post('/khelosani/' + id + '/contact');
+    function open(ref, kind) {
+        var t = ref[0], id = ref.slice(1), wa = kind === 'wa' || kind === 'order';
+        var req = t === 'm' ? post('/api/masters/' + id + '/reveal-phone', { action: 'show' }) : t === 'c' ? post('/company/' + id + '/contact', { channel: wa ? 'whatsapp' : 'call' }) : post('/khelosani/' + id + '/contact');
         return req.then(function (d) {
             if (d.needsVerification) return { need: true };
             if (!d.success) throw new Error('fail');
-            var digits = String(d.phone || '').replace(/\D/g, '').slice(-9);
+            var digits = String(wa && d.wa || d.phone || '').replace(/\D/g, '').slice(-9);
             return { digits: digits };
         });
     }
     function act(ref, kind) {
         var p = (last && last.people.find(function (x) { return x.ref === ref; })) || extra[ref];
-        open(ref).then(function (r) {
+        open(ref, kind).then(function (r) {
             if (r.need) { pending = function () { act(ref, kind); }; unlock.hidden = false; unlock.querySelector('[name=fphone]').focus(); return; }
             unlock.hidden = true;
             var list = called().filter(function (c) { return c.ref !== ref; });

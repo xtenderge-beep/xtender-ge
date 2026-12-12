@@ -145,6 +145,11 @@ const serviceHref = (code, lang) => localizedPath(lang, WITH_PAGE.includes(code)
 const nameOf = row => row.display_name || row.name;
 const digits = phone => String(phone || '').replace(/\D/g, '');
 
+// WhatsApp есть у мобильных номеров Грузии (+995 5…), у городских его не бывает (владелец 2026-12-12): кнопка показывается всем
+// компаниям с мобильным — основным или из «Ещё номера» — без ручной отметки в facts.channels.
+const waPhone = row => require('./ownerSms.service').mobileOf(row);
+const hasWhatsapp = (row, facts) => Boolean(waPhone(row)) || (facts.channels || []).includes('whatsapp');
+
 // Ссылка канала связи. В WhatsApp — готовый текст «нашёл вас на xtender.ge», чтобы компания видела, откуда клиент.
 function channelHref(channel, phone, lang, name) {
   const d = digits(phone);
@@ -183,7 +188,9 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
   const vehicles = (facts.vehicles || []).map(v => vehicleText(v, lang));
   const name = nameOf(row), slug = row.slug, checked = dateText(row.facts_checked || row.updated_at, lang);
   const from = lowest(facts, lang);
-  const channels = ['call', ...(facts.channels || [])].map(channel => ({ channel, label: copy[channel], href: localizedPath(lang, `/go/${slug}/${channel}`) }));
+  const extraChannels = new Set(facts.channels || []);
+  if (waPhone(row)) extraChannels.add('whatsapp');
+  const channels = ['call', ...['whatsapp', 'viber'].filter(c => extraChannels.has(c))].map(channel => ({ channel, label: copy[channel], href: localizedPath(lang, `/go/${slug}/${channel}`) }));
   const crumbs = [{ name: copy.home, href: localizedPath(lang, '/') }];
   if (items[0]) crumbs.push({ name: items[0].crumb || `${items[0].title} — ${copy.area}`, href: items[0].href });
   crumbs.push({ name, href: localizedPath(lang, '/company/' + slug) });
@@ -391,7 +398,7 @@ async function forCategory(code, lang) {
     add(copy.areas, m.areas.slice(0, 3).join(', '));
     add(copy.services, m.extras.slice(0, 3).join(', '));
     const open = m.open ? { on: Boolean(m.open.open), text: m.open.text } : null;
-    return { name: m.name, slug: r.slug, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, sub: m.items.slice(0, 3).map(i => i.title).join(' · '),
+    return { name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, sub: m.items.slice(0, 3).map(i => i.title).join(' · '),
       rating: m.external ? m.external.text : '', open, facts, photos: m.photos ? m.photos.items.slice(0, 6) : [], photosTitle: m.photos ? m.photos.title : '',
       // Кадры роликов компании (поиск /search): путь к картинке есть не у каждого ролика.
       videos: ((require('../config/company-profiles').profileOf(r.slug, lang) || {}).videos || []).map((v, n) => ({ n, t: v.title, p: v.thumb })).filter(v => v.p) };
@@ -426,8 +433,8 @@ async function click(slug, channel, lang, visitor = null) {
   const row = await rowBySlug(slug);
   if (!row) return null;
   const facts = json(row.facts, {});
-  if (channel !== 'call' && !(facts.channels || []).includes(channel)) return null;
-  const href = channelHref(channel, row.phone, LANGS.includes(lang) ? lang : 'ka', nameOf(row));
+  if (channel !== 'call' && !(channel === 'whatsapp' ? hasWhatsapp(row, facts) : (facts.channels || []).includes(channel))) return null;
+  const href = channelHref(channel, channel === 'whatsapp' ? waPhone(row) || row.phone : row.phone, LANGS.includes(lang) ? lang : 'ka', nameOf(row));
   if (!href) return null;
   await pool.query('INSERT INTO listing_clicks (prospect_id, channel, page, visitor) VALUES ($1, $2, $3, $4)', [row.id, channel, 'company', visitor && VISITOR_RE.test(visitor) ? visitor : null]);
   return href;
@@ -448,7 +455,7 @@ async function contact(slug, channel, lang, visitor) {
     return { href, phone: formattedPhone(row.phone) };
   }
   const href = await click(slug, channel, lang, visitor);
-  return href ? { href, phone: formattedPhone(row.phone) } : null;
+  return href ? { href, phone: formattedPhone(row.phone), wa: formattedPhone(waPhone(row) || row.phone) } : null;
 }
 
 // Плеер ролика: на странице стоит наш адрес /company/<slug>/video/<n>, а адрес Facebook виден только при загрузке плеера.
@@ -598,7 +605,7 @@ async function catalogCards(lang) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   return sortRows(await visibleRows(true)).map(r => {
     const m = model(r, lang), extras = json(r.facts, {}).extras || [];
-    return { name: m.name, slug: r.slug, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, services: m.items.map(i => i.title).join(' · '), codes: json(r.services, []), extras,
+    return { name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, services: m.items.map(i => i.title).join(' · '), codes: json(r.services, []), extras,
       extrasEn: extras.filter(c => EXTRA[c]).map(c => EXTRA[c].en), extrasText: m.extras.slice(0, 4).join(', '), from: m.from, hours: m.hours, areas: m.areas, open: m.open && m.open.open, openText: m.open && m.open.text, unconfirmed: true };
   });
 }

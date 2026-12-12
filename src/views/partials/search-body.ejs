@@ -17,7 +17,7 @@ const firmCard = (c, sec) => { const ref = c.slug ? 'c' + c.slug : ''; %>
     <% if (c.open) { %><small class="<%= c.open.on ? 'jn-ok' : '' %>">● <%= c.open.text %></small><% } %>
 </div>
   <% if (ref) { %><div class="jn-act"><button type="button" class="jn-call" data-home-act="call" data-ref="<%= ref %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa="<%= sec.wa || '' %>"><%= call %></button>
-    <button type="button" class="jn-wa" data-home-act="wa" data-ref="<%= ref %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa="<%= sec.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= k.wa %></button></div>
+    <% if (c.wa !== false) { %><button type="button" class="jn-wa" data-home-act="wa" data-ref="<%= ref %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa="<%= sec.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= k.wa %></button><% } %></div>
   <% } else { %><a class="jn-call" href="<%= c.href %>#contact"><%= call %></a><% } %>
   <% const thumbs = [].concat((c.videos || []).slice(0, 1).map(v => ({ src: v.p, alt: v.t, reel: true })), (c.photos || []).slice(0, 3)).filter(x => x.src).slice(0, 3); %>
     <% if (thumbs.length) { %><span class="jn-thumbs"><% thumbs.forEach(t => { %><a href="<%= c.href %>" class="jn-th<%= t.reel ? ' is-reel' : '' %>" tabindex="-1"><img src="<%= t.src %>" alt="<%= t.alt || '' %>" width="64" height="<%= t.reel ? 96 : 64 %>" loading="lazy"><% if (t.reel) { %><i class="fa-solid fa-play" aria-hidden="true"></i><% } %></a><% }); %></span><% } %>

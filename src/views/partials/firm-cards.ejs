@@ -17,6 +17,7 @@ const card = c => { %>
   <% if (c.facts.length) { %><dl class="fc-facts"><% c.facts.forEach(f => { %><div><dt><%= f.label %></dt><dd><%= f.value %></dd></div><% }); %></dl><% } %>
   <div class="fc-btns">
     <a class="fc-p" href="<%= c.href %>#contact"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= PCc.call %></a>
+    <% if (c.wa) { %><button type="button" class="fc-w" data-home-act="wa" data-ref="c<%= c.slug %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa=""><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</button><% } %>
     <% if (l.companyOrder) { %><a class="fc-s" href="<%= l.companyOrder %>" data-order><%= U.order %></a><% } %>
     <a class="fc-g" href="<%= c.href %>#reviews" rel="nofollow"><%= PCc.leave %></a>
   </div>
@@ -46,7 +47,8 @@ const card = c => { %>
 .fc-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #f0efed}
 .fc-facts dt{font-size:.75rem;color:#78716c}.fc-facts dd{margin:2px 0 0;font-size:.9375rem;font-weight:600;color:#1c1917;line-height:1.3}
 .fc-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0}
-.fc-btns a{font-size:.875rem;font-weight:600;border-radius:10px;text-decoration:none}
+.fc-btns a,.fc-w{font-size:.875rem;font-weight:600;border-radius:10px;text-decoration:none}
+.fc-w{background:#fff;color:#1c1917;border:1px solid #a8a29e;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.fc-w i{color:#25d366;font-size:1.05rem}.fc-w:hover{border-color:#25d366}
 .fc-p{background:#1c1917;color:#fff;padding:9px 18px}.fc-p i{margin-right:7px}.fc-p:hover{background:#44403c}
 .fc-s{background:#fff;color:#1c1917;border:1px solid #a8a29e;padding:8px 16px}.fc-s:hover{border-color:#1c1917}
 .fc-g{color:#78716c;font-weight:500!important;margin-left:auto;padding:12px 4px}.fc-g:hover{color:#047857}

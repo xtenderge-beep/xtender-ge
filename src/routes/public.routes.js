@@ -536,7 +536,7 @@ router.post('/company/:slug/contact', asyncHandler(async (req, res) => {
   res.cookie('xv', visitor, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 365 * 24 * 3600 * 1000 });
   // Просьба об отзыве через 2 дня (выключатель в админке; пока выключено — ничего не пишет).
   require('../services/reviewRequest.service').schedule({ slug: req.params.slug, phone, visitor, lang: normalizeLang(req.params.locale) }).catch(err => console.error('[review-request] schedule:', err.message));
-  res.json({ success: true, href: result.href, phone: result.phone });
+  res.json({ success: true, href: result.href, phone: result.phone, ...(req.body?.channel === 'whatsapp' ? { wa: result.wa } : {}) });
 }));
 // Отзыв с карточки каталога: нужен номер, подтверждённый кодом (сессия каталога, /api/catalog/otp/*), и нажатие
 // кнопки связи с этой карточки в этом браузере. Публикует модератор кнопкой в Telegram.
