@@ -19,7 +19,7 @@ const card = c => { %>
     <a class="fc-p" href="<%= c.href %>#contact"><i class="fa-solid fa-phone" aria-hidden="true"></i><%= PCc.call %></a>
     <% if (c.wa) { %><button type="button" class="fc-w" data-home-act="wa" data-ref="c<%= c.slug %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa=""><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</button><% } %>
     <% if (l.companyOrder) { %><a class="fc-s" href="<%= l.companyOrder %>" data-order><%= U.order %></a><% } %>
-    <a class="fc-g" href="<%= c.href %>#reviews" rel="nofollow"><%= PCc.leave %></a>
+    <span class="rs fc-g"><small class="rs-t"><%= PCc.rateCta %></small><span class="pc-stars"><% [5, 4, 3, 2, 1].forEach(n => { %><a href="<%= c.href %>?rate=<%= n %>#reviews" aria-label="<%= n %>/5" rel="nofollow">★</a><% }); %></span></span>
   </div>
 </article>
 <% }; %>
@@ -51,13 +51,13 @@ const card = c => { %>
 .fc-w{background:#fff;color:#1c1917;border:1px solid #a8a29e;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.fc-w i{color:#25d366;font-size:1.05rem}.fc-w:hover{border-color:#25d366}
 .fc-p{background:#1c1917;color:#fff;padding:9px 18px}.fc-p i{margin-right:7px}.fc-p:hover{background:#44403c}
 .fc-s{background:#fff;color:#1c1917;border:1px solid #a8a29e;padding:8px 16px}.fc-s:hover{border-color:#1c1917}
-.fc-g{color:#78716c;font-weight:500!important;margin-left:auto;padding:12px 4px}.fc-g:hover{color:#047857}
+.fc-g{margin-left:auto;padding:4px 0}
 .fc-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;margin:.25rem 0 .75rem;font-size:.8125rem;color:#57534e}
 .fc-more>summary::-webkit-details-marker{display:none}
 .fc-more>summary::before,.fc-more>summary::after{content:"";flex:1;border-top:1px solid #e7e5e4}
 .fc-more>summary:hover{color:#047857}
 .fc-more[open]>summary .fc-open{display:none}.fc-more:not([open])>summary .fc-close{display:none}
-@media (max-width:520px){.fc-card{padding:14px}.fc-tag{display:none}.fc-g{margin-left:0;width:100%;padding:12px 0 6px}}
+@media (max-width:520px){.fc-card{padding:14px}.fc-tag{display:none}.fc-g{margin-left:0;width:100%;padding:8px 0 0}}
 </style>
 <h2 class="fc-title"><%= FC.title(firms.length) %></h2>
 <% firms.slice(0, SHOW).forEach(card); %>

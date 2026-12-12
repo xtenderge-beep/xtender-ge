@@ -1610,6 +1610,12 @@ body.fb-lock { overflow:hidden; }
 .pc-stars { display:inline-flex; flex-direction:row-reverse; }
 .pc-stars a { font-size:26px; line-height:1; padding:0 2px; color:#d6d3d1; }
 .pc-stars a:hover, .pc-stars a:hover ~ a { color:#f59e0b; }
+/* «Оцените» звёздами вместо ссылки «Оставить отзыв» на карточках списка (владелец 2026-12-12, как в Яндекс Такси): звезда ведёт к форме с оценкой (?rate=N). */
+.rs { display:inline-flex; align-items:center; gap:10px; }
+.rs-t { font-size:13px; color:#78716c; }
+.rs .pc-stars a { font-size:28px; padding:0 3px; }
+.xya .pcy-btns > .rs { background:transparent; min-height:0; padding:0 2px; margin-left:auto; gap:10px; }
+.xya .pcy-btns > .rs:hover { background:transparent; }
 .rv-stars { display:flex; flex-direction:row-reverse; justify-content:center; gap:4px; }
 .rv-stars input { position:absolute; opacity:0; pointer-events:none; }
 .rv-stars label { font-size:40px; line-height:1; color:#d6d3d1; cursor:pointer; }
@@ -1723,6 +1729,7 @@ body.fb-lock { overflow:hidden; }
   .xya .pcy-main > :not(.pc-name):not(.pc-sub) { grid-column:1 / -1; }
   .xya .pcy-btns > * { font-size:13px; gap:5px; padding:0 6px; line-height:1.15; text-align:center; }
   .xya .pcy-btns .pc-rv { grid-column:1 / -1; justify-content:flex-start; min-height:32px; }
+  .xya .pcy-btns > .rs { grid-column:1 / -1; justify-content:flex-start; margin-left:0; padding:4px 0 0; }
 }
 .ppy-own [data-own-ask] > div { flex:1 1 220px; }
 /* Блок мастеров раздела на странице услуги: заголовки колонки — как в разделе, не как крупные h2 главной */
