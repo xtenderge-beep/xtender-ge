@@ -75,7 +75,11 @@ const order = () => { %>
         <% if (r.journey) { %>
         <%# «Я понял так» и уточняющие вопросы (владелец 2026-12-13): страница поднимает этот кусок сразу под поле поиска, выше блока модели (search.ejs, hoist). %>
         <div data-jn-intro><div class="jn-understood"><span><%= k.understood %> <b><%= r.journey.title %></b></span><a href="<%= base %>/search"><%= k.change %></a></div>
-        <% askQuestions(); %></div>
+        <% askQuestions(); %>
+        <% if (r.remember && r.remember.length) { %>
+        <section class="jn-rem"><h3 class="jn-next"><%= k.remember %></h3><p class="jn-nextlead"><%= k.rememberLead %></p>
+          <ul><% r.remember.forEach(x => { %><li><%= x %></li><% }); %></ul></section>
+        <% } %></div>
         <% if (r.main) { %>
         <section class="jn-main"><p class="jn-when"><%= k.mainLabel %></p><h2><%= heading(r.journey.main) %></h2>
           <% if (r.tender) { order(); } %>
@@ -94,10 +98,6 @@ const order = () => { %>
           </li>
           <% }); %>
         </ol>
-        <% } %>
-        <% if (r.remember && r.remember.length) { %>
-        <section class="jn-rem"><h3 class="jn-next"><%= k.remember %></h3><p class="jn-nextlead"><%= k.rememberLead %></p>
-          <ul><% r.remember.forEach(x => { %><li><%= x %></li><% }); %></ul></section>
         <% } %>
         <% } %>
 

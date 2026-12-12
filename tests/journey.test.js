@@ -168,7 +168,7 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   for (const code of Object.keys(J.JOURNEYS)) { assert.ok(J.QUESTIONS[code], code + ': есть вопросы'); for (const l of ['ru', 'ka', 'en']) assert.ok((J.REMEMBER[code] || {})[l] && J.REMEMBER[code][l].length >= 3, code + ' ' + l + ': «не забудьте»'); }
   svc.reset(); const tile = await svc.search('Положить плитку в ванной', 'ru');
   const tileHtml = await render('search.ejs', { lang: 'ru', seo: { canonical: 'c', alternates: { ka: 'k', ru: 'r', en: 'e' }, xDefault: 'x' }, base: '/ru', k: J.COPY.ru, r: tile, q: 'Положить плитку в ванной', examples: [], Q: J, pc: require('../src/config/person-card'), orderHref: '/ru#post-section', title: 't', metaDescription: 'd' });
-  assert.match(tileHtml, /data-jn-ask/); assert.match(tileHtml, /data-jn-opt/); assert.match(tileHtml, /jn-rem/); assert.match(tileHtml, /Гидроизоляция/);
+  assert.match(tileHtml, /data-jn-ask/); assert.match(tileHtml, /data-jn-opt/); assert.match(tileHtml, /jn-rem/); assert.ok(tileHtml.indexOf('<div data-jn-intro>') < tileHtml.indexOf('<section class="jn-rem">') && tileHtml.indexOf('<section class="jn-rem">') < tileHtml.indexOf('<section class="jn-main">'), '«Не забудьте» стоит вверху, в блоке под полем, а не в конце списка'); assert.match(tileHtml, /Гидроизоляция/);
   assert.match(tileHtml, /data-home-act="wa"/, 'кнопка WhatsApp в карточках'); assert.match(tileHtml, /data-home-act="call"/);
   assert.match(tileHtml, /data-ref="c[a-z0-9-]+"/, 'у компаний номер открывается тем же кодом из SMS');
 
