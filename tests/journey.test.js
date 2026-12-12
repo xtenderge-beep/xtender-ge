@@ -230,7 +230,8 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   const rankHtml = await render('partials/search-body.ejs', { lang: 'ru', base: '/ru', k: J.COPY.ru, r: { q: 'повесить карниз', found: true, journey: null, main: null, steps: [], remember: [], sections: [], shops: [], tender: false, pending: false, hl: svc.stems('повесить карниз'), rank: rk }, q: 'повесить карниз', examples: [], Q: J, pc: require('../src/config/person-card'), orderHref: '/ru#post-section' });
   assert.match(rankHtml, /jn-rank/); assert.match(rankHtml, /data-home-act="call"/); assert.match(rankHtml, /data-home-act="wa"/); assert.match(rankHtml, /Подходит:/); assert.doesNotMatch(rankHtml, /<b>сборка<\/b>/);
   // Слово «мастер» не перебивает названную услугу; пустой ответ модели не оставляет человека ни с чем: раздел по словарю идёт «точно».
-  assert.deepEqual(svc.resolve('монтаж межкомнатных дверей мастер'), ['windows'], 'двери + «мастер» → окна и двери, не мастер на час');
+  assert.deepEqual(svc.resolve('монтаж межкомнатных дверей мастер'), ['doors'], 'монтаж дверей + «мастер» → установка дверей, не мастер на час');
+  assert.deepEqual(svc.resolve('заменить окна'), ['windows'], 'окна остаются в «окна и двери»');
   assert.deepEqual(svc.resolve('нужен мастер'), ['handyman'], 'одно «мастер» → мастер на час');
   rank.reset(); rank.useModel(async () => '{"picks": []}');
   const emptyAns = await rank.rank('повесить люстру', 'ru');

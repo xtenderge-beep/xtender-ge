@@ -7,13 +7,13 @@
 const GROUPS = [
   { key: 'move', icon: 'fa-truck', codes: ['movers', 'junk', 'tow', 'lifts', 'cranes', 'machinery'] },
   { key: 'repair', icon: 'fa-paint-roller', codes: ['renovation', 'plaster', 'tiles', 'floors', 'drywall', 'demolition', 'builders', 'roofing', 'stairs', 'scaffold', 'rental', 'climbers'] },
-  { key: 'home', icon: 'fa-screwdriver-wrench', codes: ['plumbing', 'electric', 'heating', 'aircon', 'handyman', 'windows', 'locks', 'glass', 'welding'] },
+  { key: 'home', icon: 'fa-screwdriver-wrench', codes: ['plumbing', 'electric', 'heating', 'aircon', 'handyman', 'windows', 'doors', 'locks', 'glass', 'welding'] },
   { key: 'furniture', icon: 'fa-couch', codes: ['furniture', 'assembly', 'appliances'] },
   { key: 'cleaning', icon: 'fa-broom', codes: ['cleaning', 'drycleaning'] },
   { key: 'shops', icon: 'fa-store', codes: [] },
 ];
 // Страница компаний того же вида, что раздел мастеров (одноимённые разделы — одна строка, без повторов).
-const COMPANY_OF = { electric: 'eleqtrikosebi', plumbing: 'santeqnikosebi', heating: 'gatboba', floors: 'iataki', windows: 'kar-fanjara', renovation: 'saremonto-kompaniebi', aircon: 'ventilacia' };
+const COMPANY_OF = { electric: 'eleqtrikosebi', plumbing: 'santeqnikosebi', heating: 'gatboba', floors: 'iataki', windows: 'kar-fanjara', doors: 'kar-fanjara', renovation: 'saremonto-kompaniebi', aircon: 'ventilacia' };
 const SHOPS = ['samsheneblo-masalebi', 'saghebavebi', 'eleqtrosaqoneli', 'khelsatskoebi', 'litoni', 'santeqnika-maghazia', 'kafel-metlakhi', 'avejis-maghazia', 'saxlis-nivtebi', 'sabutovo-teqnika'];
 // Популярное: что люди ищут чаще всего; кнопка вписывает слово в строку поиска и сразу показывает людей с телефонами.
 // Срочно (владелец 2026-12-08, макет home-demand): то, что нужно «сейчас» — под значками. Показываем только открытые разделы

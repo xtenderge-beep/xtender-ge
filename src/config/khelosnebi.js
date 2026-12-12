@@ -42,6 +42,7 @@ const CATS = [
     ka: 'ლესვა, შეღებვა, შპალერი', ru: 'Штукатурка, покраска, обои', en: 'Plastering, painting, wallpaper' },
   { code: 'builders', slug: 'msheneblebi', from: ['Стройка, кладка, монолит, бригады'], ka: 'მშენებლები და ბრიგადები', ru: 'Стройка и бригады', en: 'Builders and crews' },
   { code: 'renovation', slug: 'remonti', from: ['Ремонт под ключ'], ka: 'რემონტი გასაღებით', ru: 'Ремонт под ключ', en: 'Turnkey renovation' },
+  { code: 'doors', slug: 'karebis-montaji', from: [], ka: 'კარების მონტაჟი', ru: 'Установка дверей', en: 'Door installation' },
   { code: 'windows', slug: 'kar-fanjara-xelosani', from: ['Окна и двери'], ka: 'კარ-ფანჯრის ხელოსნები', ru: 'Окна и двери', en: 'Windows and doors' },
   { code: 'roofing', slug: 'saxuravi', from: ['Кровля, навесы, водостоки'], ka: 'სახურავი და ფარდული', ru: 'Кровля и навесы', en: 'Roofing and canopies' },
   { code: 'stairs', slug: 'kibeebi', from: ['Лестницы'], ka: 'კიბეები', ru: 'Лестницы', en: 'Stairs' },
@@ -217,6 +218,9 @@ const SERVICES = [
   ['tiles', 'abazanis-kafeli', /ванн|санузл|აბაზან/i, 'აბაზანის მოპირკეთება', 'Плитка в ванной', 'Bathroom tiling'],
   ['plaster', 'kedlebis-shegebva', /покрас|маляр|შეღებ/i, 'კედლების შეღებვა', 'Покраска стен', 'Wall painting'],
   ['plaster', 'shpaleri', /обо[ий]|შპალერ/i, 'შპალერის გაკვრა', 'Поклейка обоев', 'Wallpapering'],
+  ['doors', 'mdf-karebi', /мдф|mdf|мдп|მდფ|ემდეეფ|ემდეფ/i, 'მდფ კარების მონტაჟი', 'Установка МДФ-дверей', 'MDF door installation'],
+  ['doors', 'karis-gadachra', /подрез|по высоте|გადაჭრ|სიმაღლეზე|სიმაღლეში/i, 'კარის გადაჭრა და მორგება', 'Подрезка и подгонка двери', 'Door trimming and fitting'],
+  ['doors', 'plintusi', /плинтус|პლინტუს/i, 'პლინტუსის მონტაჟი', 'Установка плинтуса', 'Skirting board installation'],
   ['floors', 'laminati', /ламинат|ლამინატ/i, 'ლამინატის დაგება', 'Укладка ламината', 'Laminate laying'],
 ].map(([cat, slug, re, ka, ru, en]) => ({ cat, slug, re, ka, ru, en }));
 

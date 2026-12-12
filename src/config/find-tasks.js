@@ -38,6 +38,7 @@ module.exports = [
   { code: 'renovation', ru: 'Ремонт квартиры под ключ', ka: 'ბინის რემონტი გასაღებით', en: 'Turnkey apartment renovation' },
   { code: 'drywall', ru: 'Натяжной потолок', ka: 'გასაჭიმი ჭერი', en: 'Stretch ceiling' },
   { code: 'locks', ru: 'Открыть дверь, потерял ключ', ka: 'კარის გაღება, გასაღები დავკარგე', en: 'Locked out, open the door' },
+  { code: 'doors', ru: 'Установить межкомнатную дверь', ka: 'შიდა კარის მონტაჟი', en: 'Install an interior door' },
   { code: 'windows', ru: 'Заменить окна', ka: 'ფანჯრების შეცვლა', en: 'Replace windows' },
   { code: 'welding', ru: 'Сварить ворота', ka: 'ჭიშკრის შედუღება', en: 'Weld a gate' },
   { code: 'furniture', ru: 'Кухня на заказ', ka: 'სამზარეულო შეკვეთით', en: 'Custom kitchen' },
