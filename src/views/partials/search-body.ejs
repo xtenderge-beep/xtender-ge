@@ -49,7 +49,7 @@ const order = () => { %>
 <%# Выбор моделью (прототип): карточки из базы по номерам, порядок и «почему» — от модели. %>
         <% if (r.rank) { %>
         <section class="jn-main jn-rank"><p class="jn-when"><%= k.rankLabel %></p><h2><%= k.rankTitle %></h2>
-          <% if (r.rank.failed) { %><p class="jn-why"><%= k.rankFail %></p><% if (r.rank.reason) { %><small class="jn-stats"><%= r.rank.reason %></small><% } %>
+          <% if (r.rank.failed) { %><p class="jn-why"><%= k.rankFail %></p>
           <% } else if (!r.rank.items.length) { %><p class="jn-why"><%= k.rankEmpty %></p>
           <% } else { %><p class="jn-why"><%= k.rankLead %></p>
           <% [['exact', k.rankExact], ['maybe', k.rankMaybe]].forEach(([tier, title]) => { const group = r.rank.items.filter(it => (it.tier || 'exact') === tier); if (!group.length) return; %>
@@ -57,7 +57,7 @@ const order = () => { %>
           <% group.forEach(it => { if (it.kind === 'firm') { firmCard({ ...it.card, reason: it.why }, { wa: it.wa }); } else if (it.kind === 'shops') { %>
           <p class="jn-shophead"><b><%= k.shopsWhere %></b> <a href="<%= it.shop.href %>"><%= it.shop.name %> · <%= k.firms(it.shop.n) %> →</a></p>
           <% (it.shops || []).forEach(c => firmCard({ ...c, reason: it.why }, { wa: '' })); } else { personCard({ ...it.card, reason: it.why }); } }); }); %>
-          <% if (r.rank.stats) { const st = r.rank.stats; %><small class="jn-stats"><%= st.rows %> · <%= st.model %> · <%= (st.ms / 1000).toFixed(1) %> s<%= st.tokens ? ' · ' + st.tokens + ' + ' + st.out + ' tokens' : '' %></small><% } %>
+          
           <% } %>
         </section>
         <% } %>

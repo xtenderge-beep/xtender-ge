@@ -228,7 +228,7 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.ok(rk.items.every(x => !/[<>]/.test(x.why) && x.why.length <= 100), 'пояснения чистые');
   await rank.rank('помогите срочно, звоните +995 555 12 34 56', 'ru'); assert.equal(rankAsked, 1, 'повтор запроса — из памяти, модель не зовём');
   const rankHtml = await render('partials/search-body.ejs', { lang: 'ru', base: '/ru', k: J.COPY.ru, r: { q: 'повесить карниз', found: true, journey: null, main: null, steps: [], remember: [], sections: [], shops: [], tender: false, pending: false, hl: svc.stems('повесить карниз'), rank: rk }, q: 'повесить карниз', examples: [], Q: J, pc: require('../src/config/person-card'), orderHref: '/ru#post-section' });
-  assert.match(rankHtml, /jn-rank/); assert.match(rankHtml, /data-home-act="call"/); assert.match(rankHtml, /data-home-act="wa"/); assert.match(rankHtml, /Подходит:/); assert.doesNotMatch(rankHtml, /<b>сборка<\/b>/);
+  assert.match(rankHtml, /jn-rank/); assert.ok(rk.stats && rk.stats.model, 'служебные цифры остаются в ответе сервиса'); assert.doesNotMatch(rankHtml, /jn-stats|tokens|gemini/, 'посетителю не показываем модель, секунды и токены'); assert.match(rankHtml, /data-home-act="call"/); assert.match(rankHtml, /data-home-act="wa"/); assert.match(rankHtml, /Подходит:/); assert.doesNotMatch(rankHtml, /<b>сборка<\/b>/);
   // Слово «мастер» не перебивает названную услугу; пустой ответ модели не оставляет человека ни с чем: раздел по словарю идёт «точно».
   assert.deepEqual(svc.resolve('монтаж межкомнатных дверей мастер'), ['doors'], 'монтаж дверей + «мастер» → установка дверей, не мастер на час');
   assert.deepEqual(svc.resolve('заменить окна'), ['windows'], 'окна остаются в «окна и двери»');
