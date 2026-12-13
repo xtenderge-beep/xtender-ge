@@ -682,6 +682,13 @@ router.get(/^\/khelosnebi\/(.+)$/, asyncHandler(async (req, res, next) => {
 router.get('/khelosani/:id', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale), m = await khelosnebi.card(req.params.id, lang);
   if (!m) return next();
+  // Ссылка из ответа ИИ-ассистента (?v=<код>, services/assistantProviders.service.js): номер человеку уже выдан и записан с этим
+  // кодом — признаём код своим, чтобы отзыв (только после открытия номера) можно было оставить с этой же ссылки.
+  const v = typeof req.query.v === 'string' ? req.query.v : '';
+  if (/^[a-f0-9]{32}$/.test(v) && req.cookies?.xv !== v) {
+    const given = await require('../config/db').query("SELECT 1 FROM khelosani_events WHERE master_id = $1 AND kind = 'contact' AND visitor = $2 LIMIT 1", [m.id, v]).catch(() => ({ rows: [] }));
+    if (given.rows.length) res.cookie('xv', v, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 365 * 24 * 3600 * 1000 });
+  }
   const seo = buildSeo(lang, '/khelosani/' + m.id);
   res.render('khelosani', { m, seo, langHref: code => seo.alternates[code] });
 }));

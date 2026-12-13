@@ -80,9 +80,9 @@ function startSite() {
     // Другие задачи человека — в ту же заявку, коды в services (поля cats у инструмента нет).
     assert.ok(instructions.includes(agentApi.moreJobs('pass all the codes in services and describe each job')), 'другие задачи — в ту же заявку');
 
-    // 2. Два инструмента, оба только читают (так их видят каталоги ChatGPT и Claude).
+    // 2. Три инструмента, все только читают (так их видят каталоги ChatGPT и Claude); find_providers — см. tests/mcp-providers.test.js.
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(tool => tool.name).sort(), ['create_request_link', 'list_services']);
+    assert.deepEqual(tools.map(tool => tool.name).sort(), ['create_request_link', 'find_providers', 'list_services']);
     for (const tool of tools) {
       assert.deepEqual([tool.annotations.readOnlyHint, tool.annotations.destructiveHint], [true, false], tool.name);
       assert.ok(tool.title && tool.description, tool.name);
