@@ -218,7 +218,7 @@ const SERVICES = [
   ['tiles', 'abazanis-kafeli', /ванн|санузл|აბაზან/i, 'აბაზანის მოპირკეთება', 'Плитка в ванной', 'Bathroom tiling'],
   ['plaster', 'kedlebis-shegebva', /покрас|маляр|შეღებ/i, 'კედლების შეღებვა', 'Покраска стен', 'Wall painting'],
   ['plaster', 'shpaleri', /обо[ий]|შპალერ/i, 'შპალერის გაკვრა', 'Поклейка обоев', 'Wallpapering'],
-  ['doors', 'mdf-karebi', /мдф|mdf|мдп|მდფ|ემდეეფ|ემდეფ/i, 'მდფ კარების მონტაჟი', 'Установка МДФ-дверей', 'MDF door installation'],
+  ['doors', 'mdf-karebi', /мдф|mdf|мдп|მდფ|ემდეეფ|ემდეფ|ენდეეფ|ენდიეფ/i, 'მდფ კარების მონტაჟი', 'Установка МДФ-дверей', 'MDF door installation'],
   ['doors', 'karis-gadachra', /подрез|по высоте|გადაჭრ|სიმაღლეზე|სიმაღლეში/i, 'კარის გადაჭრა და მორგება', 'Подрезка и подгонка двери', 'Door trimming and fitting'],
   ['doors', 'plintusi', /плинтус|პლინტუს/i, 'პლინტუსის მონტაჟი', 'Установка плинтуса', 'Skirting board installation'],
   ['floors', 'laminati', /ламинат|ლამინატ/i, 'ლამინატის დაგება', 'Укладка ламината', 'Laminate laying'],

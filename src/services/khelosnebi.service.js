@@ -7,6 +7,7 @@
 // khelosani_masters через /api/outreach/khelosnebi. Пусто — разделов нет, маршруты отдают 404.
 const fs = require('fs');
 const titleTr = require('./titleTranslation.service');
+const SEO = require('../config/khelosnebi-seo');
 const masterReview = require('./masterReview.service');
 const masterMedia = require('./masterMedia.service');
 const pool = require('../config/db');
@@ -251,6 +252,9 @@ async function list(catSlug, city, lang, { page = 1, q = '', svc = null, filters
   const searched = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).filter(([, n], i) => n >= 2 || i < 8).map(([t]) => t);
   const k = COPY[lang], where = cityIn(city, lang);
   const counts = await grid();
+  // Свои заголовки раздела или услуги под поисковые фразы (config/khelosnebi-seo.js); нет записи — общий шаблон.
+  const seo = (SEO[svc ? 'svc:' + svc.slug : 'cat:' + cat.code] || {})[lang] || {};
+  const ctx = { n: all_.length, from: priceFrom ? k.from(priceFrom) : '', where, avg, reviews };
   const base = localizedPath(lang, listPath(cat, city, svc));
   const href = (n, qq = q, ff = f) => { const parts = [qq ? 'q=' + encodeURIComponent(qq) : '', ...filterQs(ff), n > 1 ? 'p=' + n : ''].filter(Boolean); return base + (parts.length ? '?' + parts.join('&') : ''); };
   // Компании того же раздела — своя страница каталога компаний.
@@ -277,9 +281,9 @@ async function list(catSlug, city, lang, { page = 1, q = '', svc = null, filters
     services: services.map(({ x, n }) => ({ name: x[lang], n, href: localizedPath(lang, listPath(cat, city, x)), on: Boolean(svc && x.slug === svc.slug) })),
     catHref: localizedPath(lang, listPath(cat, city)), catN: inCat.length, joinHref: localizedPath(lang, '/join'),
     cityList: Object.keys(CITIES).filter(c => c === city || (counts[cat.code + '|' + c] || 0) >= MIN).map(c => ({ name: CITIES[c][lang], href: localizedPath(lang, listPath(cat, c)), on: c === city })),
-    h1: k.h1(name, where), intro: k.intro(name, where, all_.length),
-    title: k.seoTitle(name, where, all_.length, avg).replace(' | xtender.ge', (page > 1 ? ' — ' + k.page(page) : '') + ' | xtender.ge'),
-    description: k.seoDescription(name, where, all_.length, priceFrom ? k.from(priceFrom) : '', reviews, avg),
+    h1: seo.h1 ? seo.h1(ctx) : k.h1(name, where), intro: seo.intro ? seo.intro(ctx) : k.intro(name, where, all_.length),
+    title: (seo.title ? seo.title(ctx) : k.seoTitle(name, where, all_.length, avg)).replace(' | xtender.ge', (page > 1 ? ' — ' + k.page(page) : '') + ' | xtender.ge'),
+    description: seo.description ? seo.description(ctx) : k.seoDescription(name, where, all_.length, priceFrom ? k.from(priceFrom) : '', reviews, avg),
     rows: masters.slice((page - 1) * PER, page * PER).map(m => row(m, lang, cat)), pc: require('../config/person-card'),
     page, pages, pageHrefs: Array.from({ length: pages }, (_, i) => href(i + 1)), searched: searched.map(t => ({ text: t, href: href(1, t, {}), on: t === ql })),
     rating: avg ? { avg, n: reviews, from: priceFrom } : null,
