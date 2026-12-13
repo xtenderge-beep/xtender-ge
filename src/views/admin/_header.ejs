@@ -19,6 +19,7 @@
                 <span class="brand-inverse"><%- include('../partials/brand') %></span>
                 <a href="/admin" class="admin-nav-link hover:text-white transition <%= active === 'overview' ? 'active' : '' %>">Обзор</a>
                 <a href="/admin/live" class="admin-nav-link hover:text-white transition <%= active === 'live' ? 'active' : '' %>">Сейчас на сайте</a>
+                <a href="/admin/assistant" class="admin-nav-link hover:text-white transition <%= active === 'assistant' ? 'active' : '' %>">ChatGPT</a>
                 <a href="/admin/masters" class="admin-nav-link hover:text-white transition <%= active === 'masters' ? 'active' : '' %>">Специалисты<%- include('./_nav-badge', { key: 'masters' }) %></a>
                 <a href="/admin/orders" class="admin-nav-link hover:text-white transition <%= active === 'orders' ? 'active' : '' %>">Заявки<%- include('./_nav-badge', { key: 'orders' }) %></a>
                 <a href="/admin/categories" class="admin-nav-link hover:text-white transition <%= active === 'categories' ? 'active' : '' %>">Категории</a>

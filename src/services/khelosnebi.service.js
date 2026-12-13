@@ -387,6 +387,13 @@ async function contact(id, visitor = null) {
   return { href: 'tel:+995' + m.phone, phone: '+995 ' + m.phone.slice(0, 3) + ' ' + m.phone.slice(3, 5) + ' ' + m.phone.slice(5, 7) + ' ' + m.phone.slice(7) };
 }
 
+// Номер без записи «обращения»: ИИ-ассистент показывает его в списке (services/assistantProviders.service.js); обращение пишется,
+// когда человек нажал на ссылку /to — через contact().
+async function phoneOf(id) {
+  const m = ID_RE.test(String(id || '')) && (await all()).find(x => x.id === id);
+  return m ? '+995 ' + m.phone.slice(0, 3) + ' ' + m.phone.slice(3, 5) + ' ' + m.phone.slice(5, 7) + ' ' + m.phone.slice(7) : null;
+}
+
 // Хозяин страницы: номер, подтверждённый кодом из SMS, совпадает с номером карточки. Первый вход — отметка 'claimed'
 // («страница подтверждена мастером»). Только частники: у подключённых к xtender свой кабинет.
 async function ownerOf(id, sessionPhone) {
@@ -502,4 +509,4 @@ async function forService(types, city, lang) {
   return l ? { l, tender: TENDER.includes(cat.code) } : null;
 }
 
-module.exports = { rankRows, peopleByRefs, forService, ownerOf, readFilters, parsePath, listPath, catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, orderHref, list, index, card, contact, request, published, stats, isIndexable, reset, OWN };
+module.exports = { rankRows, peopleByRefs, forService, ownerOf, readFilters, parsePath, listPath, catalog, findPeople, countIn, listHref, catStats, registeredPages, importMasters, orderHref, list, index, card, contact, phoneOf, request, published, stats, isIndexable, reset, OWN };

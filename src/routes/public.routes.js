@@ -679,6 +679,21 @@ router.get(/^\/khelosnebi\/(.+)$/, asyncHandler(async (req, res, next) => {
   l.prices = r.svc || r.city !== 'tbilisi' ? [] : require('../config/prices').PAGES.filter(p => p.cat === r.cat.code).map(p => ({ name: p[lang].h1, href: localizedPath(lang, '/fasebi/' + p.slug) }));
   res.render('khelosnebi', { lang, k: l.k, seo, cities: null, cat: null, l, langHref: code => seo.alternates[code] });
 }));
+// Ссылка из ответа ИИ-ассистента (services/assistantProviders.service.js): пишем нажатие и перекидываем на звонок или в WhatsApp.
+// Адрес /to/<код> (не /go: он у площадок «Источники»). Ссылки выдаёт только плагин, по одной на исполнителя и канал; чужой код — 404. Роботов (предпросмотр ссылок, поисковики) не считаем.
+const GO_BOT = /bot|crawl|spider|preview|facebookexternalhit|slurp|fetch|curl|python|headless|chatgpt|openai|whatsapp|telegram|slack|discord|embedly/i;
+router.get('/to/:code', asyncHandler(async (req, res) => {
+  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
+  if (GO_BOT.test(req.get('user-agent') || '')) return res.status(200).type('text/plain').send('xtender.ge');
+  const to = await require('../services/assistantProviders.service').follow(req.params.code);
+  if (!to) return res.status(404).type('text/plain').send('Link expired. Search again at https://xtender.ge/search');
+  if (to.href.startsWith('tel:')) {
+    // tel: открывается страницей, а не переадресацией: не все браузеры принимают Location: tel:.
+    const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return res.type('html').send('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=' + esc(to.href) + '"><title>' + esc(to.phone) + '</title></head><body style="font:20px sans-serif;text-align:center;padding:40px"><p><a href="' + esc(to.href) + '">' + esc(to.phone) + '</a></p></body></html>');
+  }
+  res.redirect(302, to.href);
+}));
 router.get('/khelosani/:id', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale), m = await khelosnebi.card(req.params.id, lang);
   if (!m) return next();

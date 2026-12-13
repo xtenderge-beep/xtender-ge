@@ -1206,6 +1206,30 @@ CREATE TABLE IF NOT EXISTS khelosani_events (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_khelosani_events_master ON khelosani_events(master_id, created_at);
+
+-- Учёт плагина ИИ-ассистентов (services/assistantProviders.service.js, /admin/assistant): search — вызов инструмента (n — сколько
+-- нашлось), shown — исполнитель показан, click — нажали «позвонить» / WhatsApp на ссылке /go/<код>. assistant_links — выданные ссылки.
+CREATE TABLE IF NOT EXISTS assistant_events (
+    id SERIAL PRIMARY KEY,
+    kind VARCHAR(8) NOT NULL,
+    ref VARCHAR(40),
+    name VARCHAR(100),
+    channel VARCHAR(10),
+    lang VARCHAR(2),
+    query VARCHAR(200),
+    n INT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_assistant_events_time ON assistant_events(created_at);
+CREATE TABLE IF NOT EXISTS assistant_links (
+    code VARCHAR(24) PRIMARY KEY,
+    ref VARCHAR(40) NOT NULL,
+    name VARCHAR(100),
+    channel VARCHAR(10) NOT NULL,
+    visitor VARCHAR(32) NOT NULL,
+    lang VARCHAR(2),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 -- Сами карточки частных мастеров (сборка scripts/build-khelosnebi.js); data — имя, разделы, город, заголовки, цены, опыт.
 CREATE TABLE IF NOT EXISTS khelosani_masters (
     id VARCHAR(16) PRIMARY KEY,

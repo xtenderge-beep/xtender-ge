@@ -23,7 +23,8 @@ const INSTRUCTIONS = 'xtender.ge connects customers in Georgia with independent 
   + 'create_request_link and give the user the link as the full address on its own line. ' + agentApi.WHY + ' '
   + agentApi.moreJobs('pass all the codes in services and describe each job') + ' '
   + 'The user enters a Georgian phone number (+995) on the page; do not ask for it in the chat. ' + agentApi.AFTER + ' '
-  + 'To find a person or company right now, call find_providers with what is needed (for example "install an MDF door") and give the user the contacts it returns: phone, WhatsApp link and profile link. '
+  + 'To find a person or company right now, call find_providers with what is needed (for example "install an MDF door"). It returns many providers with everything xtender.ge knows about each: services and prices, areas, experience, languages, reviews, phone and links. '
+  + 'Choose the best fits for what the user asked yourself, recommend two or three and say why; give the phone number and the call and WhatsApp links exactly as returned (they open through xtender.ge, which counts the contacts), plus the profile link. '
   + 'After the user has been in touch, offer the review link from the result so they can rate the provider. '
   + 'list_services shows the cities with providers; for any other place, tell the user that xtender.ge may have no providers there yet. '
   + 'Do not promise a price, a response time or a number of responses.';
@@ -102,17 +103,25 @@ async function findProviders(input) {
   const lines = res.items.map((p, i) => {
     const kind = p.kind === 'company' ? 'company' : p.kind === 'xtender' ? 'on xtender.ge' : 'independent';
     const out = [`${i + 1}. ${p.name} (${kind})${p.what ? ' — ' + p.what : ''}${p.from ? ', ' + p.from : ''}${p.rating ? `, rating ${p.rating.average} (${p.rating.reviews} reviews)` : ''}`];
+    if (p.services && p.services.length) out.push('   services: ' + p.services.map((x) => x.text + (x.from ? ' (' + x.from + ')' : '')).join('; '));
+    const facts = [p.city && 'city: ' + p.city, p.areas && p.areas.length && 'areas: ' + p.areas.join(', '), p.experience && 'experience: ' + p.experience,
+      p.languages && p.languages.length && 'languages: ' + p.languages.join(', '), p.answeredCalls90d && 'answered calls reported in 90 days: ' + p.answeredCalls90d,
+      p.photosOfWork && 'photos of work: ' + p.photosOfWork, p.verifiedByUs && 'checked by xtender.ge', p.address && 'address: ' + p.address].filter(Boolean);
+    if (facts.length) out.push('   ' + facts.join(' | '));
+    if (p.about) out.push('   about: ' + p.about);
+    if (p.latestReviews && p.latestReviews.length) out.push('   reviews: ' + p.latestReviews.map((r) => r.rating + '/5' + (r.comment ? ' "' + r.comment + '"' : '')).join('; '));
     if (p.contacts) {
       out.push('   phone: ' + p.contacts.phone);
-      if (p.contacts.whatsapp) out.push('   WhatsApp: ' + p.contacts.whatsapp);
-      if (p.contacts.viber) out.push('   Viber: ' + p.contacts.viber);
-      if (p.contacts.telegram) out.push('   Telegram: ' + p.contacts.telegram);
+      if (p.contacts.call) out.push('   call link: ' + p.contacts.call);
+      if (p.contacts.whatsapp) out.push('   WhatsApp link: ' + p.contacts.whatsapp);
+      if (p.contacts.viber) out.push('   Viber link: ' + p.contacts.viber);
+      if (p.contacts.telegram) out.push('   Telegram link: ' + p.contacts.telegram);
     } else out.push('   contacts: open on the profile page (the number opens there after an SMS code)');
     out.push('   profile: ' + p.profile, '   review link (after contact): ' + p.reviewLink);
     return out.join('\n');
   });
   return {
-    content: [{ type: 'text', text: 'Providers on xtender.ge for this request (give the user the contacts as they are; prices and availability are agreed by phone):\n' + lines.join('\n') }],
+    content: [{ type: 'text', text: 'Providers on xtender.ge for this request. Pick the best fits for the user yourself; give contacts as they are, prices and availability are agreed by phone:\n' + lines.join('\n') }],
     structuredContent: { providers: res.items },
   };
 }
@@ -126,11 +135,11 @@ function buildServer() {
   }, listServices);
   server.registerTool('find_providers', {
     title: 'Find providers with contacts',
-    description: 'Finds independent service providers and companies in Georgia (Tbilisi first) for a task and returns their phone, WhatsApp link, profile link and a link to leave a review. Up to 5 per call. Use it when the user wants to contact someone directly.',
+    description: 'Finds independent service providers and companies in Georgia (Tbilisi first) for a task and returns everything xtender.ge knows about each one: services and prices, areas, experience, languages, reviews, phone, call and WhatsApp links, profile link and a link to leave a review. Up to 20 per call (15 by default): choose the best fits for the user yourself. Use it when the user wants to contact someone directly.',
     inputSchema: {
       query: z.string().min(2).max(300).describe('What is needed, in a few words, for example "install an MDF door" or "movers for a sofa".'),
       lang: z.enum(['ka', 'ru', 'en']).describe('Language of the user: Georgian, Russian or English.'),
-      limit: z.number().int().min(1).max(assistantProviders.MAX).optional().describe('How many providers to return, up to 5.'),
+      limit: z.number().int().min(1).max(assistantProviders.MAX).optional().describe('How many providers to return, up to 20; 15 if omitted.'),
     },
     annotations: { title: 'Find providers with contacts', ...READ_ONLY },
   }, findProviders);

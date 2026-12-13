@@ -1,6 +1,6 @@
-// Инструмент find_providers в MCP (2026-12-13): ассистент получает исполнителей с контактами целиком — телефон, WhatsApp, ссылка
-// на профиль и на отзыв. Частнику при выдаче пишется отметка «обращение», ссылка на отзыв признаётся профилем (cookie xv);
-// подключённый к xtender исполнитель в платном режиме без номера; потолок звонков; пустой запрос — честное «никого».
+// Инструмент find_providers в MCP (2026-12-13): ассистент получает исполнителей с данными и контактами. Номер виден в тексте, кнопки
+// «позвонить» и WhatsApp идут через /to/<код> и считаются (assistant_events); «обращение» пишется при нажатии, и только после него
+// ссылка на отзыв признаётся профилем (cookie xv); роботов не считаем; потолок звонков; пустой запрос — честное «никого».
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -63,7 +63,7 @@ function startSite() {
     await client.connect(new StreamableHTTPClientTransport(new URL(base + '/mcp')));
     assert.match(client.getInstructions(), /find_providers/);
 
-    // 1. Частный мастер: телефон, WhatsApp, профиль и ссылка на отзыв с кодом посетителя.
+    // 1. Частный мастер: номер текстом, кнопки через /to, подробности из карточки, ссылка на отзыв с кодом посетителя.
     let result = await client.callTool({ name: 'find_providers', arguments: { query: 'установить мдф дверь', lang: 'ru' } });
     assert.ok(!result.isError, JSON.stringify(result.content));
     const list = result.structuredContent.providers;
@@ -71,25 +71,57 @@ function startSite() {
     const p = list[0];
     assert.equal(p.kind, 'private');
     assert.equal(p.contacts.phone, '+995 599 11 12 22');
-    assert.equal(p.contacts.whatsapp, 'https://wa.me/995599111222');
-    assert.ok(p.profile.endsWith('/khelosani/aaaaaaaaaa') || p.profile.includes('/khelosani/aaaaaaaaaa'), p.profile);
+    assert.match(p.contacts.call, /\/to\/[a-f0-9]{24}$/);
+    assert.match(p.contacts.whatsapp, /\/to\/[a-f0-9]{24}$/);
+    assert.ok(p.services.some(x => /მდფ|MDF|МДФ/i.test(x.text)) && p.services[0].from, 'услуги с ценами из карточки');
+    assert.ok(p.profile.includes('/khelosani/aaaaaaaaaa'), p.profile);
     const v = /[?&]v=([a-f0-9]{32})#review$/.exec(p.reviewLink);
     assert.ok(v, 'ссылка на отзыв несёт код посетителя: ' + p.reviewLink);
     const text = result.content[0].text;
-    assert.ok(text.includes('+995 599 11 12 22') && text.includes('https://wa.me/995599111222') && text.includes(p.profile), 'тот же ответ текстом для модели');
+    assert.ok(text.includes('+995 599 11 12 22') && text.includes(p.contacts.call) && text.includes(p.contacts.whatsapp) && text.includes(p.profile), 'тот же ответ текстом для модели');
+    assert.ok(!text.includes('wa.me'), 'прямой ссылки WhatsApp в ответе нет: нажатие должно пройти через наш сервер');
 
-    // 2. Отметка «обращение» записана с этим кодом.
-    const ev = (await pool.query("SELECT kind, visitor FROM khelosani_events WHERE master_id = 'aaaaaaaaaa'")).rows;
-    assert.deepEqual(ev.map(r => [r.kind, r.visitor]), [['contact', v[1]]]);
+    // 2. Записано: поиск (нашёлся один) и показ. «Обращения» пока нет — человек ещё не нажимал.
+    const ev = (await pool.query("SELECT kind, ref, n FROM assistant_events ORDER BY id")).rows;
+    assert.deepEqual(ev.map(r => [r.kind, r.ref, r.n]), [['search', null, 1], ['shown', 'k:aaaaaaaaaa', null]]);
+    assert.equal((await pool.query("SELECT 1 FROM khelosani_events WHERE master_id = 'aaaaaaaaaa'")).rows.length, 0);
+    const profile = p.profile.replace(/^https?:\/\/[^/]+/, base);
+    const early = await fetch(profile + '?v=' + v[1], { redirect: 'manual' });
+    assert.ok(!/xv=/.test(early.headers.get('set-cookie') || ''), 'до нажатия отзыв не открыт');
 
-    // 3. Профиль по ссылке с кодом признаёт его своим (cookie xv); чужой код — нет.
-    const open = await fetch(p.profile.replace(/^https?:\/\/[^/]+/, base) + '?v=' + v[1], { redirect: 'manual' });
+    // 3. Роботы (предпросмотр ссылок ChatGPT, WhatsApp) и чужие коды ничего не открывают и не считаются.
+    const goPath = url => url.replace(/^https?:\/\/[^/]+/, base);
+    const bot = await fetch(goPath(p.contacts.whatsapp), { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)' } });
+    assert.equal(bot.status, 200);
+    assert.equal((await bot.text()), 'xtender.ge');
+    assert.equal((await fetch(base + '/to/' + 'f'.repeat(24), { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 Chrome/120' } })).status, 404);
+    assert.equal((await pool.query("SELECT 1 FROM assistant_events WHERE kind = 'click'")).rows.length, 0);
+
+    // 4. Настоящее нажатие: WhatsApp — переадресация на wa.me, «позвонить» — страница с tel:; обращение записано с кодом посетителя.
+    const human = { 'user-agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36' };
+    const wa = await fetch(goPath(p.contacts.whatsapp), { redirect: 'manual', headers: human });
+    assert.equal(wa.status, 302);
+    assert.equal(wa.headers.get('location'), 'https://wa.me/995599111222');
+    const call = await fetch(goPath(p.contacts.call), { redirect: 'manual', headers: human });
+    assert.equal(call.status, 200);
+    assert.match(await call.text(), /url=tel:\+995599111222/);
+    const clicks = (await pool.query("SELECT ref, channel FROM assistant_events WHERE kind = 'click' ORDER BY id")).rows;
+    assert.deepEqual(clicks.map(r => [r.ref, r.channel]), [['k:aaaaaaaaaa', 'whatsapp'], ['k:aaaaaaaaaa', 'call']]);
+    const given = (await pool.query("SELECT kind, visitor FROM khelosani_events WHERE master_id = 'aaaaaaaaaa'")).rows;
+    assert.ok(given.length >= 1 && given.every(r => r.kind === 'contact' && r.visitor === v[1]), 'обращение пишется при нажатии');
+
+    // 5. После нажатия профиль по ссылке с кодом признаёт его своим (cookie xv); чужой код — нет.
+    const open = await fetch(profile + '?v=' + v[1], { redirect: 'manual' });
     assert.equal(open.status, 200);
     assert.match(open.headers.get('set-cookie') || '', new RegExp('xv=' + v[1]));
-    const stranger = await fetch(p.profile.replace(/^https?:\/\/[^/]+/, base) + '?v=' + 'b'.repeat(32), { redirect: 'manual' });
+    const stranger = await fetch(profile + '?v=' + 'b'.repeat(32), { redirect: 'manual' });
     assert.ok(!/xv=/.test(stranger.headers.get('set-cookie') || ''), 'код, которого не выдавали, не принимаем');
 
-    // 4. Никого не нашлось — честный ответ без выдумок; пустой запрос не проходит.
+    // 6. Сводка для админки считает поиски, показы и нажатия по каналам.
+    const sum = (await providers.stats()).windows[0];
+    assert.deepEqual([sum.searches, sum.shown, sum.calls, sum.whatsapp], [1, 1, 1, 1]);
+
+    // 7. Никого не нашлось — честный ответ без выдумок; пустой запрос не проходит.
     result = await client.callTool({ name: 'find_providers', arguments: { query: 'нотариус с печатью', lang: 'ru' } });
     assert.ok(!result.isError);
     assert.deepEqual(result.structuredContent.providers, []);
@@ -97,14 +129,14 @@ function startSite() {
     const short = await client.callTool({ name: 'find_providers', arguments: { query: 'x', lang: 'ru' } }).catch(() => ({ isError: true }));
     assert.equal(short.isError, true, 'слишком короткий запрос отклоняется');
 
-    // 5. Потолок звонков: после лимита — ошибка с просьбой подождать, не выдача.
+    // 8. Потолок звонков: после лимита — ошибка с просьбой подождать, не выдача.
     providers.resetCap();
     let denied = null;
     for (let i = 0; i < 160 && !denied; i += 1) {
       const r = await providers.search('установить мдф дверь', 'ru', 1);
       if (r.busy) denied = i;
     }
-    assert.equal(denied, 150, 'ровно 150 звонков за окно');
+    assert.equal(denied, 60, 'ровно 60 звонков за окно');
     result = await client.callTool({ name: 'find_providers', arguments: { query: 'установить мдф дверь', lang: 'ru' } });
     assert.equal(result.isError, true);
     assert.match(result.content[0].text, /Too many searches/);

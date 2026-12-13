@@ -36,6 +36,11 @@ router.get('/live', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.render('admin/live', { live: await require('../services/liveVisitors.service').list() });
 }));
+// Плагин ИИ-ассистентов: поиски, показанные исполнители, нажатия «позвонить» и WhatsApp (assistantProviders.service.stats).
+router.get('/assistant', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.render('admin/assistant', { stats: await require('../services/assistantProviders.service').stats() });
+}));
 router.get('/live.json', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(await require('../services/liveVisitors.service').list());

@@ -440,6 +440,12 @@ async function click(slug, channel, lang, visitor = null) {
   return href;
 }
 
+// Номер компании без записи обращения (для ИИ-ассистента: обращение пишется при нажатии на ссылку, через contact()).
+async function phoneOf(slug) {
+  const row = await rowBySlug(slug);
+  return row && row.phone ? { phone: formattedPhone(row.phone) } : null;
+}
+
 // Номер компании после кода из SMS (сессия каталога): записывает обращение и отдаёт номер и ссылку для звонка.
 async function contact(slug, channel, lang, visitor) {
   const row = await rowBySlug(slug);
@@ -657,4 +663,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

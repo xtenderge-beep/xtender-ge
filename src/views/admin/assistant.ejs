@@ -1,0 +1,51 @@
+<%- include('./_header', { active: 'assistant' }) %>
+
+<h1 class="text-2xl font-black text-stone-900 mb-1">Плагин ChatGPT</h1>
+<p class="text-sm text-stone-500 mb-4">Как ИИ-ассистенты (ChatGPT, Claude) пользуются справочником xtender.ge. «Поиск» — ассистент вызвал find_providers; «показано» — исполнитель попал в ответ; «нажали» — человек нажал на нашу ссылку «позвонить» или WhatsApp. Номер, переписанный руками, не виден.</p>
+
+<div class="grid sm:grid-cols-3 gap-3 mb-6">
+    <% stats.windows.forEach(function (w) { %>
+    <div class="bg-white rounded-2xl border border-stone-200 p-4">
+        <div class="text-xs font-extrabold text-stone-500 uppercase mb-2"><%= w.label %></div>
+        <dl class="text-sm space-y-1">
+            <div class="flex justify-between"><dt class="text-stone-600">Поисков</dt><dd class="font-black text-stone-900"><%= w.searches %></dd></div>
+            <div class="flex justify-between"><dt class="text-stone-600">из них без ответа</dt><dd class="font-bold <%= w.empty ? 'text-amber-700' : 'text-stone-900' %>"><%= w.empty %></dd></div>
+            <div class="flex justify-between"><dt class="text-stone-600">Показано исполнителей</dt><dd class="font-black text-stone-900"><%= w.shown %></dd></div>
+            <div class="flex justify-between"><dt class="text-stone-600">Нажали «позвонить»</dt><dd class="font-black text-emerald-700"><%= w.calls %></dd></div>
+            <div class="flex justify-between"><dt class="text-stone-600">Нажали WhatsApp</dt><dd class="font-black text-emerald-700"><%= w.whatsapp %></dd></div>
+            <% if (w.other) { %><div class="flex justify-between"><dt class="text-stone-600">Viber, Telegram</dt><dd class="font-black text-emerald-700"><%= w.other %></dd></div><% } %>
+            <div class="flex justify-between border-t border-stone-100 pt-1"><dt class="text-stone-600">Нажатий от показанных</dt><dd class="font-black text-stone-900"><%= w.rate %>%</dd></div>
+        </dl>
+    </div>
+    <% }) %>
+</div>
+
+<div class="grid md:grid-cols-2 gap-4">
+    <section class="bg-white rounded-2xl border border-stone-200 p-4">
+        <h2 class="text-sm font-extrabold text-stone-900 mb-2">По дням (14 дней)</h2>
+        <% if (!stats.days.length) { %><p class="text-sm text-stone-500">Пока никого.</p><% } else { %>
+        <table class="w-full text-sm"><thead><tr class="text-xs text-stone-500 text-left"><th class="pb-1">День</th><th class="pb-1">Поисков</th><th class="pb-1">Нажатий</th></tr></thead><tbody>
+            <% stats.days.forEach(function (d) { %><tr class="border-t border-stone-100"><td class="py-1"><%= d.day %></td><td><%= d.searches %></td><td><%= d.clicks %></td></tr><% }) %>
+        </tbody></table>
+        <% } %>
+    </section>
+    <section class="bg-white rounded-2xl border border-stone-200 p-4">
+        <h2 class="text-sm font-extrabold text-stone-900 mb-2">Кого нажимают чаще (30 дней)</h2>
+        <% if (!stats.top.length) { %><p class="text-sm text-stone-500">Нажатий пока нет.</p><% } else { %>
+        <table class="w-full text-sm"><tbody>
+            <% stats.top.forEach(function (t) { %><tr class="border-t border-stone-100"><td class="py-1"><%= t.name || t.ref %></td><td class="text-right font-bold"><%= t.clicks %></td></tr><% }) %>
+        </tbody></table>
+        <% } %>
+    </section>
+</div>
+
+<section class="bg-white rounded-2xl border border-stone-200 p-4 mt-4">
+    <h2 class="text-sm font-extrabold text-stone-900 mb-2">О чём спрашивают (30 дней)</h2>
+    <% if (!stats.queries.length) { %><p class="text-sm text-stone-500">Запросов пока нет.</p><% } else { %>
+    <table class="w-full text-sm"><thead><tr class="text-xs text-stone-500 text-left"><th class="pb-1">Запрос</th><th class="pb-1">Раз</th><th class="pb-1">Нашлось</th></tr></thead><tbody>
+        <% stats.queries.forEach(function (q) { %><tr class="border-t border-stone-100"><td class="py-1"><%= q.query %></td><td><%= q.cnt %></td><td class="<%= Number(q.found) === 0 ? 'text-amber-700 font-bold' : '' %>"><%= q.found %></td></tr><% }) %>
+    </tbody></table>
+    <% } %>
+</section>
+
+<%- include('./_footer') %>
