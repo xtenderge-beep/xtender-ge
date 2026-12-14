@@ -16,7 +16,8 @@ const { BUILT_IN } = require('./servicePages.service');
 const CATALOG_OF = Object.fromEntries(require('../config/catalog-pages').PAGES.flatMap(p => (p.extras || []).map(code => [code, p])));
 
 const LANGS = ['ka', 'ru', 'en'];
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Дефис на конце допустим: у двух компаний справочника обрезка адреса до 60 знаков оставила его в slug, и эти ссылки из карты сайта отдавали 404 (Search Console, 2026-12-14).
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*-?$/;
 const CHANNELS = ['call', 'whatsapp', 'viber'];
 // Полнота карточки: цены и ещё виды фактов (часы, районы, транспорт, доп. услуги, опыт, отзывы). Порогом для поиска
 // больше не служит (04.12), но полные карточки идут первыми в списках и «похожих».
@@ -663,4 +664,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { SLUG_RE, rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

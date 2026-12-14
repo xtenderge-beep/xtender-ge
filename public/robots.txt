@@ -6,5 +6,8 @@ Disallow: /master/
 Disallow: /api/
 Disallow: /lang/
 Disallow: /health
+# Звёзды «Оцените» на карточках: тот же адрес с ?rate=N, роботам он не нужен (Search Console, 2026-12-14).
+Disallow: /*?rate=
+Disallow: /*&rate=
 
 Sitemap: https://xtender.ge/sitemap.xml
