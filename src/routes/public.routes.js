@@ -636,6 +636,8 @@ router.get('/search/rank', asyncHandler(async (req, res) => {
   const lang = normalizeLang(req.params.locale), q = searchQuery(req), rk = await require('../services/rank.service').rank(q, lang);
   const none = { q, found: true, journey: null, main: null, steps: [], remember: [], sections: [], shops: [], tender: false, ai: false, pending: false, hl: require('../services/journey.service').stems(q), rank: rk || { items: [], failed: true } };
   res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+  // Модель не ответила — посетителю нечего показывать: пустой ответ, страница убирает заглушку (владелец 2026-12-15).
+  if (!rk || rk.failed) return res.status(204).end();
   res.render('partials/search-body', searchLocals(lang, q, none));
 }));
 router.get('/search/body', asyncHandler(async (req, res) => {

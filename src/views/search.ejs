@@ -169,7 +169,7 @@
         if (rk) {
             var rctl = window.AbortController ? new AbortController() : null, rtimer = setTimeout(function () { if (rctl) rctl.abort(); }, 45000);
             fetch(rk.getAttribute('data-src'), { credentials: 'same-origin', signal: rctl ? rctl.signal : undefined })
-                .then(function (r) { if (!r.ok) throw new Error('fail'); return r.text(); })
+                .then(function (r) { if (!r.ok || r.status === 204) throw new Error('fail'); return r.text(); })
                 .then(function (html) { clearTimeout(rtimer); rk.innerHTML = html; rk.removeAttribute('aria-busy'); })
                 .catch(function () { clearTimeout(rtimer); rk.parentNode.removeChild(rk); });
         }
