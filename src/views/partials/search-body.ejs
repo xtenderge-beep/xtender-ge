@@ -8,11 +8,14 @@ const blockHead = (s) => [s.nPeople ? k.people(s.nPeople) : '', s.nFirms ? k.fir
 const shopHead = (s) => k.firms(s.nFirms);
 %>
 <%# Карточка компании по макету 2026-12-14 (c.fit есть у компаний из списков разделов): цена за задачу, что делают, что известно, два действия. %>
+<%# Цена за ту вещь, что назвал человек: пианино/сейф/рояль — цена пианино из прайса компании, нет её — «по звонку», а не цена квартиры. %>
+<% const HEAVY = /пианин|рояль|сейф|piano|safe|პიანინ|სეიფ|როიალ/i;
+const taskPriceFor = c => { if (!HEAVY.test(String((r && r.q) || ''))) return c.price; return (c.priceItems && c.priceItems.piano) ? { big: c.priceItems.piano.big, label: c.priceItems.piano.label, also: '' } : null; }; %>
 <% const actBtns = (c, sec, ref) => { %>
 <button type="button" class="jn-call" data-home-act="call" data-ref="<%= ref %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa="<%= sec.wa || '' %>"><%= call %></button>
 <% if (c.wa !== false) { %><button type="button" class="jn-wa" data-home-act="wa" data-ref="<%= ref %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa="<%= sec.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= k.wa %></button><% } %>
 <% }; %>
-<% const richFirm = (c, sec) => { const ref = c.slug ? 'c' + c.slug : '', pr = c.price; %>
+<% const richFirm = (c, sec) => { const ref = c.slug ? 'c' + c.slug : '', pr = taskPriceFor(c); %>
 <article class="jn-card jn-rich">
   <div class="jn-top"><a class="jn-ava<%= c.logo ? ' has-logo' + (c.logo.dark ? ' is-dark' : '') : '' %>" href="<%= c.href %>" tabindex="-1" aria-hidden="true"<% if (!c.logo) { %> style="--h:<%= pc.hue(c.name) %>"<% } %>><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= pc.initial(c.name) %><% } %></a>
     <div class="jn-id"><a class="jn-name" href="<%= c.href %>"><%= c.name %></a>
@@ -41,7 +44,7 @@ const shopHead = (s) => k.firms(s.nFirms);
 </article>
 <% }; %>
 <%# Компактная строка для «подходят частично»: имя, чем отличается, цена или «по звонку», кнопка. %>
-<% const partRow = (c, sec) => { const ref = c.slug ? 'c' + c.slug : '', pr = c.price; %>
+<% const partRow = (c, sec) => { const ref = c.slug ? 'c' + c.slug : '', pr = taskPriceFor(c); %>
 <article class="jn-row">
   <div class="jn-rowt"><a class="jn-name" href="<%= c.href %>"><%= c.name %></a><small><%- hl((c.does || c.sub || '').slice(0, 90)) %></small></div>
   <div class="jn-rowp<%= pr ? '' : ' is-none' %>"><%= pr ? pr.big : k.byCall %></div>

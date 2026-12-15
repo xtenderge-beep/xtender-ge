@@ -44,6 +44,13 @@ const journey = require('../src/services/journey.service'), journeys = require('
   assert.match(html, /class="jn-row"/);
   const onlyFull = await render([by('gadazide-brm')]);
   assert.ok(!/jn-grp/.test(onlyFull), 'нет частичных — нет заголовков групп');
+  // «Пианино»: цена пианино из прайса компании, нет её — «по звонку», а не цена квартиры (2026-12-15).
+  const withPiano = { ...by('gadazide-brm'), priceItems: { piano: { big: '150 ₾', label: 'Перевозка пианино' } } }, noPiano = { ...by('pereezdge'), priceItems: {} };
+  const renderQ = (q, firms) => ejs.renderFile(path.join(__dirname, '../src/views/partials/search-body.ejs'), { lang: 'ru', base: '/ru', k: journeys.COPY.ru, r: { q, found: true, journey: null, main: null, steps: [], remember: [], sections: [{ ...sec, firms, people: [] }], shops: [], tender: false, hl: [] }, q, examples: [], Q: journeys, pc: require('../src/config/person-card'), orderHref: '/' });
+  const pianoHtml = await renderQ('пианино перевезти', [withPiano, noPiano]);
+  assert.match(pianoHtml, /<b>150 ₾<\/b>/, 'у компании с ценой пианино — она'); assert.ok(!/80–150 ₾<\/b>|от 200 ₾<\/b>/.test(pianoHtml), 'цена квартиры при запросе про пианино не показывается');
+  assert.match(pianoHtml, /по звонку/, 'нет цены пианино — по звонку');
+  assert.match(await renderQ('переезд квартиры', [by('gadazide-brm')]), /<b>80–150 ₾<\/b>/, 'обычный запрос — цена квартиры как раньше');
   console.log('search-card ok');
   process.exit(0);
 })();

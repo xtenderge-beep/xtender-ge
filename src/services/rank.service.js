@@ -153,8 +153,7 @@ async function ask(text, lang) {
   for (const d of dict) { const k = keyOf(d), m = byKey.get(k); if (!exact.has(k)) exact.set(k, m ? { ...m, tier: 'exact', score: m.score + 30, why: m.why || d.why } : d); }
   const maybe = fromModel.filter(it => it.tier === 'maybe' && !exact.has(keyOf(it)));
   const top = [...exact.values()].sort((a, b) => b.score - a.score).slice(0, EXACT_SHOW), rest = maybe.slice(0, MAYBE_SHOW);
-  // Пусто не бывает: нет ни точных, ни возможных — мастера на все руки как «возможно».
-  if (!top.length && !rest.length) rest.push(...(await dictionary('мастер на час', lang).catch(() => [])).slice(0, MAYBE_SHOW).map(it => ({ ...it, tier: 'maybe' })));
+  // Нет ни точных, ни возможных (бессмыслица вроде «asdfgh») — честное «не нашёл», а не мастера на все руки (владелец 2026-12-15).
   const items = [...top, ...rest];
   return { items, stats: { rows: cat.lines.length, chars: body.length, tokens: usage ? usage.prompt_tokens : null, out: usage ? usage.completion_tokens : null, ms, model: model ? 'test' : MODEL } };
 }

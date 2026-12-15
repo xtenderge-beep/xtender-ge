@@ -118,6 +118,12 @@ const PRICE_TASK = {
   movers: ['flat_1', 'flat', 'flat_2', 'small_move', 'van_2movers', 'movers_hour'],
   junk: ['junk_car', 'pickup_once', 'debris'],
 };
+// Цены отдельных работ — карточка может показать цену той вещи, что назвал человек («пианино»), а не квартиры (2026-12-15).
+function itemPrices(facts, lang) {
+  const out = {};
+  for (const p of (facts.prices || [])) if (PRICE[p.item] && !/_m2$/.test(p.item) && !out[p.item]) out[p.item] = { big: priceText(p, lang), label: PRICE[p.item][lang] };
+  return out;
+}
 function taskPrice(code, facts, lang) {
   const order = PRICE_TASK[code];
   if (!order) return undefined;
@@ -422,7 +428,7 @@ async function forCategory(code, lang) {
     // Макет выдачи 2026-12-14: цена за задачу, «полностью/частично», «что делают», районы и «что известно» (config/company-known.js).
     const has = c => m.items.some(i => i.code === c), areaList = m.areas, fit = code === 'movers' && !(has('movers') && has('van')) ? 'partial' : 'full';
     const does = [...m.items.map(i => i.title), ...m.extras.filter(e => !m.items.some(i => i.title === e)).map(e => e.replace(/^и /, ''))].slice(0, 6).join(', ');
-    const card = { fit, price: taskPrice(code, json(r.facts, {}), lang), minPrice: m.from, does, areasLine: areaList.slice(0, 3).join(', ') + (areaList.length > 3 ? ' +' + (areaList.length - 3) : ''),
+    const card = { fit, price: taskPrice(code, json(r.facts, {}), lang), priceItems: itemPrices(json(r.facts, {}), lang), minPrice: m.from, does, areasLine: areaList.slice(0, 3).join(', ') + (areaList.length > 3 ? ' +' + (areaList.length - 3) : ''),
       known: require('../config/company-known').cardOf(r.slug, lang, { experience: m.experience, reviewsN: r.reviews_n || 0 }) };
     return { ...card, name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, sub: m.items.slice(0, 3).map(i => i.title).join(' · '),
       rating: m.external ? m.external.text : '', open, facts, photos: m.photos ? m.photos.items.slice(0, 6) : [], photosTitle: m.photos ? m.photos.title : '',

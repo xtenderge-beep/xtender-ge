@@ -236,6 +236,12 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   rank.reset(); rank.useModel(async () => '{"picks": []}');
   const emptyAns = await rank.rank('повесить люстру', 'ru');
   assert.ok(emptyAns.items.length > 0 && emptyAns.items.every(x => x.tier === 'exact'), 'модель вернула пусто — раздел по словарю показан как «точно»');
+  // Бессмыслица («asdfgh»): модель ничего не выбрала и словарь пуст — честное «не нашёл», а не мастера на все руки (2026-12-15).
+  rank.reset(); rank.useModel(async () => '{"picks": []}');
+  const gibberish = await rank.rank('asdfgh', 'ru');
+  assert.ok(gibberish && !gibberish.failed && gibberish.items.length === 0, 'бессмыслица — пустой ответ без подмены');
+  const gibHtml = await render('partials/search-body.ejs', { lang: 'ru', base: '/ru', k: J.COPY.ru, r: { q: 'asdfgh', found: true, journey: null, main: null, steps: [], remember: [], sections: [], shops: [], tender: false, ai: false, pending: false, hl: [], rank: gibberish }, q: 'asdfgh', examples: [], Q: J, pc: require('../src/config/person-card'), orderHref: '/' });
+  assert.match(gibHtml, new RegExp(J.COPY.ru.rankEmpty.slice(0, 15)), 'страница пишет, что ничего не нашлось');
   rank.reset(); rank.useModel(async () => { throw new Error('модель упала'); });
   const rankDown = await rank.rank('повесить карниз', 'ru');
   assert.ok(rankDown && rankDown.failed && /модель упала/.test(rankDown.reason), 'сбой модели — failed с причиной, страница остаётся с обычной выдачей');
