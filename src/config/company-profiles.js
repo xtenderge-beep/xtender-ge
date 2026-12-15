@@ -1,3 +1,5 @@
+// plain: true — текстовый профиль без Facebook (пилот переездов и мусора 2026-12-14): показывает «О компании» и направления,
+// не меняет заголовок/описание/вопросы-ответы и не попадает в «истории» на главной.
 // Профили компаний из рекламы в Facebook (docs/company-catalog.md, «Профиль из Facebook», владелец 2026-12-05).
 // Владелец сохраняет рекламный пост или рилс в подборку, Claude разбирает страницу компании в Facebook и её сайт и
 // пишет сюда своими словами: о компании, направления, видео (только официальный плеер Facebook, файлы не копируем),
@@ -19,7 +21,7 @@ const COPY = {
       { q: `რას აკეთებს ${name}?`, a: directions.join('; ') + '.' },
       address && { q: `სად მდებარეობს ${name}?`, a: address + '.' },
       !hasPrices && { q: `რა ღირს ${name}-ის ნაწარმი?`, a: priceNote || 'კომპანია ფასებს არ აქვეყნებს: ფასი ზომასა და მასალაზეა დამოკიდებული. დააზუსტეთ ზარისას.' },
-      { q: `როგორ დავუკავშირდე ${name}-ს?`, a: `ღილაკით „დარეკვა“ ამ გვერდზე — ნომერი გამოჩნდება SMS-კოდის შემდეგ.${messenger ? ' შეგიძლიათ მისწეროთ Messenger-შიც.' : ''}` },
+      { q: `როგორ დავუკავშირდე ${name}-ს?`, a: `ღილაკით „დარეკვა“ ამ გვერდზე — ნომერი გამოჩნდება.${messenger ? ' შეგიძლიათ მისწეროთ Messenger-შიც.' : ''}` },
     ].filter(Boolean),
     unconfirmed: 'მონაცემები კომპანიის ღია წყაროებიდან (საიტი და Facebook-გვერდი), შემოწმებულია {date}. კომპანიას ეს გვერდი ჯერ არ დაუდასტურებია — ფასი და პირობები დააზუსტეთ ზარისას.',
   },
@@ -35,7 +37,7 @@ const COPY = {
       { q: `Что делает ${name}?`, a: directions.join('; ') + '.' },
       address && { q: `Где находится ${name}?`, a: address + '.' },
       !hasPrices && { q: `Сколько стоит продукция ${name}?`, a: priceNote || 'Компания не публикует прайс: цена зависит от размеров и материалов. Уточните при звонке.' },
-      { q: `Как связаться с ${name}?`, a: `Кнопкой «Позвонить» на этой странице — номер откроется после кода из SMS.${messenger ? ' Можно написать компании в Messenger.' : ''}` },
+      { q: `Как связаться с ${name}?`, a: `Кнопкой «Позвонить» на этой странице — номер откроется.${messenger ? ' Можно написать компании в Messenger.' : ''}` },
     ].filter(Boolean),
     unconfirmed: 'Данные из открытых источников компании (её сайт и страница в Facebook), проверено {date}. Компания ещё не подтвердила эту страницу — цену и условия уточните при звонке.',
   },
@@ -51,7 +53,7 @@ const COPY = {
       { q: `What does ${name} make?`, a: directions.join('; ') + '.' },
       address && { q: `Where is ${name}?`, a: address + '.' },
       !hasPrices && { q: `How much do ${name} products cost?`, a: priceNote || 'The company does not publish a price list: the price depends on size and materials. Ask when you call.' },
-      { q: `How do I contact ${name}?`, a: `Use the Call button on this page — the number opens after an SMS code.${messenger ? ' You can also message the company on Messenger.' : ''}` },
+      { q: `How do I contact ${name}?`, a: `Use the Call button on this page — the number opens.${messenger ? ' You can also message the company on Messenger.' : ''}` },
     ].filter(Boolean),
     unconfirmed: 'Data from the company’s public sources (its website and Facebook page), checked {date}. The company has not confirmed this page yet — check the price and terms when you call.',
   },
@@ -592,6 +594,98 @@ const PROFILES = {
       { url: 'https://www.facebook.com/reel/2085561999025917/', ka: 'კედლების გასწორების ხარჯები', ru: 'Затраты на идеальное выравнивание стен', en: 'The cost of perfectly levelling walls' },
     ],
   },
+  // Переезды и вывоз мусора — пилот 2026-12-14 (разбор Search Console: у карточек были только цифры из словаря). Тексты свои, по
+  // открытым страницам сайта компании; её слова даны как слова компании («по её словам»). Facebook/адрес не указаны: на сайтах их нет.
+  // Грузинский — вычитать владельцу.
+  pereezdge: {
+    plain: true,
+    lead: {
+      ka: 'გადაბარგებისა და ტვირთის გადაზიდვის გუნდი თბილისსა და ბათუმში: ბინისა და ოფისის გადატანა, მტვირთავები, ნაგვის გატანა, თბილისი–ბათუმის რეისები.',
+      ru: 'Команда переездов и грузоперевозок в Тбилиси и Батуми: квартирные и офисные переезды, грузчики, вывоз мусора, рейсы Тбилиси — Батуми.',
+      en: 'Moving and freight team in Tbilisi and Batumi: apartment and office moves, loaders, junk removal and Tbilisi–Batumi trips.',
+    },
+    about: {
+      ka: [
+        'Pereezd GE თავს აღწერს, როგორც რეალურ გუნდს და არა დისპეტჩერულ სამსახურს, რომელიც შემთხვევით მძღოლს გამოგიძებნის. კომპანია მომსახურებას უწევს თბილისსა და ბათუმს და, საკუთარი სიტყვებით, მანქანას თბილისსა და ბათუმში 30 წუთში აგზავნის. საიტზე ასევე წერია, რომ შეთანხმებული ფასი სამუშაოს დროს არ იცვლება.',
+        'ბინის გადაბარგებისას გუნდი ნივთებს ბუშტუკებიან პოლიეთილენსა და მუყაოში ახვევს და ახალ მისამართზე ავეჯს ალაგებს. ოფისის გადატანისას კომპანია იღებს უნაღდო გადახდას და გასცემს დამხურავ დოკუმენტებს. ცალკე სერვისებია მტვირთავები ხელსაწყოებით, სამშენებლო ნარჩენებისა და ძველი ავეჯის გატანა ოფიციალურ პოლიგონზე, სატვირთო ტაქსი ერთი-ორი ნივთისთვის და რეგულარული რეისები თბილისი–ბათუმის მიმართულებით დახურულ ძარაში.',
+      ],
+      ru: [
+        'Pereezd GE называет себя реальной командой, а не диспетчерской, которая подбирает случайного водителя. Компания работает в Тбилиси и Батуми и, по её словам, подаёт машину в Тбилиси и Батуми за 30 минут. На сайте также заявлено, что согласованная цена в ходе работы не меняется.',
+        'При квартирном переезде вещи упаковывают в пузырчатую плёнку и картон, а на новом месте расставляют мебель. Офисный переезд рассчитан на безналичную оплату и закрывающие документы. Отдельные услуги: грузчики с инструментами, вывоз строительного мусора и старой мебели на официальный полигон, грузовое такси для одного-двух предметов и регулярные рейсы Тбилиси — Батуми в крытом кузове.',
+      ],
+      en: [
+        'Pereezd GE describes itself as a real team rather than a dispatch desk that assigns a random driver. It works in Tbilisi and Batumi and says it sends a vehicle within 30 minutes in Tbilisi and Batumi. Its site also states that an agreed price does not change during the job.',
+        'For an apartment move the team wraps belongings in bubble wrap and cardboard and sets furniture up at the new address. Office moves are set up for cashless payment and closing documents. Separate services are loaders with tools, removal of construction waste and old furniture to an official landfill, a cargo taxi for one or two items, and regular Tbilisi–Batumi trips in a covered body.',
+      ],
+    },
+    directions: [
+      { ka: 'ბინის გადაბარგება', ru: 'Квартирный переезд', en: 'Apartment moves' },
+      { ka: 'ოფისის გადატანა', ru: 'Офисный переезд', en: 'Office moves' },
+      { ka: 'მტვირთავები', ru: 'Услуги грузчиков', en: 'Loaders' },
+      { ka: 'ნაგვის გატანა', ru: 'Вывоз мусора', en: 'Junk removal' },
+      { ka: 'სატვირთო ტაქსი', ru: 'Грузовое такси', en: 'Cargo taxi' },
+      { ka: 'რეისები თბილისი–ბათუმი', ru: 'Рейсы Тбилиси — Батуми', en: 'Tbilisi–Batumi trips' },
+    ],
+  },
+  'gadazide-brm': {
+    plain: true,
+    lead: {
+      ka: 'ბინისა და ავეჯის გადატანა თბილისში მანქანითა და მტვირთავებით, პიანინო და სეიფი, ავეჯის დაშლა-აწყობა; ფასი სამუშაომდე თანხმდება.',
+      ru: 'Квартирные переезды и перевозка мебели по Тбилиси с машиной и грузчиками, пианино и сейфы, разборка мебели; цена согласуется до работы.',
+      en: 'Apartment and furniture moves in Tbilisi with a vehicle and loaders, pianos and safes, furniture disassembly; price agreed before work.',
+    },
+    about: {
+      ka: [
+        'Gadazide-BRM ბინისა და ავეჯის გადატანას თბილისში მანქანითა და მტვირთავებით ასრულებს. საიტზე წერია, რომ კომპანია მუშაობს მხოლოდ თბილისსა და საქართველოს მასშტაბით და საერთაშორისო გადაზიდვებს არ ასრულებს. სერვისები: ტვირთისა და ავეჯის გადაზიდვა, სეიფებისა და პიანინოს გადატანა, ავეჯის დაშლა-აწყობა, სამშენებლო მასალების ტრანსპორტირება. საკუთარი სიტყვებით, გადაზიდვა დაზღვეულია.',
+        'ზუსტი ფასისთვის კომპანია ითხოვს ორივე მისამართს და უბანს, სართულებს, ლიფტის ზომებს, მანქანის დადგომის შესაძლებლობას, ნივთების სიას და ფოტოებს, ასევე სასურველ თარიღსა და მტვირთავების რაოდენობას. მანქანის ხელმისაწვდომობასა და მისვლის დროს დარეკვისას ადასტურებს, საბოლოო თანხას — სამუშაოს დაწყებამდე.',
+      ],
+      ru: [
+        'Gadazide-BRM выполняет квартирные переезды и перевозку мебели по Тбилиси с машиной и грузчиками. На сайте указано, что компания работает только по Тбилиси и Грузии и международные перевозки не выполняет. Услуги: перевозка грузов и мебели, перевозка сейфов и пианино, разборка и сборка мебели, транспортировка стройматериалов. По её словам, перевозка застрахована.',
+        'Для точной цены компания просит оба адреса и района, этажи, размеры лифтов, место для машины, список вещей и фотографии, а также желаемые дату и число грузчиков. Наличие машины и время приезда подтверждают при обращении, итоговую сумму — до начала работ.',
+      ],
+      en: [
+        'Gadazide-BRM does apartment moves and furniture transport in Tbilisi with a vehicle and loaders. Its site says it works only within Tbilisi and Georgia and does not do international shipments. Services: cargo and furniture transport, moving safes and pianos, furniture disassembly and assembly, transport of building materials. By its own account, the transport is insured.',
+        'For an exact price the company asks for both addresses and districts, floors, lift sizes, where the vehicle can park, a list of items with photos, and the preferred date and number of loaders. Vehicle availability and arrival time are confirmed when you call, the total amount before the work starts.',
+      ],
+    },
+    directions: [
+      { ka: 'ბინის გადაბარგება', ru: 'Квартирный переезд', en: 'Apartment moves' },
+      { ka: 'ავეჯის გადაზიდვა', ru: 'Перевозка мебели', en: 'Furniture transport' },
+      { ka: 'სეიფებისა და პიანინოს გადატანა', ru: 'Перевозка сейфов и пианино', en: 'Safes and pianos' },
+      { ka: 'ავეჯის დაშლა და აწყობა', ru: 'Разборка и сборка мебели', en: 'Furniture disassembly and assembly' },
+      { ka: 'სამშენებლო მასალების ტრანსპორტირება', ru: 'Перевозка стройматериалов', en: 'Building materials transport' },
+    ],
+  },
+  nagvisgatana: {
+    plain: true,
+    lead: {
+      ka: 'ნაგვის გატანა თბილისსა და რუსთავში 24/7: სამშენებლო ნარჩენები, ძველი ავეჯი და ტექნიკა, ბინის, სარდაფისა და საწყობის დაცლა.',
+      ru: 'Вывоз мусора в Тбилиси и Рустави 24/7: строительные отходы, старая мебель и техника, полная очистка квартиры, подвала и склада.',
+      en: 'Junk removal in Tbilisi and Rustavi 24/7: construction waste, old furniture and appliances, clearing apartments, basements and warehouses.',
+    },
+    about: {
+      ka: [
+        'Nagvis Gatana ნაგვის გატანას თბილისსა და რუსთავში სთავაზობს მომხმარებლებს; საიტის მიხედვით, ზარებს 24/7 პასუხობს. სამშენებლო ნარჩენებიდან ასახელებს აგურს, ბეტონს, გაჯს, ბლოკს და ძველ ფილებს, ასევე კედლების დემონტაჟის ნარჩენებს. ცალკე სერვისებია ძველი ავეჯისა და ტექნიკის გატანა: კარადები, დივნები, საწოლები, მატრასები, მაცივრები, სარეცხი მანქანები, გაზქურები.',
+        'კომპანია ბინას სრულად ათავისუფლებს გასაღების ჩაბარებამდე, ასუფთავებს სარდაფსა და საწყობს, გააქვს ოფისის ავეჯი და ტექნიკა, ასუფთავებს ეზოს და გააქვს მწვანე ნარჩენებიც (ტოტები, ბალახი, ფოთლები). საკუთარი სიტყვებით, შეფასება უფასოა, ნარჩენები კი ოფიციალურ ნაგავსაყრელზე გააქვს.',
+      ],
+      ru: [
+        'Nagvis Gatana вывозит мусор в Тбилиси и Рустави; по данным сайта, на звонки отвечает круглосуточно. Среди строительных отходов называет кирпич, бетон, шпатлёвку, блоки и старую плитку, а также отходы демонтажа стен. Отдельные услуги — вывоз старой мебели и техники: шкафы, диваны, кровати, матрасы, холодильники, стиральные машины, плиты.',
+        'Компания делает полную очистку квартиры до сдачи ключей, очистку подвала и склада, вывоз офисной мебели и техники, уборку двора и вывоз зелёных отходов (ветки, трава, листья). По её словам, оценка бесплатная, а отходы увозят на официальный полигон.',
+      ],
+      en: [
+        'Nagvis Gatana removes junk in Tbilisi and Rustavi; according to its site, calls are answered around the clock. Construction waste it lists includes brick, concrete, plaster, blocks and old tiles, as well as wall-demolition debris. Separate services cover old furniture and appliances: wardrobes, sofas, beds, mattresses, fridges, washing machines and stoves.',
+        'The company clears whole apartments before the keys are handed over, cleans out basements and warehouses, takes away office furniture and equipment, tidies yards and removes green waste (branches, grass, leaves). By its own account the estimate is free and the waste goes to an official landfill.',
+      ],
+    },
+    directions: [
+      { ka: 'სამშენებლო ნარჩენების გატანა', ru: 'Вывоз строительного мусора', en: 'Construction waste removal' },
+      { ka: 'ძველი ავეჯისა და ტექნიკის გატანა', ru: 'Вывоз старой мебели и техники', en: 'Old furniture and appliances' },
+      { ka: 'ბინის სრული დაცლა', ru: 'Полная очистка квартиры', en: 'Full apartment clearing' },
+      { ka: 'სარდაფისა და საწყობის დაცლა', ru: 'Очистка подвала и склада', en: 'Basement and warehouse clearing' },
+      { ka: 'ოფისის დაცლა', ru: 'Очистка офиса', en: 'Office clearing' },
+      { ka: 'ეზოს გაწმენდა, მწვანე ნარჩენები', ru: 'Уборка двора, зелёные отходы', en: 'Yard cleanup and green waste' },
+    ],
+  },
 };
 
 const LANGS = ['ka', 'ru', 'en'];
@@ -618,6 +712,7 @@ function profileOf(slug, lang) {
     about: (p.about && p.about[lang]) || [],
     directions: (p.directions || []).map(d => d[lang]).filter(Boolean),
     goods: (p.goods || []).map(code => GOODS[code] && GOODS[code][lang]).filter(Boolean),
+    plain: !!p.plain,
     videos: (p.videos || []).filter(v => REEL_RE.test(v.url)).map(v => ({ url: v.url, embed: embedSrc(v.url), ratio: reelRatio(v.url), thumb: reelThumb(v.url), title: v[lang] || '' })),
     address: (p.address && p.address[lang]) || '',
     label: (p.label && p.label[lang]) || '',
@@ -633,6 +728,8 @@ function profileOf(slug, lang) {
 // Поля страницы, которые профиль заменяет: заголовок и описание для поиска, короткий ответ, вопросы-ответы, пометка.
 // Без label/lead остаются общие из карточки.
 function pageFields(profile, { name, checked, hasPrices, faq }) {
+  // Текстовый профиль (plain): только «О компании» и направления на карточке; заголовок, описание, вопросы-ответы остаются общими.
+  if (profile.plain) return {};
   const c = profile.copy, out = { unconfirmed: c.unconfirmed.replace('{date}', checked) };
   if (profile.label) out.title = c.title(name, profile.label);
   if (profile.lead) { out.metaDescription = profile.lead.slice(0, 160); out.summary = profile.lead; }

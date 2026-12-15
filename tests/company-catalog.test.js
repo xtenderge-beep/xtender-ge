@@ -22,6 +22,8 @@ const { buildSeo } = require('../src/config/seo');
 const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/views', view), locals);
 
 (async () => {
+  // Эти проверки — про вход по коду из SMS: выключатель «номера без кода» (по умолчанию включён, 2026-12-15) здесь выключен.
+  await require('../src/services/settings.service').setCatalogOpenContacts(false);
   await prospects.importMany([
     { name: 'gadazide-brm.ge', phone: '599111222', website: 'https://gadazide-brm.ge/', services: ['movers', 'transport'] },
     { name: 'gatana.ge', phone: '599111333', website: 'https://www.gatana.ge/', services: ['junk'] },

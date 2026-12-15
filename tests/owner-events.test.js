@@ -15,6 +15,7 @@ process.env.DOMAIN = 'xtender.ge';
 const events = require('../src/services/ownerEvents.service');
 const ownerBot = require('../src/services/ownerBot.service');
 const listings = require('../src/services/listing.service');
+require('../src/services/listing.service').HIDDEN_SLUGS.clear(); // тест берёт Davitiani как обычную компанию-образец; скрытие проверяет company-hidden.test.js
 const PHONE = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36';
 
 (async () => {

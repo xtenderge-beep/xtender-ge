@@ -6,7 +6,49 @@ const hl = t => esc(t).split(/(\s+|[·,;()\/])/).map(w => (r.hl || []).some(x =>
 const heading = (fallback) => { const t = String(q || '').trim(); return t && t.length <= 60 ? t.charAt(0).toUpperCase() + t.slice(1) + ' — ' + k.whoDoes : fallback; };
 const blockHead = (s) => [s.nPeople ? k.people(s.nPeople) : '', s.nFirms ? k.firms(s.nFirms) : ''].filter(Boolean).join(' · ');
 const shopHead = (s) => k.firms(s.nFirms);
-const firmCard = (c, sec) => { const ref = c.slug ? 'c' + c.slug : ''; %>
+%>
+<%# Карточка компании по макету 2026-12-14 (c.fit есть у компаний из списков разделов): цена за задачу, что делают, что известно, два действия. %>
+<% const actBtns = (c, sec, ref) => { %>
+<button type="button" class="jn-call" data-home-act="call" data-ref="<%= ref %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa="<%= sec.wa || '' %>"><%= call %></button>
+<% if (c.wa !== false) { %><button type="button" class="jn-wa" data-home-act="wa" data-ref="<%= ref %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa="<%= sec.wa || '' %>"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><%= k.wa %></button><% } %>
+<% }; %>
+<% const richFirm = (c, sec) => { const ref = c.slug ? 'c' + c.slug : '', pr = c.price; %>
+<article class="jn-card jn-rich">
+  <div class="jn-top"><a class="jn-ava<%= c.logo ? ' has-logo' + (c.logo.dark ? ' is-dark' : '') : '' %>" href="<%= c.href %>" tabindex="-1" aria-hidden="true"<% if (!c.logo) { %> style="--h:<%= pc.hue(c.name) %>"<% } %>><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= pc.initial(c.name) %><% } %></a>
+    <div class="jn-id"><a class="jn-name" href="<%= c.href %>"><%= c.name %></a>
+      <% if (c.open) { %><small class="<%= c.open.on ? 'jn-ok' : '' %>">● <%= c.open.text %></small><% } %></div>
+    <%# Цена за ту работу, что искали; нет её — «по звонку» (минимум по прайсу — в «···», чтобы не принимали за цену работы). %>
+    <div class="jn-pr<%= pr ? '' : ' is-none' %>"><% if (pr) { %><b><%= pr.big %></b><small><%= pr.label %></small><% } else { %><small><%= k.byCallShort %></small><% } %></div>
+  </div>
+  <%# Причина «подходит» — только своя, не повтор «что делают»: ответ модели или слово запроса. %>
+  <% if (c.reason && !String(c.does || '').toLowerCase().includes(String(c.reason).toLowerCase())) { %><p class="jn-fitline"><b><%= k.fits %></b> <mark><%- esc(c.reason) %></mark></p><% } %>
+  <% if (c.does) { %><p class="jn-does"><%- hl(c.does) %></p><% } %>
+  <% if (c.areasLine) { %><p class="jn-areas"><%= c.areasLine %></p><% } %>
+  <% if (c.rating) { %><p class="jn-rate"><i class="fa-solid fa-star" aria-hidden="true"></i> <%= c.rating %></p><% } %>
+  <% if (c.known) { %><p class="jn-known"><% c.known.badges.forEach(b => { %><span class="is-<%= b.kind %>"><%= b.short || b.text %></span><% }); %></p><% } %>
+  <div class="jn-acts">
+    <% if (ref) { actBtns(c, sec, ref); } else { %><a class="jn-call" href="<%= c.href %>#contact"><%= call %></a><% } %>
+    <button type="button" class="jn-mo" data-jn-more aria-expanded="false" aria-label="<%= k.moreInfo %>">···</button>
+  </div>
+  <div class="jn-extra" hidden>
+    <% if (pr && pr.also) { %><p><%= pr.also %></p><% } %>
+    <% if (!pr && c.minPrice) { %><p><%= k.minLabel %>: <%= c.minPrice %></p><% } %>
+    <% const thumbs = [].concat((c.videos || []).slice(0, 1).map(v => ({ src: v.p, alt: v.t, reel: true })), (c.photos || []).slice(0, 3)).filter(x => x.src).slice(0, 3); %>
+    <% if (thumbs.length) { %><span class="jn-thumbs"><% thumbs.forEach(t => { %><a href="<%= c.href %>" class="jn-th<%= t.reel ? ' is-reel' : '' %>" tabindex="-1"><img src="<%= t.src %>" alt="<%= t.alt || '' %>" width="64" height="<%= t.reel ? 96 : 64 %>" loading="lazy"></a><% }); %></span><% } %>
+    <% if (c.known) { %><p class="jn-src"><%= c.known.source %></p><% } %>
+    <a class="jn-aboutlink" href="<%= c.href %>"><%= k.allAbout %></a>
+  </div>
+</article>
+<% }; %>
+<%# Компактная строка для «подходят частично»: имя, чем отличается, цена или «по звонку», кнопка. %>
+<% const partRow = (c, sec) => { const ref = c.slug ? 'c' + c.slug : '', pr = c.price; %>
+<article class="jn-row">
+  <div class="jn-rowt"><a class="jn-name" href="<%= c.href %>"><%= c.name %></a><small><%- hl((c.does || c.sub || '').slice(0, 90)) %></small></div>
+  <div class="jn-rowp<%= pr ? '' : ' is-none' %>"><%= pr ? pr.big : k.byCall %></div>
+  <% if (ref) { %><button type="button" class="jn-rowc" data-home-act="call" data-ref="<%= ref %>" data-name="<%= c.name %>" data-href="<%= c.href %>" data-wa="<%= sec.wa || '' %>"><%= call %></button><% } else { %><a class="jn-rowc" href="<%= c.href %>#contact"><%= call %></a><% } %>
+</article>
+<% }; %>
+<% const oldFirm = (c, sec) => { const ref = c.slug ? 'c' + c.slug : ''; %>
 <article class="jn-card">
   <a class="jn-ava<%= c.logo ? ' has-logo' + (c.logo.dark ? ' is-dark' : '') : '' %>" href="<%= c.href %>" tabindex="-1" aria-hidden="true"<% if (!c.logo) { %> style="--h:<%= pc.hue(c.name) %>"<% } %>><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= pc.initial(c.name) %><% } %></a>
   <div class="jn-id"><a class="jn-name" href="<%= c.href %>"><%= c.name %></a><span class="jn-tag"><%= k.company %></span>
@@ -23,6 +65,7 @@ const firmCard = (c, sec) => { const ref = c.slug ? 'c' + c.slug : ''; %>
     <% if (thumbs.length) { %><span class="jn-thumbs"><% thumbs.forEach(t => { %><a href="<%= c.href %>" class="jn-th<%= t.reel ? ' is-reel' : '' %>" tabindex="-1"><img src="<%= t.src %>" alt="<%= t.alt || '' %>" width="64" height="<%= t.reel ? 96 : 64 %>" loading="lazy"><% if (t.reel) { %><i class="fa-solid fa-play" aria-hidden="true"></i><% } %></a><% }); %></span><% } %>
 </article>
 <% };
+const firmCard = (c, sec) => c.fit ? richFirm(c, sec) : oldFirm(c, sec);
 const personCard = (p) => { %>
 <article class="jn-card">
   <a class="jn-ava" href="<%= p.href %>" tabindex="-1" aria-hidden="true" style="--h:<%= pc.hue(p.name) %>"><%= pc.initial(p.name) %></a>
@@ -35,13 +78,20 @@ const personCard = (p) => { %>
   <% } else { %><a class="jn-call" href="<%= p.href %>"><%= call %></a><% } %>
 </article>
 <% };
-const cards = (s) => { s.firms.forEach(c => firmCard(c, s)); s.people.forEach(personCard); };
-const askQuestions = () => { const qc = (r.journey && r.journey.code) || (r.sections[0] && r.sections[0].code), qs = Q.QUESTIONS[qc] || Q.QUESTIONS.default; %>
-<section class="jn-ask" data-jn-ask>
+const cards = (s) => { const part = s.firms.filter(c => c.fit === 'partial'), full = s.firms.filter(c => c.fit !== 'partial'); %>
+<% if (!part.length) { s.firms.forEach(c => firmCard(c, s)); } else { %>
+<% if (full.length) { %><div class="jn-grp"><h3><%= k.groupFull(full.length) %></h3><p><%= k.groupFullNote %></p></div><% full.forEach(c => firmCard(c, s)); } %>
+<div class="jn-grp"><h3><%= k.groupPart(part.length) %></h3><p><%= k.groupPartNote %></p></div><% part.forEach(c => partRow(c, s)); } %>
+<% s.people.forEach(personCard); };
+const askQuestions = () => { const qc = (r.journey && r.journey.code) || (r.sections[0] && r.sections[0].code), qs = (Q.QUESTIONS[qc] || Q.QUESTIONS.default).filter(qq => qq.id !== 'budget'); %>
+<div class="jn-bar"><% if (qs.length) { %><button type="button" class="jn-refine" data-jn-toggle aria-expanded="false"><span><%= k.refine %></span><em data-jn-picked></em><i aria-hidden="true">▾</i></button><% } %><a class="jn-reqbtn" href="<%= orderHref %>"><%= k.order %></a></div>
+<% if (qs.length) { %><div class="jn-ov" data-jn-ov hidden></div>
+<section class="jn-ask" data-jn-ask hidden>
   <p class="jn-askhead"><b><%= k.ask %></b> <span>· <%= k.askNote %></span></p>
   <% qs.forEach(qq => { %><div class="jn-q"><span><%= qq[lang] %></span><div><% qq.opts.forEach((o, i) => { %><button type="button" data-jn-opt data-q="<%= qq.id %>" data-i="<%= i %>" data-note="<%= o.note || '' %>"><%= o[lang] %></button><% }); %></div></div><% }); %>
   <p class="jn-preview" data-jn-preview hidden><b><%= k.preview %></b> <span></span></p>
-</section>
+  <button type="button" class="jn-done" data-jn-toggle><%= k.refineDone %></button>
+</section><% } %>
 <% };
 const order = () => { %>
 <div class="jn-order"><p><b><%= k.orderTitle %></b><%= k.orderText %></p><a href="<%= orderHref %>"><%= k.order %></a></div>
@@ -73,43 +123,42 @@ const order = () => { %>
         <% } %>
 
         <% if (r.journey) { %>
-        <%# «Я понял так» и уточняющие вопросы (владелец 2026-12-13): страница поднимает этот кусок сразу под поле поиска, выше блока модели (search.ejs, hoist). %>
+<%# «Я понял так» одной строкой и «Уточнить / Оставить заявку» — сразу под полем (владелец 2026-12-14: верх не должен съедать экран); страница поднимает этот кусок под поле поиска (search.ejs, hoist). %>
         <div data-jn-intro><div class="jn-understood"><span><%= k.understood %> <b><%= r.journey.title %></b></span><a href="<%= base %>/search"><%= k.change %></a></div>
-        <% askQuestions(); %>
-        <% if (r.remember && r.remember.length) { %>
-        <section class="jn-rem"><h3 class="jn-next"><%= k.remember %></h3><p class="jn-nextlead"><%= k.rememberLead %></p>
-          <ul><% r.remember.forEach(x => { %><li><%= x %></li><% }); %></ul></section>
-        <% } %></div>
+        <% askQuestions(); %></div>
         <% if (r.main) { %>
-        <section class="jn-main"><p class="jn-when"><%= k.mainLabel %></p><h2><%= heading(r.journey.main) %></h2>
-          <% if (r.tender) { order(); } %>
+        <section class="jn-main"><h2><%= heading(r.journey.main) %></h2>
           <% cards(r.main); %>
           <a class="jn-more" href="<%= r.main.href %>"><span><%= k.all %> «<%= r.main.name %>» →</span><small><%= blockHead(r.main) %></small></a>
         </section>
         <% } %>
+        <% if (r.remember && r.remember.length) { %>
+        <details class="jn-fold jn-rem"><summary><b><%= k.remember %></b><span><%= r.remember.length %></span></summary><p class="jn-nextlead"><%= k.rememberLead %></p>
+          <ul><% r.remember.forEach(x => { %><li><%= x %></li><% }); %></ul></details>
+        <% } %>
         <% if (r.steps.length) { %>
-        <h3 class="jn-next"><%= k.next %></h3><p class="jn-nextlead"><%= k.nextLead %></p>
+        <details class="jn-fold jn-stepsfold"><summary><b><%= k.next %></b><span><%= r.steps.map(s => s.title).join(', ') %></span></summary><p class="jn-nextlead"><%= k.nextLead %></p>
         <ol class="jn-steps">
           <% r.steps.forEach((s, i) => { %>
           <li class="jn-step"><div class="jn-dot"><%= i + 1 %></div><p class="jn-when"><%= s.when %></p><h2><%= s.title %></h2><p class="jn-why"><%= s.why %></p>
-            <% if (s.tender) { order(); } %>
             <% cards(s.section); %>
             <a class="jn-more" href="<%= s.section.href %>"><span><%= k.all %> «<%= s.section.name %>» →</span><small><%= s.section.kind === 'shop' ? shopHead(s.section) : blockHead(s.section) %></small></a>
           </li>
           <% }); %>
-        </ol>
+        </ol></details>
         <% } %>
+        <% order(); %>
         <% } %>
 
         <% if (!r.journey && r.sections.length) { %>
         <div data-jn-intro><% askQuestions(); %></div>
         <% r.sections.forEach((s, i) => { %>
-        <section class="jn-main"><% if (i === 0) { %><p class="jn-when"><%= k.mainLabel %></p><% } else { %><p class="jn-when"><%= k.also %></p><% } %><h2><%= i === 0 ? heading(s.name) : s.name %></h2>
-          <% if (i === 0 && r.tender) { order(); } %>
+        <section class="jn-main"><% if (i > 0) { %><p class="jn-when"><%= k.also %></p><% } %><h2><%= i === 0 ? heading(s.name) : s.name %></h2>
           <% cards(s); %>
           <a class="jn-more" href="<%= s.href %>"><span><%= k.all %> «<%= s.name %>» →</span><small><%= blockHead(s) %></small></a>
         </section>
         <% }); %>
+        <% order(); %>
         <% } %>
         <% if (r.pending) { %>
         <div class="jn-wait" data-jn-wait data-src="<%= base %>/search/body?q=<%= encodeURIComponent(q) %>" aria-busy="true"><p class="jn-nextlead"><%= k.thinking %></p><span></span><span></span><span></span>

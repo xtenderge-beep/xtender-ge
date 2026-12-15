@@ -16,6 +16,7 @@ const CACHE_MS = 120 * 1000;
 const PART_MS = 2500;
 const PEOPLE = 3;
 const FIRMS = 3;
+const PARTIAL = 2; // сколько «подходят частично» показывать после основных
 const POOL = 12; // запас для замены повторов (uniq)
 
 const cache = new Map(); // ключ → { at, value }
@@ -193,8 +194,9 @@ const stepList = journey => journey.steps.map(([key, when, why]) => ({ key, when
 const keyOf = x => x.slug || x.ref || x.name;
 function uniq(section, seen) {
   if (!section) return null;
-  const take = list => { const out = []; for (const x of list) { const k = keyOf(x); if (!k || seen.has(k)) continue; seen.add(k); out.push(x); if (out.length >= (list === section.firms ? FIRMS : PEOPLE)) break; } return out; };
-  const firms = take(section.firms), people = take(section.people);
+  const take = (list, cap) => { const out = []; for (const x of list) { const k = keyOf(x); if (!k || seen.has(k)) continue; seen.add(k); out.push(x); if (out.length >= cap) break; } return out; };
+  // Компании: сначала подходящие полностью (FIRMS), затем до двух «частично» (макет выдачи 2026-12-14: они идут отдельной группой).
+  const firms = [...take(section.firms.filter(c => c.fit !== 'partial'), FIRMS), ...take(section.firms.filter(c => c.fit === 'partial'), PARTIAL)], people = take(section.people, PEOPLE);
   return (firms.length || people.length) ? { ...section, firms, people } : null;
 }
 const sectionFor = (def, lang) => (def.shop ? shopSection(def.shop, lang) : peopleSection(def.code, lang));

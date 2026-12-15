@@ -25,7 +25,7 @@ module.exports = {
     seo_steps: [
       ['აღწერეთ დავალება', 'რა უნდა გაკეთდეს, სად და როდის — საკუთარი სიტყვებით, როგორც ნაცნობს მისწერდით. მაგალითად: „ავეჯის გადატანა ვაკიდან საბურთალოზე, ორი მუშა, ხვალ დილით“.'],
       ['ნახეთ, ვინ გამოდგება', 'სანამ წერთ, ქვემოთ სიაში რჩებიან შემსრულებლები, რომლებიც ასეთ სამუშაოს აკეთებენ. ბარათზე ჩანს სერვისები, აღწერა, სასაუბრო ენები და შეფასებები.'],
-      ['გამოაქვეყნეთ დავალება ან თავად დარეკეთ', 'გამოქვეყნებულ დავალებას მოდერატორი ამოწმებს და შესაფერის შემსრულებლებს უგზავნის — ისინი პირდაპირ დაგიკავშირდებიან. ან გახსენით შემსრულებლის ნომერი სიიდან და თავად დაურეკეთ: ნომერი გაიხსნება, როცა თქვენს ტელეფონს SMS კოდით დაადასტურებთ.'],
+      ['გამოაქვეყნეთ დავალება ან თავად დარეკეთ', 'გამოქვეყნებულ დავალებას მოდერატორი ამოწმებს და შესაფერის შემსრულებლებს უგზავნის — ისინი პირდაპირ დაგიკავშირდებიან. ან გახსენით შემსრულებლის ნომერი სიიდან და თავად დაურეკეთ'],
       ['აირჩიეთ შემსრულებელი', 'ფასსა და დროზე შემსრულებელს პირდაპირ ეთანხმებით. პირველ შეთავაზებაზე დათანხმება სავალდებულო არ არის. დავალების გამოქვეყნება უფასოა.'],
     ],
     seo_why_title: 'რით ჯობია ეს განცხადებებზე სათითაოდ დარეკვას',
@@ -69,7 +69,7 @@ module.exports = {
     seo_steps: [
       ['Опишите задачу', 'Что сделать, где и когда — своими словами, как написали бы знакомому. Например: «переезд из Ваке в Сабуртало, двухкомнатная квартира, нужны 2 грузчика, завтра утром».'],
       ['Посмотрите, кто подходит', 'Пока вы пишете, в списке ниже остаются исполнители, которые делают такую работу. В карточке — услуги, описание, языки общения и отзывы.'],
-      ['Опубликуйте задачу или позвоните сами', 'Опубликованную задачу проверяет модератор и передаёт подходящим исполнителям — они связываются с вами напрямую. Или откройте номер исполнителя из списка и позвоните ему сами: номер открывается, когда вы подтвердите свой телефон кодом из SMS.'],
+      ['Опубликуйте задачу или позвоните сами', 'Опубликованную задачу проверяет модератор и передаёт подходящим исполнителям — они связываются с вами напрямую. Или откройте номер исполнителя из списка и позвоните ему сами'],
       ['Выберите исполнителя', 'Цену и время вы обсуждаете с исполнителем напрямую. Соглашаться на первое предложение не обязательно. Публикация задачи бесплатна.'],
     ],
     seo_why_title: 'Чем это удобнее, чем обзванивать объявления',
@@ -111,7 +111,7 @@ module.exports = {
     seo_steps: [
       ['Describe the task', 'What needs doing, where and when, in your own words, the way you would text a friend. For example: “moving from Vake to Saburtalo, two-room flat, need 2 movers, tomorrow morning”.'],
       ['See who fits', 'As you type, the list below keeps the providers who do this kind of work. Each card shows services, a description, spoken languages and reviews.'],
-      ['Post the task or call yourself', 'A moderator checks a posted task and passes it to suitable providers, who contact you directly. Or open a provider’s number from the list and call them yourself: the number opens once you confirm your phone with an SMS code.'],
+      ['Post the task or call yourself', 'A moderator checks a posted task and passes it to suitable providers, who contact you directly. Or open a provider’s number from the list and call them yourself'],
       ['Choose a provider', 'You agree on price and timing directly with the provider. You don’t have to accept the first offer. Posting a task is free.'],
     ],
     seo_why_title: 'Why it is easier than calling ads one by one',

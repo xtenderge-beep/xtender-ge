@@ -119,7 +119,18 @@ async function getReviewRequestSms() {
 async function setReviewRequestSms(enabled) {
   await setSetting(REVIEW_REQUEST_KEY, enabled ? '1' : '0');
 }
+// Номера каталога без кода из SMS (владелец 2026-12-15: «пока не наберём трафик, люди не хотят авторизовываться»): по умолчанию ВКЛЮЧЕНО.
+// Пока выключатель включён, «Позвонить»/WhatsApp/номер открывают контакт сразу; подтверждённый кодом человек идёт прежним путём
+// (со списанием у платных исполнителей). Без номера звонящего ничего не списывается и «доступ» не записывается. Вернуть код — кнопкой в /admin/settings.
+const CATALOG_OPEN_CONTACTS_KEY = 'catalog_open_contacts';
+async function getCatalogOpenContacts() {
+  return (await getSetting(CATALOG_OPEN_CONTACTS_KEY, '1')) !== '0';
+}
+async function setCatalogOpenContacts(enabled) {
+  await setSetting(CATALOG_OPEN_CONTACTS_KEY, enabled ? '1' : '0');
+}
 module.exports = {
+  getCatalogOpenContacts, setCatalogOpenContacts,
   getOrderCodeAutofill, setOrderCodeAutofill,
   getReviewRequestSms, setReviewRequestSms,
   getWelcomeBonusTetri, setWelcomeBonusTetri,

@@ -759,9 +759,16 @@ async function settingsPage(req, res) {
     leadPriceTetri, catalogCallPriceTetri, welcomeBonusTetri,
     orderCodeAutofill: await settingsService.getOrderCodeAutofill(),
     reviewRequestSms: await settingsService.getReviewRequestSms(),
+    catalogOpenContacts: await settingsService.getCatalogOpenContacts(),
     siteHost: new URL(require('../config/url').getBaseUrl()).host,
     error: req.query.error || null, saved: req.query.saved || null,
   });
+}
+
+// Номера каталога без кода из SMS (settings.service.getCatalogOpenContacts).
+async function updateCatalogOpenContacts(req, res) {
+  await settingsService.setCatalogOpenContacts(req.body.enabled === '1');
+  res.redirect('/admin/settings?saved=open-contacts#open-contacts');
 }
 
 // Просьба об отзыве через 2 дня после обращения к компании (reviewRequest.service).
@@ -956,6 +963,7 @@ module.exports = {
   updateWelcomeBonus,
   updateOrderCodeAutofill,
   updateReviewRequestSms,
+  updateCatalogOpenContacts,
   saveOrderNeeds,
   retryDispatch,
   dispatchPreview, dispatchOrder,

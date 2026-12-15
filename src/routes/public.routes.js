@@ -522,20 +522,27 @@ router.get('/company/:slug/video/:n([0-9])', asyncHandler(async (req, res, next)
   res.redirect(302, req.query.autoplay === '1' ? embed + '&autoplay=true' : embed);
 }));
 const LISTING_CONTACTS_PER_HOUR = 20;
+// Без кода из SMS (settings.service.getCatalogOpenContacts): лимит считаем по адресу, чтобы базу номеров нельзя было выкачать скриптом.
+const OPEN_CONTACTS_PER_HOUR = 40;
+async function contactGate(req) {
+  const phone = await require('../services/catalogSession.service').getPhone(req);
+  if (!phone && !(await require('../services/settings.service').getCatalogOpenContacts())) return { needsVerification: true };
+  const redis = require('../config/redis'), key = phone ? `listing_contact_limit:${phone}` : `listing_contact_limit:ip:${req.ip || 'unknown'}`, count = await redis.incr(key);
+  if (count === 1) await redis.expire(key, 3600);
+  return { phone, limited: count > (phone ? LISTING_CONTACTS_PER_HOUR : OPEN_CONTACTS_PER_HOUR) };
+}
 router.post('/company/:slug/contact', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  const phone = await require('../services/catalogSession.service').getPhone(req);
-  if (!phone) return res.json({ success: false, needsVerification: true });
-  const redis = require('../config/redis'), key = `listing_contact_limit:${phone}`, count = await redis.incr(key);
-  if (count === 1) await redis.expire(key, 3600);
-  if (count > LISTING_CONTACTS_PER_HOUR) return res.status(429).json({ success: false });
+  const gate = await contactGate(req), phone = gate.phone;
+  if (gate.needsVerification) return res.json({ success: false, needsVerification: true });
+  if (gate.limited) return res.status(429).json({ success: false });
   let visitor = /^[a-f0-9]{32}$/.test(req.cookies?.xv || '') ? req.cookies.xv : null;
   if (!visitor) visitor = require('crypto').randomBytes(16).toString('hex');
   const result = await listings.contact(req.params.slug, req.body?.channel, normalizeLang(req.params.locale), visitor);
   if (!result) return res.status(404).json({ success: false });
   res.cookie('xv', visitor, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 365 * 24 * 3600 * 1000 });
-  // Просьба об отзыве через 2 дня (выключатель в админке; пока выключено — ничего не пишет).
-  require('../services/reviewRequest.service').schedule({ slug: req.params.slug, phone, visitor, lang: normalizeLang(req.params.locale) }).catch(err => console.error('[review-request] schedule:', err.message));
+  // Просьба об отзыве через 2 дня (выключатель в админке; пока выключено — ничего не пишет); без номера звонящего (открыто без кода) слать некому.
+  if (phone) require('../services/reviewRequest.service').schedule({ slug: req.params.slug, phone, visitor, lang: normalizeLang(req.params.locale) }).catch(err => console.error('[review-request] schedule:', err.message));
   res.json({ success: true, href: result.href, phone: result.phone, ...(req.body?.channel === 'whatsapp' ? { wa: result.wa } : {}) });
 }));
 // Отзыв с карточки каталога: нужен номер, подтверждённый кодом (сессия каталога, /api/catalog/otp/*), и нажатие
@@ -709,11 +716,9 @@ router.get('/khelosani/:id', asyncHandler(async (req, res, next) => {
 }));
 router.post('/khelosani/:id/contact', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  const phone = await require('../services/catalogSession.service').getPhone(req);
-  if (!phone) return res.json({ success: false, needsVerification: true });
-  const redis = require('../config/redis'), key = `listing_contact_limit:${phone}`, count = await redis.incr(key);
-  if (count === 1) await redis.expire(key, 3600);
-  if (count > LISTING_CONTACTS_PER_HOUR) return res.status(429).json({ success: false });
+  const gate = await contactGate(req);
+  if (gate.needsVerification) return res.json({ success: false, needsVerification: true });
+  if (gate.limited) return res.status(429).json({ success: false });
   // Метка браузера (как у компаний): по ней потом можно оставить отзыв — только тому, кто открыл номер.
   const visitor = /^[a-f0-9]{32}$/.test(req.cookies?.xv || '') ? req.cookies.xv : require('crypto').randomBytes(16).toString('hex');
   const result = await khelosnebi.contact(req.params.id, visitor);

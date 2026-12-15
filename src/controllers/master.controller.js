@@ -38,6 +38,7 @@ const OTP_PURPOSE = 'master';
 // т.к. её теперь ставит и order.controller после подтверждения телефона на заявке.
 const CATALOG_OTP_PURPOSE = 'catalog';
 const CATALOG_REVEAL_RATE_MAX = 20;
+const CATALOG_OPEN_REVEAL_MAX = 40; // без кода из SMS — по адресу, в час
 const CATALOG_REVEAL_RATE_WINDOW_SECONDS = 3600;
 
 function isChecked(v) {
@@ -96,6 +97,24 @@ async function revealPhone(req, res) {
   const action = catalogStats.channel(req.body && req.body.action);
   const callerPhone = await catalogSession.getPhone(req);
   if (!callerPhone) {
+    // Номера без кода из SMS (settings.service.getCatalogOpenContacts): номер отдаём сразу, ничего не списываем и «доступ» не пишем —
+    // у звонящего нет подтверждённого номера. Лимит — по адресу, чтобы базу номеров не выкачали скриптом.
+    if (await settingsService.getCatalogOpenContacts()) {
+      const key = `catalog_reveal_limit:ip:${req.ip || 'unknown'}`, count = await redis.incr(key);
+      if (count === 1) await redis.expire(key, CATALOG_REVEAL_RATE_WINDOW_SECONDS);
+      if (count > CATALOG_OPEN_REVEAL_MAX) {
+        await catalogStats.record({ masterId, type: 'rate_limited', channel: action });
+        return res.status(429).json({ success: false, message: serviceMessage('rateLimit', req.lang) });
+      }
+      const found = await masterService.phoneForOpenCatalog(masterId);
+      if (!found) {
+        await catalogStats.record({ masterId, type: 'unavailable', channel: action });
+        return res.json({ success: false, reason: 'unavailable' });
+      }
+      await catalogStats.record({ masterId, type: 'reveal', channel: action, charged: false });
+      const catalogContacts = require('../config/catalogContacts');
+      return res.json({ success: true, phone: found.phone, phoneDisplay: catalogContacts.formattedPhone(found.phone), contacts: catalogContacts.links(found), alreadyOpened: false });
+    }
     await catalogStats.record({ masterId, type: 'sms_gate', channel: action });
     return res.json({ success: false, needsVerification: true });
   }

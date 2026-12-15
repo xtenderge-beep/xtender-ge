@@ -23,7 +23,7 @@ module.exports = {
         { h: 'რით ჯობია მუშების ძებნა xtender.ge-ზე' },
         { ul: [
           'დავალებას ერთხელ წერთ, საკუთარი სიტყვებით. მოდერატორი ამოწმებს და მუშებს უგზავნის; ვისაც დააინტერესებს, თავად დაგირეკავთ ან მოგწერთ.',
-          'არ გინდათ ლოდინი? აირჩიეთ მუშა კატალოგში და თავად დაურეკეთ. ნომერი SMS-კოდის შემდეგ გამოჩნდება.',
+          'არ გინდათ ლოდინი? აირჩიეთ მუშა კატალოგში და თავად დაურეკეთ.',
           'ბარათში ჩანს, რომელ ენებზე საუბრობს: ქართულად, რუსულად, ინგლისურად, თურქულად, აზერბაიჯანულად და სხვა.',
           'დაწერეთ ქართულად, რუსულად ან ინგლისურად: მუშა დავალებას ამ სამიდან ნებისმიერ ენაზე წაიკითხავს.',
           'ერთ განაცხადში — მუშებიც, მანქანაც და ნაგვის გატანაც.',
@@ -73,7 +73,7 @@ module.exports = {
         { h: 'Чем удобнее искать грузчиков через xtender.ge' },
         { ul: [
           'Задачу пишете один раз, своими словами. Модератор проверяет её и отправляет грузчикам; кому интересно — звонят или пишут вам сами.',
-          'Не хотите ждать — выберите грузчика в каталоге и позвоните сами. Номер открывается после кода из SMS.',
+          'Не хотите ждать — выберите грузчика в каталоге и позвоните сами.',
           'В карточке видно, на каких языках человек говорит: грузинский, русский, английский, турецкий, азербайджанский и другие.',
           'Пишите по-грузински, по-русски или по-английски: грузчик прочитает задачу на любом из этих трёх языков.',
           'В одной заявке — и грузчики, и машина, и вывоз мусора.',
@@ -123,7 +123,7 @@ module.exports = {
         { h: 'Why look for movers on xtender.ge' },
         { ul: [
           'You write the task once, in your own words. A moderator checks it and sends it to movers; those who are interested call or message you.',
-          'Don’t want to wait? Pick a mover in the catalog and call them yourself. The number appears after an SMS code.',
+          'Don’t want to wait? Pick a mover in the catalog and call them yourself.',
           'Each card shows the languages the person speaks: Georgian, Russian, English, Turkish, Azerbaijani and others.',
           'Write in Georgian, Russian or English: the mover can read your task in any of these three languages.',
           'One request can cover movers, a van and waste removal.',
@@ -175,7 +175,7 @@ module.exports = {
         { h: 'რით ჯობია ნარჩენების გამტანის ძებნა xtender.ge-ზე' },
         { ul: [
           'დავალებას ერთხელ წერთ. მოდერატორი ამოწმებს და შემსრულებლებს უგზავნის; ვისაც დააინტერესებს, თავად დაგირეკავთ ან მოგწერთ.',
-          'არ გინდათ ლოდინი? აირჩიეთ მანქანა კატალოგში და თავად დაურეკეთ. ნომერი SMS-კოდის შემდეგ გამოჩნდება.',
+          'არ გინდათ ლოდინი? აირჩიეთ მანქანა კატალოგში და თავად დაურეკეთ.',
           'ერთ განაცხადში — ნარჩენების გატანაც და მუშებიც, თუ ტომრების ჩამოტანა გჭირდებათ.',
           'დამკვეთისთვის უფასოა. ფასსა და დროზე შემსრულებელს პირდაპირ უთანხმდებით და მას უხდით.',
         ] },
@@ -213,7 +213,7 @@ module.exports = {
         { h: 'Чем удобнее искать вывоз мусора через xtender.ge' },
         { ul: [
           'Задачу пишете один раз. Модератор проверяет её и отправляет исполнителям; кому интересно — звонят или пишут вам сами.',
-          'Не хотите ждать — выберите машину в каталоге и позвоните сами. Номер открывается после кода из SMS.',
+          'Не хотите ждать — выберите машину в каталоге и позвоните сами.',
           'В одной заявке — и вывоз мусора, и грузчики, если мешки нужно спустить.',
           'Для заказчика бесплатно. Цену и время вы обсуждаете с исполнителем напрямую и платите ему.',
         ] },
@@ -251,7 +251,7 @@ module.exports = {
         { h: 'Why look for waste removal on xtender.ge' },
         { ul: [
           'You write the task once. A moderator checks it and sends it to providers; those who are interested call or message you.',
-          'Don’t want to wait? Pick a truck in the catalog and call them yourself. The number appears after an SMS code.',
+          'Don’t want to wait? Pick a truck in the catalog and call them yourself.',
           'One request can cover waste removal and movers, if the bags need carrying down.',
           'Free for customers. You agree the price and time with the provider directly and pay them.',
         ] },

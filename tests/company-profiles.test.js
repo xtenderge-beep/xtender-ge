@@ -19,9 +19,9 @@ for (const [slug, p] of Object.entries(PROFILES)) {
     assert.ok(v.about.length >= 2 && v.about.every(t => t.length >= 120), `${slug}/${lang}: «О компании» — от двух абзацев своими словами`);
     assert.ok(v.directions.length >= 3, `${slug}/${lang}: направлений меньше трёх`);
     assert.equal(v.directions.length, p.directions.length, `${slug}/${lang}: у направления нет перевода`);
-    assert.ok(v.label && v.lead, `${slug}/${lang}: нет label или lead`);
-    const title = v.copy.title(name, v.label);
-    assert.ok(title.length <= 75, `${slug}/${lang}: заголовок длиннее 75 знаков: ${title}`);
+    assert.ok(v.lead && (p.plain || v.label), `${slug}/${lang}: нет label или lead`);
+    // Текстовый профиль (plain) заголовок не меняет — label ему не нужен.
+    if (!p.plain) { const title = v.copy.title(name, v.label); assert.ok(title.length <= 75, `${slug}/${lang}: заголовок длиннее 75 знаков: ${title}`); }
     assert.ok(v.lead.length >= 70 && v.lead.length <= 160, `${slug}/${lang}: lead 70–160 знаков, сейчас ${v.lead.length}`);
     assert.ok(!/\+?\d[\d\s-]{7,}\d/.test([...v.about, v.lead].join(' ')), `${slug}/${lang}: номер телефона в тексте`);
     assert.equal(v.videos.length, (p.videos || []).length, `${slug}: видео не с Facebook`);

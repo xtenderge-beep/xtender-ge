@@ -13,6 +13,7 @@ process.env.DOMAIN = 'xtender.ge';
 const ejs = require('ejs');
 const prospects = require('../src/services/prospect.service');
 const listings = require('../src/services/listing.service');
+require('../src/services/listing.service').HIDDEN_SLUGS.clear(); // тест берёт Davitiani как обычную компанию-образец; скрытие проверяет company-hidden.test.js
 const { buildSeo } = require('../src/config/seo');
 const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/views', view), locals);
 

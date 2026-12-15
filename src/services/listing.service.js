@@ -111,6 +111,21 @@ const flatPrices = facts => { const all = facts.prices || [], flat = all.filter(
 const lowestNumber = facts => { const v = flatPrices(facts).map(p => p.exact || p.from).filter(Boolean); return v.length ? Math.min(...v) : null; };
 
 const priceText = (p, lang) => p.exact ? UNIT.exact[lang](p.exact) : p.to ? UNIT.range[lang](p.from, p.to) : UNIT.from[lang](p.from);
+// Цена «за ту задачу, что искали» (макет выдачи 2026-12-14): раньше в карточке стояло «от <минимум по всему прайсу>», и у перевозки без
+// грузчиков (30 ₾) квартира выглядела за 30, а стоила 80–150. Для разделов из списка берём цену именно этой работы; нет её —
+// null (в карточке «по звонку»); раздела в списке нет — undefined (карточка честно подпишет минимум как минимум).
+const PRICE_TASK = {
+  movers: ['flat_1', 'flat', 'flat_2', 'small_move', 'van_2movers', 'movers_hour'],
+  junk: ['junk_car', 'pickup_once', 'debris'],
+};
+function taskPrice(code, facts, lang) {
+  const order = PRICE_TASK[code];
+  if (!order) return undefined;
+  const prices = (facts.prices || []).filter(p => PRICE[p.item]), main = order.map(item => prices.find(p => p.item === item)).find(Boolean);
+  if (!main) return null;
+  const also = prices.filter(p => p !== main && !/_m2$/.test(p.item)).slice(0, 2).map(p => `${PRICE[p.item][lang]} — ${priceText(p, lang)}`).join(' · ');
+  return { big: priceText(main, lang), label: PRICE[main.item][lang], also };
+}
 const lowest = (facts, lang) => {
   const values = flatPrices(facts).map(p => p.exact || p.from).filter(Boolean);
   return values.length ? UNIT.from[lang](Math.min(...values)) : '';
@@ -211,6 +226,8 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
     reviews: review, canReview, external: require('../config/company-completion').ratingOf(slug, lang), photos: require('../config/company-completion').photosOf(slug, lang),
     reviewServices: REVIEW_SERVICES.filter(code => pageCopy.services[code]).map(code => ({ code, title: pageCopy.services[code][0] })),
     unconfirmed: copy.unconfirmed.replace('{date}', checked),
+    // «Что мы знаем о компании» (config/company-known.js): только у компаний, у которых проверена хотя бы одна дата.
+    known: require('../config/company-known').knownOf(slug, lang, { experience: experience(facts, lang), items, prices, reviewsN: review.n }),
     priceNote: copy.priceNote.replace('{date}', checked),
     removeText: copy.removeText.replace('{source}', `${row.facts_source || row.website || '—'}${checked ? ', ' + checked : ''}`),
     summary: copy.summary({ name, label: label.toLowerCase(), price: from, hours, areas: areas.slice(0, 4).join(', ') }),
@@ -226,13 +243,16 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
 // у подтвердившей своя страница исполнителя по тому же адресу.
 // Справочник (docs/directory.md): тысячи компаний с других сайтов лежат в той же таблице с source 'directory…'. Для главной, поиска,
 // карт сайта и «похожих» они не нужны (withDirectory = false), только для страниц каталога и карточки по прямой ссылке.
+// Скрыты по просьбе владельца: карточки нет на сайте, в карте сайта и в списках (запись в базе остаётся; вернуть — убрать slug отсюда).
+// davitiani — 2026-12-14.
+const HIDDEN_SLUGS = new Set(['davitiani']);
 const isDirectory = row => /^directory/.test(String(row.source || ''));
 async function visibleRows(withDirectory = false) {
   const rows = (await pool.query("SELECT * FROM outreach_prospects WHERE listed_at IS NOT NULL AND removed_at IS NULL AND slug IS NOT NULL" + (withDirectory ? '' : " AND source NOT LIKE 'directory%'"))).rows;
   if (!rows.length) return [];
   const registered = new Set((await pool.query('SELECT phone, public_slug FROM masters WHERE is_active = true')).rows.flatMap(m => [m.phone, m.public_slug]).filter(Boolean));
   const approved = new Map((await pool.query("SELECT prospect_id, COUNT(*)::int AS n FROM listing_reviews WHERE status = 'approved' GROUP BY prospect_id")).rows.map(r => [r.prospect_id, r.n]));
-  return rows.filter(r => !registered.has(r.phone) && !registered.has(r.slug)).map(r => Object.assign(r, { reviews_n: approved.get(r.id) || 0 }));
+  return rows.filter(r => !HIDDEN_SLUGS.has(r.slug) && !registered.has(r.phone) && !registered.has(r.slug)).map(r => Object.assign(r, { reviews_n: approved.get(r.id) || 0 }));
 }
 
 async function rowBySlug(slug) {
@@ -399,7 +419,12 @@ async function forCategory(code, lang) {
     add(copy.areas, m.areas.slice(0, 3).join(', '));
     add(copy.services, m.extras.slice(0, 3).join(', '));
     const open = m.open ? { on: Boolean(m.open.open), text: m.open.text } : null;
-    return { name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, sub: m.items.slice(0, 3).map(i => i.title).join(' · '),
+    // Макет выдачи 2026-12-14: цена за задачу, «полностью/частично», «что делают», районы и «что известно» (config/company-known.js).
+    const has = c => m.items.some(i => i.code === c), areaList = m.areas, fit = code === 'movers' && !(has('movers') && has('van')) ? 'partial' : 'full';
+    const does = [...m.items.map(i => i.title), ...m.extras.filter(e => !m.items.some(i => i.title === e)).map(e => e.replace(/^и /, ''))].slice(0, 6).join(', ');
+    const card = { fit, price: taskPrice(code, json(r.facts, {}), lang), minPrice: m.from, does, areasLine: areaList.slice(0, 3).join(', ') + (areaList.length > 3 ? ' +' + (areaList.length - 3) : ''),
+      known: require('../config/company-known').cardOf(r.slug, lang, { experience: m.experience, reviewsN: r.reviews_n || 0 }) };
+    return { ...card, name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, sub: m.items.slice(0, 3).map(i => i.title).join(' · '),
       rating: m.external ? m.external.text : '', open, facts, photos: m.photos ? m.photos.items.slice(0, 6) : [], photosTitle: m.photos ? m.photos.title : '',
       // Кадры роликов компании (поиск /search): путь к картинке есть не у каждого ролика.
       videos: ((require('../config/company-profiles').profileOf(r.slug, lang) || {}).videos || []).map((v, n) => ({ n, t: v.title, p: v.thumb })).filter(v => v.p) };
@@ -566,7 +591,7 @@ async function stories(lang, limit = 12) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   const { PROFILES, profileOf } = require('../config/company-profiles');
   const order = Object.keys(PROFILES);
-  return (await visibleRows()).filter(r => PROFILES[r.slug])
+  return (await visibleRows()).filter(r => PROFILES[r.slug] && !PROFILES[r.slug].plain)
     .sort((a, b) => new Date(b.listed_at) - new Date(a.listed_at) || order.indexOf(b.slug) - order.indexOf(a.slug))
     .slice(0, limit).map(r => {
       const p = profileOf(r.slug, lang), name = nameOf(r), extras = json(r.facts, {}).extras || [];
@@ -664,4 +689,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { SLUG_RE, rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { HIDDEN_SLUGS, SLUG_RE, rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };

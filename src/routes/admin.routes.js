@@ -215,6 +215,7 @@ router.post('/masters/:id/assign-manager', verifyCsrf, asyncHandler(adminControl
 router.post('/settings/welcome-bonus', verifyCsrf, asyncHandler(adminController.updateWelcomeBonus));
 router.post('/settings/order-code-autofill', verifyCsrf, asyncHandler(adminController.updateOrderCodeAutofill));
 router.post('/settings/review-request', verifyCsrf, asyncHandler(adminController.updateReviewRequestSms));
+router.post('/settings/open-contacts', verifyCsrf, asyncHandler(adminController.updateCatalogOpenContacts));
 router.post('/settings/payment-details', verifyCsrf, asyncHandler(adminController.updatePaymentDetails));
 const technicalController = require('../controllers/technical.controller');
 router.get('/settings/technical', asyncHandler(technicalController.show));

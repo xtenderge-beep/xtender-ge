@@ -708,6 +708,11 @@ async function revealPhoneForCall(masterId, priceTetri, callerPhone, { free = fa
   });
 }
 
+// Номер исполнителя для звонящего без кода из SMS (настройка «номера без кода»): ничего не списывается и ничего не записывается.
+async function phoneForOpenCatalog(masterId) {
+  const found = (await pool.query('SELECT * FROM masters WHERE id=$1', [masterId])).rows[0];
+  return found && found.is_active && !found.is_banned && !found.is_technical ? found : null;
+}
 async function contactHistory(callerPhone) {
   if (!callerPhone) return [];
   return (await pool.query('SELECT master_id, opened_at FROM catalog_contact_access WHERE caller_phone=$1', [callerPhone])).rows;
@@ -779,4 +784,5 @@ module.exports = {
   topUpBalance,
   listMasters,
   revealPhoneForCall,
+  phoneForOpenCatalog,
 };

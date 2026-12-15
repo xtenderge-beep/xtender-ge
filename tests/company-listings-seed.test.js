@@ -25,6 +25,8 @@ function site(port) {
   return new Promise(resolve => { const s = http.createServer(app).listen(port, '127.0.0.1', () => resolve(s)); });
 }
 (async () => {
+  // Эти проверки — про вход по коду из SMS: выключатель «номера без кода» (по умолчанию включён, 2026-12-15) здесь выключен.
+  await require('../src/services/settings.service').setCatalogOpenContacts(false);
   // Как на сайте: часть компаний уже в списке обзвона; одна отказалась, одну владелец удалил.
   await require('../src/services/prospect.service').importMany([
     { name: 'gatana.ge', website: 'https://gatana.ge', services: ['junk'] }, { name: 'litex.ge', phone: '595270900', website: 'https://litex.ge', services: ['junk'] }], { source: 'test' });
@@ -51,7 +53,7 @@ function site(port) {
   // Новая главная (2026-12-04): компании — в разделах каталога и в поиске, не каруселью; номеров на главной нет.
   const home = (await get('/ru')).html, block = home.slice(home.indexOf('class="hv-top"'), home.indexOf('class="hv-join"'));
   assert.ok(block.includes('id="home-groups"') && !/5\d{2}[ -]?\d{2}[ -]?\d{2}[ -]?\d{2}/.test(block.replace(/data-story="[^"]*"/g, '')), 'разделы есть, номеров на главной нет');
-  for (const r of rows.filter(r => r.slug && !/litex/.test(r.slug) && r.phone !== '+995' + stop.phone)) for (const p of ['', '/ru', '/en']) {
+  for (const r of rows.filter(r => r.slug && !/litex/.test(r.slug) && !require('../src/services/listing.service').HIDDEN_SLUGS.has(r.slug) && r.phone !== '+995' + stop.phone)) for (const p of ['', '/ru', '/en']) {
     const page = await get(p + '/company/' + r.slug);
     assert.equal(page.status, 200, p + '/company/' + r.slug);
     assert.ok(page.html.includes('data-unconfirmed') && page.html.includes('data-owner="remove"'), 'пометка и удаление: ' + r.slug);

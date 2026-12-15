@@ -147,6 +147,13 @@
             </aside>
 
             <div class="space-y-4 min-w-0">
+                <%# «Что мы знаем о компании» (config/company-known.js): проверенные даты и чего мы не знаем. %>
+                <% if (l.known) { %>
+                <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5" data-known>
+                    <h2 class="text-base font-black text-stone-900 mb-2"><%= l.known.title %></h2>
+                    <ul class="space-y-1.5 text-sm text-stone-700 leading-relaxed list-disc pl-5"><% l.known.lines.forEach(line => { %><li><%= line %></li><% }); %></ul>
+                </section>
+                <% } %>
                 <% if (l.items.length) { %>
                 <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
                     <h2 class="text-base font-black text-stone-900 mb-3"><%= k.servicesTitle %></h2>

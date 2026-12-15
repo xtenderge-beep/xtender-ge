@@ -13,6 +13,7 @@ const catalogSession=require('../src/services/catalogSession.service'),stats=req
 const technical=require('../src/services/technical.service'),admin=require('../src/services/admin.service');
 const settings=require('../src/services/settings.service');
 (async()=>{
+ await settings.setCatalogOpenContacts(false); // эти проверки — про вход по коду из SMS; «номера без кода» (по умолчанию включено, 2026-12-15) здесь выключено
  const provider=async(phone,balance)=>{const m=(await pool.query("INSERT INTO masters(name,phone,category,is_active,balance_tetri,contact_channels) VALUES('Stats Test',$1,'movers',true,$2,$3::jsonb) RETURNING *",[phone,balance,JSON.stringify({whatsapp:phone})])).rows[0];
   await pool.query("INSERT INTO master_services(master_id,service_type,attributes,is_primary) VALUES($1,'movers','{}',true)",[m.id]);await require('./billing-fixture')(pool,m.id);return m;};
  const m=await provider('+995500000931',1000),poor=await provider('+995500000932',0);

@@ -65,7 +65,45 @@
     .jn-rem ul{list-style:disc;margin:0;padding:0 0 0 20px;color:#14202f;font-size:.9rem;line-height:1.5}.jn-rem li{margin:0 0 4px}
     .jn-wait{margin-top:24px}.jn-wait span{display:block;height:64px;border-radius:16px;background:linear-gradient(90deg,#eef1f6 25%,#f7f9fc 50%,#eef1f6 75%);background-size:200% 100%;animation:jnw 1.2s linear infinite;margin:0 0 8px}
     @keyframes jnw{to{background-position:-200% 0}}
-    @media (max-width:520px){.jn-id{flex-basis:calc(100% - 56px)}.jn-act{flex-direction:row;flex-basis:100%}.jn-act>*{flex:1}.jn-thumbs{padding-left:0}}
+    /* Карточка и верх выдачи по макету 2026-12-14 (компактно: компании должны быть видны на первом экране) */
+    .jn-rich{display:block;padding:12px}.jn-top{display:flex;gap:10px;align-items:center}
+    .jn-top .jn-ava{width:40px;height:40px;border-radius:11px}
+    .jn-pr{flex:none;text-align:right;max-width:44%}.jn-pr b{display:block;font-size:1.25rem;font-weight:850;letter-spacing:-.03em;color:#0b2a5b;line-height:1}
+    .jn-pr small{display:block;font-size:.6875rem;color:#1e3a6d;font-weight:600;margin-top:2px;line-height:1.2}.jn-pr.is-none small{color:#78716c;font-size:.75rem;font-weight:600}
+    .jn-does{margin:8px 0 2px;font-size:.84rem;line-height:1.35;color:#14202f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .jn-areas,.jn-rate{margin:0 0 6px;font-size:.78rem;color:#646a73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jn-rate .fa-star{color:#b45309}
+    .jn-fitline{margin:6px 0 0;font-size:.84rem;color:#14202f}.jn-fitline b{color:#177a43}
+    .jn-known{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 9px}.jn-known span{font-size:.72rem;border-radius:7px;padding:2px 7px;background:#f5f5f4;color:#44403c}
+    .jn-known .is-fact{background:#eef2ff;color:#312e81}.jn-known .is-claim{background:#fff7ed;color:#9a3412}.jn-known .is-gap{background:#fef3c7;color:#b45309}
+    .jn-acts{display:grid;grid-template-columns:1fr 1fr 38px;gap:7px;margin-top:8px}.jn-acts>*{min-height:38px;border-radius:999px;font-size:.84rem;display:flex;align-items:center;justify-content:center}
+    .jn-acts .jn-call{background:#01439a;color:#fff;border-color:#01439a}
+    .jn-acts .jn-mo{border:1.5px solid #e3e8ef;background:#fff;color:#57534e;font-weight:800;letter-spacing:.08em;cursor:pointer;padding:0}
+    .jn-extra{margin-top:10px;padding-top:8px;border-top:1px dashed #dde0e5}.jn-extra[hidden]{display:none}.jn-extra p{margin:0 0 6px;font-size:.8rem;color:#475569}
+    .jn-extra .jn-thumbs{padding-left:0;margin:0 0 8px}
+    .jn-aboutlink{display:block;margin-top:4px;font-size:.8125rem;color:#01439a;font-weight:700;text-decoration:none}
+    .jn-extra .jn-src{margin:6px 0;font-size:.72rem;color:#78716c;line-height:1.35}
+    .is-q h1,.is-q .jn-lead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .is-q .jn-form{margin-top:10px;padding:3px 3px 3px 14px;border-radius:14px;box-shadow:none}.is-q .jn-form input{padding:.5rem 0;font-size:1rem}.is-q .jn-form button{min-width:42px;border-radius:11px}
+    .jn-understood{margin-top:8px!important;padding:7px 12px!important;border-radius:12px!important;font-size:.84rem;gap:6px!important}
+    .jn-bar{display:flex;gap:8px;margin-top:8px}.jn-bar>*{min-height:40px;border-radius:12px;font-size:.84rem;font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:0 12px}
+    .jn-refine{flex:1;justify-content:space-between!important;background:#fff;border:1px solid #e3e8ef;color:#14202f;cursor:pointer;font-family:inherit;text-align:left;gap:6px;min-width:0}
+    .jn-refine em{font-style:normal;font-weight:600;color:#053b81;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.jn-refine i{font-style:normal;color:#646a73;margin-left:auto}
+    .jn-reqbtn{background:#ffc928;color:#14202f;font-weight:800!important;white-space:nowrap}
+    .jn-ask[hidden],.jn-ov[hidden]{display:none}.jn-done{margin-top:10px;width:100%;border:0;background:#053b81;color:#fff;border-radius:999px;padding:11px;font:inherit;font-weight:800;cursor:pointer}
+    .jn-fold{margin:10px 0 0;background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:0 14px}
+    .jn-fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:12px 0;font-size:.9rem}.jn-fold>summary::-webkit-details-marker{display:none}
+    .jn-fold>summary b{white-space:nowrap}.jn-fold>summary span{color:#646a73;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .jn-fold[open]>summary{border-bottom:1px solid #eef1f6;margin-bottom:10px}.jn-fold[open]{padding-bottom:6px}.jn-fold .jn-nextlead{margin:0 0 10px}
+    .jn-stepsfold .jn-step:last-child{padding-bottom:6px}
+    .jn-main{margin-top:14px!important}.jn-main h2{font-size:1.0625rem!important;margin:0 0 4px!important}
+    .jn-order{margin-top:14px!important}
+    .jn-grp{margin:12px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.jn-grp h3{margin:0;font-size:.9375rem;letter-spacing:-.01em;color:#14202f}.jn-grp p{margin:0;font-size:.78rem;color:#646a73}
+    .jn-row{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:10px 12px;margin:0 0 8px}
+    .jn-rowt{flex:1;min-width:0}.jn-rowt small{display:block;color:#646a73;font-size:.8rem;margin-top:1px}
+    .jn-rowp{font-weight:800;white-space:nowrap;font-size:.9rem}.jn-rowp.is-none{font-weight:600;color:#78716c;font-size:.78rem;white-space:normal;max-width:90px;text-align:right}
+    .jn-rowc{flex:none;background:#01439a;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:.8125rem;font-weight:700;text-decoration:none;cursor:pointer}
+    @media (max-width:640px){.jn-ask{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;border-radius:22px 22px 0 0;max-height:82vh;overflow:auto;box-shadow:0 -10px 30px rgba(0,0,0,.25);padding:16px}.jn-ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:59}}
+    @media (max-width:520px){.jn-row{flex-wrap:wrap}.jn-rowt{flex-basis:100%}.jn-rowp,.jn-rowp.is-none{flex:1;text-align:left;max-width:none}.jn-rowc{padding:9px 18px}.jn-id{flex-basis:calc(100% - 56px)}.jn-act{flex-direction:row;flex-basis:100%}.jn-act>*{flex:1}.jn-thumbs{padding-left:0}}
     @media (max-width:420px){.jn h1{font-size:1.6rem}.jn-order{flex-direction:column;align-items:stretch}.jn-order a{text-align:center}.jn-tag{display:none}}
     </style>
 </head>
@@ -74,7 +112,7 @@
         <a href="<%= base || '/' %>" class="flex items-center gap-2"><%- include('partials/brand') %></a>
         <nav class="flex gap-1 text-sm font-bold" aria-label="Language"><% [['ka','ქარ'],['ru','Рус'],['en','Eng']].forEach(([c, l]) => { %><a href="<%= seo.alternates[c] %><%= q ? '?q=' + encodeURIComponent(q) : '' %>" class="px-2 py-1 rounded-lg <%= c === lang ? 'bg-emerald-50 text-emerald-700' : 'text-stone-500' %>"><%= l %></a><% }); %></nav>
     </div><%# Строка поиска шапки скрыта: здесь своё поле; partials/find-bar нужен ради окна кода из SMS у кнопок «Позвонить». %><%- include('partials/find-bar', { lang: lang }) %></header>
-    <main class="jn">
+    <main class="jn<%= q ? ' is-q' : '' %>">
         <h1><%= k.title %></h1>
         <p class="jn-lead"><%= k.lead %></p>
         <form class="jn-form" action="<%= base %>/search" method="get" role="search"><input name="q" type="search" maxlength="200" value="<%= q %>" placeholder="<%= k.ph %>" aria-label="<%= k.title %>" autocomplete="off"<%= q ? '' : ' autofocus' %>><button aria-label="<%= k.go %>">→</button></form>
@@ -99,10 +137,26 @@
                 b.classList.toggle('on', on);
                 if (on && b.getAttribute('data-note')) parts.push(b.getAttribute('data-note'));
             });
+            var labels = [], pk = document.querySelector('[data-jn-picked]');
+            document.querySelectorAll('[data-jn-opt].on').forEach(function (b) { labels.push(b.textContent.trim()); });
+            if (pk) pk.textContent = labels.length ? '· ' + labels.join(', ') : '';
             var note = parts.join(', '), pv = document.querySelector('[data-jn-preview]');
             window.xtWaNote = note;
             if (pv) { pv.hidden = !note; pv.querySelector('span').textContent = note; }
         }
+        // Панель «Уточнить» и «···» у карточки (подробности скрыты, чтобы карточка была невысокой).
+        document.addEventListener('click', function (e) {
+            var t = e.target.closest('[data-jn-toggle],[data-jn-ov]'), m = e.target.closest('[data-jn-more]');
+            if (t) {
+                var ask = document.querySelector('[data-jn-ask]'), ov = document.querySelector('[data-jn-ov]'), open = ask && ask.hidden;
+                if (ask) ask.hidden = !open; if (ov) ov.hidden = !open;
+                document.querySelectorAll('.jn-refine').forEach(function (x) { x.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+            }
+            if (m) {
+                var ex = m.closest('.jn-card').querySelector('.jn-extra'), on = ex.hidden;
+                ex.hidden = !on; m.setAttribute('aria-expanded', on ? 'true' : 'false');
+            }
+        });
         document.addEventListener('click', function (e) {
             var b = e.target.closest('[data-jn-opt]');
             if (!b) return;

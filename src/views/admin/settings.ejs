@@ -91,6 +91,24 @@
     </form>
 </div>
 
+<div id="open-contacts" class="mt-4 bg-white rounded-2xl border border-stone-200 p-5 max-w-md" style="scroll-margin-top:110px">
+    <h2 class="text-sm font-extrabold text-stone-900 uppercase mb-1">Номера без кода из SMS</h2>
+    <p class="text-xs text-stone-500 mb-4">
+        Включено: «Позвонить», WhatsApp и показ номера в каталоге работают сразу, без кода из SMS (решение владельца 2026-12-15: пока нет трафика,
+        люди не хотят подтверждать номер). Без подтверждённого номера звонящего исполнителям ничего не списывается; выкачать базу скриптом нельзя —
+        не больше 40 открытий в час с одного адреса. Выключено: как раньше, номер открывается после кода из SMS. Подтверждённые кодом звонящие идут прежним путём в обоих случаях.
+    </p>
+    <% if (saved === 'open-contacts') { %>
+      <p role="status" class="mb-3 text-sm text-emerald-700 font-semibold">Сохранено.</p>
+    <% } %>
+    <form method="POST" action="/admin/settings/open-contacts" class="flex flex-wrap items-center gap-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="enabled" value="<%= catalogOpenContacts ? '0' : '1' %>">
+        <span class="text-sm text-stone-700">Сейчас: <b class="<%= catalogOpenContacts ? 'text-emerald-700' : 'text-stone-900' %>"><%= catalogOpenContacts ? 'номера открыты без кода' : 'номера открываются кодом из SMS' %></b></span>
+        <button type="submit" class="px-4 py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold rounded-xl transition"><%= catalogOpenContacts ? 'Вернуть код из SMS' : 'Открыть без кода' %></button>
+    </form>
+</div>
+
 <div id="review-request" class="mt-4 bg-white rounded-2xl border border-stone-200 p-5 max-w-md" style="scroll-margin-top:110px">
     <h2 class="text-sm font-extrabold text-stone-900 uppercase mb-1">Просьба оценить компанию</h2>
     <p class="text-xs text-stone-500 mb-4">
