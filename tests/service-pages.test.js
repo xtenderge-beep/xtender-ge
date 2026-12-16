@@ -102,6 +102,10 @@ function startSite() {
       const html = await response.text(), t = translate(lang);
       assert.ok(html.includes(`<title>${h1} | xtender.ge</title>`), `${lang}: tab title`);
       assert.ok(html.includes(`<h1 id="simple-seo-title">${h1}</h1>`) && (html.match(/<h1[ >]/g) || []).length === 1, `${lang}: one h1`);
+      // Верх как у новой главной (2026-12-16): строка поиска в блоке под заголовком, подсказки — примеры услуги, заявка закрыта до нажатия.
+      assert.ok(html.includes('class="hv-one hv-one--svc"') && html.includes('fb-big') && html.includes('hv-ask hv-ask-closed'), `${lang}: new top block with a closed request form`);
+      assert.ok(EXAMPLES.service.movers[lang].every(example => html.includes('/search?q=' + encodeURIComponent(example))), `${lang}: the service examples are search hints`);
+      assert.ok(html.includes(`placeholder="${require('../src/config/service-search-placeholders').movers[lang]}"`), `${lang}: the search field hints at this service`);
       assert.ok(html.includes(`<meta name="description" content="${t('seo_auto_description').replace('{h1}', h1).replace('{n}', 4)}">`), `${lang}: description with the real number`);
       assert.doesNotMatch(html, /noindex/, `${lang}: open to search`);
       const own = lang === 'ka' ? '/s/mushebi-tbilisi' : `/${lang}/s/mushebi-tbilisi`;

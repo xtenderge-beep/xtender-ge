@@ -142,9 +142,11 @@ async function ask(text, lang) {
     return card ? { kind: 'person', card, score: p.score, tier: p.tier, why: p.why } : null;
   }).filter(Boolean);
   // У раздела магазинов — три самых полных магазина (список раздела уже отсортирован по полноте и оценке).
+  // Компании, чей профиль назван запросом (products.service), страница уже показала выше отдельным блоком — здесь их не повторяем.
+  const shown = new Set((await require('./products.service').match(text, lang, 4).catch(() => [])).map(c => c.slug));
   for (const it of fromModel) if (it.kind === 'shops') {
     const cat = await require('./catalogPages.service').category(it.shop.slug, lang).catch(() => null);
-    it.shops = cat ? cat.rows.slice(0, 3).map(c => ({ name: c.name, slug: c.slug, href: c.href, logo: c.logo || null, sub: c.services || '', rating: '', open: null })) : [];
+    it.shops = cat ? cat.rows.filter(c => !shown.has(c.slug)).slice(0, 3).map(c => ({ name: c.name, slug: c.slug, href: c.href, logo: c.logo || null, sub: c.services || '', rating: '', open: null })) : [];
   }
   // Два яруса: «точно» = раздел по словарю + что модель назвала точным (совпавшие с моделью — выше), «возможно» = остальное от модели.
   const dict = await dictionary(text, lang).catch(() => []), byKey = new Map(fromModel.map(it => [keyOf(it), it]));

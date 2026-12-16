@@ -686,6 +686,321 @@ const PROFILES = {
       { ka: 'ეზოს გაწმენდა, მწვანე ნარჩენები', ru: 'Уборка двора, зелёные отходы', en: 'Yard cleanup and green waste' },
     ],
   },
+
+  // Партия 2026-12-16 (подборка Facebook + сайты компаний). Тексты свои, по открытым страницам сайтов; слова компании даны как «по её словам».
+  // У Interno, Monroom, Speckomforti ссылка на страницу Facebook не подтверждена — без неё. Грузинский — вычитать владельцу.
+
+  // Interno: interno.ge (страницы «О нас», «Контакты»), рилс со страницы Facebook, разобрано 2026-12-16.
+  interno: {
+    address: {
+      ka: 'დავით აღმაშენებლის ხეივანი 68, ავეჯის მოლი, მაღაზია 211, თბილისი',
+      ru: 'аллея Давида Агмашенебели, 68, «Мебельный молл», магазин 211, Тбилиси',
+      en: '68 David Agmashenebeli Alley, Furniture Mall, shop 211, Tbilisi',
+    },
+    streetAddress: '68 David Agmashenebeli Alley',
+    label: { ka: 'პარკეტი, კედლის პანელები, განათება', ru: 'паркет, стеновые панели, свет', en: 'parquet, wall panels, lighting' },
+    lead: {
+      ka: 'ინტერიერის მასალების შოურუმი თბილისში: მუხის პარკეტი, კედლის დეკორატიული პანელები და განათება. კატალოგი, პროექტები, კონსულტაცია.',
+      ru: 'Шоурум интерьерных материалов в Тбилиси: дубовый паркет, декоративные стеновые панели и освещение. Каталог, проекты, консультация.',
+      en: 'Interior materials showroom in Tbilisi: oak parquet, decorative wall panels and lighting. Catalogue, projects and consultation.',
+    },
+    priceNote: {
+      ka: 'ფასები მითითებულია კომპანიის საიტის კატალოგში.',
+      ru: 'Цены указаны в каталоге на сайте компании.',
+      en: 'Prices are shown in the catalogue on the company website.',
+    },
+    about: {
+      ka: [
+        'Interno — ინტერიერის მოსაპირკეთებელი მასალების შოურუმია თბილისში. კატალოგში ხუთი მიმართულებაა: კედლის საფარი (დეკორატიული და ბამბუკის პანელები, დრეკადი ქვა), მოსაპირკეთებელი მასალები, განათება, დეკორატიული ელემენტები და იატაკის საფარი, პირველ რიგში მუხის პარკეტი, სამშრიანი და ორშრიანი.',
+        'შოურუმი ავეჯის მოლშია, დავით აღმაშენებლის ხეივანზე 68 (მაღაზია 211) და ყოველდღე 11:00-დან 19:00-მდე მუშაობს. საიტზე არის პროექტების განყოფილება: კედლის პანელები 3D ბუხრით თბილისში და ორშრიანი მუხის პარკეტი დიღომში. შეგიძლიათ ვიზიტის დაჯავშნა ან ზარის მოთხოვნა — მენეჯერი დაგირეკავთ.',
+      ],
+      ru: [
+        'Interno — шоурум интерьерных материалов в Тбилиси. В каталоге пять направлений: стеновые покрытия (декоративные и бамбуковые панели, гибкий камень), отделочные материалы, освещение, декоративные элементы и напольные покрытия, в первую очередь дубовый паркет, трёхслойный и двухслойный.',
+        'Шоурум находится в «Мебельном молле» на аллее Давида Агмашенебели, 68 (магазин 211) и работает ежедневно с 11:00 до 19:00. На сайте есть раздел проектов: стеновые панели с 3D-камином в Тбилиси и двухслойный дубовый паркет в Дигоми. Можно записаться на визит или заказать звонок — менеджер перезвонит.',
+      ],
+      en: [
+        'Interno is an interior-materials showroom in Tbilisi. The catalogue has five directions: wall coverings (decorative and bamboo panels, flexible stone), finishing materials, lighting, decorative elements and flooring, first of all oak parquet, three-layer and two-layer.',
+        'The showroom is in the Furniture Mall on David Agmashenebeli Alley (68, shop 211) and is open daily from 11:00 to 19:00. The website has a projects section: wall panels with a 3D fireplace in Tbilisi and two-layer oak parquet in Dighomi. You can book a visit or ask for a call back from a manager.',
+      ],
+    },
+    directions: [
+      { ka: 'მუხის პარკეტი', ru: 'Дубовый паркет', en: 'Oak parquet' },
+      { ka: 'კედლის დეკორატიული პანელები', ru: 'Декоративные стеновые панели', en: 'Decorative wall panels' },
+      { ka: 'ბამბუკის კედლის პანელები', ru: 'Бамбуковые стеновые панели', en: 'Bamboo wall panels' },
+      { ka: 'დრეკადი ქვის პანელები', ru: 'Панели из гибкого камня', en: 'Flexible stone panels' },
+      { ka: 'განათება', ru: 'Освещение', en: 'Lighting' },
+      { ka: 'პარკეტის წებო', ru: 'Клей для паркета', en: 'Parquet adhesive' },
+      { ka: 'ვიზიტის დაჯავშნა შოურუმში', ru: 'Запись на визит в шоурум', en: 'Booking a showroom visit' },
+    ],
+    goods: ['parquet_glue'],
+    videos: [
+      { url: 'https://www.facebook.com/reel/2570989706721687/', ka: 'მუხის პარკეტი განიერი ფორმატით', ru: 'Дубовый паркет широкого формата', en: 'Wide-format oak parquet' },
+    ],
+  },
+
+  // Monroom Gallery: monroom.ge (главная, «Контакты»), рилс со страницы Facebook, разобрано 2026-12-16.
+  monroom: {
+    address: {
+      ka: 'დავით აღმაშენებლის ხეივანი 68, მაღაზია N204, თბილისი',
+      ru: 'аллея Давида Агмашенебели, 68, магазин N204, Тбилиси',
+      en: '68 David Agmashenebeli Alley, shop N204, Tbilisi',
+    },
+    streetAddress: '68 David Agmashenebeli Alley',
+    label: { ka: 'სანტექნიკა, რადიატორები, ფილა', ru: 'сантехника, радиаторы, плитка', en: 'plumbing, radiators, tiles' },
+    lead: {
+      ka: 'პრემიუმ სარემონტო მასალების მაღაზია თბილისში: სანტექნიკა, ალუმინის რადიატორები, ფილა და კერამოგრანიტი. შოურუმი აღმაშენებლის ხეივანზე.',
+      ru: 'Магазин премиальных ремонтных материалов в Тбилиси: сантехника, алюминиевые радиаторы, плитка и керамогранит. Шоурум на аллее Агмашенебели.',
+      en: 'Premium renovation-materials store in Tbilisi: bathroom plumbing, aluminium radiators, tiles and porcelain stoneware. Showroom on Agmashenebeli Alley.',
+    },
+    priceNote: {
+      ka: 'ფასები მითითებულია კომპანიის საიტის კატალოგში.',
+      ru: 'Цены указаны в каталоге на сайте компании.',
+      en: 'Prices are shown in the catalogue on the company website.',
+    },
+    about: {
+      ka: [
+        'Monroom Gallery — პრემიუმ სარემონტო და მოსაპირკეთებელი მასალების მაღაზიაა თბილისში. ასორტიმენტის საფუძველია სააბაზანოს სანტექნიკა (შემრევები, აბაზანები, ხელსაბანები, უნიტაზები, ბიდეები, საშხაპე სისტემები, ჩასაშენებელი სისტემები და ტრაპები) და ალუმინის რადიატორები. იყიდება ასევე ფილა და კერამოგრანიტი.',
+        'კატალოგში წარმოდგენილია ბრენდები DeRicci, Grassi, GSI, Radiatori2000 და Maxlor. მაღაზია დავით აღმაშენებლის ხეივანზეა, 68 (მაღაზია N204) და ყოველდღე 11:00-დან 19:00-მდე მუშაობს; საიტზე არის კონსულტაციის განყოფილება.',
+      ],
+      ru: [
+        'Monroom Gallery — магазин премиальных ремонтных и отделочных материалов в Тбилиси. Основа ассортимента: сантехника для ванной (смесители, ванны, раковины, унитазы, биде, душевые системы, встраиваемые системы и трапы) и алюминиевые радиаторы. В продаже также плитка и керамогранит.',
+        'В каталоге представлены бренды DeRicci, Grassi, GSI, Radiatori2000 и Maxlor. Магазин находится на аллее Давида Агмашенебели, 68 (магазин N204) и открыт ежедневно с 11:00 до 19:00; на сайте есть раздел консультации.',
+      ],
+      en: [
+        'Monroom Gallery is a premium renovation and finishing materials store in Tbilisi. The core of the range is bathroom plumbing (mixers, baths, washbasins, toilets, bidets, shower systems, built-in systems and drains) and aluminium radiators. Tiles and porcelain stoneware are also sold.',
+        'The catalogue includes the brands DeRicci, Grassi, GSI, Radiatori2000 and Maxlor. The store is on David Agmashenebeli Alley, 68 (shop N204) and is open daily from 11:00 to 19:00; the website has a consultation section.',
+      ],
+    },
+    directions: [
+      { ka: 'სააბაზანოს სანტექნიკა', ru: 'Сантехника для ванной', en: 'Bathroom plumbing' },
+      { ka: 'შემრევები და ონკანები', ru: 'Смесители и краны', en: 'Mixers and taps' },
+      { ka: 'ჩასაშენებელი სისტემები და დუშები', ru: 'Встраиваемые системы и души', en: 'Built-in systems and showers' },
+      { ka: 'ალუმინის რადიატორები', ru: 'Алюминиевые радиаторы', en: 'Aluminium radiators' },
+      { ka: 'ფილა და კერამოგრანიტი', ru: 'Плитка и керамогранит', en: 'Tiles and porcelain stoneware' },
+    ],
+    goods: [],
+    videos: [
+      { url: 'https://www.facebook.com/reel/1470917984544768/', ka: 'იტალიური ფილები', ru: 'Итальянская плитка', en: 'Italian tiles' },
+    ],
+  },
+
+  // Kasta: kasta.ge («О нас», «Продукция», «Контакты»), facebook.com/KastaFurnitureMaterials, разобрано 2026-12-16.
+  kasta: {
+    facebook: 'https://www.facebook.com/KastaFurnitureMaterials',
+    messenger: 'https://m.me/KastaFurnitureMaterials',
+    address: { ka: 'ერისთავის ქ. 1, თბილისი', ru: 'ул. Эристави, 1, Тбилиси', en: '1 Eristavi St, Tbilisi' },
+    streetAddress: '1 Eristavi St',
+    label: { ka: 'ფილები ავეჯისა და რემონტისთვის', ru: 'плиты для мебели и ремонта', en: 'boards for furniture and renovation' },
+    lead: {
+      ka: 'ავეჯისა და რემონტის მასალები თბილისში: ბურბუშელოვანი ფილა, MDF, OSB, ფანერა, HPL, სამზარეულოს ზედაპირები და კედლის პანელები. Kronospan.',
+      ru: 'Плитные материалы для мебели и ремонта в Тбилиси: ДСП, МДФ, ОСП, фанера, HPL, столешницы, кромка и стеновые панели. Бренд Kronospan.',
+      en: 'Board materials for furniture and renovation in Tbilisi: chipboard, MDF, OSB, plywood, HPL, worktops, edging and wall panels. Kronospan.',
+    },
+    priceNote: {
+      ka: 'ფასს კომპანია მოთხოვნისას ასახელებს.',
+      ru: 'Цену компания называет по запросу.',
+      en: 'The company quotes the price on request.',
+    },
+    about: {
+      ka: [
+        'კომპანია კასტა თბილისში ავეჯის წარმოებისა და მშენებლობისთვის ფილოვან მასალებს ამარაგებს. ავეჯის მიმართულება: ლამინირებული ბურბუშელოვანი და მერქან-ბოჭკოვანი ფილა (MDF), ლაკირებული MDF Avant-Gard, სამზარეულოს ზედაპირები (მათ შორის Slim Line და კუნძულის), წიბო. სამშენებლო მიმართულება: ბურბუშელოვანი ფილა, MDF, OSB, ფანერა.',
+        'ასორტიმენტში არის ასევე ფასადის მასალა HPL ექსტერიერისა და ინტერიერისთვის, ვინილის იატაკი, პლინტუსი და დეკორატიული წყალგაუმტარი კედლის ფილები. საიტზე წარმოდგენილია Kronodesign, Kronobuild და Kronoart-ის ხაზები; Facebook-ის ვიდეოში კომპანია Kronospan-ის კედლის პანელებს აჩვენებს. მისამართი: ერისთავის ქუჩა 1.',
+      ],
+      ru: [
+        'Компания Kasta поставляет в Тбилиси плитные материалы для мебельного производства и строительства. Мебельное направление: ламинированные ДСП и МДФ, лакированный МДФ Avant-Gard, кухонные столешницы (в том числе Slim Line и островные), кромка. Строительное: ДСП, МДФ, ОСП, фанера.',
+        'В ассортименте также фасадный материал HPL для экстерьера и интерьера, виниловые полы, плинтус и декоративные водонепроницаемые стеновые панели. На сайте представлены линейки Kronodesign, Kronobuild и Kronoart; в ролике на Facebook компания показывает стеновые панели Kronospan. Адрес: улица Эристави, 1.',
+      ],
+      en: [
+        'Kasta supplies board materials in Tbilisi for furniture making and construction. Furniture range: laminated chipboard and MDF, lacquered MDF Avant-Gard, kitchen worktops (including Slim Line and island ones) and edging. Construction range: chipboard, MDF, OSB, plywood.',
+        'The range also includes HPL facade material for exteriors and interiors, vinyl flooring, skirting and decorative waterproof wall panels. The website shows the Kronodesign, Kronobuild and Kronoart lines; in its Facebook video the company presents Kronospan wall panels. Address: 1 Eristavi Street.',
+      ],
+    },
+    directions: [
+      { ka: 'ლამინირებული ბურბუშელოვანი ფილა და MDF', ru: 'Ламинированные ДСП и МДФ', en: 'Laminated chipboard and MDF' },
+      { ka: 'ლაკირებული MDF Avant-Gard', ru: 'Лакированный МДФ Avant-Gard', en: 'Lacquered MDF Avant-Gard' },
+      { ka: 'სამზარეულოს ზედაპირები და წიბო', ru: 'Кухонные столешницы и кромка', en: 'Kitchen worktops and edging' },
+      { ka: 'OSB და ფანერა', ru: 'ОСП и фанера', en: 'OSB and plywood' },
+      { ka: 'HPL ფასადისთვის', ru: 'HPL для фасадов', en: 'HPL for facades' },
+      { ka: 'ვინილის იატაკი და პლინტუსი', ru: 'Виниловые полы и плинтус', en: 'Vinyl flooring and skirting' },
+      { ka: 'დეკორატიული წყალგაუმტარი კედლის ფილები', ru: 'Декоративные водонепроницаемые стеновые панели', en: 'Decorative waterproof wall panels' },
+    ],
+    goods: [],
+    videos: [
+      { url: 'https://www.facebook.com/reel/2215988275828158/', ka: 'Kronospan-ის კედლის პანელები', ru: 'Стеновые панели Kronospan', en: 'Kronospan wall panels' },
+    ],
+  },
+
+  // Ecowood: ecowood.ge («О нас», «Контакты»), facebook.com/ecowood.ge (ссылка с сайта), разобрано 2026-12-16. Карточка и логотип уже были.
+  ecowood: {
+    facebook: 'https://www.facebook.com/ecowood.ge',
+    messenger: 'https://m.me/ecowood.ge',
+    address: { ka: 'წყალსადენის ქ. 21, თბილისი', ru: 'ул. Цкалсаденис, 21, Тбилиси', en: '21 Tskalsadenis St, Tbilisi' },
+    streetAddress: '21 Tskalsadenis St',
+    label: { ka: 'ხის მასალები და ლაქ-საღებავი', ru: 'дерево, фасады, полы, лаки', en: 'timber, facades, floors, finishes' },
+    lead: {
+      ka: 'ხისა და ხის მასალების იმპორტიორი თბილისში: ფასადის და კედლის პანელი, იატაკი, ფიცარი, კარები, საუნა, ლაქ-საღებავი. გვაქვს მიტანა.',
+      ru: 'Импортёр дерева и материалов из дерева в Тбилиси: фасадные и стеновые панели, полы, доски, двери, сауна, лаки и масла. Есть доставка.',
+      en: 'Importer of timber and wood materials in Tbilisi: facade and wall panels, flooring, boards, doors, sauna, varnishes and oils. Delivery is available.',
+    },
+    priceNote: {
+      ka: 'ფასს კომპანია მოთხოვნისას ასახელებს.',
+      ru: 'Цену компания называет по запросу.',
+      en: 'The company quotes the price on request.',
+    },
+    about: {
+      ka: [
+        'Ecowood — კომპანიის თქმით, საქართველოში ეკოლოგიურად სუფთა ხის სარემონტო და სამშენებლო მასალების და ხის დასამუშავებელი ლაქ-საღებავების ერთ-ერთი უმსხვილესი იმპორტიორია; ყიდულობს პირდაპირ მწარმოებლებისგან ექსკლუზიური უფლებით. ასორტიმენტი: ფასადის მასალები, კედლისა და ჭერის პანელი, იატაკის მასალა, დამუშავებული და დახერხილი ფიცარი, კიბის ელემენტები, ხის კარები, საუნის მასალები, თერმო ხე, ლაქები, ზეთები და ანტისეპტიკები.',
+        'მასალები მზადდება ლარიქსის, ფიჭვის, ნაძვის, მუხისა და ტროპიკული ჯიშებისგან. მისამართი: წყალსადენის ქუჩა 21, ყოველდღე 10:00-დან 18:00-მდე. საიტზე აღწერილია მიტანისა და გადახდის სერვისები.',
+      ],
+      ru: [
+        'Ecowood — по словам компании, один из крупнейших в Грузии импортёров экологически чистых деревянных материалов для ремонта и строительства и лаков и красок для дерева; закупает напрямую у производителей по эксклюзивным правам. Ассортимент: фасадные материалы, стеновые и потолочные панели, напольные материалы, обработанная и обрезная доска, элементы лестниц, деревянные двери, материалы для сауны, термодерево, лаки, масла и антисептики.',
+        'Материалы из лиственницы, сосны, ели, дуба и тропических пород. Адрес: улица Цкалсаденис, 21, открыто ежедневно с 10:00 до 18:00. На сайте описаны услуги доставки и оплаты.',
+      ],
+      en: [
+        'Ecowood says it is one of the largest importers in Georgia of eco-friendly wood materials for renovation and construction and of wood coatings, buying directly from manufacturers under exclusive rights. Range: facade materials, wall and ceiling panels, flooring, planed and sawn boards, stair parts, wooden doors, sauna materials, thermo-wood, varnishes, oils and antiseptics.',
+        'Materials are made of larch, pine, spruce, oak and tropical species. Address: 21 Tskalsadenis Street, open daily from 10:00 to 18:00. The website describes delivery and payment services.',
+      ],
+    },
+    directions: [
+      { ka: 'ფასადის მასალები', ru: 'Фасадные материалы', en: 'Facade materials' },
+      { ka: 'კედლისა და ჭერის პანელი', ru: 'Стеновые и потолочные панели', en: 'Wall and ceiling panels' },
+      { ka: 'იატაკის მასალა', ru: 'Напольные материалы', en: 'Flooring materials' },
+      { ka: 'დამუშავებული და დახერხილი ფიცარი', ru: 'Обработанная и обрезная доска', en: 'Planed and sawn boards' },
+      { ka: 'ხის კარები და კიბის ელემენტები', ru: 'Деревянные двери и элементы лестниц', en: 'Wooden doors and stair parts' },
+      { ka: 'საუნის მასალები და თერმო ხე', ru: 'Материалы для сауны и термодерево', en: 'Sauna materials and thermo-wood' },
+      { ka: 'ლაქები, ზეთები, ანტისეპტიკები', ru: 'Лаки, масла, антисептики', en: 'Varnishes, oils, antiseptics' },
+    ],
+    goods: [],
+    videos: [
+      { url: 'https://www.facebook.com/reel/1725180042479327/', ka: 'საახალწლო ფასდაკლებები', ru: 'Новогодние скидки', en: 'New Year discounts' },
+    ],
+  },
+
+  // Speckomforti: speckomforti.ge (главная, «О нас», «Контакты»), рилс со страницы Facebook, разобрано 2026-12-16.
+  speckomforti: {
+    address: { ka: 'ა. ბელიაშვილის ქ. 197, თბილისი', ru: 'ул. А. Беляшвили, 197, Тбилиси', en: '197 A. Beliashvili St, Tbilisi' },
+    streetAddress: '197 A. Beliashvili St',
+    label: { ka: 'ბლოკი, ქვაფენილი, ბორდიური', ru: 'блоки, брусчатка, бордюры', en: 'blocks, paving, kerbs' },
+    lead: {
+      ka: 'ვიბროპრესული სამშენებლო ნაკეთობების საწარმო თბილისში: ქვაფენილი, ბორდიური, ბეტონისა და პემზის ბლოკი. მოპირკეთება და ტრანსპორტირება.',
+      ru: 'Производитель вибропрессованных стройматериалов в Тбилиси: брусчатка, бордюры, бетонные и пемзовые блоки. Облицовка и доставка.',
+      en: 'Maker of vibro-pressed building products in Tbilisi: paving, kerbs, concrete and pumice blocks. Facing works and transport are offered.',
+    },
+    priceNote: {
+      ka: 'ფასს კომპანია მოთხოვნისას ასახელებს.',
+      ru: 'Цену компания называет по запросу.',
+      en: 'The company quotes the price on request.',
+    },
+    about: {
+      ka: [
+        'სპეცკომფორტი — სამშენებლო ვიბროპრესული ნაკეთობების საწარმოა თბილისში. კომპანია, თავისი სიტყვით, მომხმარებლებს ევროპული სტანდარტით ნაწარმ ვიბროპრესულ პროდუქციას სთავაზობს: ქვაფენილს, ბორდიურს, ფასადისა და სვეტის ბლოკს ქუდებით, ბეტონისა და პემზის ბლოკს.',
+        'პროდუქციის გარდა არის სერვისები: მოპირკეთების სამუშაოები და ტრანსპორტირება. საიტზე არის ლაბორატორიის, ფილების მოვლისა და ობიექტების ფოტოგალერეის განყოფილებები. მისამართი: ა. ბელიაშვილის ქუჩა 197.',
+      ],
+      ru: [
+        'Спецкомфорт — предприятие по производству строительных вибропрессованных изделий в Тбилиси. Компания, по её словам, предлагает продукцию европейского стандарта: брусчатку, бордюры, фасадный и столбовый блок с колпаками, бетонный и пемзовый блок.',
+        'Кроме продукции, есть услуги: облицовочные работы и транспортировка. На сайте есть разделы о лаборатории, об уходе за плиткой и фотогалерея объектов. Адрес: улица А. Беляшвили, 197.',
+      ],
+      en: [
+        'Speckomforti is a manufacturer of vibro-pressed building products in Tbilisi. The company says it offers products made to a European standard: paving, kerbs, facade and column blocks with caps, concrete and pumice blocks.',
+        'Besides products it offers services: facing works and transport. The website has sections on its laboratory, tile care and a photo gallery of projects. Address: 197 A. Beliashvili Street.',
+      ],
+    },
+    directions: [
+      { ka: 'ქვაფენილი', ru: 'Брусчатка', en: 'Paving stones' },
+      { ka: 'ბორდიური', ru: 'Бордюры', en: 'Kerbs' },
+      { ka: 'ფასადის და სვეტის ბლოკი, ქუდები', ru: 'Фасадный и столбовый блок, колпаки', en: 'Facade and column blocks, caps' },
+      { ka: 'ბეტონის ბლოკი', ru: 'Бетонный блок', en: 'Concrete block' },
+      { ka: 'პემზის ბლოკი', ru: 'Пемзовый блок', en: 'Pumice block' },
+      { ka: 'მოპირკეთების სამუშაოები', ru: 'Облицовочные работы', en: 'Facing works' },
+      { ka: 'ტრანსპორტირება', ru: 'Транспортировка', en: 'Transport' },
+    ],
+    goods: [],
+    videos: [], // ролик 1536729771611132 (упаковка блока без поддона): Facebook не отдаёт кадр, плеер не открывается без входа
+  },
+
+  // AMTile: amtile.ge («О нас», «Контакты»), facebook.com/amtile.ge (ссылка с сайта), разобрано 2026-12-16. Карточка уже была.
+  amtile: {
+    facebook: 'https://www.facebook.com/amtile.ge',
+    messenger: 'https://m.me/amtile.ge',
+    address: { ka: 'ქართულ-ამერიკული მეგობრობის გამზ. 7, თბილისი', ru: 'пр. Грузино-американской дружбы, 7, Тбилиси', en: '7 Georgian-American Friendship Ave, Tbilisi' },
+    streetAddress: '7 Georgian-American Friendship Ave',
+    label: { ka: 'კერამიკული ფილა და კერამოგრანიტი', ru: 'плитка и керамогранит', en: 'ceramic and porcelain tiles' },
+    lead: {
+      ka: 'კერამიკული ფილისა და კერამოგრანიტის იმპორტიორი თბილისში: იატაკის, კედლისა და კიბის ფილა; საცალო და საბითუმო, ორი მაღაზია.',
+      ru: 'Импортёр керамической плитки и керамогранита в Тбилиси: напольная, настенная и для ступеней; розница и опт, два магазина.',
+      en: 'Importer of ceramic and porcelain tiles in Tbilisi: floor, wall and stair tiles, retail and wholesale, two shops.',
+    },
+    priceNote: {
+      ka: 'ფასს კომპანია მოთხოვნისას ასახელებს.',
+      ru: 'Цену компания называет по запросу.',
+      en: 'The company quotes the price on request.',
+    },
+    about: {
+      ka: [
+        'AMTile — საკუთარი აღწერით, საქართველოში ფილის წამყვანი მომწოდებელია. კერამიკასა და კერამოგრანიტს ირანიდან, თურქეთიდან, ინდოეთიდან და ჩინეთიდან შემოაქვს და მთელ ქვეყანაში ავრცელებს.',
+        'მუშაობს საბითუმო მიწოდება მაღაზიებისა და მშენებლებისთვის და ორი AMTile-ის მაღაზია კერძო მყიდველებისთვის. იატაკის ფილა იყიდება ფორმატებით 30×30, 60×60, 60×120, 80×80 და სხვა, კედლის ფილა — 20×60-დან 30×90-მდე; არის კიბის ფილა, სიახლეებისა და ფასდაკლების განყოფილება და რაოდენობის კალკულატორი საიტზე. საწყობი ქართულ-ამერიკული მეგობრობის გამზირზეა, 7.',
+      ],
+      ru: [
+        'AMTile по собственному описанию — один из ведущих поставщиков плитки в Грузии. Керамику и керамогранит завозят из Ирана, Турции, Индии и Китая и распространяют по всей стране.',
+        'Работают оптовые поставки для магазинов и подрядчиков и два магазина AMTile для частных покупателей. Напольная плитка продаётся в форматах 30×30, 60×60, 60×120, 80×80 и других, настенная — от 20×60 до 30×90; есть плитка для ступеней, разделы новинок и скидок и калькулятор количества на сайте. Склад находится на проспекте Грузино-американской дружбы, 7.',
+      ],
+      en: [
+        'By its own description AMTile is a leading tile supplier in Georgia. It imports ceramic and porcelain tiles from Iran, Turkey, India and China and distributes them across the country.',
+        'It runs wholesale supply for shops and contractors and two AMTile shops for private buyers. Floor tiles come in formats such as 30×30, 60×60, 60×120 and 80×80, wall tiles from 20×60 to 30×90; there are stair tiles, new-arrival and discount sections and a quantity calculator on the website. The warehouse is on Georgian-American Friendship Avenue, 7.',
+      ],
+    },
+    directions: [
+      { ka: 'იატაკის ფილა', ru: 'Напольная плитка', en: 'Floor tiles' },
+      { ka: 'კედლის ფილა', ru: 'Настенная плитка', en: 'Wall tiles' },
+      { ka: 'კიბის ფილა', ru: 'Плитка для ступеней', en: 'Stair tiles' },
+      { ka: 'საბითუმო მიწოდება', ru: 'Оптовые поставки', en: 'Wholesale supply' },
+      { ka: 'რაოდენობის კალკულატორი საიტზე', ru: 'Калькулятор количества на сайте', en: 'Quantity calculator on the website' },
+    ],
+    goods: [],
+    videos: [],
+  },
+
+  // Build Box: buildbox.ge («О нас», «Контакты»), facebook.com/buildbox.ge (имя страницы из ссылки на пост), разобрано 2026-12-16.
+  buildbox: {
+    facebook: 'https://www.facebook.com/buildbox.ge',
+    messenger: 'https://m.me/buildbox.ge',
+    address: { ka: 'ა. ბელიაშვილის ქ. 145გ, თბილისი', ru: 'ул. А. Беляшвили, 145г, Тбилиси', en: '145g A. Beliashvili St, Tbilisi' },
+    streetAddress: '145g A. Beliashvili St',
+    label: { ka: 'სამშენებლო მასალები და სამუშაოები', ru: 'стройматериалы и работы', en: 'building materials and works' },
+    lead: {
+      ka: 'მრავალპროფილური სამშენებლო კომპანია თბილისში: სამშენებლო მასალები, საინჟინრო სისტემები და სამუშაოები. ალუმინის პროფილები ფასადებისთვის.',
+      ru: 'Многопрофильная строительная компания в Тбилиси: стройматериалы, инженерные системы и строительные работы. Алюминиевые профили для фасадов.',
+      en: 'Multi-profile construction company in Tbilisi: building materials, engineering systems and construction works. Aluminium profiles for facades.',
+    },
+    priceNote: {
+      ka: 'ფასს კომპანია მოთხოვნისას ასახელებს.',
+      ru: 'Цену компания называет по запросу.',
+      en: 'The company quotes the price on request.',
+    },
+    about: {
+      ka: [
+        'Build Box — მრავალპროფილური კომპანიაა სამშენებლო სფეროში. ის ამარაგებს სამშენებლო მასალებს და ასრულებს საინჟინრო და სამშენებლო სამუშაოებს სხვადასხვა ობიექტზე. კომპანიის მიზანი, მისივე სიტყვით, საიმედო პარტნიორობაა: ხარისხიანი მასალები, პროფესიონალური შესრულება და გამჭვირვალე თანამშრომლობა.',
+        'Facebook-ზე კომპანია მასალების შეთავაზებებს აქვეყნებს: მაგალითად, T და L ალუმინის პროფილები ვენტილირებადი ფასადებისთვის (შენადნობი 6063-T6, სისქე 1,8 მმ, სიგრძე 6 მ) საქართველოში მიწოდებით; ფასს მოთხოვნისას ასახელებს. მისამართი: ა. ბელიაშვილის ქუჩა 145გ.',
+      ],
+      ru: [
+        'Build Box — многопрофильная компания в строительной сфере. Она поставляет строительные материалы и выполняет инженерные и строительные работы на разных объектах. Цель компании, по её словам, — быть надёжным партнёром: качественные материалы, профессиональное исполнение и прозрачное сотрудничество.',
+        'В Facebook компания публикует предложения по материалам: например, T- и L-образные алюминиевые профили для вентилируемых фасадов (сплав 6063-T6, толщина 1,8 мм, длина 6 м) с доставкой по Грузии; цену называет по запросу. Адрес: улица А. Беляшвили, 145г.',
+      ],
+      en: [
+        'Build Box is a multi-profile company in the construction field. It supplies building materials and carries out engineering and construction works on different projects. The company says its aim is to be a reliable partner: quality materials, professional work and transparent cooperation.',
+        'On Facebook the company posts material offers: for example T and L aluminium profiles for ventilated facades (alloy 6063-T6, 1.8 mm thick, 6 m long) with delivery across Georgia; the price is quoted on request. Address: 145g A. Beliashvili Street.',
+      ],
+    },
+    directions: [
+      { ka: 'სამშენებლო მასალები', ru: 'Строительные материалы', en: 'Building materials' },
+      { ka: 'ალუმინის პროფილები ვენტილირებადი ფასადებისთვის', ru: 'Алюминиевые профили для вентилируемых фасадов', en: 'Aluminium profiles for ventilated facades' },
+      { ka: 'საინჟინრო სისტემები', ru: 'Инженерные системы', en: 'Engineering systems' },
+      { ka: 'სამშენებლო სამუშაოები', ru: 'Строительные работы', en: 'Construction works' },
+      { ka: 'მიწოდება საქართველოში', ru: 'Доставка по Грузии', en: 'Delivery across Georgia' },
+    ],
+    goods: [],
+    videos: [],
+  },
 };
 
 const LANGS = ['ka', 'ru', 'en'];

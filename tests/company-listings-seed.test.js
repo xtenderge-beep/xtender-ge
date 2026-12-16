@@ -81,8 +81,9 @@ function site(port) {
   assert.ok((await get('/ru/company/welt')).html.includes('"item":"http://xtender.test/ru/catalog/ventilacia"') || (await get('/ru/company/welt')).html.includes('/ru/catalog/ventilacia"'), 'WELT — крошки в «Вентиляцию»');
   // Главная: новые компании кружками, с логотипом и видео по нажатию (плеера в разметке нет до нажатия).
   const homeRu = (await get('/ru')).html;
-  assert.ok(homeRu.includes('data-hv-stories') && homeRu.includes('/img/companies/welt.png') && homeRu.includes('href="/ru/company/welt"'), 'сторис на главной: кружки со ссылками на страницы компаний');
-  assert.ok(homeRu.indexOf('class="hv-one"') < homeRu.indexOf('id="home-work"') && homeRu.indexOf('id="home-work"') < homeRu.indexOf('data-hv-offers') && homeRu.indexOf('data-hv-offers') < homeRu.indexOf('data-hv-stories'), 'порядок главной: поиск с подсказками, о сервисе и мастера, товары, новые компании');
+  // 2026-12-16: кружков «Новые компании» на главной больше нет (владелец), компании — в ленте видео и на страницах категорий.
+  assert.ok(!homeRu.includes('data-hv-stories') && homeRu.includes('href="/ru/catalog/samsheneblo-masalebi"'), 'кружков нет, ссылки на страницы категорий есть');
+  assert.ok(homeRu.indexOf('class="hv-one"') < homeRu.indexOf('data-hv-offers') && homeRu.indexOf('data-hv-offers') < homeRu.indexOf('id="home-work"') && homeRu.indexOf('id="home-work"') < homeRu.indexOf('id="faq"'), 'порядок главной: поиск с подсказками, лента видео по категориям, о сервисе и мастера, вопросы');
   assert.ok(!/hv-banner|data-hv-doors|hv-urgent|class="hv-groups"|class="hv-group"/.test(homeRu), 'на главной только поиск: баннера, трёх дверей, «Срочно» и раскрывающихся разделов нет');
   assert.ok(!/hvStoryView|data-story=|plugins\/video/.test(homeRu), 'на главной нет окна и плеера: кружок ведёт на страницу компании');
   // Переход на Facebook — только после кода из SMS: без сессии каталога сервер просит код; плеер приходит переадресацией.

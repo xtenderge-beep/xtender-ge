@@ -20,6 +20,8 @@
       // Услуги, на которых стоит страница задачи или услуги, и её хэштег (public.routes.js, pageFocus): группа
       // этих услуг в каталоге первая, хэштег нажат при открытии, живые числа внизу — только по ним.
       const focus = typeof pageFocus !== 'undefined' && pageFocus ? pageFocus : null;
+      // Верх как у новой главной: на самой главной (v2) и на страницах «услуга + город» (serviceHero, partials/service-hero.ejs).
+      const hero = v2 || (autoPage && typeof serviceHero !== 'undefined' && serviceHero ? serviceHero : null);
       // Ссылка-черновик от ИИ-ассистента (/draft, config/draftLink.js): текст задачи уже в поле, над полем —
       // пояснение. Карточка предпросмотра в мессенджере — по самой задаче; поиску страница закрыта.
       const draftPage = typeof draft !== 'undefined' && draft ? draft : null;
@@ -154,9 +156,9 @@
     <header class="home-header">
       <div class="home-header-inner">
         <a href="<%= homePrefix || '/' %>" class="home-brand" aria-label="Xtender"><%- include('partials/brand') %></a>
-        <% if (v2) { %>
+        <% if (hero) { %>
         <%# Новая главная: поиск — большим блоком ниже; в шапке лупа ведёт к нему (как у Яндекс Исполнителей). %>
-        <button type="button" class="hv-head-search" onclick="window.xtFind && window.xtFind()" aria-label="<%= v2.k.nav.search %>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+        <button type="button" class="hv-head-search" onclick="window.xtFind && window.xtFind()" aria-label="<%= hero.k.nav.search %>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         <% } else if (simple) { %>
         <button type="button" class="simple-how-link" onclick="openHowDialog()" aria-haspopup="dialog"><%= t('simple_how') %></button>
         <% } else { %>
@@ -171,7 +173,7 @@
           <a class="home-provider-link" href="/master"><i class="fa-solid fa-briefcase" aria-hidden="true"></i><span><%= isRememberedProvider ? t('nav_my_cabinet') : t('home_providers_label') %></span><span class="home-provider-short" aria-hidden="true"><%= isRememberedProvider ? t('nav_my_cabinet') : t('master_login_nav') %></span></a>
         </div>
       </div>
-      <% if (!v2) { %><%- include('partials/find-bar', { lang }) %><% } %>
+      <% if (!hero) { %><%- include('partials/find-bar', { lang }) %><% } %>
     </header>
     <%- include('partials/lang-suggest', { alternates: seo.hreflang || seo.alternates, chooser: topic && topic.languageChooser }) %>
     <% if (typeof aiGuide !== 'undefined' && aiGuide) { %>
@@ -231,7 +233,7 @@
             <% } %>
           </div>
           <% } %>
-          <% if (simple && (autoPage || topic)) { %>
+          <% if (simple && (autoPage || topic) && !hero) { %>
           <%# Страница услуги или задачи: заголовок запроса над полем, человек сразу видит, что попал куда нужно (владелец
               2026-10-31). На главной его нет: там поле без заголовка по эскизу владельца, h1 внизу. На английской версии
               страницы задачи в заголовке ещё и сам запрос латиницей (куда ведёт реклама по грузинским запросам). %>
@@ -248,7 +250,8 @@
           </div>
           <% } %>
           <% if (v2) { %><%- include(homeLayout === 2 ? 'partials/home-v3-top' : 'partials/home-v2-top', { homeV2 }) %><% } %>
-                    <section id="post-section"<%- typeof xm !== 'undefined' && xm && !xm.tender ? ' hidden' : '' %> class="home-request scroll-mt-20<%= v2 ? ' hv-ask hv-ask-closed' : '' %>" <% if (simple) { %>aria-label="<%= t('simple_publish') %>"<% } else { %>aria-labelledby="home-form-title"<% } %>>
+          <% if (!v2 && hero) { %><%- include('partials/service-hero', { autoPage, hero }) %><% } %>
+                    <section id="post-section"<%- typeof xm !== 'undefined' && xm && !xm.tender ? ' hidden' : '' %> class="home-request scroll-mt-20<%= hero ? ' hv-ask hv-ask-closed' : '' %>" <% if (simple) { %>aria-label="<%= t('simple_publish') %>"<% } else { %>aria-labelledby="home-form-title"<% } %>>
                         <div class="composer-card">
 
                             <div id="detailsStep" class="p-3.5 sm:p-5">
@@ -864,11 +867,11 @@
     <nav id="mobileNav" class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-stone-900/95 backdrop-blur-md border-t border-stone-700/60 grid grid-cols-4 transition-transform duration-300 ease-out">
         <button type="button" onclick="openComposer()" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-emerald-400 active:scale-95 transition-transform">
             <i class="fa-solid fa-square-plus text-base"></i>
-            <span class="text-[10px] font-bold"><%= v2 ? v2.k.nav.request : t('mobilenav_post') %></span>
+            <span class="text-[10px] font-bold"><%= hero ? hero.k.nav.request : t('mobilenav_post') %></span>
         </button>
-        <button type="button" onclick="<%= v2 ? "window.xtFind && window.xtFind()" : "setCategoryFilter('all', 'masters-section')" %>" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-stone-300 active:scale-95 transition-transform">
-            <i class="fa-solid <%= v2 ? 'fa-magnifying-glass' : 'fa-address-book' %> text-base"></i>
-            <span class="text-[10px] font-bold"><%= v2 ? v2.k.nav.search : t('mobilenav_masters') %></span>
+        <button type="button" onclick="<%= hero ? "window.xtFind && window.xtFind()" : "setCategoryFilter('all', 'masters-section')" %>" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-stone-300 active:scale-95 transition-transform">
+            <i class="fa-solid <%= hero ? 'fa-magnifying-glass' : 'fa-address-book' %> text-base"></i>
+            <span class="text-[10px] font-bold"><%= hero ? hero.k.nav.search : t('mobilenav_masters') %></span>
         </button>
         <a href="/my-orders" class="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[44px] text-stone-300 active:scale-95 transition-transform">
             <i class="fa-solid fa-list-check text-base"></i>

@@ -1814,6 +1814,47 @@ body:has(.lsheet:not([hidden])) { overflow:hidden; }
 .hv-hints a i { font-size:12px; color:#94a3b8; }
 .hv-hints a:hover { border-color:#0f4c9c; color:#0f4c9c; box-shadow:0 2px 8px -3px rgba(5,59,129,.35); }
 .hv-hints a:hover i { color:#0f4c9c; }
+/* Страница «услуга + город» (partials/service-hero.ejs): тот же блок, но ниже — каталог исполнителей виден на первом экране телефона. */
+.hv-one--svc { margin-top:6px; padding:16px 14px 14px; border-radius:22px; }
+.hv-one--svc h1 { font-size:23px; }
+.hv-one--svc .hv-lead { margin-top:6px; font-size:14px; line-height:1.35; }
+.hv-one--svc .fb-big { margin-top:12px; }
+.hv-one--svc .fb-big form { min-height:52px; }
+.hv-one--svc .hv-hints { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; gap:6px; margin-top:10px; padding-bottom:2px; scrollbar-width:none; }
+.hv-one--svc .hv-hints::-webkit-scrollbar { display:none; }
+.hv-one--svc .hv-hints li { flex:none; }
+.hv-one--svc .hv-hints a { white-space:nowrap; padding:7px 12px; font-size:13px; }
+@media (min-width:768px) { .hv-one--svc { padding:22px 20px 18px; } .hv-one--svc h1 { font-size:28px; } .hv-one--svc .hv-hints { flex-wrap:wrap; justify-content:center; overflow:visible; } }
+/* Лента видео на главной (partials/home-feed.ejs, 2026-12-16): кнопки категорий в одну строку и плитки-рилсы сеткой. */
+.hv-feed { margin-top:18px; }
+.hv-feed .hv-offers-row { margin-top:0; }
+.hv-feed-chips { position:sticky; top:66px; z-index:30; display:flex; gap:8px; margin:8px -16px 0; padding:8px 16px; overflow-x:auto; scrollbar-width:none; background:#f8f9fa; }
+.hv-feed-chips::-webkit-scrollbar { display:none; }
+.hv-feed-chip { flex:none; padding:8px 14px; border-radius:999px; border:1px solid #d5dfee; background:#fff; font-size:14px; line-height:1.2; font-weight:600; color:#1e293b; white-space:nowrap; cursor:pointer; }
+.hv-feed-chip:hover { border-color:#0f4c9c; color:#0f4c9c; }
+.hv-feed-chip[aria-pressed="true"] { background:#0f4c9c; border-color:#0f4c9c; color:#fff; }
+.hv-feed-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; margin:8px 0 0; padding:0; list-style:none; }
+.hv-feed-li { min-width:0; }
+.hv-feed-li[hidden] { display:none; }
+.hv-feed-li--card { grid-column:span 2; }
+.hv-feed-over { display:none; }
+.hv-feed-more { display:block; width:100%; margin-top:12px; padding:12px; border-radius:14px; border:1px solid #d5dfee; background:#fff; font-size:14px; font-weight:700; color:#0f4c9c; cursor:pointer; }
+.hv-feed-more:hover { border-color:#0f4c9c; }
+.hv-feed-more[hidden] { display:none; }
+.hv-faq-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
+[data-faq-panel][hidden] { display:none; }
+.hv-faq-join { display:inline-block; margin-top:12px; font-size:14px; font-weight:700; color:#0f4c9c; }
+/* Главная на телефоне (2026-12-16): блок был выше экрана (989 px при 812) — подсказки в два ряда, которые листаются вбок, ссылка на заявку сразу под поиском. */
+@media (max-width:767px) {
+  .hv-one:not(.hv-one--svc) { display:flex; flex-direction:column; padding:20px 14px 16px; border-radius:22px; margin-top:6px; }
+  .hv-one:not(.hv-one--svc) h1 { font-size:23px; }
+  .hv-one:not(.hv-one--svc) .hv-lead { margin-top:8px; font-size:14px; }
+  .hv-one:not(.hv-one--svc) .fb-big { order:1; margin-top:14px; }
+  .hv-one:not(.hv-one--svc) .hv-askline { order:2; margin-top:12px; }
+  .hv-one:not(.hv-one--svc) .hv-hints { order:3; display:grid; grid-auto-flow:column; grid-template-rows:repeat(2,auto); grid-auto-columns:max-content; justify-content:start; justify-items:start; overflow-x:auto; gap:6px; margin:12px 0 0; padding-bottom:2px; scrollbar-width:none; }
+  .hv-one:not(.hv-one--svc) .hv-hints::-webkit-scrollbar { display:none; }
+  .hv-one:not(.hv-one--svc) .hv-hints a { white-space:nowrap; padding:7px 12px; font-size:13px; }
+}
 .hv-askline { margin-top:22px; font-size:14px; color:#475569; }
 .hv-askline a { font-weight:700; color:#0f4c9c; white-space:nowrap; }
 @media (max-width:639px) { .hv-hints li:nth-child(n+19) { display:none; } }

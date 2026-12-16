@@ -6,6 +6,11 @@
     <link rel="canonical" href="<%= seo.canonical %>">
     <% Object.entries(seo.alternates).forEach(([code, href]) => { %><link rel="alternate" hreflang="<%= code %>" href="<%= href %>">
     <% }); %><link rel="alternate" hreflang="x-default" href="<%= seo.xDefault %>">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<%= m.title %>">
+    <meta property="og:description" content="<%= m.metaDescription %>">
+    <meta property="og:image" content="<%= origin %>/img/og-default.png">
+    <meta property="og:url" content="<%= seo.canonical %>">
     <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@graph': [
       { '@type': 'BreadcrumbList', itemListElement: m.crumbs.map((b, n) => ({ '@type': 'ListItem', position: n + 1, name: b.name, ...(b.href ? { item: origin + b.href } : {}) })) },
       { '@type': 'Service', name: m.cats.map(c => c.name).join(', '), description: m.summary, areaServed: m.city, url: seo.canonical,

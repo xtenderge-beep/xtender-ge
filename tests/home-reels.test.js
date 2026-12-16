@@ -44,6 +44,17 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   const custom = await render('partials/home-offers.ejs', { homeV2: { k, offers }, offersTitle: 'Свой заголовок' });
   assert.match(custom, /<h2 id="hv-offers-title">Свой заголовок<\/h2>/);
 
+  // 2б. Лента по категориям (2026-12-16): кнопки категорий, по плитке на ролик, окно просмотра, без Facebook в коде.
+  const feed = await render('partials/home-feed.ejs', { homeV2: { k, offers } });
+  const chipsN = (feed.match(/data-feed-cat="/g) || []).length;
+  assert.equal(chipsN, offers.length + 1, 'кнопка «Все» и по кнопке на категорию');
+  const videosN = offers.reduce((n, row) => n + row.cards.reduce((m, c) => m + (c.videos || []).length, 0), 0);
+  assert.equal((feed.match(/data-reel /g) || []).length, videosN, 'плитка на каждый ролик');
+  assert.ok(feed.includes('id="hv-reels"') && feed.includes('/js/home-feed.js') && feed.includes('/js/home-reels.js'));
+  assert.doesNotMatch(feed, /facebook\.com/, 'адрес Facebook не светится в ленте');
+  assert.equal((feed.match(/<h2 /g) || []).length, 1, 'заголовок один');
+  assert.equal((await render('partials/home-feed.ejs', { homeV2: { k, offers: [] } })).trim(), '', 'без предложений ленты нет');
+
   // 3. Тексты нового раскладa есть на всех языках и одной формы.
   for (const lang of ['ka', 'ru', 'en']) {
     const c = HG.COPY[lang];

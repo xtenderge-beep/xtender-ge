@@ -99,6 +99,13 @@ const askQuestions = () => { const qc = (r.journey && r.journey.code) || (r.sect
 const order = () => { %>
 <div class="jn-order"><p><b><%= k.orderTitle %></b><%= k.orderText %></p><a href="<%= orderHref %>"><%= k.order %></a></div>
 <% }; %>
+<%# Что продают и делают компании (services/products.service.js): слова запроса найдены в направлениях, товарах и подписях роликов профиля. Показывается над выбором моделью отдельным вызовом partial (goodsOnly). %>
+<% const goodsOnly = Boolean(locals.goodsOnly), goodsList = locals.goods || []; %>
+<% if (goodsOnly) { if (goodsList.length) { %>
+<section class="jn-main jn-goods"><p class="jn-when"><%= k.goodsLabel %></p><h2><%= k.goodsTitle %></h2>
+  <% goodsList.forEach(c => firmCard({ ...c, wa: undefined }, { wa: '' })); %>
+</section>
+<% } } else { %>
 <%# Выбор моделью (прототип): карточки из базы по номерам, порядок и «почему» — от модели. %>
         <% if (r.rank) { %>
         <section class="jn-main jn-rank"><p class="jn-when"><%= k.rankLabel %></p><h2><%= k.rankTitle %></h2>
@@ -167,3 +174,4 @@ const order = () => { %>
         <div class="jn-wait" data-jn-wait data-src="<%= base %>/search/body?q=<%= encodeURIComponent(q) %>" aria-busy="true"><p class="jn-nextlead"><%= k.thinking %></p><span></span><span></span><span></span>
           <noscript><a href="<%= base %>/search?q=<%= encodeURIComponent(q) %>&wait=1" class="text-emerald-700 font-bold"><%= k.next %> →</a></noscript></div>
         <% } %>
+<% } %>

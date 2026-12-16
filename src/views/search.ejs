@@ -118,6 +118,7 @@
         <form class="jn-form" action="<%= base %>/search" method="get" role="search"><input name="q" type="search" maxlength="200" value="<%= q %>" placeholder="<%= k.ph %>" aria-label="<%= k.title %>" autocomplete="off"<%= q ? '' : ' autofocus' %>><button aria-label="<%= k.go %>">→</button></form>
 
         <div id="jn-intro"></div>
+        <%- include('partials/search-body', { lang, base, k, r, q, examples, pc, orderHref, goods: locals.goods || [], goodsOnly: true }) %>
         <% if (typeof rankSrc !== 'undefined' && rankSrc) { %><div id="jn-rank" data-src="<%= rankSrc %>" aria-busy="true"><div class="jn-wait"><p class="jn-nextlead"><%= k.rankWait %></p><span></span><span></span></div></div><% } %>
         <div id="jn-body"><%- include('partials/search-body', { lang, base, k, r, q, examples, pc, orderHref }) %></div>
     </main>

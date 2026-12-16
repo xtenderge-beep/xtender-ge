@@ -1,5 +1,24 @@
 // Тексты карточки каталога /company/<slug> для компании, которая ещё не подтвердила страницу (docs/company-catalog.md),
 // и таблицы «Компании и цены» на страницах услуг. Грузинский — вычитать владельцу.
+// Заголовок и описание карточки (docs/page-seo-checklist.md, часть 1): заголовок до 65 знаков, цена в нём только если она есть,
+// описание до 160 знаков из настоящих фактов (услуги, цена, часы, районы) — без обещаний «часы, транспорт», которых на странице нет.
+const TITLE_MAX = 65, DESC_MAX = 160, SUFFIX = ' | xtender.ge';
+const cutAt = (s, n) => s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…';
+function fitTitle(name, labels, inCity, price) {
+  const make = (n, ls, p) => `${n}${ls.length ? ': ' + ls.join(', ') : ''} ${inCity}${p ? ' — ' + p : ''}${SUFFIX}`;
+  const tries = [[labels.slice(0, 2), price], [labels.slice(0, 1), price], [labels.slice(0, 2), ''], [labels.slice(0, 1), ''], [[], '']];
+  for (const [ls, p] of tries) if (make(name, ls, p).length <= TITLE_MAX) return make(name, ls, p);
+  const ls = labels.slice(0, 1), room = TITLE_MAX - make('', ls, '').length;
+  return room >= 14 ? make(cutAt(name, room), ls, '') : make(cutAt(name, TITLE_MAX - make('', [], '').length), [], '');
+}
+function composeDescription(parts) {
+  let out = '';
+  for (const p of parts.filter(Boolean)) {
+    const next = out ? out + ' ' + p : p;
+    if (next.length <= DESC_MAX) out = next; else if (!out) out = cutAt(p, DESC_MAX);
+  }
+  return out;
+}
 module.exports = {
   ka: {
     home: 'მთავარი',
@@ -24,8 +43,9 @@ module.exports = {
     formContact: 'თქვენი ტელეფონი', formNote: 'კომენტარი (არასავალდებულო)', formSend: 'გაგზავნა',
     removeDone: 'მივიღეთ. დაგიკავშირდებით და წავშლით გვერდს.', claimDone: 'მივიღეთ. დაგირეკავთ კომპანიის ნომერზე.', formError: 'ჩაწერეთ ტელეფონის ნომერი.',
     similarTitle: 'სხვა კომპანიები', compareLink: 'ყველა კომპანია და ფასი',
-    seoTitle: (name, label) => `${name}${label ? ': ' + label : ''} თბილისში — ფასები, კონტაქტი | xtender.ge`,
-    seoDescription: (name, label, price) => `${name} — ${label} თბილისში.${price ? ' ფასი ' + price + '.' : ''} სამუშაო საათები, ტრანსპორტი, რაიონები.`,
+    inCity: 'თბილისში',
+    seoTitle: (name, labels, price) => fitTitle(name, labels, 'თბილისში', price),
+    seoDescription: ({ name, label, price, hours, areas }) => composeDescription([`${name} — ${label} თბილისში.`, price && `ფასი ${price}.`, hours && `${hours}.`, areas && `მუშაობს: ${areas}.`, 'დაუკავშირდით კომპანიას xtender.ge-ზე.']),
     summary: ({ name, label, price, hours, areas }) => `${name} — ${label} თბილისში.${price ? ` ფასი ${price}.` : ''}${hours ? ` ${hours}.` : ''}${areas ? ` მუშაობს: ${areas}.` : ''}`,
     faq: ({ name, label, prices, hours, areas, extras }) => [
       { q: `რა მომსახურებას სთავაზობს ${name}?`, a: `${label}${extras ? '. ასევე: ' + extras : ''}.` },
@@ -74,8 +94,9 @@ module.exports = {
     formContact: 'Ваш телефон', formNote: 'Комментарий (необязательно)', formSend: 'Отправить',
     removeDone: 'Получили. Свяжемся с вами и удалим страницу.', claimDone: 'Получили. Позвоним на номер компании.', formError: 'Укажите номер телефона.',
     similarTitle: 'Другие компании', compareLink: 'Все компании и цены',
-    seoTitle: (name, label) => `${name}${label ? ': ' + label : ''} в Тбилиси — цены, контакты | xtender.ge`,
-    seoDescription: (name, label, price) => `${name} — ${label} в Тбилиси.${price ? ' Цена ' + price + '.' : ''} Часы работы, транспорт, районы.`,
+    inCity: 'в Тбилиси',
+    seoTitle: (name, labels, price) => fitTitle(name, labels, 'в Тбилиси', price),
+    seoDescription: ({ name, label, price, hours, areas }) => composeDescription([`${name} — ${label} в Тбилиси.`, price && `Цена ${price}.`, hours && `${hours}.`, areas && `Работает: ${areas}.`, 'Связаться с компанией — на xtender.ge.']),
     summary: ({ name, label, price, hours, areas }) => `${name} — ${label} в Тбилиси.${price ? ` Цена ${price}.` : ''}${hours ? ` ${hours}.` : ''}${areas ? ` Работает: ${areas}.` : ''}`,
     faq: ({ name, label, prices, hours, areas, extras }) => [
       { q: `Какие услуги оказывает ${name}?`, a: `${label}${extras ? '. Также: ' + extras : ''}.` },
@@ -124,8 +145,9 @@ module.exports = {
     formContact: 'Your phone', formNote: 'Comment (optional)', formSend: 'Send',
     removeDone: 'Received. We will contact you and remove the page.', claimDone: 'Received. We will call the company number.', formError: 'Enter a phone number.',
     similarTitle: 'Other companies', compareLink: 'All companies and prices',
-    seoTitle: (name, label) => `${name}${label ? ': ' + label : ''} in Tbilisi — prices, contacts | xtender.ge`,
-    seoDescription: (name, label, price) => `${name} — ${label} in Tbilisi.${price ? ' Price ' + price + '.' : ''} Opening hours, vehicles, areas.`,
+    inCity: 'in Tbilisi',
+    seoTitle: (name, labels, price) => fitTitle(name, labels, 'in Tbilisi', price),
+    seoDescription: ({ name, label, price, hours, areas }) => composeDescription([`${name} — ${label} in Tbilisi.`, price && `Price ${price}.`, hours && `${hours}.`, areas && `Works in: ${areas}.`, 'Contact the company on xtender.ge.']),
     summary: ({ name, label, price, hours, areas }) => `${name} — ${label} in Tbilisi.${price ? ` Price ${price}.` : ''}${hours ? ` ${hours}.` : ''}${areas ? ` Works in: ${areas}.` : ''}`,
     faq: ({ name, label, prices, hours, areas, extras }) => [
       { q: `What services does ${name} offer?`, a: `${label}${extras ? '. Also: ' + extras : ''}.` },

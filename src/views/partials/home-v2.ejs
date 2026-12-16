@@ -2,6 +2,8 @@
     шесть подключённых к xtender с «Позвонить» (тот же код из SMS, что в поиске шапки), как это работает в три строки,
     частые вопросы (те же, что в разметке FAQPage), страницы услуг и «добавьтесь». %>
 <% const k = homeV2.k; %>
+<%# Лента видео по категориям — сразу под поиском (владелец 2026-12-16), текст «Что такое…» и цены — ниже. %>
+<%- include('home-feed', { homeV2 }) %>
 <div id="home-work" class="scroll-mt-28">
 <section id="home-groups" class="hv-block scroll-mt-28" aria-labelledby="hv-groups-title">
   <h2 id="hv-groups-title"><%= k.aboutTitle %></h2>
@@ -18,13 +20,13 @@
 </div>
 
 
-<%- include('home-offers', { homeV2 }) %>
-
-<div class="hv-block"><%- include('home-v2-stories', { homeV2, k }) %></div>
-
-<section id="faq" class="hv-block" aria-labelledby="hv-faq-title">
+<%# Вопросы (владелец 2026-12-16): два раздела — заказчику и мастеру или компании; в разметке FAQPage (index.ejs) по-прежнему все вопросы. %>
+<% const faqSplit = faqItems.length >= 6, faqCustomer = faqSplit ? faqItems.slice(0, -1) : faqItems, faqMaster = faqSplit ? faqItems.slice(-1) : []; %>
+<section id="faq" class="hv-block" aria-labelledby="hv-faq-title" data-hv-faq>
   <h2 id="hv-faq-title"><%= k.faq %></h2>
-  <% faqItems.forEach(function (item) { %><details class="hv-faq"><summary><%= item.q %></summary><p><%= item.a %></p></details><% }); %>
+  <% if (faqSplit) { %><div class="hv-faq-tabs" role="group" aria-label="<%= k.faq %>"><button type="button" class="hv-feed-chip" data-faq-tab="c" aria-pressed="true"><%= k.faqFor[0] %></button><button type="button" class="hv-feed-chip" data-faq-tab="m" aria-pressed="false"><%= k.faqFor[1] %></button></div><% } %>
+  <div data-faq-panel="c"><% faqCustomer.forEach(function (item) { %><details class="hv-faq"><summary><%= item.q %></summary><p><%= item.a %></p></details><% }); %></div>
+  <% if (faqMaster.length) { %><div data-faq-panel="m"><% faqMaster.forEach(function (item) { %><details class="hv-faq"><summary><%= item.q %></summary><p><%= item.a %></p></details><% }); %><a class="hv-faq-join" href="<%= homeV2.joinHref %>"><%= k.join %> →</a></div><% } %>
 </section>
 
 <% const bottomLinks = [...(typeof serviceLinks !== 'undefined' ? serviceLinks : []), ...(typeof landingLinks !== 'undefined' ? landingLinks : [])]; %>
@@ -49,6 +51,14 @@
     var o = window.openComposer;
     window.openComposer = function () { openAsk(); return o.apply(this, arguments); };
   });
+  // Вопросы: два раздела, второй скрыт, пока не нажата вкладка (без JS видны оба).
+  var faq = document.querySelector('[data-hv-faq]');
+  if (faq) {
+    var tabs = faq.querySelectorAll('[data-faq-tab]'), panels = faq.querySelectorAll('[data-faq-panel]');
+    function showFaq(k) { tabs.forEach(function (t) { t.setAttribute('aria-pressed', t.getAttribute('data-faq-tab') === k ? 'true' : 'false'); }); panels.forEach(function (p) { p.hidden = p.getAttribute('data-faq-panel') !== k; }); }
+    tabs.forEach(function (t) { t.addEventListener('click', function () { showFaq(t.getAttribute('data-faq-tab')); }); });
+    if (tabs.length) showFaq('c');
+  }
   document.querySelectorAll('[data-hv-find]').forEach(function (a) {
     a.addEventListener('click', function (e) { if (a.closest('.hv-hints') || !window.xtFind) return; e.preventDefault(); window.xtFind(a.getAttribute('data-hv-find')); });
   });

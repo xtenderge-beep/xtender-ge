@@ -121,7 +121,24 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   const server = app.listen(0); const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const page = await fetch(base + '/ru/company/gadazide-brm');
-    assert.equal(page.status, 200); assert.ok((await page.text()).includes('<h1 class="pp-name">Gadazide-BRM</h1>'));
+    assert.equal(page.status, 200);
+    // SEO-чек-лист, часть 1 (docs/page-seo-checklist.md): H1 с услугой и городом, заголовок до 65 знаков, описание из фактов, часы и картинка в разметке.
+    const html = await page.text();
+    assert.ok(/<h1 class="pp-name">Gadazide-BRM<span[^>]*>[^<]+ в Тбилиси<\/span><\/h1>/.test(html), 'H1: название и вторая строка «услуга в городе»');
+    const title = html.match(/<title>([^<]*)<\/title>/)[1], desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
+    assert.ok(title.length <= 65 && title.endsWith(' | xtender.ge') && !/цены, контакты/.test(title), title);
+    assert.ok(desc.length >= 100 && desc.length <= 160 && !/Часы работы, транспорт/.test(desc), desc.length + ' ' + desc);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(x => /Business|Moving/.test(x['@type']));
+    assert.equal(ld.openingHoursSpecification.length, 1, 'часы в разметке'); assert.equal(ld.openingHoursSpecification[0].dayOfWeek.length, 7);
+    assert.ok(/^https:\/\/[^/]+\/img\/.+\.png$/.test(ld.image), 'картинка в разметке: ' + ld.image);
+    // Подгонка длинных названий: заголовок остаётся в 65 знаков и не теряет суффикс.
+    const copy = require('../src/config/listing-copy');
+    for (const lang of ['ka', 'ru', 'en']) {
+      const long = copy[lang].seoTitle('Очень длинное название компании по перевозкам и грузчикам в Тбилиси', ['Грузчики', 'Вывоз мусора'], 'от 30 ₾');
+      assert.ok(long.length <= 65 && long.endsWith(' | xtender.ge'), lang + ' ' + long);
+      assert.ok(copy[lang].seoDescription({ name: 'X'.repeat(200), label: 'a', price: '', hours: '', areas: '' }).length <= 160);
+    }
+    assert.ok(!copy.ru.seoTitle('Мини', ['Грузчики'], '').includes('—'), 'без цены нет и тире с ценой');
     const go = await fetch(base + '/ru/go/gadazide-brm/call', { redirect: 'manual' });
     assert.equal(go.status, 302); assert.equal(go.headers.get('location'), '/ru/company/gadazide-brm#contact'); assert.match(go.headers.get('x-robots-tag'), /noindex/);
     const ask = cookie => fetch(base + '/ru/company/gadazide-brm/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify({ channel: 'call' }) });

@@ -4428,5 +4428,91 @@ module.exports = [
   },
   "source": "jabaservices.ge",
   "checked": "2026-12-08"
+ },
+ {
+  "name": "Interno",
+  "website": "https://interno.ge",
+  "phone": "551397733",
+  "services": [],
+  "facts": {
+   "extras": [
+    "flooring"
+   ],
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "11:00",
+     "t": "19:00"
+    }
+   ]
+  },
+  "source": "interno.ge, подборка Facebook",
+  "checked": "2026-12-16"
+ },
+ {
+  "name": "Monroom Gallery",
+  "website": "https://monroom.ge",
+  "phone": "511445556",
+  "services": [],
+  "facts": {
+   "extras": [
+    "plumbing_goods",
+    "tiles_goods"
+   ],
+   "hours": [
+    {
+     "d": "mon-sun",
+     "f": "11:00",
+     "t": "19:00"
+    }
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "monroom.ge, подборка Facebook",
+  "checked": "2026-12-16"
+ },
+ {
+  "name": "Kasta",
+  "website": "https://kasta.ge",
+  "phone": "558580033",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials"
+   ]
+  },
+  "source": "kasta.ge, facebook.com/KastaFurnitureMaterials",
+  "checked": "2026-12-16"
+ },
+ {
+  "name": "Speckomforti",
+  "website": "https://speckomforti.ge",
+  "phone": "322110310",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials"
+   ]
+  },
+  "source": "speckomforti.ge, подборка Facebook",
+  "checked": "2026-12-16"
+ },
+ {
+  "name": "Build Box",
+  "website": "https://buildbox.ge",
+  "phone": "511747447",
+  "services": [],
+  "facts": {
+   "extras": [
+    "building_materials"
+   ],
+   "channels": [
+    "whatsapp"
+   ]
+  },
+  "source": "buildbox.ge, facebook.com/buildbox.ge",
+  "checked": "2026-12-16"
  }
 ];

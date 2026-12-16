@@ -122,6 +122,7 @@
     queue = [];
     var start = 0;
     row.querySelectorAll('[data-reel]').forEach(function (c) {
+      if (c.closest('li[hidden]')) return;   // плитка скрыта кнопкой категории (home-feed.js) — в очередь не идёт
       var vids = [];
       try { vids = JSON.parse(c.dataset.videos || '[]'); } catch (e) { vids = []; }
       if (c === card) start = queue.length;

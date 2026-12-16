@@ -1,0 +1,35 @@
+<%# Верх страницы «услуга + город» (владелец 2026-12-16): тот же блок, что на новой главной (partials/home-v2-top.ejs) —
+    заголовок запроса, строка поиска и подсказки под ней; заявка закрыта, пока человек не нажмёт «Оставить заявку» в плашке под блоком (xm-list).
+    h1 остаётся прежним (автор страницы — servicePages.service.js), подсказки — примеры заявок этой услуги (config/page-examples.js).
+    Параметры: autoPage, hero ({ k } — тексты главной). %>
+<% const k = hero.k; const prefix = lang === 'ka' ? '' : '/' + lang;
+   const searchLead = { ka: 'ხელოსნებისა და კომპანიების ტელეფონები, შეფასებები და ფასები — დაურეკეთ პირდაპირ. დამკვეთისთვის უფასოა.', ru: 'Телефоны мастеров и компаний, отзывы и цены — звоните напрямую. Для заказчика бесплатно.', en: 'Phone numbers, reviews and prices of tradespeople and companies — call them directly. Free for customers.' };
+   // Под строкой поиска обещаем то, что она делает: телефоны и цены. «Опишите задачу — её получат исполнители» относится к форме заявки, а она закрыта (владелец 2026-12-16).
+   const lead = searchLead[lang] || searchLead.ka; %>
+<div class="hv-top">
+<section class="hv-one hv-one--svc" aria-labelledby="simple-seo-title">
+  <h1 id="simple-seo-title"><%= autoPage.h1 %></h1>
+  <p class="hv-lead"><%= lead %></p>
+  <%- include('find-bar', { lang, big: true, placeholder: autoPage.searchPlaceholder }) %>
+  <% if (autoPage.examples && autoPage.examples.length) { %>
+  <ul class="hv-hints" aria-label="<%= k.popular %>">
+    <% autoPage.examples.forEach(function (text) { %><li><a href="<%= prefix %>/search?q=<%= encodeURIComponent(text) %>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><%= text %></a></li><% }); %>
+  </ul>
+  <% } %>
+</section>
+</div>
+<script>
+(function () {
+  // Заявка закрыта, пока человек сам не выбрал «заявкой» (кнопка, нижнее меню, ссылка #post-section) — как на главной.
+  // Форма ниже по странице, поэтому ищем её в момент нажатия, а не при загрузке этого скрипта.
+  function openAsk() { var ask = document.getElementById('post-section'); if (ask) ask.classList.remove('hv-ask-closed'); }
+  document.addEventListener('click', function (e) { var a = e.target.closest('[data-hv-ask], a[href$="#post-section"]'); if (a) openAsk(); }, true);
+  if (location.hash === '#post-section') openAsk();
+  window.addEventListener('hashchange', function () { if (location.hash === '#post-section') openAsk(); });
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof window.openComposer !== 'function') return;
+    var o = window.openComposer;
+    window.openComposer = function () { openAsk(); return o.apply(this, arguments); };
+  });
+})();
+</script>

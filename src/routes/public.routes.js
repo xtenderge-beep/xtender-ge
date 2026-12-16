@@ -330,9 +330,12 @@ async function renderHome(req, res, locale, page, options = {}) {
     try { xm = await require('../services/khelosnebi.service').forService(focusServices, catalogCity?.slug || 'tbilisi', locale); }
     catch (err) { console.error('xm list:', err.message); }
   }
+  // Страница «услуга + город» — верх как у новой главной (partials/service-hero.ejs): тексты общие с главной.
+  const serviceHero = options.simple && options.auto ? { k: require('../config/home-groups').COPY[locale] || require('../config/home-groups').COPY.ka } : null;
   res.render('index', {
     xm,
     homeV2,
+    serviceHero,
     homeLayout: req.query.v === '2' ? 2 : 1,   // ?v=2 — «идеальный» расклад главной (макет, не для поиска)
     sectors,
     kindCopy: options.simple ? require('../config/home-sectors-copy')[locale] : null,
@@ -625,11 +628,13 @@ const searchQuery = req => (typeof req.query.q === 'string' ? req.query.q.trim()
 // (там ждём ИИ). wait=1 — то же одним куском, для браузера без скрипта.
 router.get('/search', asyncHandler(async (req, res) => {
   const lang = normalizeLang(req.params.locale), q = searchQuery(req), r = await require('../services/journey.service').search(q, lang, { ai: req.query.wait === '1' });
+  const goods = q ? await require('../services/products.service').match(q, lang, 4).catch(() => []) : [];
+  if (goods.length) r.found = true;
   if (q && !r.pending) await catalogPages.remember(q, r.found ? 1 : 0);
   const k = require('../config/search-journeys').COPY[lang];
   res.set('Cache-Control', 'no-store');
   const rankSrc = q && req.query.rank !== '0' && require('../services/rank.service').enabled() ? (lang === 'ka' ? '' : '/' + lang) + '/search/rank?q=' + encodeURIComponent(q) : '';
-  res.render('search', { ...searchLocals(lang, q, r), rankSrc, seo: buildSeo(lang, '/search'), title: k.title + ' | xtender.ge', metaDescription: k.lead });
+  res.render('search', { ...searchLocals(lang, q, r), goods, rankSrc, seo: buildSeo(lang, '/search'), title: k.title + ' | xtender.ge', metaDescription: k.lead });
 }));
 // Выбор моделью (прототип, services/rank.service.js): только по ссылке с rank=1; отдаёт один блок, страница вставляет его сама.
 router.get('/search/rank', asyncHandler(async (req, res) => {
@@ -642,6 +647,7 @@ router.get('/search/rank', asyncHandler(async (req, res) => {
 }));
 router.get('/search/body', asyncHandler(async (req, res) => {
   const lang = normalizeLang(req.params.locale), q = searchQuery(req), r = await require('../services/journey.service').search(q, lang, { ai: true });
+  if (q && !r.found && (await require('../services/products.service').match(q, lang, 1).catch(() => [])).length) r.found = true;
   if (q) await catalogPages.remember(q, r.found ? 1 : 0);
   res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
   res.render('partials/search-body', searchLocals(lang, q, r));

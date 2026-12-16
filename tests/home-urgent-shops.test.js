@@ -48,7 +48,7 @@ const HG = require('../src/config/home-groups');
     assert.ok(k.askLine && k.askLine.length === 2, lang + ': строка про заявку есть');
     assert.ok(hints.length >= 24 && new Set(hints).size === hints.length, lang + ': подсказок много и они разные');
     const html = await ejs.renderFile(path.join(__dirname, '../src/views/partials/home-v2-top.ejs'), { lang, homeV2: { k, total: '100', hints } });
-    assert.equal((html.match(/data-hv-find=/g) || []).length, hints.length, lang + ': каждая подсказка — кнопка поиска');
+    assert.equal((html.match(/data-hv-find=/g) || []).length, 8, lang + ': показано 8 подсказок, каждая — кнопка поиска');
     assert.match(html, /data-hv-ask/, lang + ': заявка одной строкой');
     assert.doesNotMatch(html, /hv-banner|hv-urgent|hv-icons|hv-big|hv-doors/, lang + ': старых блоков в верху нет');
   }

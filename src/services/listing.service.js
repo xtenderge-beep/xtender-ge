@@ -86,6 +86,13 @@ const rowIndexable = isIndexable;
 // «Открыто сейчас» по часам работы, время Тбилиси (UTC+4, без перехода на летнее).
 const DAY_SETS = { 'mon-fri': [1, 2, 3, 4, 5], 'mon-sat': [1, 2, 3, 4, 5, 6], 'mon-sun': [0, 1, 2, 3, 4, 5, 6], sat: [6], sun: [0] };
 const minutes = hhmm => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+const SCHEMA_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function hoursSpec(hours) {
+  if (!hours) return [];
+  if (hours === 'always') return [{ '@type': 'OpeningHoursSpecification', dayOfWeek: SCHEMA_DAYS, opens: '00:00', closes: '23:59' }];
+  return hours.map(h => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: DAY_SETS[h.d].map(i => SCHEMA_DAYS[i]), opens: h.f, closes: h.t }));
+}
+
 function openStatus(hours, copy, lang, now = new Date()) {
   if (!hours) return null;
   if (hours === 'always') return { open: true, text: copy.open247 };
@@ -239,8 +246,11 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
     summary: copy.summary({ name, label: label.toLowerCase(), price: from, hours, areas: areas.slice(0, 4).join(', ') }),
     // Доп. услуги, которых нет в «что делает»: иначе ответ «двери и окна. Также: двери и окна».
     faq: copy.faq({ name, label, prices: priceLine, hours, areas: areas.join(', '), extras: extras.filter(e => !items.some(i => i.title === e)).join(', ') }),
-    title: copy.seoTitle(name, items.slice(0, 2).map(i => i.title).join(', ')),
-    metaDescription: copy.seoDescription(name, label.toLowerCase(), from).slice(0, 160),
+    title: copy.seoTitle(name, items.map(i => i.title), from),
+    metaDescription: copy.seoDescription({ name, label: items.slice(0, 4).map(i => i.title.toLowerCase()).join(', ') || label.toLowerCase(), price: from, hours, areas: areas.slice(0, 3).join(', ') }),
+    // Вторая строка заголовка H1 («услуга в городе») и часы работы для разметки Google (docs/page-seo-checklist.md, часть 1).
+    h1Tail: items.length ? `${label.toLowerCase()} ${copy.inCity}` : '',
+    hoursSpec: hoursSpec(facts.hours),
     compareHref: items[0] ? items[0].href + '#companies' : null,
   };
 }

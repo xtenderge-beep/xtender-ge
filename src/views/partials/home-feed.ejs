@@ -1,0 +1,46 @@
+<%# Лента видео по категориям (владелец 2026-12-16): сверху кнопки категорий в одну строку (листаются вбок), ниже плитки-рилсы
+    по одной на ролик, как в Reels. Нажатие на плитку открывает то же окно просмотра, что и в рядах (js/home-reels.js), очередь —
+    только ролики выбранной категории. «Все»: ролики категорий вперемешку по кругу, чтобы одна компания не занимала весь экран.
+    Компании без видео, но с товарами — обычной карточкой в конце своей категории. Данные — listing.service.offers (homeV2.offers). %>
+<% const k = homeV2.k; const rows = homeV2.offers || [];
+   const perRow = rows.map(function (row) {
+     const withVideo = row.cards.filter(function (c) { return c.videos && c.videos.length; });
+     const list = [], most = Math.max.apply(null, [0].concat(withVideo.map(function (c) { return c.videos.length; })));
+     for (let n = 0; n < most; n++) withVideo.forEach(function (c) { if (c.videos[n]) list.push({ cat: row.slug, c: c, v: c.videos[n] }); });
+     return { row: row, list: list, plain: row.cards.filter(function (c) { return !(c.videos && c.videos.length); }) };
+   });
+   const tiles = [], longest = Math.max.apply(null, [0].concat(perRow.map(function (p) { return p.list.length; })));
+   for (let n = 0; n < longest; n++) perRow.forEach(function (p) { if (p.list[n]) tiles.push(p.list[n]); });
+   const plain = []; perRow.forEach(function (p) { p.plain.forEach(function (c) { plain.push({ cat: p.row.slug, c: c }); }); }); %>
+<% if (tiles.length || plain.length) { %>
+<section id="home-offers" class="hv-block hv-feed scroll-mt-28" aria-labelledby="hv-offers-title" data-hv-offers data-hv-feed>
+  <h2 id="hv-offers-title"><%= typeof offersTitle !== 'undefined' ? offersTitle : k.offers %></h2>
+  <% if (rows.length > 1) { %>
+  <div class="hv-feed-chips" role="group" aria-label="<%= k.offers %>">
+    <button type="button" class="hv-feed-chip" data-feed-cat="all" aria-pressed="true"><%= k.feedAll %></button>
+    <% rows.forEach(function (row) { %><button type="button" class="hv-feed-chip" data-feed-cat="<%= row.slug %>" aria-pressed="false"><%= row.title %></button><% }); %>
+  </div>
+  <% } %>
+  <div class="hv-offers-row hv-feed-box">
+    <ul class="hv-feed-grid">
+      <% tiles.forEach(function (t, i) { %><li class="hv-feed-li" data-cat="<%= t.cat %>"><button type="button" class="hv-reel" data-reel data-slug="<%= t.c.slug %>" aria-label="<%= t.c.name %>: <%= t.v.t %>" data-name="<%= t.c.name %>" data-href="<%= t.c.href %>" data-initials="<%= t.c.initials %>"<% if (t.c.logo) { %> data-logo="<%= t.c.logo.src %>"<% } %> data-videos="<%= JSON.stringify([t.v]) %>" data-tone="<%= (t.c.slug.length + i) % 5 %>">
+        <% if (t.v.p) { %><img class="hv-reel-img" src="<%= t.v.p %>" alt="" width="180" height="320"<%- i >= 4 ? ' loading="lazy"' : '' %>><% } %>
+        <span class="hv-reel-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+        <span class="hv-reel-bottom"><span class="hv-reel-title"><%= t.v.t %></span><small><%= t.c.name %></small></span>
+      </button></li><% }); %>
+      <% plain.forEach(function (p) { const c = p.c; %><li class="hv-feed-li hv-feed-li--card" data-cat="<%= p.cat %>"><a class="hv-offer" href="<%= c.href %>">
+        <span class="hv-offer-top"><span class="hv-offer-ava"><% if (c.logo) { %><img src="<%= c.logo.src %>" alt="" width="<%= c.logo.w %>" height="<%= c.logo.h %>" loading="lazy"><% } else { %><%= c.initials %><% } %></span><b><%= c.name %></b></span>
+        <span class="hv-offer-goods"><% c.goods.forEach(function (g) { %><span><%= g %></span><% }); %><% if (c.more) { %><em>+<%= c.more %> <%= k.offersMore %></em><% } %></span>
+      </a></li><% }); %>
+    </ul>
+    <button type="button" class="hv-feed-more" data-feed-more hidden><%= k.feedMore %></button>
+  </div>
+  <%# Страницы категорий (все компании раздела) — ссылками под лентой: переход в каталог и внутренние ссылки для поиска. %>
+  <ul class="hv-chips hv-feed-links"><% rows.filter(function (row) { return row.href; }).forEach(function (row) { %><li><a href="<%= row.href %>"><%= row.title %> →</a></li><% }); %></ul>
+</section>
+<%# Окно просмотра рилсов: одно на страницу, наполняется js/home-reels.js. Адрес плеера — наш (/company/<slug>/video/<n>), Facebook в коде страницы не виден. %>
+<div id="hv-reels" class="hv-reels" role="region" aria-label="<%= k.offers %>" hidden
+  data-l-page="<%= k.storyPage %>" data-l-close="<%= k.close %>" data-l-prev="<%= k.reelPrev %>" data-l-next="<%= k.reelNext %>" data-l-of="<%= k.reelOf %>" data-l-swipe="<%= k.reelSwipe %>"></div>
+<script src="/js/home-reels.js" defer></script>
+<script src="/js/home-feed.js" defer></script>
+<% } %>

@@ -59,6 +59,8 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.equal(card.phone, '+995 599 10 •• ••'); assert.equal(card.indexable, true);
   assert.equal((await k.card(thin.id, 'ru')).indexable, false, 'без своего текста — только в списке');
   const cardHtml = await render('khelosani.ejs', { m: card, seo: buildSeo('ru', '/khelosani/' + card.id), langHref: () => '#' });
+  // SEO-чек-лист, часть 1: у страницы мастера есть Open Graph (ссылка в мессенджере с названием, описанием и картинкой).
+  assert.ok(['og:title', 'og:description', 'og:image', 'og:url'].every(p => cardHtml.includes('property="' + p + '"')) && /og:image" content="https:\/\/[^"]+\/img\/og-default\.png"/.test(cardHtml), 'Open Graph у мастера');
   assert.ok(!cardHtml.includes('599100006') && !cardHtml.includes('facebook') && cardHtml.includes(card.k.unconfirmed) && cardHtml.includes(card.k.me));
   // 06.12: номер — внутри кнопки «Позвонить», отдельной строки нет; нижняя полоса — одна строка и скрыта, пока кнопки карточки на экране.
   assert.ok(/<small data-phone>/.test(cardHtml) && !cardHtml.includes('pp-phone') && cardHtml.includes('data-cbar') && cardHtml.includes('data-cbtns'), 'один блок связи без дублей');

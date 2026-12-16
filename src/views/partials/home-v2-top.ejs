@@ -1,6 +1,6 @@
 <%# Верх главной (владелец 2026-12-12): один поиск и подсказки под ним, как у Гугла — человек видит, что и как можно спросить.
     Жёлтого баннера, значков, «Срочно» и карточек разделов нет; заявка на переезд, грузчиков, мусор — одна строка под подсказками.
-    Подсказки — config/home-groups.js, hints(): задачи из find-tasks и товары магазинов; нажатие вписывает слово в строку и ищет. %>
+    Показываем первые 8 (владелец 2026-12-16: много не нужно; весь список остаётся в hints()). Подсказки — config/home-groups.js, hints(): задачи из find-tasks и товары магазинов; нажатие вписывает слово в строку и ищет. %>
 <% const k = homeV2.k; const prefix = lang === 'ka' ? '' : '/' + lang; %>
 <div class="hv-top">
 <section class="hv-one" aria-labelledby="simple-seo-title">
@@ -9,7 +9,7 @@
   <%- include('find-bar', { lang, big: true }) %>
   <% if (homeV2.hints && homeV2.hints.length) { %>
   <ul class="hv-hints" aria-label="<%= k.popular %>">
-    <% homeV2.hints.forEach(function (text) { %><li><a href="<%= prefix %>/search?q=<%= encodeURIComponent(text) %>" data-hv-find="<%= text %>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><%= text %></a></li><% }); %>
+    <% homeV2.hints.slice(0, 8).forEach(function (text) { %><li><a href="<%= prefix %>/search?q=<%= encodeURIComponent(text) %>" data-hv-find="<%= text %>"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><%= text %></a></li><% }); %>
   </ul>
   <% } %>
   <p class="hv-askline"><%= k.askLine[0] %> <a href="#post-section" data-hv-ask><%= k.askLine[1] %> →</a></p>
