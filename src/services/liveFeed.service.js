@@ -4,10 +4,11 @@ const redis = require('../config/redis');
 // Лента посетителей в Telegram в реальном времени (отдельный бот, не рабочий бот модерации).
 // Включается двумя переменными: LIVE_FEED_BOT_TOKEN и LIVE_FEED_CHAT_ID; без них молчит.
 // Работает внутри сайта, поэтому идёт круглосуточно, пока работает сайт. Отдельного процесса нет.
-// Читается сверху вниз: Источник → Ключ → Страница → Смотрит карточку → Нажал «Позвонить» / WhatsApp.
+// Человек узнаётся по куки xt_v (ставится, только пока лента включена): одно сообщение на человека, оно растёт по ходу пути:
+// зашёл → искал «…» → открыл карточку X → нажал «Позвонить» / WhatsApp. Вернувшегося видно: «визит №3, впервые 15.12».
 // Что отправляется: сокращённый код гостя (4 знака от хэша дня), источник и ключ из ссылки, страницы, карточки,
 // нажатия на связь и созданные заявки. Телефонов и IP нет. Сотрудники (метка xt_staff) и роботы в ленту не попадают.
-// Одна «нить» на гостя: первое событие создаёт сообщение, остальные приходят ответами на него.
+// Важные события (нажатие связи, заявка) дополнительно приходят коротким сообщением со звуком — правка сообщения не звенит.
 // Раз в сутки в 21:00 (Тбилиси) приходит «Итог дня» из счётчиков в Redis.
 
 const THREAD_TTL = 30 * 60; // секунд тишины, после чего гость считается новым визитом
@@ -48,8 +49,8 @@ const link = (path, text) => '<a href="' + baseUrl() + esc(path) + '">' + esc(te
 const SECTIONS = [
   [/^\/$/, () => '🏠 Главная'],
   [/^\/s\/([a-z0-9-]{1,80})$/, (m) => '🎯 Страница под рекламу и поиск: ' + link('/s/' + m[1], m[1])],
-  [/^\/company\/([a-z0-9-]{1,80})$/, (m) => '🏢 Компания ' + link('/company/' + m[1], m[1]), (m) => 'Компания ' + m[1]],
-  [/^\/khelosani\/([A-Za-z0-9_-]{1,40})$/, (m) => '👷 Мастер ' + link('/khelosani/' + m[1], '№' + m[1]), (m) => 'Мастер №' + m[1]],
+  [/^\/company\/([a-z0-9-]{1,80})$/, (m) => '🏢 компания ' + link('/company/' + m[1], m[1]), (m) => 'Компания ' + m[1]],
+  [/^\/khelosani\/([A-Za-z0-9_-]{1,40})$/, (m) => '👷 мастер ' + link('/khelosani/' + m[1], '№' + m[1]), (m) => 'Мастер №' + m[1]],
   [/^\/catalog$/, () => '📚 Каталог компаний'],
   [/^\/catalog\/([a-z0-9-]{1,80})$/, (m) => '📚 Раздел каталога ' + link('/catalog/' + m[1], m[1])],
   [/^\/khelosnebi((?:\/[a-z0-9-]{1,60}){0,4})$/, (m) => '👷 Раздел мастеров ' + link('/khelosnebi' + m[1], m[1] || 'все')],
@@ -74,17 +75,17 @@ function matchPage(rawPath) {
 // Строка про страницу. Карточка компании или мастера — «👁 Смотрит карточку», остальное — «📄 Страница».
 function describePage(rawPath, query, fallback) {
   const hit = matchPage(rawPath);
-  if (!hit) return '📄 Страница: ' + esc(fallback || 'другая');
-  return (hit.card ? '👁 Смотрит карточку: ' : '📄 Страница: ') + hit.make(hit.m, query);
+  if (!hit) return '📄 ' + esc(fallback || 'Другая страница');
+  return (hit.card ? '👁 Карточка: ' : '') + hit.make(hit.m, query);
 }
 const cardName = rawPath => { const hit = matchPage(rawPath); return hit && hit.card ? hit.card(hit.m) : null; };
 
-// Строка про нажатие: что нажал, где, чем кончилось.
+// Строка про нажатие в пути человека: что нажал, где, чем кончилось.
 function clickLine(channel, where, outcome) {
-  return `${channelIcon(channel)} <b>НАЖАЛ «${esc(channelName(channel))}»</b>\n   Где: ${where}\n   ${outcome}`;
+  return `${channelIcon(channel)} <b>Нажал «${esc(channelName(channel))}»</b> · ${where} → ${outcome}`;
 }
-const OPENED = '✅ Номер открыт';
-const NEEDS_CODE = '⏳ Номер пока закрыт: просим код из SMS';
+const OPENED = '✅ номер открыт';
+const NEEDS_CODE = '⏳ просим код из SMS';
 
 // Первое сообщение нити: откуда пришёл, по какому ключу, с чего устройства.
 function sourceName(info) {
@@ -92,14 +93,38 @@ function sourceName(info) {
   const pretty = src ? src.charAt(0).toUpperCase() + src.slice(1) : (info.gclid ? 'Google (реклама)' : 'Прямой заход');
   return esc(pretty) + (info.campaign ? ' · кампания «' + esc(info.campaign) + '»' : '');
 }
-function headerText(visitor, info) {
-  const lines = [`🆕 <b>Новый гость · ${esc(short(visitor))}</b>`, LINE, '📍 <b>Источник:</b> ' + sourceName(info)];
+function headerText(visitor, info, who) {
+  const title = who && who.visits > 1
+    ? `🔁 <b>Вернулся · гость ${esc(short(visitor))}</b> · визит №${who.visits}, впервые ${esc(who.first)}`
+    : `🆕 <b>Новый гость · ${esc(short(visitor))}</b>`;
+  const lines = [title, LINE, '📍 <b>Источник:</b> ' + sourceName(info)];
   if (info.term) lines.push('🔑 <b>Ключ:</b> ' + esc(info.term));
   else if (info.gclid) lines.push('🔑 <b>Ключ:</b> Google не передал (нужна метка utm_term={keyword} в ссылке объявления)');
   const tail = [DEVICE[info.device] || '', info.browser, COUNTRY[info.country] || info.country, info.lang].filter(Boolean).join(' · ');
   if (tail) lines.push(tail);
-  lines.push(LINE);
+  lines.push(LINE, '<b>Путь:</b>');
   return lines.join('\n');
+}
+const clock = () => new Date(Date.now() + 4 * 3600000).toISOString().slice(11, 16);
+// Сообщение целиком: шапка и пронумерованный путь; очень длинный путь сокращаем с середины (лимит Telegram — 4096 знаков).
+function render(header, steps) {
+  const rows = steps.map((step, i) => `${i + 1}. <code>${step.at}</code> ${step.text}`);
+  let body = rows.join('\n');
+  while (header.length + body.length > 3800 && rows.length > 6) {
+    rows.splice(2, 1);
+    body = rows.slice(0, 2).join('\n') + '\n… <i>часть шагов скрыта</i>\n' + rows.slice(2).join('\n');
+  }
+  return header + '\n' + body;
+}
+
+// Кто это: по куки xt_v человек узнаётся в разные дни. Запись «визитов» живёт 400 дней, личных данных в ней нет.
+const WHO_TTL = 400 * 86400;
+async function noteVisit(visitor) {
+  const key = 'livefeed:who:' + visitor;
+  const old = JSON.parse((await redis.get(key).catch(() => null)) || 'null');
+  const who = old ? { first: old.first, visits: old.visits + 1 } : { first: tbilisiDate(Date.now()).slice(5).split('-').reverse().join('.'), visits: 1 };
+  await redis.set(key, JSON.stringify(who), 'EX', WHO_TTL).catch(() => {});
+  return who;
 }
 
 // Счётчики дня для «Итога дня»: хранятся в Redis три дня, личных данных нет.
@@ -114,26 +139,42 @@ async function tg(cfg, method, payload) {
   return axios.post(`https://api.telegram.org/bot${cfg.token}/${method}`, payload, { timeout: 10000 });
 }
 
+const NOT_MODIFIED = /message is not modified/i;
 async function deliver(item) {
   const cfg = config();
   if (!cfg) return;
   const key = 'livefeed:thread:' + item.visitor;
   const state = await redis.get(key).catch(() => null);
-  const thread = state ? JSON.parse(state) : null;
-  let text = item.text;
-  const payload = { chat_id: cfg.chatId, parse_mode: 'HTML', disable_web_page_preview: true, disable_notification: !item.loud };
+  let thread = state ? JSON.parse(state) : null;
+  const step = { at: clock(), text: (item.first && !thread ? '🚪 Зашёл: ' : '') + item.text };
+  const common = { chat_id: cfg.chatId, parse_mode: 'HTML', disable_web_page_preview: true };
   if (thread && thread.mid) {
-    payload.reply_to_message_id = thread.mid;
-    payload.allow_sending_without_reply = true;
-  } else {
-    const info = item.info || {};
-    text = headerText(item.visitor, info) + (item.text ? '\n' + item.text : '');
-    await tally('visits', 'src:' + sourceName(info).replace(/ · кампания.*$/, ''), info.term && 'key:' + info.term);
+    // Тот же шаг подряд (перезагрузка страницы) в путь не добавляем.
+    if (!thread.steps.length || thread.steps[thread.steps.length - 1].text !== step.text) thread.steps.push(step);
+    try {
+      await tg(cfg, 'editMessageText', { ...common, message_id: thread.mid, text: render(thread.header, thread.steps) });
+    } catch (err) {
+      const why = String(err.response?.data?.description || '');
+      if (!NOT_MODIFIED.test(why)) {
+        if (!/message to edit not found|can't be edited/i.test(why)) throw err;
+        thread = null; // сообщение удалили: начинаем путь заново
+      }
+    }
   }
-  payload.text = text;
-  const { data } = await tg(cfg, 'sendMessage', payload);
-  const mid = thread && thread.mid ? thread.mid : data?.result?.message_id;
-  await redis.set(key, JSON.stringify({ mid }), 'EX', THREAD_TTL).catch(() => {});
+  if (!thread || !thread.mid) {
+    const info = item.info || {}, who = await noteVisit(item.visitor);
+    const header = headerText(item.visitor, info, who);
+    const steps = [step];
+    const { data } = await tg(cfg, 'sendMessage', { ...common, disable_notification: true, text: render(header, steps) });
+    thread = { mid: data?.result?.message_id, header, steps };
+    await tally('visits', who.visits > 1 ? 'returning' : 'new', 'src:' + sourceName(info).replace(/ · кампания.*$/, ''), info.term && 'key:' + info.term);
+  }
+  await redis.set(key, JSON.stringify(thread), 'EX', THREAD_TTL).catch(() => {});
+  // Правка не звенит: важное (нажал связь, заявка) дополнительно коротким сообщением со звуком, ответом на путь человека.
+  if (item.loud) {
+    await tg(cfg, 'sendMessage', { ...common, reply_to_message_id: thread.mid, allow_sending_without_reply: true,
+      text: `🔔 <b>Гость ${esc(short(item.visitor))}</b>: ${item.text}` });
+  }
 }
 
 async function work() {
@@ -160,10 +201,10 @@ async function work() {
 }
 
 // Поставить событие в очередь. Ничего не ждёт и не бросает ошибок: лента не должна замедлять сайт.
-function push(visitor, text, { info, loud = false } = {}) {
+function push(visitor, text, { info, loud = false, first = false } = {}) {
   if (!isEnabled() || !visitor) return;
   if (queue.length >= QUEUE_LIMIT) { queue.shift(); dropped++; }
-  queue.push({ visitor, text, info, loud });
+  queue.push({ visitor, text, info, loud, first });
   work().catch(err => console.error('[live-feed]', err.message));
 }
 
@@ -179,7 +220,7 @@ async function pageview({ visitor, staff, page: pageType, path, query, source, c
   const page = describePage(path, query, require('./siteAnalytics.service').PAGE_LABELS[pageType]);
   const card = cardName(path);
   if (card) tally('card:' + card).catch(() => {});
-  push(visitor, page, { info: { source, campaign, term, gclid, device, browser, country, lang } });
+  push(visitor, page, { info: { source, campaign, term, gclid, device, browser, country, lang }, first: true });
 }
 
 // Действие гостя вне просмотра страницы: нажатие в каталоге, заявка, регистрация.
@@ -200,12 +241,25 @@ async function action(visitor, text, { loud = false, count } = {}) {
   push(visitor, text, { loud });
 }
 
+// Куки человека: случайный код, ставится только пока лента включена и только людям (не роботам).
+const COOKIE = 'xt_v';
+const cookieId = req => (/^[a-f0-9]{16}$/.test(req.cookies?.[COOKIE] || '') ? req.cookies[COOKIE] : null);
+function identify(req, res) {
+  if (!isEnabled()) return null;
+  let id = cookieId(req);
+  if (!id) {
+    id = require('crypto').randomBytes(8).toString('hex');
+    res.cookie(COOKIE, id, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 400 * 86400 * 1000 });
+  }
+  return id;
+}
+
 // События из запросов (каталог, заявка, регистрация): код гостя считается так же, как для просмотров.
 // Ничего не ждёт и не бросает ошибок, чтобы не влиять на ответ сайта.
 function fromRequest(req, build, opts) {
   if (!isEnabled()) return;
   (async () => {
-    const visitor = await require('./siteAnalytics.service').visitorOf(
+    const visitor = cookieId(req) || await require('./siteAnalytics.service').visitorOf(
       req.headers['cf-connecting-ip'] || req.ip, String(req.headers['user-agent'] || '').slice(0, 400));
     const text = await build();
     if (visitor && text) await action(visitor, text, opts);
@@ -228,7 +282,7 @@ async function digestText(date) {
   const list = (rows, empty) => (rows.length ? rows.map(([name, n]) => `   • ${esc(name)}: ${n}`).join('\n') : '   ' + empty);
   const clicks = topOf(counts, 'click:', 10), opened = topOf(counts, 'open:', 10);
   return [`📊 <b>Итог дня ${esc(date.split('-').reverse().join('.'))}</b>`, LINE,
-    `👥 Визитов: <b>${Number(counts.visits || 0)}</b>`,
+    `👥 Визитов: <b>${Number(counts.visits || 0)}</b> (новых ${Number(counts.new || 0)}, вернувшихся ${Number(counts.returning || 0)})`,
     '📍 <b>Откуда пришли:</b>', list(topOf(counts, 'src:'), 'нет данных'),
     '🔑 <b>По каким ключам:</b>', list(topOf(counts, 'key:'), 'ключи не передавались'),
     '👁 <b>Какие карточки смотрели:</b>', list(topOf(counts, 'card:', 8), 'пока никто'),
@@ -255,5 +309,5 @@ function start() {
   setInterval(() => tick().catch(err => console.error('[live-feed] digest:', err.message)), 60 * 1000).unref();
 }
 
-module.exports = { describePage, cardName, clickLine, OPENED, NEEDS_CODE, link, isEnabled, pageview, action, fromRequest, masterLabel,
+module.exports = { identify, describePage, cardName, clickLine, OPENED, NEEDS_CODE, link, isEnabled, pageview, action, fromRequest, masterLabel,
   channelLabel, short, digestText, sendDigest, start, _queue: queue };

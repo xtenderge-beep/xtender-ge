@@ -94,7 +94,7 @@ async function daySalt(now = Date.now()) {
 const clip = (value, n) => { const s = String(value || '').trim(); return s ? s.slice(0, n) : null; };
 
 // Один просмотр страницы. Возвращает false, если не записали (бот, лимит, мусор).
-async function record({ path, referrer, utmSource, utmMedium, utmCampaign, utmTerm, gclid, query, lang, width, staff, ip, userAgent, host, country }) {
+async function record({ path, referrer, utmSource, utmMedium, utmCampaign, utmTerm, gclid, query, feedId, lang, width, staff, ip, userAgent, host, country }) {
   if (isBot(userAgent) || !ip) return false;
   const limitKey = 'analytics_rate:' + crypto.createHash('sha256').update(String(ip)).digest('hex').slice(0, 16);
   const hits = await redis.incr(limitKey);
@@ -109,7 +109,7 @@ async function record({ path, referrer, utmSource, utmMedium, utmCampaign, utmTe
       device(userAgent, width), browser(userAgent), code, ['ka', 'ru', 'en'].includes(lang) ? lang : null, Boolean(staff)]);
   // Лента в Telegram (liveFeed.service): ключ из utm_term, страница и карточка; адрес с токенами не уходит.
   require('./liveFeed.service').pageview({
-    visitor, staff: Boolean(staff), page: classifyPage(path), path, query: clip(query, 100),
+    visitor: feedId || visitor, staff: Boolean(staff), page: classifyPage(path), path, query: clip(query, 100),
     source: parseSource(referrer, utmSource, host), campaign: clip(utmCampaign, 80), term: clip(utmTerm, 100), gclid: Boolean(gclid),
     device: device(userAgent, width), browser: browser(userAgent), country: code, lang: ['ka', 'ru', 'en'].includes(lang) ? lang : null,
   }).catch(err => console.error('[live-feed]', err.message));
