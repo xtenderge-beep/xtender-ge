@@ -153,7 +153,7 @@ async function create(req, res) {
     return res.status(404).json({ success: false, message: serviceMessage('orderNotFound', req.lang) });
   }
   await otpService.clearConsentGrant(phone, 'order', req.body.challengeId);
-  require('../services/liveFeed.service').fromRequest(req, async () => '📝 <b>Оставил заявку №' + order.id + '</b> (на проверке)', { loud: true });
+  require('../services/liveFeed.service').fromRequest(req, async () => '📝 <b>Оставил заявку №' + order.id + '</b> (на проверке)', { loud: true, count: { order: true } });
 
   res.cookie(ownerCookieName(order.token), order.owner_token, {
     secure: req.secure,

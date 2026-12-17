@@ -179,6 +179,8 @@ runMigrations()
     require('./services/orderTranslation.service').start();
     // Посещаемость: удаление записей старше 400 дней раз в сутки.
     require('./services/siteAnalytics.service').start();
+    // Лента посетителей в Telegram: «Итог дня» в 21:00 по Тбилиси (если заданы LIVE_FEED_BOT_TOKEN и LIVE_FEED_CHAT_ID).
+    require('./services/liveFeed.service').start();
     // Цепочка отпечатков журнала согласий — каждые 5 минут; отпечаток дня в Telegram модератора — раз в сутки.
     require('./services/consentChain.service').start();
     // Неподтверждённые за 14 дней анкеты от бота стираются — через минуту и раз в час.
