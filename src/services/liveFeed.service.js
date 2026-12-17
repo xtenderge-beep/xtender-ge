@@ -135,9 +135,14 @@ async function tally(...fields) {
   await redis.expire(key, 3 * 86400).catch(() => {});
 }
 
+// Только IPv4 и повторное соединение: с Railway Telegram иногда не отвечает по IPv6 и обрывает первое соединение
+// (в логе «ETIMEDOUT … ENETUNREACH»), без этого событие терялось.
+const agent = new (require('https').Agent)({ family: 4, keepAlive: true });
 async function tg(cfg, method, payload) {
-  return axios.post(`https://api.telegram.org/bot${cfg.token}/${method}`, payload, { timeout: 10000 });
+  return axios.post(`https://api.telegram.org/bot${cfg.token}/${method}`, payload, { timeout: 15000, httpsAgent: agent });
 }
+const RETRY_WAIT_MS = [1500, 5000, 15000];
+const isNetworkError = err => !err.response;
 
 const NOT_MODIFIED = /message is not modified/i;
 async function deliver(item) {
@@ -188,6 +193,13 @@ async function work() {
       } catch (err) {
         const wait = Number(err.response?.data?.parameters?.retry_after);
         if (wait > 0 && wait < 60) { queue.unshift(item); await new Promise(r => setTimeout(r, wait * 1000)); continue; }
+        // Сеть не дошла до Telegram — пробуем ещё до трёх раз с паузой, событие не теряем.
+        item.tries = (item.tries || 0) + 1;
+        if (isNetworkError(err) && item.tries <= RETRY_WAIT_MS.length) {
+          queue.unshift(item);
+          await new Promise(r => setTimeout(r, RETRY_WAIT_MS[item.tries - 1]));
+          continue;
+        }
         console.error('[live-feed]', err.response?.data?.description || err.message);
       }
       if (dropped && !queue.length) {

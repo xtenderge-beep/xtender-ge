@@ -10,7 +10,8 @@ const fakeRedis = { get: async k => store.get(k) ?? null, set: async (k, v) => {
   hgetall: async k => hashes.get(k) || {} };
 const sent = [];
 require.cache[require.resolve('../src/config/redis')] = { id: 'r', filename: 'r', loaded: true, exports: fakeRedis };
-require.cache[require.resolve('axios')] = { id: 'a', filename: 'a', loaded: true, exports: { post: async (url, body) => { sent.push({ url, body }); return { data: { result: { message_id: 100 + sent.length } } }; } } };
+let failNext = 0;
+require.cache[require.resolve('axios')] = { id: 'a', filename: 'a', loaded: true, exports: { post: async (url, body) => { if (failNext > 0) { failNext--; const e = new Error('connect ETIMEDOUT'); throw e; } sent.push({ url, body }); return { data: { result: { message_id: 100 + sent.length } } }; } } };
 process.env.LIVE_FEED_BOT_TOKEN = '123:TEST';
 process.env.LIVE_FEED_CHAT_ID = '42';
 const feed = require('../src/services/liveFeed.service');
@@ -86,4 +87,12 @@ test('day digest counts visits, sources, keys, cards and clicks once', async () 
   assert.match(text, /грузчики &lt;тбилиси&gt;: 1/);
   assert.match(text, /Позвонить: 1/);
   assert.match(text, /Мастер №k1: 1/);
+});
+
+test('a network failure is retried and the event is not lost', async () => {
+  const before = sent.length;
+  failNext = 1;
+  await feed.pageview({ visitor: 'retry0001retry000', page: 'home', path: '/khelosani/m104', source: 'google' });
+  while (sent.length === before) await new Promise(r => setTimeout(r, 100));
+  assert.match(sent[before].body.text, /Карточка: 👷 мастер.*№m104/);
 });
