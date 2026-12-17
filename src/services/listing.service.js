@@ -200,15 +200,30 @@ function reviewsModel(list, copy, lang) {
   return { items, n, avg, line: n ? copy.reviewsLine({ avg, n, match, asked, onTime, askedTime }) : '' };
 }
 
+// Город карточки для заголовка, описания и H1 — по «где работает» (facts.areas). Раньше везде стоял Тбилиси, и у компаний, которые по карточке
+// работают только в Батуми, Кутаиси и т. п., заголовок говорил неправду (аудит 2026-12-17, docs/seo-audit-2026-12-17.md, 5.2).
+// Тбилиси — если районов нет, если среди них есть район Тбилиси, «вся Грузия», регионы или рейс из Тбилиси; иначе первый город из списка.
+const TBILISI_AREAS = new Set(['tbilisi_all', 'tbilisi_suburbs', 'route_tbilisi_batumi', 'georgia', 'regions']);
+function cityOf(facts) {
+  const areas = Array.isArray(facts && facts.areas) ? facts.areas : [];
+  if (!areas.length || areas.some(code => TBILISI_AREAS.has(code))) return 'tbilisi';
+  return areas.find(code => COPY.ka.inCities[code]) || 'tbilisi';
+}
+
 function model(row, lang, { similar = [], now = new Date(), context = null, contacts = 0, reviews = [], canReview = false } = {}) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   const copy = COPY[lang], pageCopy = PAGE[lang];
   const facts = json(row.facts, {});
+  // Хлебные крошки: у карточки из другого города раздел каталога подписан без города («Плитка», а не «Плитка и керамогранит в Тбилиси») —
+  // раздел один на всю Грузию, и крошка не должна говорить «Тбилиси» про компанию из Батуми. Страница услуги (грузчики, перевозки) остаётся
+  // «… — Тбилиси»: так называется сама страница, на которую крошка ведёт.
+  const cityCode = cityOf(facts), inCity = copy.inCities[cityCode];
+  const city = { code: cityCode, inCity, name: cityCode === 'tbilisi' ? copy.area : AREA[cityCode][lang], nameEn: cityCode === 'tbilisi' ? 'Tbilisi' : AREA[cityCode].en };
   const services = json(row.services, []).filter(code => pageCopy.services[code]);
   const items = services.map(code => ({ code, title: pageCopy.services[code][0], text: pageCopy.services[code][1], href: serviceHref(code, lang) }));
   // Магазин или мастер без раздела каталога: услуги — из его карточки.
   if (!items.length) (facts.extras || []).filter(code => EXTRA[code]).slice(0, 4).forEach(code => items.push({ code, title: EXTRA[code][lang], text: '',
-    href: CATALOG_OF[code] ? localizedPath(lang, '/catalog/' + CATALOG_OF[code].slug) : localizedPath(lang, '/') + '#home-companies', crumb: CATALOG_OF[code] && CATALOG_OF[code][lang].h1 }));
+    href: CATALOG_OF[code] ? localizedPath(lang, '/catalog/' + CATALOG_OF[code].slug) : localizedPath(lang, '/') + '#home-companies', crumb: CATALOG_OF[code] && (cityCode === 'tbilisi' ? CATALOG_OF[code][lang].h1 : CATALOG_OF[code][lang].name) }));
   const label = items.slice(0, 3).map(i => i.title).join(', ') || pageCopy.services.movers[0];
   const prices = (facts.prices || []).map(p => ({ label: PRICE[p.item][lang], value: priceText(p, lang) }));
   const hours = hoursText(facts.hours, lang);
@@ -226,7 +241,7 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
   const priceLine = prices.map(p => `${p.label} — ${p.value}`).join('; ');
   const review = reviewsModel(reviews, copy, lang);
   return {
-    lang, copy, name, slug, items, label, prices, hours, areas, extras, vehicles, experience: experience(facts, lang), from, checked,
+    lang, copy, city, name, slug, items, label, prices, hours, areas, extras, vehicles, experience: experience(facts, lang), from, checked,
     // Номер целиком на страницу не попадает: открывается после кода из SMS (contact).
     phone: require('../config/catalogContacts').maskedPhone(row.phone), channels, crumbs, similar,
     // Мобильный номер компании (скрытый) для подтверждения страницы кодом по SMS (ownerSms.service); нет — кнопки SMS нет.
@@ -243,13 +258,13 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
     known: require('../config/company-known').knownOf(slug, lang, { experience: experience(facts, lang), items, prices, reviewsN: review.n }),
     priceNote: copy.priceNote.replace('{date}', checked),
     removeText: copy.removeText.replace('{source}', `${row.facts_source || row.website || '—'}${checked ? ', ' + checked : ''}`),
-    summary: copy.summary({ name, label: label.toLowerCase(), price: from, hours, areas: areas.slice(0, 4).join(', ') }),
+    summary: copy.summary({ name, label: label.toLowerCase(), price: from, hours, areas: areas.slice(0, 4).join(', '), inCity }),
     // Доп. услуги, которых нет в «что делает»: иначе ответ «двери и окна. Также: двери и окна».
     faq: copy.faq({ name, label, prices: priceLine, hours, areas: areas.join(', '), extras: extras.filter(e => !items.some(i => i.title === e)).join(', ') }),
-    title: copy.seoTitle(name, items.map(i => i.title), from),
-    metaDescription: copy.seoDescription({ name, label: items.slice(0, 4).map(i => i.title.toLowerCase()).join(', ') || label.toLowerCase(), price: from, hours, areas: areas.slice(0, 3).join(', ') }),
+    title: copy.seoTitle(name, items.map(i => i.title), from, inCity),
+    metaDescription: copy.seoDescription({ name, label: items.slice(0, 4).map(i => i.title.toLowerCase()).join(', ') || label.toLowerCase(), price: from, hours, areas: areas.slice(0, 3).join(', '), inCity }),
     // Вторая строка заголовка H1 («услуга в городе») и часы работы для разметки Google (docs/page-seo-checklist.md, часть 1).
-    h1Tail: items.length ? `${label.toLowerCase()} ${copy.inCity}` : '',
+    h1Tail: items.length ? `${label.toLowerCase()} ${inCity}` : '',
     hoursSpec: hoursSpec(facts.hours),
     compareHref: items[0] ? items[0].href + '#companies' : null,
   };
@@ -282,17 +297,52 @@ function sortRows(rows) {
   return rows.sort((a, b) => rowScore(b) - rowScore(a) || min(a) - min(b) || nameOf(a).localeCompare(nameOf(b)));
 }
 
+// «Другие компании» у карточек справочника (аудит 2026-12-17, docs/seo-audit-2026-12-17.md, 5.1). Раньше блок брал только компании с общей
+// услугой (services), а у карточек справочника services пуст: блок был пустым, и на карточки никто не ссылался (по ссылкам с главной
+// находилось 508 из 4 052). Теперь — другие карточки справочника того же раздела каталога (первая доп. услуга, которая ведёт в раздел).
+// Карточки обычных компаний сюда не входят и сами соседей из справочника не получают (docs/directory.md: справочник не попадает в «похожие» обычных).
+// Порядок — по хэшу адреса, а не по рейтингу: так входящие ссылки получает каждая карточка, а не только «лучшие». Два соседа по кругу
+// (каждая карточка получает не меньше двух ссылок и раздел связан целиком) и ещё четыре «дальних» — сначала того же города, по хэшу «адрес:номер»,
+// чтобы до любой карточки раздела было несколько переходов, а не сотни. Набор один и тот же на трёх языках и не меняется между запросами.
+const NEIGHBOURS = 6;
+const hash32 = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const sectionOf = row => {
+  const extras = json(row.facts, {}).extras || [], code = extras.find(c => CATALOG_OF[c]) || extras[0];
+  return code ? (CATALOG_OF[code] ? CATALOG_OF[code].slug : code) : null;
+};
+function neighbours(row, pool) {
+  const section = sectionOf(row);
+  if (!section) return [];
+  const ring = pool.filter(r => r.id === row.id || (isDirectory(r) && rowIndexable(r) && sectionOf(r) === section))
+    .map(r => ({ r, h: hash32(r.slug) })).sort((a, b) => a.h - b.h || (a.r.slug < b.r.slug ? -1 : 1)).map(x => x.r);
+  const n = ring.length, at = ring.findIndex(r => r.id === row.id);
+  if (n < 2) return [];
+  const chosen = new Set([row.id]), take = (list, r) => { if (r && !chosen.has(r.id)) { chosen.add(r.id); list.push(r); } };
+  const around = [], far = [];
+  take(around, ring[(at + 1) % n]); take(around, ring[(at - 1 + n) % n]);
+  const city = cityOf(json(row.facts, {})), others = ring.filter(r => r.id !== row.id);
+  const sameCity = others.filter(r => cityOf(json(r.facts, {})) === city);
+  for (const source of [sameCity, others]) {
+    for (let k = 0; source.length && k < 60 && far.length + around.length < NEIGHBOURS; k++) take(far, source[hash32(row.slug + ':' + k) % source.length]);
+  }
+  for (const r of others) if (far.length + around.length < NEIGHBOURS) take(far, r);
+  return [...far, ...around];
+}
+
 // visitor — кука браузера (ставится на кнопке связи): кто связался с компанией с этой карточки, может оставить отзыв.
 async function bySlug(slug, lang, { visitor = null, now = new Date() } = {}) {
   const all = await visibleRows();
   const valid = typeof slug === 'string' && SLUG_RE.test(slug);
   // Нет среди обычных — ищем в справочнике (тысячи записей грузим только по прямой ссылке на его карточку).
-  const row = valid ? all.find(r => r.slug === slug) || (await visibleRows(true)).find(r => r.slug === slug) : null;
+  let everyone = null;
+  let row = valid ? all.find(r => r.slug === slug) : null;
+  if (valid && !row) { everyone = await visibleRows(true); row = everyone.find(r => r.slug === slug) || null; }
   if (!row) return null;
   lang = LANGS.includes(lang) ? lang : 'ka';
   const services = json(row.services, []);
   const others = sortRows(all.filter(r => r.id !== row.id && sharesService(r, services) && rowIndexable(r))).slice(0, 4);
-  const similar = others.map(r => ({ name: nameOf(r), href: localizedPath(lang, '/company/' + r.slug), from: lowest(json(r.facts, {}), lang) }));
+  const linked = !others.length && isDirectory(row) ? neighbours(row, everyone) : others;
+  const similar = linked.map(r => ({ name: nameOf(r), href: localizedPath(lang, '/company/' + r.slug), from: lowest(json(r.facts, {}), lang) }));
   // Сравнение цен: самая низкая цена «от» у компаний той же главной услуги — только если их хотя бы три.
   const main = services[0];
   const lows = all.filter(r => main && json(r.services, []).includes(main)).map(r => lowestNumber(json(r.facts, {}))).filter(v => v !== null);
@@ -705,4 +755,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { HIDDEN_SLUGS, SLUG_RE, rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref };
+module.exports = { HIDDEN_SLUGS, SLUG_RE, rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref, cityOf, neighbours };
