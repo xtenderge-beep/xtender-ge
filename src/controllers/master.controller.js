@@ -21,6 +21,7 @@ const { getBaseUrl } = require('../config/url');
 const { clientStrings, normalizeLang, translate } = require('../config/i18n');
 const { requestMeta } = require('../config/requestMeta');
 const legalContentService = require('../services/legalContent.service');
+const liveFeed = require('../services/liveFeed.service');
 const payment = require('../config/payment');
 
 const { isGeorgianPhone, georgianPhoneError } = require('../config/phone');
@@ -112,10 +113,12 @@ async function revealPhone(req, res) {
         return res.json({ success: false, reason: 'unavailable' });
       }
       await catalogStats.record({ masterId, type: 'reveal', channel: action, charged: false });
+      liveFeed.fromRequest(req, async () => `✅ Открыл номер у ${await liveFeed.masterLabel(masterId)}`, { loud: true });
       const catalogContacts = require('../config/catalogContacts');
       return res.json({ success: true, phone: found.phone, phoneDisplay: catalogContacts.formattedPhone(found.phone), contacts: catalogContacts.links(found), alreadyOpened: false });
     }
     await catalogStats.record({ masterId, type: 'sms_gate', channel: action });
+    liveFeed.fromRequest(req, async () => `🖱 Нажал ${liveFeed.channelLabel(action || 'show')} у ${await liveFeed.masterLabel(masterId)}: просим SMS-код`);
     return res.json({ success: false, needsVerification: true });
   }
   const technical = await technicalService.isClientPhone(callerPhone).catch(() => false);
@@ -139,6 +142,7 @@ async function revealPhone(req, res) {
     return res.json({ success: false, reason: 'unavailable' });
   }
   await catalogStats.record({ masterId, callerPhone, type: 'reveal', channel: action, charged: master.charged, technical });
+  if (!technical) liveFeed.fromRequest(req, async () => `✅ Открыл номер у ${await liveFeed.masterLabel(masterId)}${master.alreadyOpened ? ' (уже открывал раньше)' : ''}`, { loud: true });
   res.set('Cache-Control', 'no-store');
   const catalogContacts = require('../config/catalogContacts');
   return res.json({ success: true, phone: master.phone, phoneDisplay: catalogContacts.formattedPhone(master.phone), contacts: catalogContacts.links(master), alreadyOpened: master.alreadyOpened });
@@ -154,6 +158,7 @@ async function contactClick(req, res) {
     && (await masterService.contactHistory(callerPhone)).some(row => row.master_id === masterId)) {
     const technical = await technicalService.isClientPhone(callerPhone).catch(() => false);
     await catalogStats.record({ masterId, callerPhone, type: 'contact', channel, place: req.body.place, technical });
+    if (!technical) liveFeed.fromRequest(req, async () => `🔥 Нажал ${liveFeed.channelLabel(channel)} у ${await liveFeed.masterLabel(masterId)}`, { loud: true });
   }
   return res.status(204).end();
 }
@@ -312,6 +317,7 @@ async function afterRegistration(master, phone, grant, challengeId, req) {
 async function announceRegistration(master, phone, req, res, lang) {
   const link = `${getBaseUrl()}/master/${master.master_token}`;
 
+  liveFeed.fromRequest(req, async () => '👷 Зарегистрировался исполнитель ' + await liveFeed.masterLabel(master.id), { loud: true });
   telegramService.notifyModeratorNewMaster(master).catch((err) => {
     console.error('Failed to notify moderator about new master:', err.message);
   });

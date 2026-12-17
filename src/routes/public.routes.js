@@ -474,6 +474,7 @@ router.get('/s/:slug', asyncHandler(async (req, res, next) => {
 
 // Мини-страница компании (docs/company-pages.md). Предпросмотр по закрытой ссылке — до подтверждения, не индексируется;
 // публичная — у исполнителя, подтвердившего анкету и прошедшего модерацию. Язык — префикс адреса (/ru, /en), как везде.
+const liveFeed = require('../services/liveFeed.service');
 const companyPages = require('../services/companyPage.service');
 router.get('/company/preview/:token', asyncHandler(async (req, res, next) => {
   const lang = normalizeLang(req.params.locale || req.query.lang);
@@ -537,12 +538,14 @@ async function contactGate(req) {
 router.post('/company/:slug/contact', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const gate = await contactGate(req), phone = gate.phone;
-  if (gate.needsVerification) return res.json({ success: false, needsVerification: true });
+  const feedLine = (tail) => liveFeed.fromRequest(req, async () => `${liveFeed.channelLabel(req.body?.channel)} · карточка компании ${liveFeed.link('/company/' + req.params.slug, req.params.slug)}${tail}`, { loud: true });
+  if (gate.needsVerification) { feedLine(': просим SMS-код'); return res.json({ success: false, needsVerification: true }); }
   if (gate.limited) return res.status(429).json({ success: false });
   let visitor = /^[a-f0-9]{32}$/.test(req.cookies?.xv || '') ? req.cookies.xv : null;
   if (!visitor) visitor = require('crypto').randomBytes(16).toString('hex');
   const result = await listings.contact(req.params.slug, req.body?.channel, normalizeLang(req.params.locale), visitor);
   if (!result) return res.status(404).json({ success: false });
+  feedLine(' 🔥 нажал, номер открыт');
   res.cookie('xv', visitor, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 365 * 24 * 3600 * 1000 });
   // Просьба об отзыве через 2 дня (выключатель в админке; пока выключено — ничего не пишет); без номера звонящего (открыто без кода) слать некому.
   if (phone) require('../services/reviewRequest.service').schedule({ slug: req.params.slug, phone, visitor, lang: normalizeLang(req.params.locale) }).catch(err => console.error('[review-request] schedule:', err.message));
@@ -701,6 +704,7 @@ router.get('/to/:code', asyncHandler(async (req, res) => {
   res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
   if (GO_BOT.test(req.get('user-agent') || '')) return res.status(200).type('text/plain').send('xtender.ge');
   const to = await require('../services/assistantProviders.service').follow(req.params.code);
+  if (to) liveFeed.fromRequest(req, async () => `🤖 Перешёл из ответа ИИ-ассистента: ${liveFeed.channelLabel(to.channel)}`, { loud: true });
   if (!to) return res.status(404).type('text/plain').send('Link expired. Search again at https://xtender.ge/search');
   if (to.href.startsWith('tel:')) {
     // tel: открывается страницей, а не переадресацией: не все браузеры принимают Location: tel:.
@@ -725,12 +729,14 @@ router.get('/khelosani/:id', asyncHandler(async (req, res, next) => {
 router.post('/khelosani/:id/contact', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const gate = await contactGate(req);
-  if (gate.needsVerification) return res.json({ success: false, needsVerification: true });
+  const feedLine = (tail) => liveFeed.fromRequest(req, async () => `📞 Номер мастера · карточка ${liveFeed.link('/khelosani/' + req.params.id, '№' + req.params.id)}${tail}`, { loud: true });
+  if (gate.needsVerification) { feedLine(': просим SMS-код'); return res.json({ success: false, needsVerification: true }); }
   if (gate.limited) return res.status(429).json({ success: false });
   // Метка браузера (как у компаний): по ней потом можно оставить отзыв — только тому, кто открыл номер.
   const visitor = /^[a-f0-9]{32}$/.test(req.cookies?.xv || '') ? req.cookies.xv : require('crypto').randomBytes(16).toString('hex');
   const result = await khelosnebi.contact(req.params.id, visitor);
   if (!result) return res.status(404).json({ success: false });
+  feedLine(' 🔥 нажал, номер открыт');
   res.cookie('xv', visitor, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 365 * 24 * 3600 * 1000 });
   res.json({ success: true, href: result.href, phone: result.phone });
 }));

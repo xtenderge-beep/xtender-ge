@@ -30,6 +30,8 @@
     var body = JSON.stringify({
       p: location.pathname, r: document.referrer || '',
       us: utm, um: q.get('utm_medium') || '', uc: q.get('utm_campaign') || '',
+      ut: (q.get('utm_term') || '').slice(0, 100), g: q.get('gclid') ? 1 : 0,
+      sq: /^\/(ru\/|en\/)?(search|catalog)\/?$/.test(location.pathname) ? (q.get('q') || '').slice(0, 100) : '',
       l: lang, w: window.innerWidth || 0, s: staff ? 1 : 0, t: tab
     });
     var blob = new Blob([body], { type: 'application/json' });
