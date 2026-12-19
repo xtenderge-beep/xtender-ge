@@ -8,7 +8,7 @@ const pool = require('../config/db');
 // Шаг → номер по порядку и строка для модератора.
 const STEPS = {
   page_open: { n: 1, text: e => `открыл страницу${CHANNEL_TEXT[e.channel] ? ' из ' + CHANNEL_TEXT[e.channel] : ''}` },
-  claim_click: { n: 2, text: e => `нажал «Подтвердить страницу» (${CLICK_TEXT[e.detail] || e.detail})` },
+  claim_click: { n: 2, text: e => `нажал на странице кнопку подтверждения (${CLICK_TEXT[e.detail] || e.detail}) — это ещё не подтверждение` },
   claim_form: { n: 2, text: () => 'оставил номер, просит перезвонить для подтверждения' },
   bot_start: { n: 3, text: () => 'запустил бота владельцев' },
   sms_sent: { n: 3, text: () => 'запросил код по SMS на номер компании' },
@@ -17,11 +17,12 @@ const STEPS = {
   confirmed: { n: 5, text: () => 'подтвердил, что данные верны' },
   wants_leads: { n: 5, text: () => 'хочет получать заявки' },
   remove_request: { n: 5, text: () => 'просит удалить страницу' },
+  page_confirmed: { n: 6, text: () => 'модератор подтвердил страницу' },
   approved: { n: 6, text: () => 'модератор одобрил профиль' },
 };
 const CHANNELS = { sms: 'sms', wa: 'wa', mail: 'mail' };
 const CHANNEL_TEXT = { sms: 'SMS', wa: 'WhatsApp', mail: 'письма' };
-const CLICK_TEXT = { top: 'верхняя кнопка Telegram', sms: 'верхняя кнопка SMS', bottom: 'нижняя кнопка', call: '«не получается, перезвоните»' };
+const CLICK_TEXT = { top: 'верхняя кнопка Telegram', sms: 'верхняя кнопка SMS', bottom: 'нижняя кнопка Telegram', call: '«нет Telegram, перезвоните»' };
 // Со страницы приходят только эти шаги; шаги бота, SMS-кода и модератора пишет сервер.
 const PAGE_STEPS = { page_open: [''], claim_click: ['top', 'sms', 'bottom', 'call'] };
 // Сканеры ссылок, превью мессенджеров и роботы — не человек.

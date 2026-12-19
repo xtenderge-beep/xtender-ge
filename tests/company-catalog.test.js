@@ -80,6 +80,34 @@ const render = (view, locals) => ejs.renderFile(path.join(__dirname, '../src/vie
   assert.ok(!html.includes('gadazide-brm.ge/'), 'ссылки на сайт компании нет');
   const thinHtml = await render('listing.ejs', { l: thin, seo: buildSeo('ru', '/company/gatana'), langHref: () => '#' });
   assert.ok(!thinHtml.includes('noindex') && thinHtml.includes('rel="canonical"') && thinHtml.includes(thin.unconfirmed), 'открыта, пометка «не подтверждено» на месте');
+  // Подтверждённая модератором страница (2026-12-19): без пометки и призыва «подтвердите», удаление остаётся.
+  await pool.query("UPDATE outreach_prospects SET owner_confirmed_at = '2026-12-19T10:00:00Z' WHERE slug = 'gadazide-brm'");
+  const sure = await listings.bySlug('gadazide-brm', 'ru');
+  await pool.query("UPDATE outreach_prospects SET owner_confirmed_at = NULL WHERE slug = 'gadazide-brm'");
+  const sureHtml = await render('listing.ejs', { l: sure, seo, langHref: code => seo.alternates[code] });
+  assert.ok(sureHtml.includes('Компания подтвердила эту страницу 19 декабря 2026') && sureHtml.includes('Подтверждено компанией'));
+  assert.ok(!sureHtml.includes('data-unconfirmed') && !sureHtml.includes('data-owner-cta') && !sureHtml.includes('Это ваша компания?'));
+  assert.ok(sureHtml.includes('data-owner="remove"') && sureHtml.includes('Изменить данные в Telegram'));
+  assert.ok(!sureHtml.includes('после подтверждения страницы'), 'про ответ на отзывы — без «после подтверждения»');
+  const companyKnown = require('../src/config/company-known'), someone = Object.keys(companyKnown.KNOWN).find(s => companyKnown.cardOf(s, 'ru'));
+  for (const [confirmed, said] of [[false, true], [true, false]]) {
+    assert.equal(/не подтвердил/.test(companyKnown.knownOf(someone, 'ru', { confirmed }).lines.join(' ')), said);
+    assert.equal(/не подтвердил/.test(companyKnown.cardOf(someone, 'ru', { confirmed }).source), said);
+  }
+  // Демо-карточка: открывается по прямой ссылке, noindex, нигде не в списках, нажатия не считаются, создаётся один раз.
+  assert.equal(await listings.ensureDemo(), true);
+  assert.equal(await listings.ensureDemo(), false);
+  const demo = await listings.bySlug('demo', 'ru');
+  assert.ok(demo.demo && !demo.indexable);
+  const demoHtml = await render('listing.ejs', { l: demo, seo: buildSeo('ru', '/company/demo'), langHref: () => '#' });
+  assert.ok(demoHtml.includes('data-demo') && demoHtml.includes('noindex') && demoHtml.includes('data-owner-cta') && !demoHtml.includes('rel="canonical"'));
+  assert.ok(!(await listings.published()).includes('demo'));
+  for (const list of [await listings.catalogCards('ru'), await listings.homeCards('ru'), await listings.forServices(['movers'], 'ru')]) assert.ok(!list.some(c => c.href.endsWith('/company/demo')));
+  assert.ok(!(await prospects.list()).rows.some(row => row.source === 'demo'));
+  const clicks = async () => (await pool.query('SELECT COUNT(*)::int AS n FROM listing_clicks')).rows[0].n, before = await clicks();
+  assert.equal(await listings.click('demo', 'call', 'ru'), 'tel:+995000000000');
+  assert.equal(await listings.click('demo', 'whatsapp', 'ru'), null);
+  assert.equal(await clicks(), before);
   const noPhone = listings.model({ ...brmRow, phone: '' }, 'ru');
   const noPhoneHtml = await render('listing.ejs', { l: noPhone, seo: buildSeo('ru', '/company/gadazide-brm'), langHref: () => '#' });
   assert.ok(noPhoneHtml.includes('noindex') && !noPhoneHtml.includes('rel="canonical"'));

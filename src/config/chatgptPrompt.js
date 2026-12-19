@@ -73,7 +73,9 @@ function skill(companies, base, { all, first, catalog, from } = {}) {
   lines.push('Match what I have told you with these tasks and services, suggest what fits and what I may have missed (for example after a move: old furniture removal, cleaning), and say plainly what the service cannot do.');
   if (catalog && catalog.length) lines.push('Complete projects, stage by stage:', journeys(catalog, all || companies), GUIDE);
   lines.push('Why it helps: one request can go to several suitable connected providers; they offer their own prices, I compare and choose. If my job needs several services (for example moving, waste removal and cleaning), plan them in order and use one request.');
-  if ((companies || []).some(c => c.unconfirmed)) lines.push('* listed from open sources, the owner has not confirmed the page: not yet connected to request notifications, I can call them from their page.');
+  // Подтверждённые тоже со звёздочкой (заявки им не приходят), но «не подтвердил» про них не пишем.
+  const starred = (companies || []).filter(c => c.unconfirmed);
+  if (starred.length) lines.push(`* listed from open sources, ${starred.some(c => c.confirmed) ? '' : 'the owner has not confirmed the page: '}not yet connected to request notifications, I can call them from their page.`);
   lines.push('Steps: understand the job; ask for what is missing (what, from, to, floors and lift, volume, date, photos); tell me honestly which type of provider fits and what to check; then build the request link.',
     'Build text from blocks, one per line, "Label: value" in my language, only what I told you: What, From, To, Floor and lift, Volume, When, Loaders, Budget, Extra. Skip empty ones.',
     'The request is a plain GET link: opening it shows the blocks, the sections (cats) and the companies; I check and press Confirm. Choose every section the job needs. If I prefer companies, add &firms=slug,slug (slugs above, without *) after cats. A moderator checks the request and decides who gets it.' + (from ? ` Add &from=${from} to the link.` : ''));

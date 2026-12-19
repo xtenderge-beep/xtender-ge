@@ -66,7 +66,7 @@ async function remember(query, found) {
 }
 
 // Текст для ИИ: коротко, по-английски, полные адреса. Только факты из карточек.
-const line = (c, base) => `- ${c.name}: ${c.services}${c.extrasEn && c.extrasEn.length ? '; ' + c.extrasEn.join(', ') : ''}${c.from ? '; price ' + c.from : ''}${c.hours ? '; hours ' + c.hours : ''}${c.areas && c.areas.length ? '; areas ' + c.areas.join(', ') : ''}; ${c.unconfirmed ? 'not confirmed by owner, can be called' : 'connected, gets requests'}; ${base}${c.href}`;
+const line = (c, base) => `- ${c.name}: ${c.services}${c.extrasEn && c.extrasEn.length ? '; ' + c.extrasEn.join(', ') : ''}${c.from ? '; price ' + c.from : ''}${c.hours ? '; hours ' + c.hours : ''}${c.areas && c.areas.length ? '; areas ' + c.areas.join(', ') : ''}; ${c.confirmed ? 'page confirmed by the company, can be called' : c.unconfirmed ? 'not confirmed by owner, can be called' : 'connected, gets requests'}; ${base}${c.href}`;
 const HOW = base => `Request link: ${base}/draft?lang=ka|ru|en&cats=CODES&text=TEXT&firms=SLUGS (URL-encoded; TEXT as "Label: value" lines). The person opens it, checks, confirms with an SMS code; a moderator decides who gets it. Codes: ${base}/llms.txt. Do not promise prices, dates or responses.`;
 async function aiIndex(base) {
   const list = await index('en');

@@ -722,6 +722,17 @@ async function telegramWebhook(req, res) {
       return res.sendStatus(200);
     }
 
+    // Подтверждение страницы компании (services/ownerBot.service.js): только модератор.
+    if (callback.data.startsWith('ow:confirm:') || callback.data.startsWith('ow:unconfirm:')) {
+      const chat = String(callback.message?.chat?.id || '');
+      const allowed = chat === String(process.env.TELEGRAM_MODERATOR_CHAT_ID) || await managerService.isActiveModerator(callback.from?.id);
+      if (!allowed) { await telegramService.answerCallback(callback.id, 'Нет доступа'); return res.sendStatus(200); }
+      const [, action, prospectId, ownerId] = callback.data.split(':');
+      const done = await require('../services/ownerBot.service').setConfirmed(prospectId, ownerId, action === 'confirm');
+      await telegramService.answerCallback(callback.id, !done ? 'Уже сделано' : action === 'confirm' ? 'Подтверждена' : 'Снято');
+      return res.sendStatus(200);
+    }
+
     // Владелец карточки: его кнопки и «Ответить» у модератора.
     if (callback.data.startsWith('ow:reply:')) {
       const chat = String(callback.message.chat.id);

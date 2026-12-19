@@ -83,6 +83,22 @@ const isIndexable = row => String(row.phone || '').replace(/\D/g, '').length >= 
 const rowScore = row => score(json(row.facts, {}), row.reviews_n || 0) + require('../config/company-completion').trustPoints(row.slug);
 const rowIndexable = isIndexable;
 
+// Демо-карточка (владелец 2026-12-19: «сохрани как демо, закрой от индекса»): настоящая запись, на ней можно пройти
+// подтверждение страницы своим Telegram. Только по прямой ссылке /company/demo: нет в списках, в карте сайта и в
+// «Компаниях для обзвона», noindex, нажатия кнопок связи не считаются; номер ненастоящий.
+const isDemo = row => row.source === 'demo';
+const DEMO = { slug: 'demo', name: 'Demo Gadazidva', phone: '+995000000000', services: ['movers', 'van'],
+  facts: { prices: [{ item: 'van_2movers', from: 80 }, { item: 'flat_1', from: 150, to: 250 }], hours: 'always', years: 5, areas: ['tbilisi_all'] } };
+const demoRow = async slug => (await pool.query("SELECT * FROM outreach_prospects WHERE slug = $1 AND source = 'demo' AND listed_at IS NOT NULL AND removed_at IS NULL", [slug])).rows[0] || null;
+// При запуске сайта: создать демо-карточку, если её ещё нет (убранную не возвращает).
+async function ensureDemo() {
+  if ((await pool.query("SELECT id FROM outreach_prospects WHERE slug = $1 OR source = 'demo' LIMIT 1", [DEMO.slug])).rows.length) return false;
+  await pool.query(`INSERT INTO outreach_prospects (name, display_name, phone, slug, source, services, facts, facts_source, facts_checked, listed_at)
+    VALUES ($1, $2, $3, $4, 'demo', $5::jsonb, $6::jsonb, 'demo', $7, NOW())`,
+  [DEMO.name, DEMO.name, DEMO.phone, DEMO.slug, JSON.stringify(DEMO.services), JSON.stringify(cleanFacts(DEMO.facts)), '2026-12-19']);
+  return true;
+}
+
 // «Открыто сейчас» по часам работы, время Тбилиси (UTC+4, без перехода на летнее).
 const DAY_SETS = { 'mon-fri': [1, 2, 3, 4, 5], 'mon-sat': [1, 2, 3, 4, 5, 6], 'mon-sun': [0, 1, 2, 3, 4, 5, 6], sat: [6], sun: [0] };
 const minutes = hhmm => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
@@ -244,18 +260,18 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
     lang, copy, city, name, slug, items, label, prices, hours, areas, extras, vehicles, experience: experience(facts, lang), from, checked,
     // Номер целиком на страницу не попадает: открывается после кода из SMS (contact).
     phone: require('../config/catalogContacts').maskedPhone(row.phone), channels, crumbs, similar,
-    // Мобильный номер компании (скрытый) для подтверждения страницы кодом по SMS (ownerSms.service); нет — кнопки SMS нет.
-    smsPhone: require('../config/catalogContacts').maskedPhone(require('./ownerSms.service').mobileOf(row)),
-    botChoices: (({ ok, leads, remove }) => ({ ok, leads, remove }))(require('../config/owner-bot-copy')[lang]),
-    indexable: isIndexable(row),
+    indexable: isIndexable(row) && !isDemo(row),
+    demo: isDemo(row),
     open: openStatus(facts.hours, copy, lang, now),
     priceContext: context ? copy.priceContext(context) : '',
     contacts: contacts >= CONTACTS_SHOWN ? copy.contacts(contacts) : '',
     reviews: review, canReview, external: require('../config/company-completion').ratingOf(slug, lang), photos: require('../config/company-completion').photosOf(slug, lang),
     reviewServices: REVIEW_SERVICES.filter(code => pageCopy.services[code]).map(code => ({ code, title: pageCopy.services[code][0] })),
     unconfirmed: copy.unconfirmed.replace('{date}', checked),
+    // Дата подтверждения модератором (ownerBot.service setConfirmed); пусто — страница не подтверждена.
+    confirmed: row.owner_confirmed_at ? dateText(row.owner_confirmed_at, lang) : '',
     // «Что мы знаем о компании» (config/company-known.js): только у компаний, у которых проверена хотя бы одна дата.
-    known: require('../config/company-known').knownOf(slug, lang, { experience: experience(facts, lang), items, prices, reviewsN: review.n }),
+    known: require('../config/company-known').knownOf(slug, lang, { experience: experience(facts, lang), items, prices, reviewsN: review.n, confirmed: Boolean(row.owner_confirmed_at) }),
     priceNote: copy.priceNote.replace('{date}', checked),
     removeText: copy.removeText.replace('{source}', `${row.facts_source || row.website || '—'}${checked ? ', ' + checked : ''}`),
     summary: copy.summary({ name, label: label.toLowerCase(), price: from, hours, areas: areas.slice(0, 4).join(', '), inCity }),
@@ -283,12 +299,12 @@ async function visibleRows(withDirectory = false) {
   if (!rows.length) return [];
   const registered = new Set((await pool.query('SELECT phone, public_slug FROM masters WHERE is_active = true')).rows.flatMap(m => [m.phone, m.public_slug]).filter(Boolean));
   const approved = new Map((await pool.query("SELECT prospect_id, COUNT(*)::int AS n FROM listing_reviews WHERE status = 'approved' GROUP BY prospect_id")).rows.map(r => [r.prospect_id, r.n]));
-  return rows.filter(r => !HIDDEN_SLUGS.has(r.slug) && !registered.has(r.phone) && !registered.has(r.slug)).map(r => Object.assign(r, { reviews_n: approved.get(r.id) || 0 }));
+  return rows.filter(r => !isDemo(r) && !HIDDEN_SLUGS.has(r.slug) && !registered.has(r.phone) && !registered.has(r.slug)).map(r => Object.assign(r, { reviews_n: approved.get(r.id) || 0 }));
 }
 
 async function rowBySlug(slug) {
   if (typeof slug !== 'string' || !SLUG_RE.test(slug)) return null;
-  return (await visibleRows(true)).find(r => r.slug === slug) || null;
+  return (await visibleRows(true)).find(r => r.slug === slug) || demoRow(slug);
 }
 
 const sharesService = (row, services) => json(row.services, []).some(code => services.includes(code));
@@ -336,7 +352,7 @@ async function bySlug(slug, lang, { visitor = null, now = new Date() } = {}) {
   // Нет среди обычных — ищем в справочнике (тысячи записей грузим только по прямой ссылке на его карточку).
   let everyone = null;
   let row = valid ? all.find(r => r.slug === slug) : null;
-  if (valid && !row) { everyone = await visibleRows(true); row = everyone.find(r => r.slug === slug) || null; }
+  if (valid && !row) { everyone = await visibleRows(true); row = everyone.find(r => r.slug === slug) || await demoRow(slug); }
   if (!row) return null;
   lang = LANGS.includes(lang) ? lang : 'ka';
   const services = json(row.services, []);
@@ -489,7 +505,7 @@ async function forCategory(code, lang) {
     const has = c => m.items.some(i => i.code === c), areaList = m.areas, fit = code === 'movers' && !(has('movers') && has('van')) ? 'partial' : 'full';
     const does = [...m.items.map(i => i.title), ...m.extras.filter(e => !m.items.some(i => i.title === e)).map(e => e.replace(/^и /, ''))].slice(0, 6).join(', ');
     const card = { fit, price: taskPrice(code, json(r.facts, {}), lang), priceItems: itemPrices(json(r.facts, {}), lang), minPrice: m.from, does, areasLine: areaList.slice(0, 3).join(', ') + (areaList.length > 3 ? ' +' + (areaList.length - 3) : ''),
-      known: require('../config/company-known').cardOf(r.slug, lang, { experience: m.experience, reviewsN: r.reviews_n || 0 }) };
+      known: require('../config/company-known').cardOf(r.slug, lang, { experience: m.experience, reviewsN: r.reviews_n || 0, confirmed: Boolean(r.owner_confirmed_at) }) };
     return { ...card, name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, sub: m.items.slice(0, 3).map(i => i.title).join(' · '),
       rating: m.external ? m.external.text : '', open, facts, photos: m.photos ? m.photos.items.slice(0, 6) : [], photosTitle: m.photos ? m.photos.title : '',
       // Кадры роликов компании (поиск /search): путь к картинке есть не у каждого ролика.
@@ -528,7 +544,7 @@ async function click(slug, channel, lang, visitor = null) {
   if (channel !== 'call' && !(channel === 'whatsapp' ? hasWhatsapp(row, facts) : (facts.channels || []).includes(channel))) return null;
   const href = channelHref(channel, channel === 'whatsapp' ? waPhone(row) || row.phone : row.phone, LANGS.includes(lang) ? lang : 'ka', nameOf(row));
   if (!href) return null;
-  await pool.query('INSERT INTO listing_clicks (prospect_id, channel, page, visitor) VALUES ($1, $2, $3, $4)', [row.id, channel, 'company', visitor && VISITOR_RE.test(visitor) ? visitor : null]);
+  if (!isDemo(row)) await pool.query('INSERT INTO listing_clicks (prospect_id, channel, page, visitor) VALUES ($1, $2, $3, $4)', [row.id, channel, 'company', visitor && VISITOR_RE.test(visitor) ? visitor : null]);
   return href;
 }
 
@@ -610,7 +626,9 @@ async function request(slug, kind, { contact = '', note = '' } = {}) {
   await pool.query('INSERT INTO listing_requests (prospect_id, kind, contact, note) VALUES ($1, $2, $3, $4)', [row.id, kind, phone, text]);
   // Журнал шагов владельца: модератору и так уходит сообщение ниже, отдельной строки не нужно.
   await require('./ownerEvents.service').record(row.id, kind === 'remove' ? 'remove_request' : 'claim_form');
-  await require('./telegram.service').notifyModeratorText(`${kind === 'remove' ? '🗑 Просят удалить карточку' : '✋ Владелец хочет подтвердить карточку'}: ${nameOf(row)} (/company/${row.slug}). Телефон: ${phone}. Номер компании: ${row.phone || '—'}.${text ? ' Комментарий: ' + text : ''}`);
+  await require('./telegram.service').notifyModeratorText(`${kind === 'remove' ? '🗑 Просят удалить карточку' : '✋ Владелец хочет подтвердить карточку'}: ${nameOf(row)} (/company/${row.slug}). Телефон: ${phone}. Номер компании: ${row.phone || '—'}.${text ? ' Комментарий: ' + text : ''}`,
+    // Без Telegram: модератор звонит на номер компании и подтверждает страницу этой кнопкой.
+    kind === 'claim' ? { inline_keyboard: [[require('./ownerBot.service').confirmButton(row.id, 0, row.owner_confirmed_at)]] } : undefined);
   return { ok: true };
 }
 
@@ -645,7 +663,7 @@ async function setListings(list) {
 async function homeCards(lang, limit = 200) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   const rows = await visibleRows();
-  return rows.map(r => ({ name: nameOf(r), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, unconfirmed: true,
+  return rows.map(r => ({ name: nameOf(r), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, unconfirmed: true, confirmed: Boolean(r.owner_confirmed_at),
     codes: json(r.services, []), extras: json(r.facts, {}).extras || [], groups: groupsOf(json(r.facts, {}).extras),
     services: (json(r.services, []).filter(c => PAGE[lang].services[c]).map(c => PAGE[lang].services[c][0]).join(' · ') || (json(r.facts, {}).extras || []).filter(c => EXTRA[c]).slice(0, 3).map(c => EXTRA[c][lang]).join(' · ')), n: 0, avg: null, rank: score(json(r.facts, {})) }))
     .sort((a, b) => Number(!!b.logo) - Number(!!a.logo) || b.rank - a.rank || a.name.localeCompare(b.name)).slice(0, limit);
@@ -704,7 +722,7 @@ async function catalogCards(lang) {
   return sortRows(await visibleRows(true)).map(r => {
     const m = model(r, lang), extras = json(r.facts, {}).extras || [];
     return { name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, services: m.items.map(i => i.title).join(' · '), codes: json(r.services, []), extras,
-      extrasEn: extras.filter(c => EXTRA[c]).map(c => EXTRA[c].en), extrasText: m.extras.slice(0, 4).join(', '), from: m.from, hours: m.hours, areas: m.areas, open: m.open && m.open.open, openText: m.open && m.open.text, unconfirmed: true };
+      extrasEn: extras.filter(c => EXTRA[c]).map(c => EXTRA[c].en), extrasText: m.extras.slice(0, 4).join(', '), from: m.from, hours: m.hours, areas: m.areas, open: m.open && m.open.open, openText: m.open && m.open.text, unconfirmed: true, confirmed: Boolean(r.owner_confirmed_at) };
   });
 }
 
@@ -755,4 +773,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { HIDDEN_SLUGS, SLUG_RE, rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref, cityOf, neighbours };
+module.exports = { ensureDemo, HIDDEN_SLUGS, SLUG_RE, rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref, cityOf, neighbours };

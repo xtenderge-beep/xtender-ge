@@ -103,7 +103,7 @@ async function list({ stage = '', service = '', q = '' } = {}) {
   await drafts.expireOld();
   await require('./companyPage.service').ensureProspectPages();
   // Справочник (тысячи компаний с других сайтов) в список обзвона не попадает: он не для звонков и сделал бы страницу медленной.
-  const rows = (await pool.query("SELECT * FROM outreach_prospects WHERE source NOT LIKE 'directory%' ORDER BY id")).rows.map(shape);
+  const rows = (await pool.query("SELECT * FROM outreach_prospects WHERE source NOT LIKE 'directory%' AND source <> 'demo' ORDER BY id")).rows.map(shape);
   const out = [];
   for (const row of rows) out.push({ ...row, ...(await live(row)) });
   const counts = {};

@@ -29,5 +29,29 @@ const msg = (text, extra = {}) => ({ message_id: 7, text, chat: { id: 50 }, from
   await tap('remove'); assert.equal((await pool.query("SELECT kind FROM listing_requests")).rows[0].kind, 'remove');
   const id = (await pool.query('SELECT id FROM listing_owners')).rows[0].id;
   assert.equal(await bot.reply(id, 'Исправили'), true); assert.equal(sent.at(-1).t, 'Исправили'); assert.equal(await bot.reply(999, 'x'), false);
+  // Подтверждение модератором (2026-12-19): кнопка под сообщением, пометка уходит, компании — сообщение, повтор — ничего.
+  const row = (await pool.query('SELECT id, prospect_id FROM listing_owners')).rows[0];
+  const confirmedAt = async () => (await pool.query('SELECT owner_confirmed_at FROM outreach_prospects')).rows[0].owner_confirmed_at;
+  assert.equal(mods.at(-1).m.inline_keyboard[1][0].callback_data, `ow:confirm:${row.prospect_id}:${row.id}`);
+  // Через настоящий вебхук: нажать может только модератор.
+  process.env.TELEGRAM_MODERATOR_CHAT_ID = '1000';
+  stub('../src/config/redis', new (require('ioredis-mock'))());
+  const { telegramWebhook } = require('../src/controllers/order.controller');
+  const press = async (data, chat) => telegramWebhook({ headers: {}, body: { callback_query: { id: 'cb', data, from: { id: chat }, message: { chat: { id: chat } } } } }, { sendStatus() {} });
+  await press(`ow:confirm:${row.prospect_id}:${row.id}`, 50);
+  assert.equal(await confirmedAt(), null, 'владелец сам себя не подтверждает');
+  const before = sent.length;
+  await press(`ow:confirm:${row.prospect_id}:${row.id}`, 1000);
+  assert.ok(await confirmedAt());
+  assert.ok(sent.slice(before).some(s => s.id === '50' && s.t.includes('подтверждена') && s.t.includes('/ru/company/gorgia')), 'компании — сообщение');
+  assert.ok(mods.at(-1).t.includes('Страница подтверждена'));
+  assert.equal(mods.at(-1).m.inline_keyboard[0][0].callback_data, `ow:unconfirm:${row.prospect_id}:${row.id}`);
+  assert.equal(await bot.setConfirmed(row.prospect_id, row.id, true), null, 'повтор ничего не делает');
+  await press(`ow:unconfirm:${row.prospect_id}:${row.id}`, 1000);
+  assert.equal(await confirmedAt(), null);
+  // Без Telegram (форма «мы позвоним»): подтверждается страница, писать некому.
+  const sentNow = sent.length;
+  assert.ok(await bot.setConfirmed(row.prospect_id, 0, true));
+  assert.equal(sent.length, sentNow);
   console.log('owner-bot: ok');
 })().catch(e => { console.error(e); process.exit(1); });

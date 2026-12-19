@@ -73,7 +73,8 @@ function knownOf(slug, lang, card = {}) {
   if ((card.experience || []).length) lines.push(c.own(card.experience.join(', ')));
   if ((card.items || []).length) lines.push(c.services(card.items.map(i => i.title).join(', ')));
   lines.push((card.prices || []).length ? c.prices : c.noPrices);
-  lines.push(c.unknown + (card.reviewsN ? '' : c.noReviews));
+  // Подтверждённая страница: вторая половина фразы («владелец не подтвердил») неверна.
+  lines.push((card.confirmed ? c.unknown.split(';')[0] + '.' : c.unknown) + (card.reviewsN ? '' : c.noReviews));
   return { title: c.title, lines };
 }
 
@@ -87,18 +88,18 @@ const MONTH_SHORT = {
 const SHORT = { ka: { site: 'საიტი', say: 'წერენ', none: 'შეფასებები არ არის' }, ru: { site: 'Сайт', say: 'Пишут', none: 'Отзывов нет' }, en: { site: 'Site', say: 'They say', none: 'No reviews' } };
 const monthShort = (iso, lang) => { const { y, m } = parts(iso); return `${MONTH_SHORT[lang][m]} ${y}`; };
 const CARD = {
-  ka: { site: w => `საიტი რეგისტრირებულია ${w}`, say: t => `წერენ: ${t}`, none: 'xtender-ზე შეფასებები ჯერ არ არის', src: c => `მონაცემები კომპანიის საიტიდან, შემოწმებულია ${c}. მფლობელს გვერდი არ დაუდასტურებია.` },
-  ru: { site: w => `Сайт зарегистрирован в ${w}`, say: t => `Пишут: ${t}`, none: 'Отзывов на xtender нет', src: c => `Данные с сайта компании, проверено ${c}. Владелец страницу не подтвердил.` },
-  en: { site: w => `Website registered in ${w}`, say: t => `They say: ${t}`, none: 'No reviews on xtender yet', src: c => `Data from the company's website, checked ${c}. The owner has not confirmed the page.` },
+  ka: { site: w => `საიტი რეგისტრირებულია ${w}`, say: t => `წერენ: ${t}`, none: 'xtender-ზე შეფასებები ჯერ არ არის', src: (c, ok) => `მონაცემები კომპანიის საიტიდან, შემოწმებულია ${c}.${ok ? '' : ' მფლობელს გვერდი არ დაუდასტურებია.'}` },
+  ru: { site: w => `Сайт зарегистрирован в ${w}`, say: t => `Пишут: ${t}`, none: 'Отзывов на xtender нет', src: (c, ok) => `Данные с сайта компании, проверено ${c}.${ok ? '' : ' Владелец страницу не подтвердил.'}` },
+  en: { site: w => `Website registered in ${w}`, say: t => `They say: ${t}`, none: 'No reviews on xtender yet', src: (c, ok) => `Data from the company's website, checked ${c}.${ok ? '' : ' The owner has not confirmed the page.'}` },
 };
-function cardOf(slug, lang, { experience = [], reviewsN = 0 } = {}) {
+function cardOf(slug, lang, { experience = [], reviewsN = 0, confirmed = false } = {}) {
   const k = KNOWN[slug];
   if (!k || !(k.site || k.facebook)) return null;
   const l = CARD[lang] ? lang : 'ka', c = CARD[l], sh = SHORT[l], badges = [];
   if (k.site) badges.push({ kind: 'fact', text: c.site(monthYear(k.site, lang)), short: `${sh.site}: ${monthShort(k.site, lang)}` });
   if (experience.length) badges.push({ kind: 'claim', text: c.say(experience.join(', ')), short: `${sh.say}: ${experience[0]}` });
   if (!reviewsN) badges.push({ kind: 'gap', text: c.none, short: sh.none });
-  return { badges, source: c.src(fullDate(k.checked, lang)) };
+  return { badges, source: c.src(fullDate(k.checked, lang), confirmed) };
 }
 
 module.exports = { KNOWN, knownOf, cardOf, monthYear, fullDate };

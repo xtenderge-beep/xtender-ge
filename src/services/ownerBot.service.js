@@ -16,14 +16,38 @@ const STOP = /^\s*(стоп|stop|სტოპ)\s*$/i;
 async function prospectBySlug(slug) {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? (await pool.query('SELECT * FROM outreach_prospects WHERE slug = $1 AND removed_at IS NULL', [slug])).rows[0] : null;
 }
-const ownerOf = async id => (await pool.query(`SELECT o.*, p.slug, p.phone AS company_phone, p.phones_extra, COALESCE(p.display_name, p.name) AS company FROM listing_owners o
+const ownerOf = async id => (await pool.query(`SELECT o.*, p.slug, p.phone AS company_phone, p.phones_extra, p.owner_confirmed_at, COALESCE(p.display_name, p.name) AS company FROM listing_owners o
   JOIN outreach_prospects p ON p.id = o.prospect_id WHERE o.telegram_id = $1 ORDER BY o.updated_at DESC LIMIT 1`, [String(id)])).rows[0] || null;
 const ownerById = async id => (await pool.query('SELECT * FROM listing_owners WHERE id = $1', [Number(id)])).rows[0] || null;
+
+// Кнопка модератора под сообщением о компании: подтвердить страницу или снять подтверждение.
+// ownerId 0 — компания пришла без бота (форма «мы позвоним» на странице).
+const confirmButton = (prospectId, ownerId, confirmed) => confirmed
+  ? { text: '↩️ Снять подтверждение', callback_data: `ow:unconfirm:${prospectId}:${ownerId}` }
+  : { text: '✅ Подтвердить страницу', callback_data: `ow:confirm:${prospectId}:${ownerId}` };
 
 const isStart = text => /^\/start own_/.test(text || '');
 async function tell(owner, text) {
   await telegram.notifyModeratorText(`🏢 ${owner.company} (/company/${owner.slug})${owner.verified ? ' · номер совпал' : ''}\n${text}`,
-    { inline_keyboard: [[{ text: '✍️ Ответить', callback_data: 'ow:reply:' + owner.id }]] });
+    { inline_keyboard: [[{ text: '✍️ Ответить', callback_data: 'ow:reply:' + owner.id }], [confirmButton(owner.prospect_id, owner.id, owner.owner_confirmed_at)]] });
+}
+
+// Модератор подтверждает страницу (on = true) или снимает подтверждение. С подтверждённой страницы уходит пометка
+// «не подтверждена», компании приходит сообщение в бот. Повторное нажатие ничего не меняет и никому не пишет (null).
+async function setConfirmed(prospectId, ownerId, on) {
+  if (!/^\d{1,9}$/.test(String(prospectId))) return null;
+  const p = (await pool.query(`UPDATE outreach_prospects SET owner_confirmed_at = ${on ? 'NOW()' : 'NULL'}
+    WHERE id = $1 AND removed_at IS NULL AND owner_confirmed_at IS ${on ? '' : 'NOT '}NULL RETURNING id, slug, name, display_name`, [Number(prospectId)])).rows[0];
+  if (!p) return null;
+  const found = /^[1-9]\d{0,8}$/.test(String(ownerId)) ? await ownerById(ownerId) : null;
+  const owner = found && found.prospect_id === p.id ? found : null;
+  if (on) {
+    await events.record(p.id, 'page_confirmed');
+    if (owner && owner.chat_id) await telegram.sendToChat(owner.chat_id, COPY[owner.lang].pageConfirmed(getBaseUrl() + localizedPath(owner.lang, '/company/' + p.slug)));
+  }
+  await telegram.notifyModeratorText(`${on ? '✅ Страница подтверждена' : '↩️ Подтверждение снято'}: ${p.display_name || p.name} (/company/${p.slug})`,
+    { inline_keyboard: [[confirmButton(p.id, owner ? owner.id : 0, on)]] });
+  return p;
 }
 
 async function start(message) {
@@ -86,4 +110,4 @@ async function reply(ownerId, text) {
   await telegram.sendToChat(o.chat_id, String(text).slice(0, 3000));
   return true;
 }
-module.exports = { isStart, start, onContact, onMessage, onButton, reply };
+module.exports = { isStart, start, onContact, onMessage, onButton, reply, confirmButton, setConfirmed };

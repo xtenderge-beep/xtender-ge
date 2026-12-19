@@ -49,34 +49,20 @@
         </nav>
         <%# Плашка для заказчика: откуда данные и что компания страницу ещё не подтвердила. Нужна (честность и защита от
             претензий), но короткой строкой — первый экран телефона не съедает (2026-12-02). %>
+        <% if (l.demo) { %><p class="mb-3 px-3 py-2 rounded-lg bg-violet-50 border border-violet-300 text-sm font-bold leading-snug text-violet-900 break-words" data-demo><%= k.demoNote %></p><% } %>
+        <% if (l.confirmed) { %>
+        <p class="mb-3 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs leading-snug text-emerald-900 break-words" data-confirmed><%= k.confirmedNote.replace('{date}', l.confirmed) %></p>
+        <% } else { %>
         <p class="mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs leading-snug text-amber-900 break-words" data-unconfirmed><%= l.unconfirmed %></p>
         <%# Призыв владельцу наверху (2026-12-02): компаниям шлём ссылку на эту страницу, и кнопка должна быть видна сразу,
-            а не в самом низу (#owner). Два пути (владелец 2026-12-02): Telegram-бот и код по SMS на мобильный номер компании
-            со страницы (ownerSms.service). Шаблон показывается только до подтверждения — после него призыва нет. %>
+            а не в самом низу (#owner). Один путь — Telegram (владелец 2026-12-19: так остаётся канал связи с компанией);
+            без Telegram — «мы позвоним». Подтверждает модератор кнопкой в боте, после этого призыва нет. %>
         <div class="mb-4 p-3 rounded-xl bg-white border-2 border-sky-500 shadow-sm" data-owner-cta>
             <p class="mb-2 text-sm font-bold text-stone-900 break-words"><%= k.ownerCta %></p>
-            <div class="grid <%= l.smsPhone ? 'grid-cols-2' : 'grid-cols-1' %> gap-2">
-                <a href="https://t.me/<%= l.botUsername %>?start=own_<%= l.slug %>" rel="nofollow noopener" target="_blank" data-owner-step="top" class="min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-black text-center"><i class="fa-brands fa-telegram" aria-hidden="true"></i><%= l.smsPhone ? k.ownerTg : k.claim %></a>
-                <% if (l.smsPhone) { %><button type="button" data-owner-sms data-owner-step="sms" aria-expanded="false" class="min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black text-center"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i><%= k.ownerSms %></button><% } %>
-            </div>
-            <% if (l.smsPhone) { %>
-            <div class="mt-3 pt-3 border-t border-stone-200" data-sms-box hidden>
-                <p class="text-sm text-stone-700 break-words"><%= k.ownerSmsTo.replace('{phone}', l.smsPhone) %></p>
-                <button type="button" data-sms-send class="mt-2 px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-bold"><%= k.ownerSmsSend %></button>
-                <%# hidden — на обёртке без display-класса: класс flex/grid перебил бы скрытие. %>
-                <div data-sms-row hidden><div class="mt-2 flex gap-2">
-                    <input name="ownercode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="<%= k.ownerSmsCode %>" aria-label="<%= k.ownerSmsCode %>" class="min-w-0 flex-1 px-3 py-2 rounded-xl border border-stone-300 text-base tracking-widest">
-                    <button type="button" data-sms-verify class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold"><%= k.ownerSmsCheck %></button>
-                </div></div>
-                <div data-sms-done hidden><div class="mt-2 grid gap-2">
-                    <p class="text-sm font-bold text-emerald-700"><%= k.ownerSmsDone %></p>
-                    <% for (const [action, label] of Object.entries(l.botChoices)) { %><button type="button" data-sms-choice="<%= action %>" class="px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-semibold text-left"><%= label %></button><% } %>
-                </div></div>
-                <p class="mt-2 text-sm text-stone-700" data-sms-result aria-live="polite"></p>
-            </div>
-            <% } %>
-            <button type="button" data-owner="claim" data-owner-step="call" class="mt-2 text-left text-xs text-stone-600 underline decoration-stone-300"><%= l.smsPhone ? k.ownerCtaHelp : k.ownerCtaCall %></button>
+            <a href="https://t.me/<%= l.botUsername %>?start=own_<%= l.slug %>" rel="nofollow noopener" target="_blank" data-owner-step="top" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-black text-center"><i class="fa-brands fa-telegram" aria-hidden="true"></i><%= k.ownerTg %></a>
+            <button type="button" data-owner="claim" data-owner-step="call" class="mt-2 text-left text-xs text-stone-600 underline decoration-stone-300"><%= k.ownerCtaCall %></button>
         </div>
+        <% } %>
 
         <div class="grid gap-4 md:grid-cols-[300px_minmax(0,1fr)] items-start">
             <%# Верх по образцу профиля Яндекс Услуг (владелец 2026-12-04): логотип или круг с буквой, название, оценка, значки,
@@ -87,7 +73,7 @@
                 <% } else { %><div class="pp-ava" style="--h:<%= hue %>" aria-hidden="true"><%= initials %></div><% } %>
                 <% if (l.reviews.n) { %><p class="pp-rate"><i class="fa-solid fa-star" aria-hidden="true"></i><b><%= l.reviews.avg %></b><a href="#reviews"><%= l.reviews.line %></a></p><% } %>
                 <h1 class="pp-name"><%= l.name %><% if (l.h1Tail) { %><span style="display:block;margin-top:2px;font-size:.8125rem;line-height:1.3;font-weight:600;color:#78716c"><%= l.h1Tail %></span><% } %></h1>
-                <p class="pp-sub"><%= k.badgeUnconfirmed %></p>
+                <p class="pp-sub"><% if (l.confirmed) { %><i class="fa-solid fa-circle-check text-emerald-600" aria-hidden="true"></i> <%= k.badgeConfirmed %><% } else { %><%= k.badgeUnconfirmed %><% } %></p>
                 <% if (l.external) { %><p class="text-xs text-stone-500 mt-1" data-google-rating><%= l.external.text %></p><% } %>
                 <% if (l.open) { %><p class="pp-open <%= l.open.open ? 'is-ok' : '' %>" data-open><i class="fa-solid fa-clock" aria-hidden="true"></i> <%= l.open.text %></p><% } %>
                 <% if (l.phone) { %>
@@ -114,7 +100,7 @@
                             <label class="lsheet-field"><span><%= LS.phoneLabel %></span><input name="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="5XX XXX XXX"></label>
                             <button type="button" data-ccode class="lsheet-main"><%= LS.getCode %></button>
                             <p class="lsheet-legal"><%= LS.legalPre %><a href="<%= lsBase %>/terms" target="_blank" rel="noopener"><%= LS.legalTerms %></a><%= LS.legalAnd %><a href="<%= lsBase %>/privacy" target="_blank" rel="noopener"><%= LS.legalPrivacy %></a>.</p>
-                            <% if (l.reviewRequestOn && LS.reviewNote) { %><p class="lsheet-legal"><%= LS.reviewNote %></p><% } %>
+                            <% if (l.reviewRequestOn && LS.reviewNote) { %><p class="lsheet-legal"><%= l.confirmed ? k.reviewNoteConfirmed : LS.reviewNote %></p><% } %>
                         </div>
                         <div data-crow hidden>
                             <label class="lsheet-field lsheet-code"><span><%= LS.code %></span><input name="ccode" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••"></label>
@@ -269,7 +255,7 @@
                             </div>
                             <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold"><%= k.sendReview %></button>
                             <p data-review-result role="status" class="text-sm"></p>
-                            <p class="text-xs text-stone-500"><%= k.reviewNote %></p>
+                            <p class="text-xs text-stone-500"><%= l.confirmed ? k.reviewNoteConfirmed : k.reviewNote %></p>
                         </form>
                     </details>
                 </section>
@@ -293,13 +279,15 @@
                 <% } %>
 
                 <section class="rounded-2xl border border-dashed border-stone-300 p-5" id="owner">
+                    <% if (!l.confirmed) { %>
                     <h2 class="text-base font-black text-stone-900"><%= k.ownerTitle %></h2>
-                    <p class="text-sm text-stone-600 mt-1"><%= k.ownerText %></p>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <a href="https://t.me/<%= l.botUsername %>?start=own_<%= l.slug %>" rel="nofollow noopener" target="_blank" data-owner-step="bottom" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">Telegram</a>
-                        <button type="button" data-owner="claim" data-owner-step="bottom" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-bold"><%= k.claim %></button>
+                    <p class="text-sm text-stone-600 mt-1 mb-3"><%= k.ownerText %></p>
+                    <% } %>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="https://t.me/<%= l.botUsername %>?start=own_<%= l.slug %>" rel="nofollow noopener" target="_blank"<% if (!l.confirmed) { %> data-owner-step="bottom"<% } %> class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold"><%= l.confirmed ? k.ownerEdit : k.ownerTg %></a>
                         <button type="button" data-owner="remove" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 text-sm font-bold"><%= k.remove %></button>
                     </div>
+                    <% if (!l.confirmed) { %><button type="button" data-owner="claim" data-owner-step="call" class="mt-3 text-left text-xs text-stone-600 underline decoration-stone-300"><%= k.ownerCtaCall %></button><% } %>
                     <form id="ownerForm" class="mt-4 space-y-2" hidden>
                         <p class="text-sm font-bold text-stone-900" data-form-title></p>
                         <p class="text-xs text-stone-600" data-form-text></p>
@@ -384,36 +372,6 @@
             el.addEventListener('click', function () { step('claim_click', el.getAttribute('data-owner-step')); });
         });
     })();
-    <% if (l.smsPhone) { %>
-    // Подтверждение кодом по SMS на номер компании (ownerSms.service): код → выбор «всё верно / заявки / удалить».
-    (function () {
-        var btn = document.querySelector('[data-owner-sms]'), box = document.querySelector('[data-sms-box]'), out = box.querySelector('[data-sms-result]'), token = null;
-        var T = <%- JSON.stringify({ sent: k.ownerSmsSent, thanks: k.ownerSmsThanks, err: k.ownerSmsErr }).replace(/</g, '\\u003c') %>;
-        var base = location.pathname.replace(/\/$/, '') + '/owner-sms/';
-        function post(what, body) { return fetch(base + what, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); }); }
-        function fail(d) { out.textContent = T.err[d && d.error] || T.err.other; }
-        btn.addEventListener('click', function () { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) box.scrollIntoView({ block: 'nearest' }); });
-        box.querySelector('[data-sms-send]').addEventListener('click', function () {
-            out.textContent = '';
-            post('send').then(function (d) { if (!d.success) return fail(d); out.textContent = T.sent; box.querySelector('[data-sms-row]').hidden = false; box.querySelector('[name=ownercode]').focus(); }).catch(fail);
-        });
-        box.querySelector('[data-sms-verify]').addEventListener('click', function () {
-            post('verify', { code: box.querySelector('[name=ownercode]').value.trim() }).then(function (d) {
-                if (!d.success) return fail(d);
-                token = d.token; out.textContent = '';
-                box.querySelector('[data-sms-send]').hidden = true; box.querySelector('[data-sms-row]').hidden = true; box.querySelector('[data-sms-done]').hidden = false;
-            }).catch(fail);
-        });
-        box.querySelectorAll('[data-sms-choice]').forEach(function (c) {
-            c.addEventListener('click', function () {
-                post('choose', { token: token, action: c.getAttribute('data-sms-choice') }).then(function (d) {
-                    if (!d.success) return fail(d);
-                    c.disabled = true; c.classList.add('bg-emerald-50', 'border-emerald-500'); out.textContent = T.thanks;
-                }).catch(fail);
-            });
-        });
-    })();
-    <% } %>
     (function () {
         var form = document.getElementById('ownerForm'), kind = null;
         var TEXT = <%- JSON.stringify({ claim: [k.claimTitle, k.claimText, k.claimDone], remove: [k.removeTitle, l.removeText, k.removeDone], error: k.formError }).replace(/</g, '\\u003c') %>;

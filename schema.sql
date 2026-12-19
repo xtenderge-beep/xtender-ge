@@ -1169,6 +1169,8 @@ ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS facts_source VARCHAR(300
 ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS facts_checked DATE;
 ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS listed_at TIMESTAMPTZ;
 ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS removed_at TIMESTAMPTZ;
+-- Страницу подтвердил модератор после переписки с компанией в боте (2026-12-19): пометка «не подтверждена» уходит.
+ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS owner_confirmed_at TIMESTAMPTZ;
 -- Нажатия «позвонить / WhatsApp / Viber» на карточках каталога: результат, с которым идём к компании.
 CREATE TABLE IF NOT EXISTS listing_clicks (
     id SERIAL PRIMARY KEY,

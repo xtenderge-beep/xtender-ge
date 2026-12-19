@@ -503,7 +503,7 @@ router.get('/company/:slug', asyncHandler(async (req, res, next) => {
     const services = l.items.map(i => i.title).join(', ');
     ai = chatgptPrompt.build({ base: getBaseUrl(), lang, catalog: await assistantCatalog.getOrEmpty(), source: seo.canonical,
       scenario: { ...chatgptPrompt.scenarioFor(lang, { slug: 'company-' + l.slug, title: `${l.name} — ${services}` }), id: 'company' },
-      first: [l.slug], from: l.slug, companies: [{ name: l.name, services, codes: l.items.map(i => i.code), extras: l.extraCodes || [], href: new URL(seo.canonical).pathname, unconfirmed: true }] });
+      first: [l.slug], from: l.slug, companies: [{ name: l.name, services, codes: l.items.map(i => i.code), extras: l.extraCodes || [], href: new URL(seo.canonical).pathname, unconfirmed: true, confirmed: Boolean(l.confirmed) }] });
   }
   res.render('listing', { l, seo, ai, langHref: code => seo.alternates[code] });
 }));
