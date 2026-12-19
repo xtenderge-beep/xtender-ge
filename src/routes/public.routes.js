@@ -770,6 +770,14 @@ router.get(/^\/media\/(\d{1,9})-([a-f0-9]{16})\.(?:jpg|png|webp)$/, asyncHandler
   res.set({ 'Content-Type': f.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': f.approved ? 'public, max-age=604800' : 'private, no-store', 'X-Robots-Tag': f.approved ? 'all' : 'noindex' });
   res.send(f.data);
 }));
+// Фото и логотипы компаний, добавленные модератором (services/listingEdit.service.js).
+router.get(/^\/company-media\/(\d{1,9})-([a-f0-9]{16})\.(?:jpg|png|webp)$/, asyncHandler(async (req, res, next) => {
+  if (req.params.locale) return next();
+  const f = await require('../services/listingEdit.service').file(req.params[0], req.params[1]);
+  if (!f) return next();
+  res.set({ 'Content-Type': f.mime, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=604800' });
+  res.send(f.data);
+}));
 router.get('/khelosani/:id/own', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const phone = await require('../services/catalogSession.service').getPhone(req);

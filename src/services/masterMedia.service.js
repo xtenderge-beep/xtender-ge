@@ -92,4 +92,4 @@ async function file(id, key) {
   return r ? { mime: r.mime, data: Buffer.isBuffer(r.data) ? r.data : Buffer.from(r.data), approved: r.status === 'approved' } : null;
 }
 
-module.exports = { load, of, isOwner, mine, add, remove, moderate, file, MAX_WORKS, MAX_BYTES };
+module.exports = { load, of, isOwner, mine, add, remove, moderate, file, MAX_WORKS, MAX_BYTES, MIME };

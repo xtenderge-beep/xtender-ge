@@ -14,7 +14,7 @@
     <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@graph': [
       { '@type': 'BreadcrumbList', itemListElement: l.crumbs.map((b, n) => ({ '@type': 'ListItem', position: n + 1, name: b.name, item: origin + b.href })) },
       { '@type': l.items.some(i => ['movers', 'van'].includes(i.code)) ? 'MovingCompany' : 'LocalBusiness',
-        name: l.name, description: l.profile && l.profile.about.length ? l.profile.about[0] : l.summary, url: seo.canonical, image: ogImg,
+        name: l.name, description: l.about && l.about.length ? l.about[0] : l.summary, url: seo.canonical, image: ogImg,
         ...(l.logo ? { logo: origin + l.logo.src } : {}),
         ...(l.hoursSpec && l.hoursSpec.length ? { openingHoursSpecification: l.hoursSpec } : {}),
         ...(l.profile && l.profile.streetAddress ? { address: { '@type': 'PostalAddress', streetAddress: l.profile.streetAddress, addressLocality: l.city.nameEn, addressCountry: 'GE' } } : {}),
@@ -151,10 +151,10 @@
 
                 <%# Профиль из Facebook (config/company-profiles.js): наш текст о компании, направления и видео через
                     официальный плеер Facebook — файлы видео к себе не копируем. %>
-                <% if (l.profile && l.profile.about.length) { %>
+                <% if (l.about && l.about.length) { %>
                 <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5" data-profile-about>
-                    <h2 class="text-base font-black text-stone-900 mb-2"><%= l.profile.copy.aboutTitle %></h2>
-                    <div class="space-y-2 text-sm text-stone-700 leading-relaxed"><% l.profile.about.forEach(p => { %><p><%= p %></p><% }); %></div>
+                    <h2 class="text-base font-black text-stone-900 mb-2"><%= l.profile ? l.profile.copy.aboutTitle : k.aboutTitle %></h2>
+                    <div class="space-y-2 text-sm text-stone-700 leading-relaxed"><% l.about.forEach(p => { %><p><%= p %></p><% }); %></div>
                 </section>
                 <% } %>
                 <% if (l.profile && l.profile.directions.length) { %>

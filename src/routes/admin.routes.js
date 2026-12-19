@@ -70,6 +70,15 @@ router.get('/outreach/new', asyncHandler(outreach.form));
 const draftAdmin = require('../controllers/providerDraftAdmin.controller');
 router.get('/outreach/drafts', asyncHandler(draftAdmin.index));
 router.post('/outreach/drafts/key', verifyCsrf, asyncHandler(draftAdmin.issueKey));
+// Страницы компаний: кто подключился в бот и правка страницы (services/listingEdit.service.js).
+const companyAdmin = require('../controllers/companyAdmin.controller');
+const companyUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: require('../services/listingEdit.service').MAX_BYTES, files: 1, fields: 4 } }).single('file');
+const companyImage = (req, res, next) => companyUpload(req, res, err => (err ? res.redirect(`/admin/companies/${Number(req.params.id) || 0}?error=file`) : next()));
+router.get('/companies', asyncHandler(companyAdmin.index));
+router.get('/companies/:id', asyncHandler(companyAdmin.show));
+router.post('/companies/:id', verifyCsrf, asyncHandler(companyAdmin.save));
+router.post('/companies/:id/media', companyImage, verifyCsrf, asyncHandler(companyAdmin.addMedia));
+router.post('/companies/:id/media/:mediaId/delete', verifyCsrf, asyncHandler(companyAdmin.removeMedia));
 // Компании для обзвона (docs/outreach-prospects.md) — тоже до /outreach/:id.
 const prospectAdmin = require('../controllers/prospectAdmin.controller');
 router.get('/outreach/prospects', asyncHandler(prospectAdmin.index));

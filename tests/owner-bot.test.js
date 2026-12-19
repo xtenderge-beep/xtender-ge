@@ -18,9 +18,11 @@ const msg = (text, extra = {}) => ({ message_id: 7, text, chat: { id: 50 }, from
   await pool.query("INSERT INTO outreach_prospects (name, phone, phones_extra, website, slug, preview_token) VALUES ('Gorgia', '+995555000001', '+995555000002', 'https://gorgia.ge', 'gorgia', 'abc')");
   assert.ok(bot.isStart('/start own_gorgia') && !bot.isStart('/start abc'));
   assert.equal(await bot.onMessage(msg('привет')), false, 'чужой');
-  await bot.start(msg('/start own_net')); assert.ok(sent.at(-1).t.includes('Не нашли'));
+  await bot.start(msg('/start own_net')); assert.equal(sent.at(-1).t, COPY.ka.unknown);
   await bot.start(msg('/start own_gorgia'));
-  assert.ok(sent.some(s => s.t.includes('/ru/company/gorgia')) && sent.at(-1).m.l && mods.length === 1);
+  assert.ok(sent.some(s => s.t.includes('https://xtender.ge/company/gorgia')) && sent.at(-1).m.l && mods.length === 1, 'по умолчанию по-грузински');
+  await bot.onButton({ id: 1, data: 'ow:lang:ru', from: { id: 50 }, message: { chat: { id: 50 } } });
+  assert.ok(sent.some(s => s.t.includes('/ru/company/gorgia')), 'выбрали русский');
   await bot.start(msg('/start own_gorgia')); assert.equal((await pool.query('SELECT * FROM listing_owners')).rows.length, 1);
   assert.equal(await bot.onContact(msg(''), '+995599999999'), true); assert.ok(mods.at(-1).t.includes('позвоните компании'));
   await bot.onContact(msg(''), '+995555000002'); assert.equal((await pool.query('SELECT verified FROM listing_owners')).rows[0].verified, true);

@@ -224,7 +224,8 @@ async function retagDirectory(list) {
     const [phone] = phones(raw && raw.phone);
     const extras = listing.cleanFacts({ extras: raw && raw.extras }).extras || [];
     if (!phone || !extras.length) { result.skipped.push({ index, reason: 'need_phone_and_known_service' }); continue; }
-    const row = (await pool.query("SELECT id, facts FROM outreach_prospects WHERE phone = $1 AND source LIKE 'directory%'", [phone])).rows[0];
+    const row = (await pool.query("SELECT id, facts, edited_at FROM outreach_prospects WHERE phone = $1 AND source LIKE 'directory%'", [phone])).rows[0];
+    if (row && row.edited_at) { result.skipped.push({ index, reason: 'edited_by_moderator' }); continue; }
     if (!row) { result.skipped.push({ index, reason: 'not_in_directory' }); continue; }
     const facts = { ...json(row.facts, {}), extras };
     await pool.query('UPDATE outreach_prospects SET facts = $2::jsonb, updated_at = NOW() WHERE id = $1', [row.id, JSON.stringify(facts)]);

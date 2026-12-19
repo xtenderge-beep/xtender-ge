@@ -73,6 +73,21 @@ function apiUrl(method) {
   return `${API_BASE}${process.env.TELEGRAM_BOT_TOKEN}/${method}`;
 }
 
+// Файл, присланный в бот (картинка компании на её страницу). null — не получилось. Адрес с токеном в журнал не пишем.
+async function downloadFile(fileId) {
+  if (!isEnabled()) return null;
+  try {
+    const { data } = await axios.post(apiUrl('getFile'), { file_id: fileId });
+    const path = data?.result?.file_path;
+    if (!path) return null;
+    const file = await axios.get(`https://api.telegram.org/file/bot${process.env.TELEGRAM_BOT_TOKEN}/${path}`, { responseType: 'arraybuffer', timeout: 20000, maxContentLength: 5 * 1024 * 1024 });
+    return Buffer.from(file.data);
+  } catch (err) {
+    console.error('downloadFile:', err.response?.status || err.code || 'error');
+    return null;
+  }
+}
+
 async function buildKeyboardWithCounts(token, page = 0) {
   const order = await orderService.getOrderByToken(token);
   const counts = await orderService.getMasterCountsByCategory(order?.is_technical === true);
@@ -678,6 +693,7 @@ async function copyToModerators(fromChatId, messageId, replyMarkup) {
 module.exports = {
   copyToChat,
   copyToModerators,
+  downloadFile,
   isEnabled,
   notifyModeratorText,
   notifyModeratorPhoto,

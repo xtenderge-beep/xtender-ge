@@ -89,7 +89,27 @@ const rowIndexable = isIndexable;
 const isDemo = row => row.source === 'demo';
 const DEMO = { slug: 'demo', name: 'Demo Gadazidva', phone: '+995000000000', services: ['movers', 'van'],
   facts: { prices: [{ item: 'van_2movers', from: 80 }, { item: 'flat_1', from: 150, to: 250 }], hours: 'always', years: 5, areas: ['tbilisi_all'] } };
-const demoRow = async slug => (await pool.query("SELECT * FROM outreach_prospects WHERE slug = $1 AND source = 'demo' AND listed_at IS NOT NULL AND removed_at IS NULL", [slug])).rows[0] || null;
+// Фото и логотип, добавленные модератором (listingEdit.service), — в row.media; свой логотип важнее взятого из кода.
+const withMedia = async rows => {
+  const media = await require('./listingEdit.service').media();
+  return rows.map(r => Object.assign(r, { media: media.get(r.id) || null }));
+};
+const logoOf = row => (row.media && row.media.logo) || LOGOS[row.slug] || null;
+function photosOf(row, lang) {
+  const set = require('../config/company-completion').photosOf(row.slug, lang), own = (row.media && row.media.photos) || [];
+  if (!own.length) return set;
+  const copy = COPY[lang];
+  return { title: copy.photosTitle, note: copy.photosNote, items: [...own.map(p => ({ src: p.src, alt: copy.photosTitle })), ...((set && set.items) || [])] };
+}
+// Своё описание модератора на языке страницы; нет — null (тогда остаётся описание из профиля, если оно есть).
+function aboutOf(row, lang) {
+  const text = json(row.about, {})[lang];
+  return text ? text.split(/\n+/).map(s => s.trim()).filter(Boolean) : null;
+}
+const demoRow = async slug => {
+  const row = (await pool.query("SELECT * FROM outreach_prospects WHERE slug = $1 AND source = 'demo' AND listed_at IS NOT NULL AND removed_at IS NULL", [slug])).rows[0];
+  return row ? (await withMedia([row]))[0] : null;
+};
 // При запуске сайта: создать демо-карточку, если её ещё нет (убранную не возвращает).
 async function ensureDemo() {
   if ((await pool.query("SELECT id FROM outreach_prospects WHERE slug = $1 OR source = 'demo' LIMIT 1", [DEMO.slug])).rows.length) return false;
@@ -265,7 +285,7 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
     open: openStatus(facts.hours, copy, lang, now),
     priceContext: context ? copy.priceContext(context) : '',
     contacts: contacts >= CONTACTS_SHOWN ? copy.contacts(contacts) : '',
-    reviews: review, canReview, external: require('../config/company-completion').ratingOf(slug, lang), photos: require('../config/company-completion').photosOf(slug, lang),
+    reviews: review, canReview, external: require('../config/company-completion').ratingOf(slug, lang), photos: photosOf(row, lang),
     reviewServices: REVIEW_SERVICES.filter(code => pageCopy.services[code]).map(code => ({ code, title: pageCopy.services[code][0] })),
     unconfirmed: copy.unconfirmed.replace('{date}', checked),
     // Дата подтверждения модератором (ownerBot.service setConfirmed); пусто — страница не подтверждена.
@@ -276,7 +296,7 @@ function model(row, lang, { similar = [], now = new Date(), context = null, cont
     removeText: copy.removeText.replace('{source}', `${row.facts_source || row.website || '—'}${checked ? ', ' + checked : ''}`),
     summary: copy.summary({ name, label: label.toLowerCase(), price: from, hours, areas: areas.slice(0, 4).join(', '), inCity }),
     // Доп. услуги, которых нет в «что делает»: иначе ответ «двери и окна. Также: двери и окна».
-    faq: copy.faq({ name, label, prices: priceLine, hours, areas: areas.join(', '), extras: extras.filter(e => !items.some(i => i.title === e)).join(', ') }),
+    faq: copy.faq({ name, label, prices: priceLine, hours, areas: areas.join(', '), extras: extras.filter(e => !items.some(i => i.title === e)).join(', '), edited: Boolean(row.edited_at) }),
     title: copy.seoTitle(name, items.map(i => i.title), from, inCity),
     metaDescription: copy.seoDescription({ name, label: items.slice(0, 4).map(i => i.title.toLowerCase()).join(', ') || label.toLowerCase(), price: from, hours, areas: areas.slice(0, 3).join(', '), inCity }),
     // Вторая строка заголовка H1 («услуга в городе») и часы работы для разметки Google (docs/page-seo-checklist.md, часть 1).
@@ -299,7 +319,7 @@ async function visibleRows(withDirectory = false) {
   if (!rows.length) return [];
   const registered = new Set((await pool.query('SELECT phone, public_slug FROM masters WHERE is_active = true')).rows.flatMap(m => [m.phone, m.public_slug]).filter(Boolean));
   const approved = new Map((await pool.query("SELECT prospect_id, COUNT(*)::int AS n FROM listing_reviews WHERE status = 'approved' GROUP BY prospect_id")).rows.map(r => [r.prospect_id, r.n]));
-  return rows.filter(r => !isDemo(r) && !HIDDEN_SLUGS.has(r.slug) && !registered.has(r.phone) && !registered.has(r.slug)).map(r => Object.assign(r, { reviews_n: approved.get(r.id) || 0 }));
+  return withMedia(rows.filter(r => !isDemo(r) && !HIDDEN_SLUGS.has(r.slug) && !registered.has(r.phone) && !registered.has(r.slug)).map(r => Object.assign(r, { reviews_n: approved.get(r.id) || 0 })));
 }
 
 async function rowBySlug(slug) {
@@ -367,13 +387,16 @@ async function bySlug(slug, lang, { visitor = null, now = new Date() } = {}) {
   const contacts = (await pool.query("SELECT COUNT(*)::int AS n FROM listing_clicks WHERE prospect_id = $1 AND created_at > NOW() - INTERVAL '30 days'", [row.id])).rows[0].n;
   const reviews = (await pool.query("SELECT * FROM listing_reviews WHERE prospect_id = $1 AND status = 'approved' ORDER BY created_at DESC LIMIT 50", [row.id])).rows;
   const card = model(row, lang, { similar, now, context, contacts, reviews, canReview: await contacted(row.id, visitor) });
-  card.logo = LOGOS[row.slug] || null;
+  card.logo = logoOf(row);
   card.botUsername = process.env.TELEGRAM_BOT_USERNAME || 'xtendergebot';
   card.extraCodes = json(row.facts, {}).extras || [];
   card.contactCopy = require('../config/company-contact-copy')[lang];
   // Профиль из Facebook (config/company-profiles.js): своё описание, направления, видео, адрес, Facebook и Messenger.
   card.profile = require('../config/company-profiles').profileOf(row.slug, lang);
   if (card.profile) Object.assign(card, require('../config/company-profiles').pageFields(card.profile, { name: card.name, checked: card.checked, hasPrices: card.prices.length > 0, faq: card.faq }));
+  card.about = aboutOf(row, lang) || (card.profile && card.profile.about) || [];
+  // Правил модератор — данные и цены больше не приписываем сайту компании.
+  if (row.edited_at) Object.assign(card, { unconfirmed: COPY[lang].unconfirmedEdited.replace('{date}', card.checked), priceNote: COPY[lang].priceNoteEdited.replace('{date}', card.checked) });
   return card;
 }
 
@@ -411,6 +434,7 @@ async function ensureAbilities() {
   const list = require('../config/company-abilities');
   let n = 0;
   for (const r of await visibleRows()) {
+    if (r.edited_at) continue; // правил модератор — не дописываем
     const add = list[nameOf(r)];
     if (!add) continue;
     const facts = json(r.facts, {});
@@ -429,6 +453,7 @@ async function ensureHours() {
   const { hours, prices } = require('../config/company-hours');
   let n = 0;
   for (const r of await visibleRows()) {
+    if (r.edited_at) continue; // правил модератор — не дописываем
     const name = nameOf(r), facts = json(r.facts, {});
     if ((!hours[name] || facts.hours) && (!prices[name] || facts.prices)) continue;
     if (hours[name] && !facts.hours) facts.hours = hours[name];
@@ -446,6 +471,7 @@ async function ensureCompletion() {
   const settings = require('./settings.service'), { PATCHES } = require('../config/company-completion');
   let n = 0;
   for (const r of await visibleRows()) {
+    if (r.edited_at) continue; // правил модератор — не дописываем
     const patch = PATCHES[r.slug], key = 'listing_completion_' + r.slug;
     if (!patch || await settings.getSetting(key)) continue;
     const facts = json(r.facts, {}), services = [...json(r.services, [])];
@@ -506,7 +532,7 @@ async function forCategory(code, lang) {
     const does = [...m.items.map(i => i.title), ...m.extras.filter(e => !m.items.some(i => i.title === e)).map(e => e.replace(/^и /, ''))].slice(0, 6).join(', ');
     const card = { fit, price: taskPrice(code, json(r.facts, {}), lang), priceItems: itemPrices(json(r.facts, {}), lang), minPrice: m.from, does, areasLine: areaList.slice(0, 3).join(', ') + (areaList.length > 3 ? ' +' + (areaList.length - 3) : ''),
       known: require('../config/company-known').cardOf(r.slug, lang, { experience: m.experience, reviewsN: r.reviews_n || 0, confirmed: Boolean(r.owner_confirmed_at) }) };
-    return { ...card, name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, sub: m.items.slice(0, 3).map(i => i.title).join(' · '),
+    return { ...card, name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: logoOf(r), sub: m.items.slice(0, 3).map(i => i.title).join(' · '),
       rating: m.external ? m.external.text : '', open, facts, photos: m.photos ? m.photos.items.slice(0, 6) : [], photosTitle: m.photos ? m.photos.title : '',
       // Кадры роликов компании (поиск /search): путь к картинке есть не у каждого ролика.
       videos: ((require('../config/company-profiles').profileOf(r.slug, lang) || {}).videos || []).map((v, n) => ({ n, t: v.title, p: v.thumb })).filter(v => v.p) };
@@ -645,6 +671,7 @@ async function setListings(list) {
     const row = (site || phone) && (await pool.query('SELECT * FROM outreach_prospects WHERE ($1::text IS NOT NULL AND website = $1) OR ($2::text IS NOT NULL AND phone = $2) ORDER BY id LIMIT 1', [site || null, phone || null])).rows[0];
     if (!row) { result.skipped.push({ index, reason: 'not_found' }); continue; }
     if (row.removed_at) { result.skipped.push({ index, reason: 'removed_by_owner' }); continue; }
+    if (row.edited_at) { result.skipped.push({ index, reason: 'edited_by_moderator' }); continue; }
     const facts = cleanFacts(raw.facts);
     const checked = /^\d{4}-\d{2}-\d{2}$/.test(raw.facts_checked || '') ? raw.facts_checked : null;
     const name = typeof raw.display_name === 'string' ? raw.display_name.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
@@ -663,7 +690,7 @@ async function setListings(list) {
 async function homeCards(lang, limit = 200) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   const rows = await visibleRows();
-  return rows.map(r => ({ name: nameOf(r), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, unconfirmed: true, confirmed: Boolean(r.owner_confirmed_at),
+  return rows.map(r => ({ name: nameOf(r), href: localizedPath(lang, '/company/' + r.slug), logo: logoOf(r), unconfirmed: true, confirmed: Boolean(r.owner_confirmed_at),
     codes: json(r.services, []), extras: json(r.facts, {}).extras || [], groups: groupsOf(json(r.facts, {}).extras),
     services: (json(r.services, []).filter(c => PAGE[lang].services[c]).map(c => PAGE[lang].services[c][0]).join(' · ') || (json(r.facts, {}).extras || []).filter(c => EXTRA[c]).slice(0, 3).map(c => EXTRA[c][lang]).join(' · ')), n: 0, avg: null, rank: score(json(r.facts, {})) }))
     .sort((a, b) => Number(!!b.logo) - Number(!!a.logo) || b.rank - a.rank || a.name.localeCompare(b.name)).slice(0, limit);
@@ -680,7 +707,7 @@ async function stories(lang, limit = 12) {
     .slice(0, limit).map(r => {
       const p = profileOf(r.slug, lang), name = nameOf(r), extras = json(r.facts, {}).extras || [];
       const page = extras.map(code => CATALOG_OF[code]).find(Boolean), svc = json(r.services, []).find(c => PAGE[lang].services[c]);
-      return { name, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null,
+      return { name, href: localizedPath(lang, '/company/' + r.slug), logo: logoOf(r),
         initials: name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
         section: page ? page[lang].name : svc ? PAGE[lang].services[svc][0] : '' };
     });
@@ -703,7 +730,7 @@ async function offers(lang, perRow = 10) {
       const mine = (PROFILES[r.slug].goods || []).filter(code => GOODS[code] && GOODS[code].group === page.slug);
       if (!mine.length) return null;
       const name = nameOf(r);
-      return { slug: r.slug, name, href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null,
+      return { slug: r.slug, name, href: localizedPath(lang, '/company/' + r.slug), logo: logoOf(r),
         initials: name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(),
         goods: mine.slice(0, 3).map(code => GOODS[code][lang]), more: Math.max(0, mine.length - 3),
         // Ролики компании для ряда-рилсов на главной: номер = место в profileOf(...).videos, плеер — /company/<slug>/video/<n>.
@@ -721,7 +748,7 @@ async function catalogCards(lang) {
   lang = LANGS.includes(lang) ? lang : 'ka';
   return sortRows(await visibleRows(true)).map(r => {
     const m = model(r, lang), extras = json(r.facts, {}).extras || [];
-    return { name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: LOGOS[r.slug] || null, services: m.items.map(i => i.title).join(' · '), codes: json(r.services, []), extras,
+    return { name: m.name, slug: r.slug, wa: hasWhatsapp(r, json(r.facts, {})), href: localizedPath(lang, '/company/' + r.slug), logo: logoOf(r), services: m.items.map(i => i.title).join(' · '), codes: json(r.services, []), extras,
       extrasEn: extras.filter(c => EXTRA[c]).map(c => EXTRA[c].en), extrasText: m.extras.slice(0, 4).join(', '), from: m.from, hours: m.hours, areas: m.areas, open: m.open && m.open.open, openText: m.open && m.open.text, unconfirmed: true, confirmed: Boolean(r.owner_confirmed_at) };
   });
 }
@@ -733,6 +760,7 @@ async function ensureProfileExtras() {
   const { PROFILES } = require('../config/company-profiles');
   let n = 0;
   for (const r of await visibleRows()) {
+    if (r.edited_at) continue; // правил модератор — не дописываем
     const want = ((PROFILES[r.slug] || {}).extras || []).filter(code => EXTRA[code]);
     if (!want.length) continue;
     const facts = json(r.facts, {}), now = facts.extras || [];
@@ -773,4 +801,4 @@ async function ensureSeed() {
   return result;
 }
 
-module.exports = { ensureDemo, HIDDEN_SLUGS, SLUG_RE, rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref, cityOf, neighbours };
+module.exports = { rowBySlug, ensureDemo, HIDDEN_SLUGS, SLUG_RE, rankCards, forCategory, countsByCategory, ensureHours, ensureCompletion, catalogCards, stories, offers, videoEmbed, ensureAbilities, slugsForPage, forPage, contact, phoneOf, homeCards, ensureSeed, QUALITY, cleanFacts, score, isIndexable, openStatus, model, bySlug, forServices, published, click, request, submitReview, moderateReview, setListings, channelHref, cityOf, neighbours };

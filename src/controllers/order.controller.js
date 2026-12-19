@@ -755,6 +755,15 @@ async function telegramWebhook(req, res) {
       return res.sendStatus(200);
     }
 
+    // Картинка от компании на её страницу («На страницу», «Это логотип», «Убрать»): только модератор.
+    if (/^ow:(photo|logo|unmedia):/.test(callback.data)) {
+      const chat = String(callback.message?.chat?.id || '');
+      const allowed = chat === String(process.env.TELEGRAM_MODERATOR_CHAT_ID) || await managerService.isActiveModerator(callback.from?.id);
+      if (!allowed) { await telegramService.answerCallback(callback.id, 'Нет доступа'); return res.sendStatus(200); }
+      await require('../services/ownerBot.service').onPageImage(callback);
+      return res.sendStatus(200);
+    }
+
     // Владелец карточки: его кнопки и «Ответить» у модератора.
     if (callback.data.startsWith('ow:reply:')) {
       const chat = String(callback.message.chat.id);

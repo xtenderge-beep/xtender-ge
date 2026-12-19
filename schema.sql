@@ -1137,6 +1137,23 @@ CREATE TABLE IF NOT EXISTS listing_owners (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_listing_owners_once ON listing_owners(prospect_id, telegram_id);
+-- Язык бота: грузинский, пока человек не выбрал кнопкой другой (19.12; раньше брался из настроек Telegram).
+ALTER TABLE listing_owners ADD COLUMN IF NOT EXISTS lang_chosen BOOLEAN NOT NULL DEFAULT false;
+-- Правка страницы компании модератором (services/listingEdit.service.js, Артур 19.12): своё описание на трёх языках, отметка
+-- «правили вручную» (автозаполнение такую карточку не трогает), фото и логотип в базе.
+ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS about JSONB NOT NULL DEFAULT '{}';
+ALTER TABLE outreach_prospects ADD COLUMN IF NOT EXISTS edited_at TIMESTAMPTZ;
+CREATE TABLE IF NOT EXISTS listing_media (
+    id SERIAL PRIMARY KEY,
+    prospect_id INTEGER NOT NULL,
+    kind VARCHAR(8) NOT NULL,
+    mime VARCHAR(20) NOT NULL,
+    data BYTEA NOT NULL,
+    key VARCHAR(16) NOT NULL,
+    source VARCHAR(64),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_listing_media_prospect ON listing_media(prospect_id);
 -- Журнал шагов владельца после нашего SMS (владелец 2026-12-02, services/ownerEvents.service.js): открыл страницу по
 -- своей ссылке, нажал «Подтвердить», бот, номер, подтвердил, модератор одобрил. Каждый шаг — один раз на компанию
 -- (уникальный индекс: повторы не пишутся). Без личных данных: ни номеров, ни имён — шаг, канал ссылки, пометка.

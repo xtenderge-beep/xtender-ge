@@ -1,0 +1,40 @@
+<%- include('./_header', { active: 'companies' }) %>
+<% const day = d => d ? new Date(d).toLocaleDateString('ru', { timeZone: 'Asia/Tbilisi', day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'; %>
+<% const tongue = { ka: 'грузинский', ru: 'русский', en: 'английский' }; %>
+
+<h1 class="text-2xl font-black text-stone-900">Компании</h1>
+<p class="text-sm text-stone-500 mt-1 mb-4">Кто подключился в бот — им можно писать. Нажмите на компанию, чтобы править её страницу.</p>
+
+<form method="get" action="/admin/companies" class="flex gap-2 mb-4">
+    <input type="search" name="q" value="<%= q %>" placeholder="Найти компанию: название или номер" class="flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm">
+    <button class="rounded-xl bg-stone-900 text-white text-sm font-bold px-4 py-2">Найти</button>
+</form>
+
+<% if (q) { %>
+<section class="bg-white rounded-2xl border border-stone-200 p-4 mb-4">
+    <h2 class="font-extrabold text-stone-900 text-sm mb-2">Найдено: <%= found.length %></h2>
+    <% if (!found.length) { %><p class="text-sm text-stone-500">Ничего не нашлось.</p><% } %>
+    <% found.forEach(f => { %>
+    <a href="/admin/companies/<%= f.id %>" class="flex justify-between gap-3 py-2 border-t border-stone-100 text-sm">
+        <span class="font-bold text-stone-900"><%= f.company %></span>
+        <span class="font-mono text-stone-500"><%= f.phone || '' %><%= f.listed_at ? '' : ' · нет на сайте' %></span>
+    </a>
+    <% }); %>
+</section>
+<% } %>
+
+<section class="bg-white rounded-2xl border border-stone-200 p-4">
+    <h2 class="font-extrabold text-stone-900 text-sm mb-2">Подключены в боте: <%= connected.length %></h2>
+    <% if (!connected.length) { %><p class="text-sm text-stone-500">Пока никого. Компания появится здесь, когда нажмёт на своей странице «Подтвердить» и откроет бот.</p><% } %>
+    <% connected.forEach(o => { %>
+    <a href="/admin/companies/<%= o.prospect_id %>" class="block py-3 border-t border-stone-100 text-sm" data-connected>
+        <span class="font-bold text-stone-900"><%= o.company %></span>
+        <% if (o.owner_confirmed_at) { %><span class="ml-1 text-xs font-bold text-emerald-700">✓ подтверждена</span><% } %>
+        <span class="block text-stone-500">
+            <%= o.person || 'без имени' %> · <%= tongue[o.lang] || o.lang %><% if (o.phone) { %> · <span class="font-mono"><%= o.phone %></span><%= o.verified ? ' (номер совпал)' : ' (другой номер)' %><% } %><% if (o.wants_leads) { %> · хочет заявки<% } %> · с <%= day(o.created_at) %>
+        </span>
+    </a>
+    <% }); %>
+</section>
+
+<%- include('./_footer') %>

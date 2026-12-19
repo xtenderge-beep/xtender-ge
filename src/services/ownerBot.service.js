@@ -9,7 +9,7 @@ const telegram = require('./telegram.service');
 // Журнал шагов владельца (ownerEvents): здесь без отдельной строки модератору — tell() ниже и так ему пишет.
 const events = require('./ownerEvents.service');
 
-const langOf = from => { const l = String(from && from.language_code || '').slice(0, 2); return COPY[l] ? l : 'ka'; };
+const LANG_NAMES = { ka: 'ქართული', ru: 'Русский', en: 'English' };
 const digits = v => String(v || '').replace(/\D/g, '').slice(-9);
 const STOP = /^\s*(стоп|stop|სტოპ)\s*$/i;
 
@@ -30,7 +30,16 @@ const isStart = text => /^\/start own_/.test(text || '');
 const replyButton = ownerId => ({ text: '✍️ Ответить', callback_data: 'ow:reply:' + ownerId });
 async function tell(owner, text) {
   await telegram.notifyModeratorText(`🏢 ${owner.company} (/company/${owner.slug})${owner.verified ? ' · номер совпал' : ''}\n${text}`,
-    { inline_keyboard: [[replyButton(owner.id)], [confirmButton(owner.prospect_id, owner.id, owner.owner_confirmed_at)]] });
+    { inline_keyboard: [[replyButton(owner.id)], [confirmButton(owner.prospect_id, owner.id, owner.owner_confirmed_at)],
+      [{ text: '✏️ Править страницу', url: `${getBaseUrl()}/admin/companies/${owner.prospect_id}` }]] });
+}
+// Приветствие с кнопками; последний ряд — смена языка.
+async function greet(chatId, company, lang) {
+  const k = COPY[lang];
+  await telegram.sendToChat(chatId, k.hello(company.name, getBaseUrl() + localizedPath(lang, '/company/' + company.slug)), { inline_keyboard: [
+    [{ text: k.ok, callback_data: 'ow:ok' }], [{ text: k.leads, callback_data: 'ow:leads' }], [{ text: k.remove, callback_data: 'ow:remove' }],
+    Object.keys(LANG_NAMES).filter(l => l !== lang).map(l => ({ text: LANG_NAMES[l], callback_data: 'ow:lang:' + l })),
+  ] });
 }
 // Кому модератор отвечает свайпом: по кнопкам того сообщения, на которое он отвечает (под каждым сообщением о компании они
 // есть). null — сообщение не о компании; 0 — компания без чата с ботом.
@@ -65,14 +74,16 @@ async function setConfirmed(prospectId, ownerId, on) {
 }
 
 async function start(message) {
-  const slug = message.text.trim().split(/\s+/)[1].replace(/^own_/, ''), from = message.from || {}, lang = langOf(from), k = COPY[lang];
+  const slug = message.text.trim().split(/\s+/)[1].replace(/^own_/, ''), from = message.from || {};
+  // Грузинский, пока человек сам не выбрал другой язык кнопкой (настройки Telegram у грузинских фирм часто не на грузинском).
+  const chosen = (await pool.query('SELECT lang FROM listing_owners WHERE telegram_id = $1 AND lang_chosen ORDER BY updated_at DESC LIMIT 1', [String(from.id)])).rows[0];
+  const lang = chosen && COPY[chosen.lang] ? chosen.lang : 'ka', k = COPY[lang];
   const p = await prospectBySlug(slug);
   if (!p) { await telegram.sendToChat(message.chat.id, k.unknown); return; }
   const had = (await pool.query('SELECT id FROM listing_owners WHERE prospect_id = $1 AND telegram_id = $2', [p.id, String(from.id)])).rows[0];
   if (had) await pool.query('UPDATE listing_owners SET updated_at = NOW(), lang = $2 WHERE id = $1', [had.id, lang]);
-  else await pool.query('INSERT INTO listing_owners (prospect_id, telegram_id, chat_id, person, lang) VALUES ($1, $2, $3, $4, $5)', [p.id, String(from.id), String(message.chat.id), String([from.first_name, from.username && '@' + from.username].filter(Boolean).join(' ')).slice(0, 80), lang]);
-  await telegram.sendToChat(message.chat.id, k.hello(p.display_name || p.name, getBaseUrl() + localizedPath(lang, '/company/' + p.slug)),
-    { inline_keyboard: [[{ text: k.ok, callback_data: 'ow:ok' }], [{ text: k.leads, callback_data: 'ow:leads' }], [{ text: k.remove, callback_data: 'ow:remove' }]] });
+  else await pool.query('INSERT INTO listing_owners (prospect_id, telegram_id, chat_id, person, lang, lang_chosen) VALUES ($1, $2, $3, $4, $5, $6)', [p.id, String(from.id), String(message.chat.id), String([from.first_name, from.username && '@' + from.username].filter(Boolean).join(' ')).slice(0, 80), lang, Boolean(chosen)]);
+  await greet(message.chat.id, { name: p.display_name || p.name, slug: p.slug }, lang);
   await telegram.sendToChat(message.chat.id, k.askPhone, telegram.contactKeyboard(k.contact));
   if (!had) await tell(await ownerOf(from.id), 'Пришли в бот по своей ссылке.');
   await events.record(p.id, 'bot_start');
@@ -104,7 +115,10 @@ async function onMessage(message) {
   }
   // Длинный текст (прайс) в строку о компании не влезает — он тоже уходит копией целиком.
   const long = text.length > 3500, copy = !message.text || long;
-  if (copy) await telegram.copyToModerators(message.chat.id, message.message_id, { inline_keyboard: [[replyButton(o.id)]] });
+  // Под картинкой — «поставить на страницу» одним нажатием.
+  const image = Boolean(message.photo) || /^image\/(jpeg|png|webp)$/.test((message.document || {}).mime_type || '');
+  const buttons = [[replyButton(o.id)], ...(image ? [[{ text: '📷 На страницу', callback_data: 'ow:photo:' + o.id }, { text: '🏷 Это логотип', callback_data: 'ow:logo:' + o.id }]] : [])];
+  if (copy) await telegram.copyToModerators(message.chat.id, message.message_id, { inline_keyboard: buttons });
   // Альбом приходит по сообщению на фото: строка о компании — одна на альбом.
   if (!message.media_group_id || await once('ow_album:' + message.media_group_id, 600)) {
     await tell(o, [copy && (long ? 'Длинное сообщение, целиком выше.' : 'Прислали вложение (выше).'), text.slice(0, 3500)].filter(Boolean).join('\n'));
@@ -119,11 +133,44 @@ async function onButton(callback) {
   await telegram.answerCallback(callback.id, '');
   if (!o) return;
   const k = COPY[o.lang], chat = callback.message.chat.id;
+  if (action === 'lang') {
+    const lang = callback.data.split(':')[2];
+    if (!Object.hasOwn(LANG_NAMES, lang)) return;
+    await pool.query('UPDATE listing_owners SET lang = $2, lang_chosen = true WHERE telegram_id = $1', [String(callback.from.id), lang]);
+    await greet(chat, { name: o.company, slug: o.slug }, lang);
+    if (!o.phone) await telegram.sendToChat(chat, COPY[lang].askPhone, telegram.contactKeyboard(COPY[lang].contact));
+    return;
+  }
   if (action === 'ok') { await pool.query('UPDATE listing_owners SET confirmed_at = NOW(), updated_at = NOW() WHERE id = $1', [o.id]); await telegram.sendToChat(chat, k.okDone); await tell(o, 'Данные верны.'); }
   if (action === 'leads') { await pool.query('UPDATE listing_owners SET wants_leads = true, leads_at = NOW(), updated_at = NOW() WHERE id = $1', [o.id]); await telegram.sendToChat(chat, k.leadsDone); await tell(o, 'Хотят получать заявки.'); }
   const step = { ok: 'confirmed', leads: 'wants_leads', remove: 'remove_request' }[action];
   if (step) await events.record(o.prospect_id, step);
   if (action === 'remove') { await pool.query('INSERT INTO listing_requests (prospect_id, kind, contact, note) VALUES ($1, $2, $3, $4)', [o.prospect_id, 'remove', String(o.phone || ''), 'из бота']); await telegram.sendToChat(chat, k.removeDone); await tell(o, '🗑 Просят удалить страницу.'); }
+}
+// Модератор под присланной компанией картинкой: «На страницу», «Это логотип» и потом «Убрать» (доступ проверяет order.controller).
+async function onPageImage(callback) {
+  const [, action, id] = callback.data.split(':'), message = callback.message || {}, chat = (message.chat || {}).id;
+  const edits = require('./listingEdit.service');
+  const answer = text => telegram.answerCallback(callback.id, text);
+  if (action === 'unmedia') {
+    const prospectId = await edits.removeMedia(id);
+    await answer(prospectId ? 'Убрано' : 'Уже убрано');
+    if (prospectId) await telegram.sendToChat(chat, '↩️ Картинка убрана со страницы.');
+    return;
+  }
+  const owner = /^[1-9]\d{0,8}$/.test(id || '') ? await ownerById(id) : null;
+  const file = message.photo ? message.photo[message.photo.length - 1] : message.document;
+  if (!owner || !file) return answer('Не нашёл картинку: загрузите её в админке');
+  const adminUrl = `${getBaseUrl()}/admin/companies/${owner.prospect_id}`;
+  if (file.file_size > edits.MAX_BYTES) { await answer('Файл слишком большой'); await telegram.sendToChat(chat, `Файл больше 2,5 МБ. Скачайте его и загрузите здесь: ${adminUrl}`); return; }
+  const buffer = await telegram.downloadFile(file.file_id);
+  if (!buffer) return answer('Не получилось скачать, попробуйте ещё раз');
+  const result = await edits.addMedia(owner.prospect_id, action === 'logo' ? 'logo' : 'photo', buffer, file.file_unique_id);
+  if (result.error) return answer({ duplicate: 'Уже на странице', limit: `Уже ${edits.MAX_PHOTOS} фото: уберите лишние в админке`, file: 'Нужна картинка JPG, PNG или WebP' }[result.error] || 'Не получилось');
+  await answer('Добавлено');
+  const c = result.company;
+  await telegram.sendToChat(chat, `${action === 'logo' ? '🏷 Логотип поставлен' : '📷 Фото добавлено'} на страницу: ${c.display_name || c.name}\n${c.listed_at ? getBaseUrl() + localizedPath('ru', '/company/' + c.slug) : 'Страницы этой компании на сайте пока нет.'}`,
+    { inline_keyboard: [[{ text: '↩️ Убрать', callback_data: 'ow:unmedia:' + result.id }]] });
 }
 // Ответ модератора компании: текстом или копией его фото, голосового, файла. null — чата нет; sent = false — Telegram не принял.
 async function reply(ownerId, message) {
@@ -132,4 +179,4 @@ async function reply(ownerId, message) {
   const sent = message.text ? await telegram.sendToChat(o.chat_id, message.text) : await telegram.copyToChat(o.chat_id, message.chat.id, message.message_id);
   return { sent: sent !== false, company: await companyOf(o.id) };
 }
-module.exports = { isStart, start, onContact, onMessage, onButton, reply, confirmButton, setConfirmed, ownerIdFromReply, companyOf };
+module.exports = { isStart, start, onContact, onMessage, onButton, onPageImage, reply, confirmButton, setConfirmed, ownerIdFromReply, companyOf };
