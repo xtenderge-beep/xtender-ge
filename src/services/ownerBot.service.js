@@ -27,10 +27,24 @@ const confirmButton = (prospectId, ownerId, confirmed) => confirmed
   : { text: '✅ Подтвердить страницу', callback_data: `ow:confirm:${prospectId}:${ownerId}` };
 
 const isStart = text => /^\/start own_/.test(text || '');
+const replyButton = ownerId => ({ text: '✍️ Ответить', callback_data: 'ow:reply:' + ownerId });
 async function tell(owner, text) {
   await telegram.notifyModeratorText(`🏢 ${owner.company} (/company/${owner.slug})${owner.verified ? ' · номер совпал' : ''}\n${text}`,
-    { inline_keyboard: [[{ text: '✍️ Ответить', callback_data: 'ow:reply:' + owner.id }], [confirmButton(owner.prospect_id, owner.id, owner.owner_confirmed_at)]] });
+    { inline_keyboard: [[replyButton(owner.id)], [confirmButton(owner.prospect_id, owner.id, owner.owner_confirmed_at)]] });
 }
+// Кому модератор отвечает свайпом: по кнопкам того сообщения, на которое он отвечает (под каждым сообщением о компании они
+// есть). null — сообщение не о компании; 0 — компания без чата с ботом.
+function ownerIdFromReply(replied) {
+  for (const button of (replied?.reply_markup?.inline_keyboard || []).flat()) {
+    const found = /^ow:(?:reply|(?:un)?confirm:\d+):(\d+)$/.exec(button.callback_data || '');
+    if (found) return Number(found[1]);
+  }
+  return null;
+}
+const companyOf = async ownerId => (await pool.query(`SELECT COALESCE(p.display_name, p.name) AS company FROM listing_owners o
+  JOIN outreach_prospects p ON p.id = o.prospect_id WHERE o.id = $1`, [Number(ownerId)])).rows[0]?.company || null;
+// true — первый раз по этому ключу за seconds секунд.
+const once = async (key, seconds) => Boolean(await require('../config/redis').set(key, '1', 'EX', seconds, 'NX'));
 
 // Модератор подтверждает страницу (on = true) или снимает подтверждение. С подтверждённой страницы уходит пометка
 // «не подтверждена», компании приходит сообщение в бот. Повторное нажатие ничего не меняет и никому не пишет (null).
@@ -76,7 +90,8 @@ async function onContact(message, phone) {
   return true;
 }
 
-// Сообщение, фото или файл от владельца — модераторам. true — обработано.
+// Всё, что пишет владелец, — модераторам: текст строкой о компании; фото, файл, голосовое, видео, место — ещё и копией с
+// кнопкой ответа. true — обработано.
 async function onMessage(message) {
   const o = await ownerOf((message.from || {}).id);
   if (!o) return false;
@@ -87,9 +102,15 @@ async function onMessage(message) {
     await tell(o, 'Отключили заявки.');
     return true;
   }
-  if (message.photo || message.document) await telegram.copyToModerators(message.chat.id, message.message_id);
-  await tell(o, (text ? text.slice(0, 1500) : message.photo || message.document ? 'Прислали файл (выше).' : 'Прислали сообщение не текстом.'));
-  await telegram.sendToChat(message.chat.id, k.got);
+  // Длинный текст (прайс) в строку о компании не влезает — он тоже уходит копией целиком.
+  const long = text.length > 3500, copy = !message.text || long;
+  if (copy) await telegram.copyToModerators(message.chat.id, message.message_id, { inline_keyboard: [[replyButton(o.id)]] });
+  // Альбом приходит по сообщению на фото: строка о компании — одна на альбом.
+  if (!message.media_group_id || await once('ow_album:' + message.media_group_id, 600)) {
+    await tell(o, [copy && (long ? 'Длинное сообщение, целиком выше.' : 'Прислали вложение (выше).'), text.slice(0, 3500)].filter(Boolean).join('\n'));
+  }
+  // «Получили» — не чаще раза в 12 часов: в живой переписке автоответ на каждую фразу мешает.
+  if (await once('ow_ack:' + o.id, 12 * 60 * 60)) await telegram.sendToChat(message.chat.id, k.got);
   return true;
 }
 
@@ -104,10 +125,11 @@ async function onButton(callback) {
   if (step) await events.record(o.prospect_id, step);
   if (action === 'remove') { await pool.query('INSERT INTO listing_requests (prospect_id, kind, contact, note) VALUES ($1, $2, $3, $4)', [o.prospect_id, 'remove', String(o.phone || ''), 'из бота']); await telegram.sendToChat(chat, k.removeDone); await tell(o, '🗑 Просят удалить страницу.'); }
 }
-async function reply(ownerId, text) {
+// Ответ модератора компании: текстом или копией его фото, голосового, файла. null — чата нет; sent = false — Telegram не принял.
+async function reply(ownerId, message) {
   const o = await ownerById(ownerId);
-  if (!o) return false;
-  await telegram.sendToChat(o.chat_id, String(text).slice(0, 3000));
-  return true;
+  if (!o) return null;
+  const sent = message.text ? await telegram.sendToChat(o.chat_id, message.text) : await telegram.copyToChat(o.chat_id, message.chat.id, message.message_id);
+  return { sent: sent !== false, company: await companyOf(o.id) };
 }
-module.exports = { isStart, start, onContact, onMessage, onButton, reply, confirmButton, setConfirmed };
+module.exports = { isStart, start, onContact, onMessage, onButton, reply, confirmButton, setConfirmed, ownerIdFromReply, companyOf };

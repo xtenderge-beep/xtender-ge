@@ -419,19 +419,37 @@ async function answerCallback(callbackQueryId, text) {
 
 // === Исполнитель: привязка чата + доставка лидов в бот ===
 
+// false — Telegram не принял сообщение (например, бота остановили); ошибка уходит в лог и запрос не роняет.
 async function sendToChat(chatId, text, replyMarkup) {
   if (!isEnabled()) {
     console.log(`[TELEGRAM DEV MODE] -> chat ${chatId}: ${text}`);
-    return;
+    return true;
   }
-  await axios
+  return axios
     .post(apiUrl('sendMessage'), {
       chat_id: chatId,
       text,
       ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
     })
+    .then(() => true)
     .catch((err) => {
       console.error('Failed to send message to chat:', err.response ? JSON.stringify(err.response.data) : err.message);
+      return false;
+    });
+}
+
+// Копия сообщения (фото, голосовое, файл) в другой чат; подпись сохраняется. false — Telegram не принял.
+async function copyToChat(chatId, fromChatId, messageId, replyMarkup) {
+  if (!isEnabled()) {
+    console.log(`[TELEGRAM DEV MODE] -> chat ${chatId}: [копия сообщения ${messageId}]`);
+    return true;
+  }
+  return axios
+    .post(apiUrl('copyMessage'), { chat_id: chatId, from_chat_id: fromChatId, message_id: messageId, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) })
+    .then(() => true)
+    .catch((err) => {
+      console.error('copyToChat:', err.response ? JSON.stringify(err.response.data) : err.message);
+      return false;
     });
 }
 
@@ -651,15 +669,14 @@ async function setWebhook() {
   });
 }
 
-// Фото или файл от владельца карточки — копией модераторам.
-async function copyToModerators(fromChatId, messageId) {
+// Вложение от владельца карточки — копией модераторам.
+async function copyToModerators(fromChatId, messageId, replyMarkup) {
   if (!isEnabled()) return;
-  for (const chatId of await getModeratorChatIds()) {
-    await axios.post(apiUrl('copyMessage'), { chat_id: chatId, from_chat_id: fromChatId, message_id: messageId }).catch(err => console.error('copyToModerators:', err.message));
-  }
+  for (const chatId of await getModeratorChatIds()) await copyToChat(chatId, fromChatId, messageId, replyMarkup);
 }
 
 module.exports = {
+  copyToChat,
   copyToModerators,
   isEnabled,
   notifyModeratorText,

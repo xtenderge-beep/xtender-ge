@@ -265,11 +265,17 @@ async function deliverSupportReply(chatId, masterId, body) {
   );
 }
 
-async function handleAdminFlowStep(chatId, flow, rawText) {
+// Ответ модератора компании из каталога — свайпом на сообщении о ней или после кнопки «✍️ Ответить»: текст, фото, голосовое.
+async function deliverOwnerReply(chatId, ownerId, message) {
+  const result = ownerId ? await require('../services/ownerBot.service').reply(ownerId, message) : null;
+  await telegramService.sendToChat(chatId, !result ? 'Не отправлено: у этой компании нет чата с ботом — позвоните им.'
+    : result.sent ? `✅ Отправлено: ${result.company}` : `⚠️ Не доставлено: ${result.company}. Возможно, они остановили бота — позвоните.`);
+}
+
+async function handleAdminFlowStep(chatId, flow, rawText, message) {
   if (flow.action === 'owner_reply') {
     await clearAdminFlow(chatId);
-    const sent = await require('../services/ownerBot.service').reply(flow.ownerId, rawText);
-    await telegramService.sendToChat(chatId, sent ? 'Отправлено.' : 'Владелец не найден.');
+    await deliverOwnerReply(chatId, flow.ownerId, message);
     return;
   }
   if (flow.action === 'support_reply') {
@@ -320,6 +326,14 @@ async function handleModeratorMessage(message) {
   if (supportMatch && text) {
     await clearAdminFlow(chatId);
     await deliverSupportReply(chatId, parseInt(supportMatch[1], 10), text);
+    return;
+  }
+
+  // Свайп «Ответить» на любом сообщении о компании из каталога.
+  const ownerId = require('../services/ownerBot.service').ownerIdFromReply(message.reply_to_message);
+  if (ownerId !== null && !text.startsWith('/')) {
+    await clearAdminFlow(chatId);
+    await deliverOwnerReply(chatId, ownerId, message);
     return;
   }
 
@@ -438,15 +452,23 @@ async function handleModeratorMessage(message) {
     return;
   }
 
+  // Фото или голосовое понимает только ответ компании; остальные шаги ждут текст.
   const flow = await getAdminFlow(chatId);
-  if (flow) {
-    await handleAdminFlowStep(chatId, flow, text);
+  if (flow && (text || flow.action === 'owner_reply')) {
+    await handleAdminFlowStep(chatId, flow, text, message);
     return;
   }
 
   const match = TOPUP_REGEX.exec(text);
   if (match) {
     await applyTopUp(toE164(match[1]), parseFloat(match[2]));
+    return;
+  }
+
+  // Молча ронять нельзя: модератор думает, что написал компании. В группах бот молчит.
+  const content = text || message.photo || message.voice || message.document || message.video || message.video_note || message.audio;
+  if (content && message.chat.type === 'private') {
+    await telegramService.sendToChat(chatId, 'Это никому не отправлено. Чтобы написать компании, смахните её сообщение («Ответить») или нажмите под ним «✍️ Ответить».');
   }
 }
 
@@ -670,7 +692,7 @@ async function telegramWebhook(req, res) {
         await handleContactShared(message);
       } else if (isManagerCmd) {
         await handleManagerCommand(message, manager);
-      } else if (isModerator && text) {
+      } else if (isModerator) {
         await handleModeratorMessage(message);
       } else if (manager && manager.is_active && text) {
         await handleManagerCommand(message, manager);
@@ -739,8 +761,9 @@ async function telegramWebhook(req, res) {
       const allowed = chat === String(process.env.TELEGRAM_MODERATOR_CHAT_ID) || await managerService.isActiveModerator(callback.from?.id);
       await telegramService.answerCallback(callback.id, allowed ? 'Введите ответ' : '');
       if (allowed) {
-        await setAdminFlow(chat, { action: 'owner_reply', ownerId: callback.data.split(':')[2] });
-        await telegramService.askModerator(chat, 'Ответ владельцу компании:');
+        const ownerId = callback.data.split(':')[2];
+        await setAdminFlow(chat, { action: 'owner_reply', ownerId });
+        await telegramService.askModerator(chat, `Ответ для ${await require('../services/ownerBot.service').companyOf(ownerId) || 'компании'}:`);
       }
       return res.sendStatus(200);
     }
