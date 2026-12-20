@@ -95,7 +95,7 @@ const MIN = 3;
 const ruN = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && !(b >= 12 && b <= 14) ? few : many; };
 const COPY = {
   ka: {
-    otherGroup: 'სხვა', catalogH1: (n, city) => `მომსახურების კატალოგი — ${n} ხელოსანი ${city}`, specialists: n => `${n} ხელოსანი`,
+    otherGroup: 'სხვა', catalogH1: (n, city) => `მომსახურების კატალოგი — ${n} ხელოსანი ${city}`, specialists: n => `${n} ხელოსანი`, freshTitle: 'ახალი შემსრულებლები xtender-ზე',
     byAgreement: 'შეთანხმებით', otherServices: 'სხვა სპეციალისტების მომსახურება', reached: n => `ზარებზე პასუხობს: ${n} (90 დღე)`,
     home: 'მთავარი', masters: 'ხელოსნები', master: 'ხელოსანი',
     h1: (cat, city) => `${cat} ${city}`, n: n => `${n} ხელოსანი`,
@@ -122,7 +122,7 @@ const COPY = {
     cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} ${city} | xtender.ge`,
   },
   ru: {
-    otherGroup: 'Разное', catalogH1: (n, city) => `Каталог услуг из ${n} ${ruN(n, 'мастера', 'мастеров', 'мастеров')} ${city}`, specialists: n => `${n} ${ruN(n, 'мастер', 'мастера', 'мастеров')}`,
+    otherGroup: 'Разное', catalogH1: (n, city) => `Каталог услуг из ${n} ${ruN(n, 'мастера', 'мастеров', 'мастеров')} ${city}`, specialists: n => `${n} ${ruN(n, 'мастер', 'мастера', 'мастеров')}`, freshTitle: 'Новые на xtender',
     byAgreement: 'по договорённости', otherServices: 'Услуги других специалистов', reached: n => `Дозвонились: ${n} ${ruN(n, 'раз', 'раза', 'раз')} за 90 дней`,
     home: 'Главная', masters: 'Мастера', master: 'Мастер',
     h1: (cat, city) => `${cat} ${city}`, n: n => `мастеров: ${n}`,
@@ -149,7 +149,7 @@ const COPY = {
     cardTitle: (name, cat, city) => `${name} — ${cat.toLowerCase()} ${city} | xtender.ge`,
   },
   en: {
-    otherGroup: 'Other', catalogH1: (n, city) => `Service catalog: ${n} tradespeople in ${city}`, specialists: n => `${n} tradespeople`,
+    otherGroup: 'Other', catalogH1: (n, city) => `Service catalog: ${n} tradespeople in ${city}`, specialists: n => `${n} tradespeople`, freshTitle: 'New on xtender',
     byAgreement: 'by agreement', otherServices: 'Other services', reached: n => `Answered calls: ${n} in 90 days`,
     home: 'Home', masters: 'Tradespeople', master: 'Tradesperson',
     h1: (cat, city) => `${cat} in ${city}`, n: n => `${n} tradespeople`,

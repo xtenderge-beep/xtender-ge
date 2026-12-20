@@ -13,7 +13,8 @@
     <meta property="og:url" content="<%= seo.canonical %>">
     <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@graph': [
       { '@type': 'BreadcrumbList', itemListElement: m.crumbs.map((b, n) => ({ '@type': 'ListItem', position: n + 1, name: b.name, ...(b.href ? { item: origin + b.href } : {}) })) },
-      { '@type': 'Service', name: m.cats.map(c => c.name).join(', '), description: m.summary, areaServed: m.city, url: seo.canonical,
+      { '@type': 'Service', name: m.cats.map(c => c.name).join(', '), description: m.about || m.summary, areaServed: m.city, url: seo.canonical,
+        ...(m.registered ? { provider: { '@type': 'Person', name: m.name, ...(m.languageCodes.length ? { knowsLanguage: m.languageCodes } : {}) } } : {}),
         ...(m.titles.some(t => t.from) ? { offers: m.titles.filter(t => t.from).map(t => ({ '@type': 'Offer', name: t.text, description: t.from, priceCurrency: 'GEL' })) } : {}) },
     ] }).replace(/</g, '\\u003c') %></script>
     <% } %>

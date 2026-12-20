@@ -22,6 +22,15 @@
         <% if (l.pages > 1) { %>
         <nav class="mt-4 flex flex-wrap gap-1.5" aria-label="pages"><% l.pageHrefs.forEach((h, i) => { %><a href="<%= h %>" class="min-w-9 px-3 py-1.5 text-center rounded-lg border text-sm <%= i + 1 === l.page ? 'bg-emerald-600 border-emerald-600 text-white font-bold' : 'bg-white border-stone-200 hover:border-emerald-500' %>"><%= i + 1 %></a><% }); %></nav>
         <% } %>
+        <%# Новые подключённые исполнители, не попавшие на первую страницу списка (services/khelosnebi.service.js). %>
+        <% if (l.fresh && l.fresh.length) { %>
+        <section class="mt-6" data-fresh>
+            <h2 class="text-base font-bold mb-2"><%= k.freshTitle %></h2>
+            <ul class="grid gap-2 sm:grid-cols-2"><% l.fresh.forEach(x => { %>
+                <li><a href="<%= x.href %>" class="block h-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm hover:border-emerald-500"><span class="font-semibold"><%= x.name %></span><span class="block text-xs text-stone-500"><%= x.line %></span></a></li><% }); %>
+            </ul>
+        </section>
+        <% } %>
         <% if (l.searched.length) { %>
         <section class="mt-6">
             <h2 class="text-base font-bold mb-2"><%= k.searchedTitle %></h2>
